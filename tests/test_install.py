@@ -46,7 +46,7 @@ class InstallationTests(unittest.TestCase):
         first = (self.root / "manifest.json").read_bytes()
         self.install()
         self.assertEqual(first, (self.root / "manifest.json").read_bytes())
-        self.assertEqual(len(list(self.skills.glob("*/SKILL.md"))), 7)
+        self.assertEqual(len(list(self.skills.glob("*/SKILL.md"))), len(SKILLS))
         self.assertEqual(len(list(self.agents.glob("*.agent.md"))), 9)
         for name in SKILLS:
             self.assertEqual(
@@ -77,7 +77,7 @@ class InstallationTests(unittest.TestCase):
         entries = [self.root / "runtime/VSCODE.md"]
         entries.extend(self.skills / name / "SKILL.md" for name in SKILLS)
         entries.extend(self.agents.glob("*.agent.md"))
-        self.assertEqual(len(entries), 17)
+        self.assertEqual(len(entries), len(SKILLS) + len(REVIEWERS) + 2)
         for entry in entries:
             content = entry.read_text(encoding="utf-8")
             self.assertIn(LANGUAGE_POLICY, content, entry)

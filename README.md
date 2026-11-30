@@ -93,9 +93,11 @@ téléchargement éventuel, vérification, extraction, installation et nettoyage
 /egm-review docs/designs/webhooks.md
 ```
 
-Autres commandes disponibles : `/egm-review-loop`, `/egm-resolve`,
+Autres commandes disponibles : `/egm-lite`, `/egm-review-loop`, `/egm-resolve`,
 `/egm-bootstrap` et `/egm-drift-report`. La disponibilité d'une commande ne
 garantit pas que tous les outils requis par son workflow sont disponibles.
+`/egm-lite` est le protocole rapide en cinq étapes destiné aux petites
+itérations, révisions de spécification, refactorings et corrections.
 Les workers de bootstrap demandant plus que la lecture/recherche ne sont pas
 couverts par cet adaptateur : l'agent doit alors s'arrêter et signaler la limite.
 
@@ -160,7 +162,7 @@ déplacement du projet. Ne pas ignorer le runtime si l'installation projet doit
 ## Version, Mise À Jour Et Suppression
 
 Le téléchargement est fixé au commit EGM
-`72d06f52a2482885d9a64bd24b291c6e8628942c`, et non à la branche `main`.
+`46933754e63c0424daa9c270d7e0734245d79560`, et non à la branche `main`.
 Git vérifie le commit obtenu ; le manifeste local enregistre la révision et
 les empreintes SHA-256 des fichiers. Le SHA choisi n'est pas une signature de
 l'éditeur. Examiner une nouvelle révision avant de l'utiliser :
@@ -234,7 +236,7 @@ modèle. PowerShell est testé par la CI Windows, pas nécessairement sur la mac
 de développement Linux.
 
 Après installation, vérifier dans `Chat: Open Customizations` la présence des
-sept skills et des neuf profils d'agent, puis lancer un petit workflow.
+huit skills et des neuf profils d'agent, puis lancer un petit workflow.
 Les huit reviewers sont cachés du sélecteur principal et disponibles seulement
 comme sous-agents. Examiner les outils effectivement exposés : les reviewers
 doivent être limités à `read` et `search`. S'ils manquent ou si la délégation
@@ -249,4 +251,4 @@ EGM est distribué en amont sous Apache-2.0 ; sa licence accompagne chaque
 runtime installé. Ce projet d'intégration n'est pas un produit officiel Google,
 GitHub ou Microsoft. Voir les [instructions VS Code](https://code.visualstudio.com/docs/copilot/customization/custom-agents),
 les [skills](https://code.visualstudio.com/docs/copilot/customization/agent-skills)
-et les [limites de l'adaptateur amont](https://github.com/google/elephant-goldfish-model/blob/72d06f52a2482885d9a64bd24b291c6e8628942c/docs/copilot.md).
+et les [limites de l'adaptateur amont](https://github.com/google/elephant-goldfish-model/blob/46933754e63c0424daa9c270d7e0734245d79560/docs/copilot.md).
