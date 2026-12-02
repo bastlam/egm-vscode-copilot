@@ -135,6 +135,7 @@ function html(context, webview) {
     .replaceAll('{{style}}', String(media('office.css')))
     .replaceAll('{{sprites}}', String(media('sprites.js')))
     .replaceAll('{{scene}}', String(media('scene.js')))
+    .replaceAll('{{markdown}}', String(media('markdown.js')))
     .replaceAll('{{panel}}', String(media('panel.js')));
 }
 
@@ -143,12 +144,37 @@ async function onMessage(context, message) {
   if (message?.type === 'resume') return resumeRun(context);
   if (message?.type === 'stop') return stop();
   if (message?.type === 'answer') answerCurrent(String(message.text ?? ''));
-  if (message?.type === 'open' && typeof message.path === 'string' && current) {
-    const target = path.resolve(current.run.options.project, message.path);
-    const inside = [current.run.options.project, current.run.runDir].some((root) => !path.relative(root, target).startsWith('..'));
-    if (inside && fs.existsSync(target)) vscode.window.showTextDocument(vscode.Uri.file(target), { preview: true, viewColumn: vscode.ViewColumn.One });
+  if (message?.type === 'open' && typeof message.path === 'string') {
+    const target = allowedFile(message.path);
+    if (target) vscode.window.showTextDocument(vscode.Uri.file(target), { preview: true, viewColumn: vscode.ViewColumn.One });
+  }
+  if (message?.type === 'read' && typeof message.path === 'string') {
+    const target = allowedFile(message.path);
+    let text = '';
+    try {
+      text = target ? fs.readFileSync(target, 'utf8') : '';
+    } catch { /* unreadable: shown as missing */ }
+    post({
+      type: 'report', path: message.path, title: message.title, summary: message.summary,
+      text: text.length > 300_000 ? `${text.slice(0, 300_000)}
+
+[… rapport tronqué]` : text, found: !!target,
+    });
   }
   return undefined;
+}
+
+/** A file the panel may show or open: inside the current project or run folder only. */
+function allowedFile(relativeOrAbsolute) {
+  const project = current?.run?.options?.project ?? (vscode.workspace.workspaceFolders ?? [])[0]?.uri.fsPath;
+  if (!project) return undefined;
+  const target = path.resolve(project, relativeOrAbsolute);
+  const roots = [project, current?.run?.runDir].filter(Boolean);
+  const inside = roots.some((root) => {
+    const rel = path.relative(root, target);
+    return rel && !rel.startsWith('..') && !path.isAbsolute(rel);
+  });
+  return inside && fs.existsSync(target) && fs.statSync(target).isFile() ? target : undefined;
 }
 
 function stop() {

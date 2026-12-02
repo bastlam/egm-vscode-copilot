@@ -2,7 +2,7 @@
   "name": "egm-office",
   "displayName": "EGM Office",
   "description": "Bureau animé pour piloter EGM (Elephant-Goldfish Model) avec GitHub Copilot CLI.",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "publisher": "egm-vscode-copilot",
   "icon": "media/icon.png",
   "private": true,

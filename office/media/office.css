@@ -100,3 +100,24 @@ textarea { width: 100%; resize: vertical; font: inherit; color: var(--fg); backg
 .dot.blue { --dot: #4f8fe8; } .dot.teal { --dot: #2fb5a3; } .dot.red { --dot: #e0524f; }
 .dot.green { --dot: #5bb34a; } .dot.violet { --dot: #b35fe0; } .dot.amber { --dot: #f5b83d; }
 @media (max-width: 640px) { .help td:first-child { white-space: normal; } }
+
+/* Report viewer: a Goldfish's findings, shown in the panel. */
+.report { margin: 12px 0; max-height: 60vh; overflow: auto; border-color: var(--accent); }
+.report-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: sticky; top: -10px; background: var(--card); padding: 4px 0 8px; }
+.report-head h2 { margin: 0; text-transform: none; letter-spacing: 0; font-size: 13px; color: var(--fg); }
+.report-head .spacer { flex: 1; }
+.report-counts { display: flex; gap: 6px; font-size: 11px; font-weight: 600; }
+.report-counts .b { color: var(--bad); } .report-counts .m { color: var(--wait); } .report-counts .n { color: var(--ok); }
+.report-body h3, .report-body h4, .report-body h5 { margin: 12px 0 4px; font-size: 13px; }
+.report-body h3 { font-size: 14px; }
+.report-body p { margin: 6px 0; }
+.report-body ul, .report-body ol { margin: 4px 0; padding-left: 20px; }
+.report-body blockquote { margin: 6px 0; padding-left: 10px; border-left: 2px solid var(--border); color: var(--muted); }
+.report-body pre { white-space: pre-wrap; background: var(--bg); padding: 6px 8px; border-radius: 3px; font: 12px/1.4 var(--vscode-editor-font-family, monospace); }
+.report-body code { font: 12px var(--vscode-editor-font-family, monospace); }
+.report-body table { border-collapse: collapse; margin: 6px 0; }
+.report-body td { border: 1px solid var(--border); padding: 3px 6px; }
+.report-body tr:first-child td { font-weight: 600; }
+.report-body .sev-b { color: var(--bad); font-weight: 600; } .report-body .sev-m { color: var(--wait); font-weight: 600; } .report-body .sev-n { color: var(--ok); font-weight: 600; }
+#scene { cursor: default; }
+#scene.clickable { cursor: pointer; }

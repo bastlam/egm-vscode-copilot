@@ -351,6 +351,12 @@
       ctx.restore();
     }
 
+    /** The lens whose desk (or seated Goldfish) is at logical canvas point (x, y), if any. */
+    stationAtPoint(x, y) {
+      const st = [...STATIONS, ...this.extra].find((s) => Math.abs(x - s.x) <= 15 && y >= s.seat - 20 && y <= s.desk + 14);
+      return st ? st.key : null;
+    }
+
     /** Where a station sits on the canvas (logical pixels), for overlays drawn by the panel. */
     stationAt(key) {
       const st = STATIONS.find((s) => s.key === key) || this.extra.find((s) => s.key === key);

@@ -30,6 +30,17 @@
   </header>
   <main>
     <section class="stage" aria-label="Le bureau"><canvas id="scene" width="320" height="184"></canvas><div id="notes" class="notes"></div></section>
+    <section id="report" class="report card" hidden aria-labelledby="report-title">
+      <div class="report-head">
+        <h2 id="report-title">Constats</h2>
+        <span id="report-counts" class="report-counts"></span>
+        <span class="spacer"></span>
+        <button id="report-editor" type="button">Ouvrir dans l’éditeur</button>
+        <button id="report-close" type="button" aria-label="Fermer les constats">Fermer</button>
+      </div>
+      <div id="report-body" class="report-body"></div>
+    </section>
+
     <section id="help" class="help card" hidden aria-labelledby="help-title">
       <div class="help-head">
         <h2 id="help-title">Aide</h2>
@@ -76,7 +87,7 @@
       <h3>Qui fait quoi</h3>
       <ul>
         <li><strong>L’éléphant</strong> (bureau du haut) : le lead. Il suit le workflow EGM officiel, écrit les livrables, synthétise les rapports et vous pose les questions (bulle « ? »).</li>
-        <li><strong>Les goldfish</strong> : les relecteurs, un poste et une couleur par lentille. Chacun arrive avec un contexte neuf, en lecture seule, relit, affiche ses constats en bulle (cliquez pour ouvrir le rapport) puis repart.</li>
+        <li><strong>Les goldfish</strong> : les relecteurs, un poste et une couleur par lentille. Chacun arrive avec un contexte neuf, en lecture seule, relit, affiche ses constats en bulle puis repart. Cliquez sur un goldfish (ou son poste), sa bulle ou son nom dans la liste pour lire ses constats ici même ; « Ouvrir dans l’éditeur » ouvre le fichier.</li>
         <li><strong>Le personnage au bonnet d’âne</strong> : décoratif. Il occupe les chaises libres (7 goldfish au plus travaillent en même temps, pour 8 postes).</li>
       </ul>
       <ul class="lenses" id="help-lenses"></ul>
@@ -115,6 +126,7 @@
   </main>
   <script src="../media/sprites.js"></script>
   <script src="../media/scene.js"></script>
+  <script src="../media/markdown.js"></script>
   <script src="../media/panel.js"></script>
   <script src="replay.js"></script>
   <script>
@@ -191,6 +203,15 @@
       for (const [at, event] of demo.script) setTimeout(() => window.postMessage({ type: 'event', event }, '*'), 200 + at);
       // Let the Goldfish walk to their desks before the bubbles appear (headless clocks are slow).
       setTimeout(() => window.EGMPanel.scene.advance(9000), 4200);
+      // &report: open the report viewer on a sample Goldfish report (the extension would read the file).
+      if (new URLSearchParams(location.search).has('report')) {
+        window.addEventListener('egm-office-out', async (e) => {
+          if (e.detail.type !== 'read') return;
+          const text = await (await fetch('sample-report.md')).text();
+          window.postMessage({ type: 'report', path: e.detail.path, found: true, text }, '*');
+        });
+        setTimeout(() => document.querySelector('.note')?.click(), 7800);
+      }
     }
   </script>
 </body>
