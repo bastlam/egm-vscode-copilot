@@ -298,7 +298,66 @@ function relativize(event, folder) {
   return { ...event, report: path.relative(folder, event.report).split(path.sep).join('/') };
 }
 
+/**
+ * `#egmGoldfish`: lets the Copilot Chat `egm` agent (the Elephant) delegate Goldfish reviewers to
+ * EGM Office. Each reviewer is a fresh read-only Copilot CLI process, animated in the panel; the
+ * tool returns their reports to the chat.
+ */
+function goldfishTool(context) {
+  return {
+    prepareInvocation(options) {
+      const count = Array.isArray(options.input?.reviewers) ? options.input.reviewers.length : 0;
+      const model = vscode.workspace.getConfiguration('egmOffice').get('goldfishModel', 'auto');
+      return {
+        invocationMessage: `EGM Office : ${count} goldfish au travail…`,
+        confirmationMessages: {
+          title: 'EGM Office : lancer des goldfish',
+          message: new vscode.MarkdownString(
+            `${count} relecteur${count > 1 ? 's' : ''} Goldfish, chacun dans un processus Copilot CLI neuf, en lecture seule ` +
+            `(modèle \`${model}\`, une requête Copilot par relecteur). Ils apparaîtront dans le bureau EGM Office.`,
+          ),
+        },
+      };
+    },
+    async invoke(options, token) {
+      const input = options.input ?? {};
+      const settings = vscode.workspace.getConfiguration('egmOffice');
+      const mod = await import(pathToFileURL(path.join(context.extensionPath, 'engine', 'chat.ts')).href);
+      const problem = mod.checkReviewers(input.reviewers);
+      if (problem) throw new Error(`egmGoldfish: ${problem}`);
+      if (current && !current.finished) throw new Error('EGM Office is busy with another action; wait for it or stop it, then call the tool again.');
+      const folder = (vscode.workspace.workspaceFolders ?? [])[0]?.uri.fsPath;
+      if (!folder) throw new Error('EGM Office needs an open workspace folder.');
+      const configuredLanguage = settings.get('language', 'ask');
+      const language = input.language || (configuredLanguage !== 'ask' ? configuredLanguage : context.globalState.get('egmOffice.lastLanguage', 'French'));
+      const model = settings.get('goldfishModel', 'auto');
+      const abort = new AbortController();
+      const cancel = token.onCancellationRequested(() => abort.abort());
+      const state = { finished: false, pendingAnswer: undefined, run: { stop: () => abort.abort(), options: { project: folder }, runDir: path.join(folder, '.egm-office') } };
+      current = state;
+      openPanel(context);
+      post({ type: 'reset', action: 'Goldfish du chat Copilot', workflow: 'chat', model, language, project: path.basename(folder) });
+      post({ type: 'event', event: { type: 'chat.start', count: input.reviewers.length, model } });
+      try {
+        const result = await mod.runChatWave({
+          project: folder, reviewers: input.reviewers, model, language,
+          maxParallel: settings.get('maxParallel', 8), timeoutMs: 25 * 60_000, signal: abort.signal,
+          bin: settings.get('copilotPath', 'copilot'),
+          emit: (event) => post({ type: 'event', event: relativize(event, folder) }),
+        });
+        const done = result.outcomes.filter((o) => o.status === 'completed').length;
+        post({ type: 'event', event: { type: 'chat.end', completed: done, total: result.outcomes.length, stopped: abort.signal.aborted } });
+        return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(result.text)]);
+      } finally {
+        state.finished = true;
+        cancel.dispose();
+      }
+    },
+  };
+}
+
 function activate(context) {
+  if (vscode.lm?.registerTool) context.subscriptions.push(vscode.lm.registerTool('egmOffice_goldfish', goldfishTool(context)));
   // Visible entry point: the scene only exists in the EGM Office panel, not in Copilot Chat.
   const button = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 50);
   button.text = '$(organization) EGM Office';

@@ -82,6 +82,15 @@
         case 'lead.error':
           Object.assign(lead, { mode: 'upset', bubble: 'bad', until: 0 });
           break;
+        case 'chat.start':
+          // The Elephant is the Copilot Chat agent: it hands the work over and waits.
+          this.reset();
+          Object.assign(this.lead, { mode: 'idle', bubble: 'paper', until: now + 1800 });
+          break;
+        case 'chat.end':
+          Object.assign(lead, { mode: 'typing', bubble: 'thinking', until: now + 2500 });
+          for (const fish of this.fish.values()) if (fish.state !== 'gone' && fish.state !== 'leave') this.leave(fish, now + 1800);
+          break;
         case 'run.end':
           if (event.status === 'done') Object.assign(lead, { mode: 'happy', bubble: 'ok', until: 0 });
           else if (event.status === 'stopped') Object.assign(lead, { mode: 'idle', bubble: 'stop', until: 0 });

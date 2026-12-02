@@ -2,7 +2,7 @@
   "name": "egm-office",
   "displayName": "EGM Office",
   "description": "Bureau animé pour piloter EGM (Elephant-Goldfish Model) avec GitHub Copilot CLI.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "egm-vscode-copilot",
   "private": true,
   "engines": {
@@ -17,6 +17,39 @@
       { "command": "egmOffice.start", "title": "Lancer une action EGM", "category": "EGM Office" },
       { "command": "egmOffice.resume", "title": "Reprendre une action EGM", "category": "EGM Office" },
       { "command": "egmOffice.stop", "title": "Arrêter l'action en cours", "category": "EGM Office" }
+    ],
+    "languageModelTools": [
+      {
+        "name": "egmOffice_goldfish",
+        "toolReferenceName": "egmGoldfish",
+        "displayName": "EGM Office : goldfish",
+        "userDescription": "Lance des relecteurs Goldfish EGM, chacun dans un processus Copilot CLI neuf et en lecture seule, visibles dans le bureau EGM Office.",
+        "modelDescription": "Runs EGM Goldfish reviewers for the Elephant-Goldfish Model. Each reviewer runs as a separate, fresh-context, read-only GitHub Copilot CLI process (it cannot write files, run commands or delegate) and is shown in the EGM Office panel. Use it instead of any subagent tool whenever an EGM workflow asks to spawn, launch or delegate to Goldfish reviewers: call it once per stage with every reviewer of that stage. Each task must be self-contained: absolute path of the persona file (agents/<name>.md in the installed EGM package), Mode, absolute target path and line range, absolute document standard path or none, explicit reading list and output language; never include conversation history, your conclusions or expected answers. Returns each reviewer's status (completed or not run) and full report. A reviewer marked not run did not review.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(organization)",
+        "inputSchema": {
+          "type": "object",
+          "required": ["reviewers"],
+          "properties": {
+            "reviewers": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 12,
+              "description": "Reviewers of one stage; they run in parallel.",
+              "items": {
+                "type": "object",
+                "required": ["key", "task"],
+                "properties": {
+                  "key": { "type": "string", "description": "Persona file stem, for example design_critic, structural, style, zoom_out." },
+                  "title": { "type": "string", "description": "Role title shown in the EGM Office panel." },
+                  "task": { "type": "string", "description": "Complete, self-contained reviewer task with absolute paths." }
+                }
+              }
+            },
+            "language": { "type": "string", "description": "Output language for the reviewers, for example French." }
+          }
+        }
+      }
     ],
     "configuration": {
       "title": "EGM Office",
@@ -39,6 +72,11 @@
           "type": "string",
           "default": "copilot",
           "description": "Exécutable GitHub Copilot CLI."
+        },
+        "egmOffice.goldfishModel": {
+          "type": "string",
+          "default": "auto",
+          "markdownDescription": "Modèle Copilot CLI des goldfish lancés depuis le chat Copilot (outil `#egmGoldfish`), par exemple `auto` ou `mai-code-2`. Les actions lancées depuis le bureau demandent le modèle au lancement."
         }
       }
     }

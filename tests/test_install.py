@@ -188,6 +188,25 @@ class InstallationTests(unittest.TestCase):
             self.assertNotIn("workspace root", agent)
             self.assertEqual(main(["uninstall", "--scope", "user"]), 0)
 
+    def test_office_install_routes_goldfish_to_the_egm_office_tool(self):
+        self.install()
+        guide = self.root / "runtime/VSCODE.md"
+        agent = self.agents / "egm.agent.md"
+        self.assertNotIn("egmGoldfish", guide.read_text(encoding="utf-8"))
+        self.assertIn("tools: [read, search, edit, agent]\n", agent.read_text(encoding="utf-8"))
+        install(self.source, self.root, self.skills, self.agents, "test-revision", office=True)
+        guide_text = guide.read_text(encoding="utf-8")
+        self.assertIn("## EGM Office delegation", guide_text)
+        self.assertLess(guide_text.index("## EGM Office delegation"), guide_text.index("## Native delegation"))
+        agent_text = agent.read_text(encoding="utf-8")
+        self.assertIn("tools: [read, search, edit, agent, egm-vscode-copilot.egm-office/egmGoldfish]", agent_text)
+        self.assertIn("#egmGoldfish", agent_text)
+        manifest = json.loads((self.root / "manifest.json").read_text(encoding="utf-8"))
+        self.assertTrue(manifest["office"])
+        # Reinstalling without the flag restores the classic files.
+        self.install()
+        self.assertNotIn("egmGoldfish", agent.read_text(encoding="utf-8"))
+
     def test_status_detects_missing_files_and_install_repairs_them(self):
         self.install()
         missing = self.agents / "egm.agent.md"
