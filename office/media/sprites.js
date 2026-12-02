@@ -159,8 +159,60 @@
       rect(ctx, x - 3, by + 1, 6, 6, P.paper); rect(ctx, x - 2, by + 2, 4, 1, '#9a93a6'); rect(ctx, x - 2, by + 4, 4, 1, '#9a93a6');
     } else if (kind === 'stop') {
       rect(ctx, x - 2, by + 2, 4, 4, P.bad);
+    } else if (kind === 'zzz') {
+      const c = '#6f7de0';
+      rect(ctx, x - 4, by + 4, 3, 1, c); rect(ctx, x - 3, by + 5, 1, 1, c); rect(ctx, x - 4, by + 6, 3, 1, c);
+      rect(ctx, x, by + 1, 4, 1, c); rect(ctx, x + 2, by + 2, 1, 1, c); rect(ctx, x + 1, by + 3, 1, 1, c); rect(ctx, x, by + 4, 4, 1, c);
+    } else if (kind === 'heart') {
+      const c = '#e0524f';
+      rect(ctx, x - 3, by + 2, 2, 2, c); rect(ctx, x + 1, by + 2, 2, 2, c); rect(ctx, x - 3, by + 3, 6, 2, c);
+      rect(ctx, x - 2, by + 5, 4, 1, c); rect(ctx, x - 1, by + 6, 2, 1, c);
+    } else if (kind === 'note') {
+      const c = '#2b2233';
+      rect(ctx, x + 1, by + 1, 1, 5, c); rect(ctx, x + 1, by + 1, 3, 1, c); rect(ctx, x - 1, by + 5, 3, 2, c);
+    } else if (kind === 'star') {
+      const c = '#e0b45a';
+      rect(ctx, x - 1, by + 1, 2, 6, c); rect(ctx, x - 3, by + 3, 6, 2, c); rect(ctx, x - 2, by + 2, 4, 4, c);
+    } else if (kind === 'sweat') {
+      const c = '#74c7ec';
+      rect(ctx, x, by + 1, 1, 1, c); rect(ctx, x - 1, by + 2, 2, 2, c); rect(ctx, x - 2, by + 4, 4, 2, c); rect(ctx, x - 1, by + 6, 2, 1, c);
     }
   }
 
-  window.EGMSprites = { P, LENS_COLORS, rect, floor, wall, aquarium, plant, door, chair, desk, elephant, goldfish, bubble };
+  /**
+   * The office dunce: a purely decorative character with a tall paper cone cap, who naps and
+   * hums on free chairs. dir: down | up | left | right.
+   */
+  function dunce(ctx, x, y, dir, walking, seated, t) {
+    const step = walking ? Math.floor(t / 180) % 2 : 0;
+    const shirt = '#8fa3bf';
+    if (!seated) {
+      rect(ctx, x - 3, y + 6, 2, 4 - step, P.pants); rect(ctx, x + 1, y + 6, 2, 3 + step, P.pants);
+      rect(ctx, x - 3, y + 10 - step, 2, 1, P.shoe); rect(ctx, x + 1, y + 9 + step, 2, 1, P.shoe);
+    }
+    rect(ctx, x - 4, y, 8, 7, shirt);
+    rect(ctx, x - 4, y + 3, 8, 1, '#7a8fad');
+    rect(ctx, x - 5, y + 1 + step, 1, 4, shirt); rect(ctx, x + 4, y + 2 - step, 1, 4, shirt);
+    // Round head.
+    rect(ctx, x - 4, y - 7, 8, 7, '#f1c9a5');
+    rect(ctx, x - 3, y - 8, 6, 1, '#f1c9a5');
+    rect(ctx, x - 4, y - 7, 8, 1, '#d9a982');
+    if (dir !== 'up') {
+      const ex = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
+      rect(ctx, x - 2 + ex, y - 4, 1, 1, P.eye); rect(ctx, x + 1 + ex, y - 4, 1, 1, P.eye);
+      rect(ctx, x - 1 + ex, y - 2, 2, 1, '#b0614f');
+      rect(ctx, x - 3 + ex, y - 3, 1, 1, P.cheek); rect(ctx, x + 2 + ex, y - 3, 1, 1, P.cheek);
+    }
+    // Paper cone cap, slightly wobbling.
+    const tilt = Math.round(Math.sin(t / 500));
+    rect(ctx, x - 4, y - 10, 8, 2, P.outline);
+    rect(ctx, x - 3, y - 10, 6, 2, P.paper);
+    rect(ctx, x - 2 + tilt, y - 13, 4, 3, P.paper);
+    rect(ctx, x - 1 + tilt, y - 16, 2, 3, P.paper);
+    rect(ctx, x + tilt, y - 18, 1, 2, P.paper);
+    rect(ctx, x - 3, y - 9, 6, 1, '#c9c4b0');
+    rect(ctx, x - 1 + tilt, y - 13, 2, 1, P.bad);
+  }
+
+  window.EGMSprites = { P, LENS_COLORS, rect, floor, wall, aquarium, plant, door, chair, desk, elephant, goldfish, dunce, bubble };
 }());
