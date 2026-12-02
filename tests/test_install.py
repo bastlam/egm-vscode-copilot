@@ -144,8 +144,19 @@ class InstallationTests(unittest.TestCase):
         for file in (moved / ".github").rglob("*.md"):
             if "runtime" in file.parts:
                 continue
-            for target in re.findall(r"\]\(<([^>]+)>\)", file.read_text(encoding="utf-8")):
+            content = file.read_text(encoding="utf-8")
+            for target in re.findall(r"\]\(<([^>]+)>\)", content):
                 self.assertTrue((file.parent / target).is_file(), (file, target))
+            # VS Code 1.148 resolved file-relative links against the workspace's parent:
+            # every link must also name its target relative to the workspace root.
+            hints = re.findall(r"\(`([^`]+)`, relative to the workspace root\)", content)
+            self.assertEqual(len(hints), len(re.findall(r"\]\(<", content)), file)
+            for target in hints:
+                self.assertTrue(target.startswith(".github/egm-copilot/runtime/"), target)
+                self.assertTrue((moved / target).is_file(), (file, target))
+        guide_hint = "(`.github/egm-copilot/runtime/VSCODE.md`, relative to the workspace root)"
+        self.assertIn(guide_hint, (moved / ".github/agents/egm.agent.md").read_text(encoding="utf-8"))
+        self.assertIn(guide_hint, (moved / ".github/skills/egm-review/SKILL.md").read_text(encoding="utf-8"))
         relocated_root = moved / ".github/egm-copilot"
         install(self.source, relocated_root, moved / ".github/skills", moved / ".github/agents", "test")
         uninstall(relocated_root)
@@ -171,7 +182,10 @@ class InstallationTests(unittest.TestCase):
         home = self.base / "native home"
         with patch("pathlib.Path.home", return_value=home), redirect_stdout(io.StringIO()):
             self.assertEqual(main(["install", "--scope", "user", "--source", str(self.source)]), 0)
-            self.assertTrue((home / ".copilot/agents/egm.agent.md").is_file())
+            agent = (home / ".copilot/agents/egm.agent.md").read_text(encoding="utf-8")
+            guide = (home / ".copilot/egm-copilot/runtime/VSCODE.md").resolve()
+            self.assertIn(f"(`{guide.as_posix()}`)", agent)
+            self.assertNotIn("workspace root", agent)
             self.assertEqual(main(["uninstall", "--scope", "user"]), 0)
 
     def test_status_detects_missing_files_and_install_repairs_them(self):

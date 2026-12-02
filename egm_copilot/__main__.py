@@ -71,6 +71,26 @@ def relative_path(target, base):
         return target.as_posix()
 
 
+def workspace_of(root):
+    """Return the workspace root of a project-scope installation, else None."""
+    return root.parent.parent if root.parent.name == ".github" else None
+
+
+def reference(label, source, target, workspace):
+    """Markdown link plus a plain-text path that does not depend on the link base.
+
+    VS Code 1.148 resolved file-relative links in agent files against the
+    workspace's parent directory, so the plain-text path is stated relative to
+    the workspace root (project scope) or as an absolute path (user scope).
+    """
+    if workspace is not None:
+        hint = f"`{relative_path(target, workspace)}`, relative to the workspace root"
+    else:
+        # Resolved so Windows 8.3 short names (RUNNER~1) never reach the model.
+        hint = f"`{target.resolve().as_posix()}`"
+    return f"[{label}]({link(source, target)}) ({hint})"
+
+
 def locations(args):
     if args.scope == "project":
         github = args.project.expanduser().resolve() / ".github"
@@ -145,14 +165,15 @@ def build_files(source, root, skills_dir, agents_dir):
                 files[runtime / candidate.relative_to(source)] = candidate.read_bytes()
     guide = runtime / "VSCODE.md"
     files[guide] = text(adapter_guide())
+    workspace = workspace_of(root)
     for name in SKILLS:
         destination = skills_dir / name / "SKILL.md"
         files[destination] = text(
             f"---\nname: {name}\ndescription: 'Use {name} with the Elephant-Goldfish Model in VS Code.'\n"
             "disable-model-invocation: true\n---\n\n"
-            f"Read the [VS Code adapter guide]({link(destination, guide)}) first.\n"
-            f"Then read and execute the [canonical {name} workflow]"
-            f"({link(destination, runtime / 'skills' / name / 'SKILL.md')}).\n"
+            f"Read the {reference('VS Code adapter guide', destination, guide, workspace)} first.\n"
+            "Then read and execute the "
+            f"{reference(f'canonical {name} workflow', destination, runtime / 'skills' / name / 'SKILL.md', workspace)}.\n"
             "Preserve the user's arguments and follow all human approval gates.\n"
             "\n" + LANGUAGE_POLICY
         )
@@ -160,7 +181,7 @@ def build_files(source, root, skills_dir, agents_dir):
     files[destination] = text(
         "---\nname: egm\ndescription: 'Design and review with EGM in VS Code.'\n"
         "tools: [read, search, edit, agent]\n---\n\n"
-        f"Read the [VS Code adapter guide]({link(destination, guide)}) before work.\n"
+        f"Read the {reference('VS Code adapter guide', destination, guide, workspace)} before work.\n"
         "Ask which EGM workflow to run if none was requested. Read that workflow's\n"
         "canonical SKILL.md from the installed package. Follow its human gates.\n"
         "Delegate Goldfish reviews only to the installed read-only reviewer profiles.\n"
@@ -171,7 +192,7 @@ def build_files(source, root, skills_dir, agents_dir):
         files[destination] = text(
             f"---\nname: {name}\ndescription: 'EGM {name} read-only Goldfish reviewer.'\n"
             "tools: [read, search]\nuser-invocable: false\n---\n\n"
-            f"Read the [canonical persona]({link(destination, runtime / 'agents' / persona)}) first.\n"
+            f"Read the {reference('canonical persona', destination, runtime / 'agents' / persona, workspace)} first.\n"
             "Use only the assigned task and explicit reading list. The caller must\n"
             "supply absolute paths to the installed package, target and standards.\n"
             "Read bundled standards only under that package's resources/document_standards/.\n"
