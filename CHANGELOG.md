@@ -1,6 +1,6 @@
 # Journal des modifications
 
-## Non publié
+## 0.6.0 — 2026-12-02
 
 ### EGM Office (extension 0.7.0)
 
