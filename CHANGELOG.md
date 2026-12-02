@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## 0.5.1 — 2026-12-02
+
+### EGM Office (extension 0.6.2)
+
+- **Enveloppes** : quand un goldfish repart, une enveloppe reste sur son bureau,
+  fermée (cachet rouge, petite étincelle) tant que son rapport n'est pas lu, puis
+  ouverte et grisée ; clic sur le bureau pour lire, info-bulle au survol.
+- Correctif : une action reprise garde les enveloppes des rapports déjà écrits.
+
 ## 0.5.0 — 2026-12-02
 
 ### EGM Office (extension 0.6.0)
