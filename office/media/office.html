@@ -18,12 +18,85 @@
     <button id="start" class="primary" type="button">Lancer une action</button>
     <button id="resume" type="button" title="Reprendre une action mise en pause, arrêtée ou interrompue">Reprendre</button>
     <button id="stop" type="button" disabled>Arrêter</button>
+    <button id="help-open" type="button" aria-controls="help" aria-expanded="false" title="Commandes, personnages, lumières et réglages">Aide</button>
   </header>
 
   <main>
     <section class="stage" aria-label="Le bureau">
       <canvas id="scene" width="320" height="184" role="img" aria-label="Bureau animé : l'éléphant et les goldfish"></canvas>
       <div id="notes" class="notes" aria-live="polite"></div>
+    </section>
+
+    <section id="help" class="help card" hidden aria-labelledby="help-title">
+      <div class="help-head">
+        <h2 id="help-title">Aide</h2>
+        <button id="help-close" type="button" aria-label="Fermer l’aide">Fermer</button>
+      </div>
+
+      <h3>Lancer une action</h3>
+      <ul>
+        <li><strong>Depuis ce bureau</strong> : « Lancer une action », puis l’action, le modèle Copilot, la langue et les arguments.</li>
+        <li><strong>Depuis la palette</strong> (<kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>P</kbd>) : <code>EGM Office: Lancer une action EGM</code>, <code>Reprendre une action EGM</code>, <code>Arrêter l’action en cours</code>, <code>Ouvrir le bureau</code>. Bouton « EGM Office » dans la barre d’état.</li>
+        <li><strong>Depuis le chat Copilot, avec <code>@egm-office</code></strong> : l’action tourne ici et le chat la suit (étapes, constats, validations en boutons) avec le modèle choisi dans le chat.</li>
+        <li><strong>Depuis le chat Copilot, avec l’agent <code>egm</code></strong> (mode classique, installé avec <code>--with-office</code>) : l’agent reste l’éléphant dans le chat et confie ses goldfish à ce bureau par l’outil <code>#egmGoldfish</code>.</li>
+      </ul>
+
+      <h3>Commandes de <code>@egm-office</code></h3>
+      <table>
+        <tr><td><code>/review &lt;document.md&gt;</code></td><td>Revue Goldfish d’un document (étapes 5 à 9)</td></tr>
+        <tr><td><code>/brainstorm &lt;idée&gt;</code></td><td>Explorer une idée avec 7 goldfish</td></tr>
+        <tr><td><code>/draft [consignes]</code></td><td>Rédiger la spécification à partir du brief</td></tr>
+        <tr><td><code>/review-loop &lt;document.md&gt;</code></td><td>Revue et corrections en boucle</td></tr>
+        <tr><td><code>/resolve &lt;rapport et document&gt;</code></td><td>Traiter les constats d’un rapport</td></tr>
+        <tr><td><code>/lite &lt;changement&gt;</code></td><td>Protocole rapide pour petites itérations</td></tr>
+        <tr><td><code>/drift-report &lt;spécification&gt;</code></td><td>Écarts entre la spécification et le code</td></tr>
+        <tr><td><code>/resume</code></td><td>Reprendre une action mise en pause, arrêtée ou interrompue</td></tr>
+        <tr><td><code>/stop</code></td><td>Arrêter l’action en cours</td></tr>
+      </table>
+      <p class="muted">Exemple : <code>@egm-office /review docs/designs/export-csv.md</code>. <code>@egm-office</code> seul affiche ce résumé dans le chat.</p>
+
+      <h3>Commandes du chat avec l’agent <code>egm</code> (mode classique)</h3>
+      <p class="muted">Dans le chat Copilot, choisissez l’agent <strong>egm</strong> puis tapez une commande suivie de ses arguments. L’agent reste l’éléphant dans le chat ; ses goldfish passent par ce bureau si EGM a été installé avec <code>--with-office</code>.</p>
+      <table>
+        <tr><td><code>/egm-brainstorm &lt;idée&gt;</code></td><td>Explorer une idée, puis revue par 7 goldfish ; produit <code>concepts_brief.md</code></td></tr>
+        <tr><td><code>/egm-draft [consignes]</code></td><td>Rédiger la spécification à partir du brief</td></tr>
+        <tr><td><code>/egm-review &lt;document.md&gt;</code></td><td>Revue Goldfish étape par étape (5 à 9)</td></tr>
+        <tr><td><code>/egm-review-loop &lt;document.md&gt;</code></td><td>Revue et corrections en boucle</td></tr>
+        <tr><td><code>/egm-resolve &lt;rapport&gt;</code></td><td>Classer et traiter les constats d’un rapport</td></tr>
+        <tr><td><code>/egm-lite &lt;changement&gt;</code></td><td>Protocole rapide en cinq étapes</td></tr>
+        <tr><td><code>/egm-drift-report &lt;spécification&gt;</code></td><td>Écarts entre la spécification et le code</td></tr>
+        <tr><td><code>/egm-bootstrap</code></td><td>Documenter les dossiers du dépôt (README par dossier)</td></tr>
+        <tr><td><code>#egmGoldfish</code></td><td>Outil qui lance des goldfish dans ce bureau (l’agent l’utilise seul ; on peut aussi le citer dans un message)</td></tr>
+      </table>
+      <p class="muted">Pour choisir le dossier des livrables, ajoutez au message : <code>EGM artifact directory: docs/designs</code>.</p>
+
+      <h3>Qui fait quoi</h3>
+      <ul>
+        <li><strong>L’éléphant</strong> (bureau du haut) : le lead. Il suit le workflow EGM officiel, écrit les livrables, synthétise les rapports et vous pose les questions (bulle « ? »).</li>
+        <li><strong>Les goldfish</strong> : les relecteurs, un poste et une couleur par lentille. Chacun arrive avec un contexte neuf, en lecture seule, relit, affiche ses constats en bulle (cliquez pour ouvrir le rapport) puis repart.</li>
+        <li><strong>Le personnage au bonnet d’âne</strong> : décoratif. Il occupe les chaises libres (7 goldfish au plus travaillent en même temps, pour 8 postes).</li>
+      </ul>
+      <ul class="lenses" id="help-lenses"></ul>
+
+      <h3>Lumières et étapes</h3>
+      <ul>
+        <li>Revue : <span class="dot blue"></span> étape 5 et 8 (vue d’ensemble), <span class="dot teal"></span> étape 6 (compréhension), <span class="dot red"></span> étape 7 (revue critique), <span class="dot green"></span> étape 9 (prêt à implémenter).</li>
+        <li>Brainstorm : <span class="dot violet"></span> violet. Pulsation <span class="dot amber"></span> ambre : l’éléphant attend votre réponse. Lumière chaude : action terminée.</li>
+      </ul>
+
+      <h3>Validations, pause et reprise</h3>
+      <ul>
+        <li>Les validations EGM s’affichent en boutons (option par défaut en bleu) ; une question ouverte, en zone de texte (<kbd>Ctrl</kbd>+<kbd>Entrée</kbd> pour répondre).</li>
+        <li>« Arrêter » coupe l’éléphant et les goldfish ; les rapports déjà écrits restent.</li>
+        <li>« Reprendre » relance une action mise en pause, arrêtée ou interrompue sur la même session de l’éléphant, avec un message facultatif (« les modifications sont faites ») ; le journal précédent est réaffiché.</li>
+      </ul>
+
+      <h3>Réglages et fichiers</h3>
+      <ul>
+        <li><code>egmOffice.language</code> (langue ou « Demander à chaque action »), <code>egmOffice.maxParallel</code>, <code>egmOffice.goldfishModel</code> (goldfish lancés par <code>#egmGoldfish</code>), <code>egmOffice.copilotPath</code>.</li>
+        <li>Livrables EGM : dans le projet, comme en mode classique. Fichiers de travail (requêtes, réponses des goldfish, journal) : <code>.egm-office/</code>, à ignorer dans git.</li>
+        <li>Chaque goldfish consomme une requête Copilot : 7 pour un brainstorm, une dizaine pour une revue complète.</li>
+      </ul>
     </section>
 
     <section id="gate" class="gate" hidden aria-live="polite">

@@ -142,11 +142,7 @@ async function onMessage(context, message) {
   if (message?.type === 'start') return start(context);
   if (message?.type === 'resume') return resumeRun(context);
   if (message?.type === 'stop') return stop();
-  if (message?.type === 'answer' && current?.pendingAnswer) {
-    const resolve = current.pendingAnswer;
-    current.pendingAnswer = undefined;
-    resolve(String(message.text ?? ''));
-  }
+  if (message?.type === 'answer') answerCurrent(String(message.text ?? ''));
   if (message?.type === 'open' && typeof message.path === 'string' && current) {
     const target = path.resolve(current.run.options.project, message.path);
     const inside = [current.run.options.project, current.run.runDir].some((root) => !path.relative(root, target).startsWith('..'));
@@ -228,15 +224,28 @@ function launch(context, mod, { folder, runtime, workflow, label, args, model, l
   post({ type: 'reset', action: label, workflow, model, language, project: path.basename(folder), resumed: !!resume });
   if (history?.length) post({ type: 'history', events: history.map((event) => relativize(event, folder)) });
   run.on('event', (event) => post({ type: 'event', event: relativize(event, folder) }));
-  run.start().then((status) => {
+  const done = run.start().then((status) => {
     state.finished = true;
     const notify = status === 'done' ? vscode.window.showInformationMessage : vscode.window.showWarningMessage;
     notify(`EGM Office : action ${label} ${STATUS_WORDS[status] ?? status}.${status === 'done' ? '' : ' Elle peut être reprise.'}`);
+    return status;
   }, (error) => {
     state.finished = true;
     post({ type: 'event', event: { type: 'lead.error', turn: 0, detail: String(error?.message ?? error) } });
     vscode.window.showErrorMessage(`EGM Office : ${error?.message ?? error}`);
+    return 'failed';
   });
+  return { run, state, done, folder, label };
+}
+
+/** Answers the pending gate or question, from the panel, a chat button or the input box. */
+function answerCurrent(text, shown) {
+  if (!current?.pendingAnswer) return false;
+  const resolve = current.pendingAnswer;
+  current.pendingAnswer = undefined;
+  post({ type: 'answered', text: shown ?? text });
+  resolve(String(text ?? ''));
+  return true;
 }
 
 function readHistory(runDir) {
@@ -284,7 +293,7 @@ async function resumeRun(context) {
   });
   if (message === undefined) return;
   const { run } = picked;
-  launch(context, mod, {
+  return launch(context, mod, {
     folder, runtime, workflow: run.workflow, args: run.args, model: run.model, language: run.language,
     label: ACTIONS.find((a) => a.workflow === run.workflow)?.label ?? run.workflow,
     resume: { runDir: run.runDir, sessionId: run.sessionId, message },
@@ -357,6 +366,12 @@ function goldfishTool(context) {
 }
 
 function activate(context) {
+  if (vscode.chat?.createChatParticipant) {
+    context.subscriptions.push(require('./participant.cjs').registerParticipant(context, {
+      ACTIONS, STATUS_WORDS, launch, loadEngine, findRuntime, pickLanguage, resumeRun, stop, answerCurrent,
+      getCurrent: () => current,
+    }));
+  }
   if (vscode.lm?.registerTool) context.subscriptions.push(vscode.lm.registerTool('egmOffice_goldfish', goldfishTool(context)));
   // Visible entry point: the scene only exists in the EGM Office panel, not in Copilot Chat.
   const button = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 50);
@@ -370,6 +385,13 @@ function activate(context) {
     vscode.commands.registerCommand('egmOffice.start', () => start(context)),
     vscode.commands.registerCommand('egmOffice.resume', () => resumeRun(context)),
     vscode.commands.registerCommand('egmOffice.stop', () => stop()),
+    vscode.commands.registerCommand('egmOffice.answer', (text, shown) => {
+      if (!answerCurrent(text, shown)) vscode.window.showInformationMessage('EGM Office : aucune question en attente.');
+    }),
+    vscode.commands.registerCommand('egmOffice.answerPrompt', async (question) => {
+      const text = await vscode.window.showInputBox({ title: 'EGM Office : réponse à l’éléphant', prompt: question, ignoreFocusOut: true });
+      if (text) answerCurrent(text);
+    }),
   );
 }
 
