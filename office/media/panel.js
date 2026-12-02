@@ -490,6 +490,12 @@
         if (data.found && data.text) renderMarkdown($('report-body'), data.text);
         else $('report-body').textContent = 'Rapport introuvable (déplacé ou supprimé ?).';
       }
+    } else if (data.type === 'seen' && typeof data.path === 'string') {
+      // A report read before the panel was closed: its envelope is open again. Order matters:
+      // a report that arrived after this reading comes later in the replay and seals it again.
+      const goldfish = [...roster.values()].find((item) => item.report === data.path);
+      if (goldfish) scene.markRead(goldfish.key);
+      else if (deliverables.some((item) => item.report === data.path)) scene.markLeadRead();
     } else if (data.type === 'answered') {
       // Answered from the Copilot Chat (@egm-office buttons): close the gate shown here too.
       if (!$('gate').hidden) {

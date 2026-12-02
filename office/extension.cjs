@@ -169,6 +169,8 @@ async function onMessage(context, message) {
     if (target) vscode.window.showTextDocument(vscode.Uri.file(target), { preview: true, viewColumn: vscode.ViewColumn.One });
   }
   if (message?.type === 'read' && typeof message.path === 'string') {
+    // Remembered for a reopened panel: this envelope stays open until a newer report arrives.
+    if (transcript.length) transcript.push({ type: 'seen', path: message.path });
     const target = allowedFile(message.path);
     let text = '';
     try {
