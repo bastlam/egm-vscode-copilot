@@ -25,7 +25,7 @@ jobs:
         with:
           node-version: '24'
       - name: EGM Office engine tests
-        run: node --test office/engine/
+        run: node --test "office/engine/*.test.ts"
       - if: runner.os == 'Linux'
         run: bash -n install.sh
       - run: python -m pip install build
