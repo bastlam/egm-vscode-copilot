@@ -45,6 +45,30 @@ class PrerequisiteTests(unittest.TestCase):
         self.assertEqual([f.command[0] for f in copilot.fixes], ["winget", "npm"])
         self.assertIn("GitHub.Copilot", copilot.fixes[0].command)
 
+    def test_claude_is_found_on_path_or_in_the_vscode_extension(self):
+        version = lambda command, **kwargs: subprocess.CompletedProcess(command, 0, stdout="2.1.334 (Claude Code)\n")  # noqa: E731
+        check = prereqs.check_claude(which_from({"claude": "/bin/claude"}), version)
+        self.assertTrue(check.ok)
+        self.assertIn("2.1.334", check.detail)
+        with tempfile.TemporaryDirectory() as temporary:
+            bundled = Path(temporary) / "anthropic.claude-code-2.1.334" / "resources" / "native-binary" / "claude"
+            bundled.parent.mkdir(parents=True)
+            bundled.write_text("", encoding="utf-8")
+            with patch("egm_copilot.prereqs.claude_candidates", return_value=[bundled]):
+                self.assertEqual(prereqs.find_claude(which_from({})), (str(bundled), False))
+            with patch("egm_copilot.prereqs.claude_candidates", return_value=[]):
+                missing = prereqs.check_claude(which_from({}), version)
+        self.assertFalse(missing.ok)
+        self.assertIn("optional", missing.detail)
+
+    def test_doctor_does_not_require_claude(self):
+        with patch("egm_copilot.prereqs.check_all", return_value=[prereqs.Check("code", True, "ok")]), \
+                patch("egm_copilot.prereqs.resolve", side_effect=lambda checks, assume: checks), \
+                patch("egm_copilot.prereqs.check_claude", return_value=prereqs.Check("claude", False, "no claude")), \
+                patch("sys.stdout", io.StringIO()) as out:
+            self.assertEqual(main(["doctor"]), 0)
+        self.assertIn("[optional] no claude", out.getvalue())
+
     def test_fixes_run_only_with_consent(self):
         check = prereqs.Check("copilot", False, "missing", [prereqs.Fix("Install", ["npm", "install", "-g", "@github/copilot"])])
         ran = []

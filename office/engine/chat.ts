@@ -5,6 +5,8 @@ import { join, resolve } from 'node:path';
 import { runGoldfishWave } from './engine.ts';
 import type { GoldfishOutcome, OfficeEvent } from './engine.ts';
 import type { Dispatch } from './protocol.ts';
+import { ENGINE_NAMES } from './copilot.ts';
+import type { Engine } from './copilot.ts';
 
 export interface ChatReviewer {
   /** Persona file stem, for example `design_critic`. */
@@ -25,6 +27,10 @@ export interface ChatWaveOptions {
   emit: (event: OfficeEvent) => void;
   bin?: string;
   binArgs?: string[];
+  /** Agent CLI of the reviewers; defaults to `copilot`. */
+  engine?: Engine;
+  /** Directories outside the project the reviewers may read (the EGM package); Claude only. */
+  readDirs?: string[];
 }
 
 export interface ChatWaveResult {
@@ -63,14 +69,15 @@ export async function runChatWave(o: ChatWaveOptions): Promise<ChatWaveResult> {
   const outcomes = await runGoldfishWave(dispatches, {
     project: o.project, resultsDir: join(dir, 'results'), model: o.model, language: o.language,
     maxParallel: o.maxParallel, timeoutMs: o.timeoutMs, signal: o.signal, emit, bin: o.bin, binArgs: o.binArgs,
+    engine: o.engine, readDirs: o.readDirs,
   });
   outcomes.sort((a, b) => a.id.localeCompare(b.id));
-  return { dir, outcomes, text: chatText(outcomes) };
+  return { dir, outcomes, text: chatText(outcomes, o.engine) };
 }
 
-export function chatText(outcomes: GoldfishOutcome[]): string {
+export function chatText(outcomes: GoldfishOutcome[], engine: Engine = 'copilot'): string {
   const parts = [
-    'EGM Office ran each Goldfish reviewer as a fresh, read-only Copilot CLI process (no conversation history).',
+    `EGM Office ran each Goldfish reviewer as a fresh, read-only ${ENGINE_NAMES[engine]} process (no conversation history).`,
     'A reviewer marked "not run" did not review: never count it as zero findings.',
     '',
   ];

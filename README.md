@@ -212,7 +212,8 @@ Installation, avec l'une des portées EGM habituelles :
 
 Prérequis supplémentaires : la commande `code` de VS Code dans le `PATH` et
 [GitHub Copilot CLI](https://docs.github.com/copilot/concepts/agents/about-copilot-cli)
-(`copilot`) installé et connecté. L'extension est construite localement depuis
+(`copilot`) installé et connecté (ou Claude Code, voir « Moteur Claude Code »
+ci-dessous). L'extension est construite localement depuis
 `office/` et installée avec `code --install-extension` ; aucune autre dépendance.
 
 Utilisation : recharger VS Code, puis lancer **EGM Office: Lancer une action EGM**
@@ -282,6 +283,35 @@ lumières et les réglages.
 
 `status --with-office` vérifie la version installée ; `uninstall --with-office`
 retire aussi l'extension.
+
+### Moteur Claude Code
+
+EGM Office peut faire tourner l'éléphant et les goldfish avec
+[Claude Code](https://docs.claude.com/en/docs/claude-code/overview) au lieu de
+GitHub Copilot CLI, toujours dans VS Code. Copilot CLI reste le moteur par défaut ;
+pour changer, régler `egmOffice.engine` sur **Claude Code** (`"egmOffice.engine": "claude"`).
+
+- **Prérequis** : Claude Code installé et connecté (lancer `claude` une fois). À défaut
+  de `claude` dans le `PATH`, EGM Office essaie `~/.local/bin/claude`, puis le binaire
+  fourni par l'extension **Claude Code for VS Code** ; `egmOffice.claudePath` force un
+  exécutable précis. `doctor` signale Claude Code comme prérequis facultatif (son
+  absence ne fait pas échouer la commande). Les fichiers EGM restent ceux installés
+  par ce dépôt (`runtime/`, voir « Fichiers installés ») : l'éléphant reçoit leur chemin
+  absolu et ignore les plugins ou skills EGM installés dans Claude Code.
+- **Modèle** : au lancement, `auto` (modèle par défaut de Claude Code, sans `--model`),
+  `opus`, `sonnet`, `haiku` ou un autre nom saisi ; le dernier choix est présélectionné.
+  `@egm-office` utilise ce dernier choix (le modèle du chat est un modèle Copilot), et
+  `egmOffice.goldfishModel` règle les goldfish de `#egmGoldfish` (`auto` conseillé).
+- **Garanties** : l'éléphant tourne avec `claude -p` sans terminal (Bash et PowerShell
+  refusés), sans sous-agent (Task, Agent) ni skill, sans serveur MCP ; il lit le paquet
+  EGM (`--add-dir`) et écrit les livrables du projet. Chaque goldfish est un processus
+  `claude -p` neuf, en **lecture seule** : Edit, Write et NotebookEdit refusés en plus
+  du terminal et des sous-agents, session non conservée. Aucune question de permission
+  n'étant possible en mode `-p`, les deux tournent en `--permission-mode bypassPermissions`
+  ; ce sont les outils refusés qui bornent ce qu'ils peuvent faire.
+- **Reprise** : une action garde le moteur avec lequel elle a commencé (sa session
+  n'existe que dans ce moteur) ; les actions des versions précédentes sont des actions
+  Copilot.
 
 ## Fichiers Installés
 

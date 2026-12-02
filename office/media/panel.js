@@ -161,7 +161,7 @@
 
   function showGate(question, options) {
     $('gate').hidden = false;
-    $('gate-question').textContent = question;
+    renderMarkdown($('gate-question'), question);
     const box = $('gate-options');
     box.replaceChildren();
     if (options) {
@@ -255,7 +255,7 @@
       case 'chat.start':
         setRunning(true);
         setStatus('goldfish au travail', 'run');
-        log('lead', `Le chat Copilot (l’éléphant) demande ${event.count} goldfish (modèle ${event.model}).`);
+        log('lead', `Le chat Copilot (l’éléphant) demande ${event.count} goldfish (${event.engine ? `${event.engine}, ` : ''}modèle ${event.model}).`);
         break;
       case 'chat.end':
         setRunning(false);
@@ -479,7 +479,7 @@
       setStage(null);
       scene.reset();
       $('action').textContent = `EGM Office — ${data.action}`;
-      $('meta').textContent = `${data.project} · ${data.workflow} · modèle ${data.model}${data.language ? ` · langue ${data.language}` : ''}`;
+      $('meta').textContent = `${data.project} · ${data.workflow}${data.engine ? ` · ${data.engine}` : ''} · modèle ${data.model}${data.language ? ` · langue ${data.language}` : ''}`;
       setStatus('démarrage', 'run');
       setRunning(true);
     } else if (data.type === 'history' && Array.isArray(data.events)) {

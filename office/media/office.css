@@ -40,7 +40,8 @@ h2 { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: 
 
 .gate { margin: 12px 0; padding: 12px; border: 1px solid var(--wait); border-radius: 4px; background: var(--card); }
 .gate-label { margin: 0; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--wait); }
-.gate-question { margin: 6px 0 10px; font-weight: 600; white-space: pre-wrap; }
+.gate-question { margin: 6px 0 10px; max-height: 40vh; overflow-y: auto; }
+.gate-question > :first-child { margin-top: 0; } .gate-question p { margin: 4px 0; } .gate-question ul, .gate-question ol { margin: 4px 0; padding-left: 20px; }
 .gate-options { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
 .gate-options button { text-align: left; }
 .gate-form { display: flex; flex-direction: column; gap: 6px; }

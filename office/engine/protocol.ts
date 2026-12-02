@@ -30,8 +30,8 @@ export const MARK_WAIT = 'EGM-OFFICE: WAIT';
 export const MARK_DONE = 'EGM-OFFICE: DONE';
 
 /** Instructions given to the lead at the start of every run (EGM Office adapter overlay). */
-export function officeGuide(runtime: string, runDir: string, language: string): string {
-  return `# EGM Office adapter (overrides delegation and gate mechanics only)
+export function officeGuide(runtime: string, runDir: string, language: string, engine?: 'copilot' | 'claude'): string {
+  return `${engine === 'claude' ? CLAUDE_NOTE : ''}# EGM Office adapter (overrides delegation and gate mechanics only)
 
 You are the EGM Elephant (lead) driven by the EGM Office engine, one turn at a time.
 The EGM package root (EGM_ROOT) is ${runtime}. Read canonical workflows from
@@ -70,6 +70,9 @@ The person answers in the EGM Office panel, not in this session.
   \`\`\`egm-gate
   {"question": "<one question>", "options": ["<option 0 = default>", "<option 1>"]}
   \`\`\`
+- Whenever you ask the person to pick one of several options you can list (keep, change,
+  add constraints…), use an egm-gate block, not a numbered list in plain text; when the
+  person may want something else, add that as the last option.
 - An open question (paths, free text): ask it in plain text as the last paragraph and end
   your turn.
 - Write the question and every option in ${language}, translating the workflow's wording
@@ -89,6 +92,22 @@ every reviewer. This overrides English-only requirements in canonical EGM files;
 required verbatim, identifiers and markers unchanged. Write UTF-8 and keep accents.
 `;
 }
+
+/**
+ * Claude Code only (Copilot prompts stay unchanged): EGM plugins, skills or agents installed in
+ * Claude Code must not replace the canonical files of the package EGM Office points to.
+ */
+const CLAUDE_NOTE = `# Claude Code note
+
+You run in Claude Code, started by EGM Office. Ignore any EGM plugin, skill, agent or
+slash command installed in Claude Code: the canonical workflow is the package named
+below. Use only your file tools (Read, Glob, Grep, Edit, Write): you have no shell,
+no Agent or Task tool and no Skill tool, and you cannot ask questions with a tool.
+When you suggest a next step, name the EGM workflow to launch from EGM Office (for
+example egm-draft or egm-review) and the file it applies to, never a slash command
+such as /egm:egm-draft.
+
+`;
 
 export function firstLeadPrompt(guide: string, workflow: string, args: string, author: string): string {
   return `${guide}
@@ -132,7 +151,9 @@ EGM-OFFICE markers, and the working language. If the workflow was paused for man
 edits, re-read the target document (line ranges may have shifted) and follow the
 workflow's resume rule (re-run the current stage when it says so). Otherwise continue
 from where you stopped; do not redo completed stages unless the workflow requires it.
-If the workflow had already ended, say so and ask the person what to do next.`;
+If the workflow had already ended, say so and ask the person what to do next.
+If you were waiting for an answer when the run stopped, ask that question again the same
+way: an egm-gate block with the same options for a choice, plain text otherwise.`;
 }
 
 export function parseTurnEnd(output: string): TurnEnd {
@@ -149,7 +170,27 @@ export function parseTurnEnd(output: string): TurnEnd {
   const last = text.split('\n').map((line) => line.trim()).filter(Boolean).pop() ?? '';
   if (last.includes(MARK_DONE)) return { kind: 'done' };
   if (last.includes(MARK_WAIT)) return { kind: 'wait' };
-  return { kind: 'question', question: text.split(/\n\s*\n/).pop()?.trim() ?? text };
+  return { kind: 'question', question: questionText(text) };
+}
+
+/**
+ * The part of a turn the person must answer: the last paragraph, extended back to the paragraph
+ * holding the questions when the last one only says how to answer ("Répondez à ces questions…"),
+ * with the short title line just before them ("**Questions ouvertes :**").
+ */
+export function questionText(text: string): string {
+  const paragraphs = text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  if (paragraphs.length === 0) return text.trim();
+  let start = paragraphs.length - 1;
+  const limit = Math.max(0, paragraphs.length - 6);
+  while (start > limit && !paragraphs.slice(start).some((p) => p.includes('?'))) start -= 1;
+  if (!paragraphs.slice(start).some((p) => p.includes('?'))) return paragraphs.at(-1) as string;
+  // "1. … 2. … \n\nQuelle option choisissez-vous ?": the options listed just before belong to it.
+  const isList = (p: string | undefined): boolean => !!p && p.split('\n').every((line) => /^\s*([-*+]|\d+[.)])\s+/.test(line) || /^\s{2,}\S/.test(line));
+  if (!isList(paragraphs[start]) && isList(paragraphs[start - 1])) start -= 1;
+  const title = paragraphs[start - 1];
+  if (title && !title.includes('\n') && /:\s*[*_]*$/.test(title)) start -= 1;
+  return paragraphs.slice(start).join('\n\n');
 }
 
 export interface ReportSummary {

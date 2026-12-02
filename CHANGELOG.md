@@ -2,7 +2,7 @@
 
 ## Non publié
 
-### EGM Office (extension 0.6.4)
+### EGM Office (extension 0.7.0)
 
 - **Livrables de l'éléphant** : chaque document Markdown écrit par le lead pendant
   un tour (rapport de compréhension, synthèse, brief…) est signalé dans le journal
@@ -15,6 +15,23 @@
 - Correctif : un fichier de dispatch illisible que l'éléphant corrige sur place est
   relu (il était ignoré, ce qui coûtait un tour) ; les chemins Windows non échappés
   (`d:\wks\…`) d'un dispatch sont réparés au lieu de le rejeter.
+- **Moteur Claude Code** : réglage `egmOffice.engine` (`copilot` par défaut, ou
+  `claude`). L'éléphant tourne avec `claude -p` (`--session-id` puis `--resume`), sans
+  terminal, sous-agent, skill ni serveur MCP ; chaque goldfish est un `claude -p` neuf
+  en lecture seule (Edit, Write, NotebookEdit refusés, session non conservée).
+- Exécutable : `egmOffice.claudePath`, sinon `claude` dans le `PATH`, `~/.local/bin`,
+  puis le binaire de l'extension Claude Code for VS Code.
+- Choix du modèle Claude au lancement (`auto`, `opus`, `sonnet`, `haiku`, autre),
+  dernier choix retenu ; `#egmGoldfish` et `@egm-office` suivent le moteur réglé.
+- Une action reprise garde son moteur (enregistré dans `run.json` ; les anciennes
+  actions sont des actions Copilot). Le bureau, l'aide et la barre d'état nomment le
+  moteur. Le mode Copilot est inchangé (mêmes arguments, mêmes consignes).
+- `doctor` signale Claude Code comme prérequis facultatif.
+- Correctif : une question ouverte de l'éléphant s'affiche en entier dans le bureau
+  (liste de questions comprise, mise en forme), et plus seulement son dernier paragraphe.
+  Une liste d'options écrite juste avant la question est gardée. L'éléphant est invité à
+  proposer tout choix entre options sous forme de boutons, et à reposer à la reprise une
+  question restée en attente sous la même forme.
 
 ## 0.5.1 — 2026-12-02
 
