@@ -187,6 +187,7 @@
   function onEvent(event, replay = false) {
     replayTs = replay ? event.ts : undefined;
     if (!replay) scene.handle(event);
+    else if (event.type === 'goldfish.end' && event.status === 'completed') scene.addMail(event.key);
     if (replay && (event.type === 'run.start' || event.type === 'run.end' || event.type === 'gate' || event.type === 'question')) {
       if (event.type === 'run.start') log('lead', event.resumed ? 'Reprise de l’action.' : `Action lancée (modèle ${event.model}).`);
       else if (event.type === 'run.end') log('bad', `Action interrompue (${event.status}).`);
@@ -338,6 +339,7 @@
   function showReport(item) {
     if (!item || !item.report) return;
     shownReport = item;
+    scene.markRead(item.key);
     const title = `${LENS[item.key] || item.title || item.key} — constats`;
     $('report-title').textContent = title;
     countChips($('report-counts'), item.summary);
@@ -369,7 +371,9 @@
     const canvas = $('scene');
     const rect = canvas.getBoundingClientRect();
     const key = scene.stationAtPoint((e.clientX - rect.left) * canvas.width / rect.width, (e.clientY - rect.top) * canvas.height / rect.height);
-    canvas.classList.toggle('clickable', !!(key && reportOf(key)));
+    const item = key && reportOf(key);
+    canvas.classList.toggle('clickable', !!item);
+    canvas.title = item ? `Lire le rapport : ${LENS[item.key] || item.key}` : '';
   });
 
   /** Help page: commands, characters, lights and settings. */

@@ -180,6 +180,35 @@
   }
 
   /**
+   * A report waiting on a desk: a closed envelope with a red seal that bobs and sparkles until it is
+   * read, then an open, greyed envelope. (x, y) is its top-left corner.
+   */
+  function envelope(ctx, x, y, read, t) {
+    const bob = read ? 0 : Math.round((Math.sin(t / 350) + 1) / 2);
+    const top = y - bob;
+    const body = read ? '#d8d3c6' : '#fffdf4';
+    const line = read ? '#a9a395' : '#9a93a6';
+    if (read) {
+      // Open flap standing up behind the envelope.
+      rect(ctx, x + 1, top - 2, 7, 1, P.outline); rect(ctx, x + 2, top - 3, 5, 1, P.outline); rect(ctx, x + 3, top - 4, 3, 1, P.outline);
+      rect(ctx, x + 2, top - 2, 5, 1, body); rect(ctx, x + 3, top - 3, 3, 1, body);
+    }
+    rect(ctx, x, top, 9, 6, P.outline);
+    rect(ctx, x + 1, top + 1, 7, 4, body);
+    if (!read) {
+      // Closed flap (a V) and the seal.
+      rect(ctx, x + 1, top + 1, 1, 1, line); rect(ctx, x + 2, top + 2, 1, 1, line); rect(ctx, x + 3, top + 3, 1, 1, line);
+      rect(ctx, x + 7, top + 1, 1, 1, line); rect(ctx, x + 6, top + 2, 1, 1, line); rect(ctx, x + 5, top + 3, 1, 1, line);
+      rect(ctx, x + 4, top + 3, 1, 1, P.bad);
+      if (Math.floor(t / 900) % 3 === 0) {
+        rect(ctx, x + 9, top - 2, 1, 1, P.gold); rect(ctx, x + 10, top - 3, 1, 1, '#fff6c9'); rect(ctx, x + 8, top - 3, 1, 1, P.gold);
+      }
+    } else {
+      rect(ctx, x + 2, top + 2, 5, 1, line); rect(ctx, x + 2, top + 4, 3, 1, line);
+    }
+  }
+
+  /**
    * The office dunce: a purely decorative character with a tall paper cone cap, who naps and
    * hums on free chairs. dir: down | up | left | right.
    */
@@ -214,5 +243,5 @@
     rect(ctx, x - 1 + tilt, y - 13, 2, 1, P.bad);
   }
 
-  window.EGMSprites = { P, LENS_COLORS, rect, floor, wall, aquarium, plant, door, chair, desk, elephant, goldfish, dunce, bubble };
+  window.EGMSprites = { P, LENS_COLORS, rect, floor, wall, aquarium, plant, door, chair, desk, envelope, elephant, goldfish, dunce, bubble };
 }());
