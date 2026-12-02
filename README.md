@@ -225,6 +225,10 @@ consignes des goldfish ; le réglage `egmOffice.language` la fixe une fois pour 
 `copilot -p` : le lead sans terminal ni sous-agent caché, les goldfish en lecture
 seule (écriture et shell refusés), leur réponse étant leur sortie standard.
 
+Pour lire les constats d'un goldfish sans quitter le bureau, cliquez sur lui (ou
+sur son poste), sur sa bulle ou sur son nom dans la liste : le rapport s'affiche
+mis en forme dans le panneau, avec un bouton pour l'ouvrir dans l'éditeur.
+
 Les fichiers de travail (requêtes, réponses des goldfish, journal) vont dans
 `.egm-office/` à la racine du projet : à ajouter au `.gitignore`. Les livrables EGM
 sont écrits dans le projet comme en mode classique. Chaque goldfish consomme des

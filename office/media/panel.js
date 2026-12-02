@@ -109,7 +109,7 @@
     const text = document.createElement('div');
     text.textContent = s.excerpt;
     note.append(counts, text);
-    note.addEventListener('click', () => send({ type: 'open', path: event.report }));
+    note.addEventListener('click', () => showReport(roster.get(event.id) || { key: event.key, report: event.report, summary: event.summary }));
     layer.append(note);
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     setTimeout(() => note.classList.add('fade'), reduce ? 9000 : 8000);
@@ -132,8 +132,8 @@
       if (item.report && item.kind === 'ok') {
         const a = document.createElement('a');
         a.textContent = item.text;
-        a.title = 'Ouvrir les constats';
-        a.addEventListener('click', () => send({ type: 'open', path: item.report }));
+        a.title = 'Afficher les constats';
+        a.addEventListener('click', () => showReport(item));
         state.append(a);
       } else {
         state.textContent = item.text;
@@ -213,7 +213,7 @@
       case 'goldfish.end': {
         const item = roster.get(event.id) || { key: event.key };
         const ok = event.status === 'completed';
-        Object.assign(item, { kind: ok ? 'ok' : 'bad', text: ok ? `fini en ${seconds(event.ms)}` : 'échec', report: ok ? event.report : undefined });
+        Object.assign(item, { kind: ok ? 'ok' : 'bad', text: ok ? `fini en ${seconds(event.ms)}` : 'échec', report: ok ? event.report : undefined, summary: event.summary });
         roster.set(event.id, item);
         renderRoster();
         if (!ok) log('bad', `${LENS[event.key] || event.key} : échec (essai ${event.attempt})`);
@@ -262,6 +262,116 @@
     replayTs = undefined;
   }
 
+
+  /** Report viewer: asks the extension for a Goldfish report and renders it as Markdown (textContent only). */
+  let shownReport = null;
+
+  function spans(parent, list) {
+    for (const span of list) {
+      if (span.t === 'br') {
+        parent.append(document.createElement('br'));
+        continue;
+      }
+      const tag = { b: 'strong', i: 'em', code: 'code' }[span.t];
+      const node = tag ? document.createElement(tag) : document.createTextNode(span.v);
+      if (tag) node.textContent = span.v;
+      if (span.t === 'b') {
+        if (/(blocker|bloquant)|🔴/i.test(span.v)) node.className = 'sev-b';
+        else if (/(major|majeur)|🟡/i.test(span.v)) node.className = 'sev-m';
+        else if (/(nit|mineur)|🟢/i.test(span.v)) node.className = 'sev-n';
+      }
+      parent.append(node);
+    }
+  }
+
+  function renderMarkdown(container, text) {
+    container.replaceChildren();
+    for (const block of window.EGMMarkdown.parse(text)) {
+      let node;
+      if (block.type === 'h') {
+        node = document.createElement(`h${Math.min(5, block.level + 2)}`);
+        spans(node, block.spans);
+      } else if (block.type === 'ul' || block.type === 'ol') {
+        node = document.createElement(block.type);
+        for (const item of block.items) {
+          const li = document.createElement('li');
+          spans(li, item);
+          node.append(li);
+        }
+      } else if (block.type === 'code') {
+        node = document.createElement('pre');
+        node.textContent = block.text;
+      } else if (block.type === 'quote') {
+        node = document.createElement('blockquote');
+        spans(node, block.spans);
+      } else if (block.type === 'table') {
+        node = document.createElement('table');
+        for (const row of block.rows) {
+          const tr = document.createElement('tr');
+          for (const cell of row) {
+            const td = document.createElement('td');
+            spans(td, cell);
+            tr.append(td);
+          }
+          node.append(tr);
+        }
+      } else {
+        node = document.createElement('p');
+        spans(node, block.spans);
+      }
+      container.append(node);
+    }
+  }
+
+  function countChips(parent, s) {
+    parent.replaceChildren();
+    if (!s) return;
+    for (const [cls, n, label] of [['b', s.blocker, 'bloquant'], ['m', s.major, 'majeur'], ['n', s.nit, 'mineur']]) {
+      if (!n) continue;
+      const chip = document.createElement('span');
+      chip.className = cls;
+      chip.textContent = `${n} ${label}${n > 1 ? 's' : ''}`;
+      parent.append(chip);
+    }
+  }
+
+  function showReport(item) {
+    if (!item || !item.report) return;
+    shownReport = item;
+    const title = `${LENS[item.key] || item.title || item.key} — constats`;
+    $('report-title').textContent = title;
+    countChips($('report-counts'), item.summary);
+    $('report-body').textContent = 'Chargement…';
+    $('report').hidden = false;
+    $('report').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    send({ type: 'read', path: item.report, title, summary: item.summary });
+  }
+
+  function closeReport() {
+    $('report').hidden = true;
+    shownReport = null;
+  }
+
+  /** The newest finished report of a lens (a lens can run in several waves). */
+  function reportOf(key) {
+    return [...roster.values()].reverse().find((item) => item.key === key && item.report);
+  }
+
+  $('report-close').addEventListener('click', closeReport);
+  $('report-editor').addEventListener('click', () => shownReport && send({ type: 'open', path: shownReport.report }));
+  $('scene').addEventListener('click', (e) => {
+    const canvas = $('scene');
+    const rect = canvas.getBoundingClientRect();
+    const key = scene.stationAtPoint((e.clientX - rect.left) * canvas.width / rect.width, (e.clientY - rect.top) * canvas.height / rect.height);
+    if (key) showReport(reportOf(key));
+  });
+  $('scene').addEventListener('mousemove', (e) => {
+    const canvas = $('scene');
+    const rect = canvas.getBoundingClientRect();
+    const key = scene.stationAtPoint((e.clientX - rect.left) * canvas.width / rect.width, (e.clientY - rect.top) * canvas.height / rect.height);
+    canvas.classList.toggle('clickable', !!(key && reportOf(key)));
+  });
+
   /** Help page: commands, characters, lights and settings. */
   function toggleHelp(open) {
     const help = $('help');
@@ -307,6 +417,7 @@
       hideGate();
       $('log').replaceChildren();
       $('notes').replaceChildren();
+      closeReport();
       setStage(null);
       scene.reset();
       $('action').textContent = `EGM Office — ${data.action}`;
@@ -316,6 +427,11 @@
     } else if (data.type === 'history' && Array.isArray(data.events)) {
       for (const event of data.events) onEvent(event, true);
       log('lead', '— Reprise —');
+    } else if (data.type === 'report') {
+      if (shownReport && shownReport.report === data.path) {
+        if (data.found && data.text) renderMarkdown($('report-body'), data.text);
+        else $('report-body').textContent = 'Rapport introuvable (déplacé ou supprimé ?).';
+      }
     } else if (data.type === 'answered') {
       // Answered from the Copilot Chat (@egm-office buttons): close the gate shown here too.
       if (!$('gate').hidden) {
