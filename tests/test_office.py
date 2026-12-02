@@ -32,7 +32,15 @@ class OfficePackagingTests(unittest.TestCase):
         self.assertNotIn("extension/engine/fake-copilot.mjs", names)
         self.assertIn(f'Version="{package["version"]}"', manifest)
         self.assertIn('Path="extension/package.json"', manifest)
-        for suffix in (".ts", ".cjs", ".svg", ".vsixmanifest"):
+        self.assertIn(f"<Icon>extension/{package['icon']}</Icon>", manifest)
+        self.assertIn('Type="Microsoft.VisualStudio.Services.Icons.Default"', manifest)
+        self.assertIn(f"extension/{package['icon']}", names)
+        self.assertFalse([n for n in names if n.endswith(".py")])
+        with zipfile.ZipFile(vsix) as archive:
+            icon = archive.read(f"extension/{package['icon']}")
+        self.assertEqual(icon[:8], bytes.fromhex("89504e470d0a1a0a"))
+        self.assertEqual(int.from_bytes(icon[16:20], "big"), 128)
+        for suffix in (".ts", ".cjs", ".svg", ".png", ".vsixmanifest"):
             self.assertIn(f'Extension="{suffix}"', types)
 
     def test_engine_and_media_references_resolve_inside_the_package(self):
