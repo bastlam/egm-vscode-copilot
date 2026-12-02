@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="{{csp}}">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EGM Office</title>
+  <link rel="stylesheet" href="{{style}}">
+</head>
+<body>
+  <header class="bar">
+    <div class="title">
+      <strong id="action">EGM Office</strong>
+      <span id="meta" class="muted">Aucune action en cours</span>
+    </div>
+    <span id="status" class="pill idle">au repos</span>
+    <button id="start" class="primary" type="button">Lancer une action</button>
+    <button id="stop" type="button" disabled>Arrêter</button>
+  </header>
+
+  <main>
+    <section class="stage" aria-label="Le bureau">
+      <canvas id="scene" width="320" height="184" role="img" aria-label="Bureau animé : l'éléphant et les goldfish"></canvas>
+    </section>
+
+    <section id="gate" class="gate" hidden aria-live="polite">
+      <p class="gate-label">L'éléphant vous demande</p>
+      <p id="gate-question" class="gate-question"></p>
+      <div id="gate-options" class="gate-options"></div>
+      <form id="gate-form" class="gate-form" hidden>
+        <textarea id="gate-text" rows="3" placeholder="Votre réponse"></textarea>
+        <button class="primary" type="submit">Répondre</button>
+      </form>
+    </section>
+
+    <div class="columns">
+      <section class="card">
+        <h2>Goldfish</h2>
+        <ul id="roster" class="roster"></ul>
+        <p id="roster-empty" class="muted">Aucun goldfish au travail.</p>
+      </section>
+      <section class="card">
+        <h2>Journal</h2>
+        <ol id="log" class="log"></ol>
+      </section>
+    </div>
+  </main>
+
+  <script nonce="{{nonce}}" src="{{sprites}}"></script>
+  <script nonce="{{nonce}}" src="{{scene}}"></script>
+  <script nonce="{{nonce}}" src="{{panel}}"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+{
+  "name": "egm-office",
+  "displayName": "EGM Office",
+  "description": "Bureau animé pour piloter EGM (Elephant-Goldfish Model) avec GitHub Copilot CLI.",
+  "version": "0.1.0",
+  "publisher": "egm-vscode-copilot",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": ["Other"],
+  "main": "./extension.cjs",
+  "activationEvents": [],
+  "contributes": {
+    "commands": [
+      { "command": "egmOffice.open", "title": "Ouvrir le bureau", "category": "EGM Office" },
+      { "command": "egmOffice.start", "title": "Lancer une action EGM", "category": "EGM Office" },
+      { "command": "egmOffice.stop", "title": "Arrêter l'action en cours", "category": "EGM Office" }
+    ],
+    "configuration": {
+      "title": "EGM Office",
+      "properties": {
+        "egmOffice.language": {
+          "type": "string",
+          "default": "French",
+          "description": "Langue des échanges, rapports et consignes des goldfish."
+        },
+        "egmOffice.maxParallel": {
+          "type": "integer",
+          "default": 8,
+          "minimum": 1,
+          "maximum": 16,
+          "description": "Nombre maximal de goldfish lancés en même temps."
+        },
+        "egmOffice.copilotPath": {
+          "type": "string",
+          "default": "copilot",
+          "description": "Exécutable GitHub Copilot CLI."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "test": "node --test engine/"
+  }
+}
