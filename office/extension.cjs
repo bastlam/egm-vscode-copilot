@@ -45,7 +45,101 @@ async function pickFolder() {
   return picked?.uri.fsPath;
 }
 
-async function pickModel() {
+const ENGINE_LABELS = { copilot: 'Copilot CLI', claude: 'Claude Code' };
+
+/** The agent CLI chosen in the settings: GitHub Copilot CLI (default) or Claude Code. */
+function configuredEngine() {
+  return vscode.workspace.getConfiguration('egmOffice').get('engine', 'copilot') === 'claude' ? 'claude' : 'copilot';
+}
+
+/** An executable reachable through PATH, as `spawn` (no shell) can start it. */
+function onPath(name) {
+  const extensions = process.platform === 'win32' ? ['.exe', '.com'] : [''];
+  for (const dir of (process.env.PATH || '').split(path.delimiter)) {
+    if (!dir) continue;
+    for (const extension of extensions) {
+      const candidate = path.join(dir, name + extension);
+      try {
+        if (fs.statSync(candidate).isFile()) return candidate;
+      } catch { /* not there */ }
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Claude Code executable: `egmOffice.claudePath` when set to something else than `claude`; else
+ * `claude` on PATH, the native installer's ~/.local/bin, then the binary bundled with the
+ * Claude Code for VS Code extension (anthropic.claude-code).
+ */
+function claudeBinary() {
+  const configured = String(vscode.workspace.getConfiguration('egmOffice').get('claudePath', 'claude') || '').trim() || 'claude';
+  if (configured !== 'claude') return configured;
+  const exe = process.platform === 'win32' ? 'claude.exe' : 'claude';
+  const extension = vscode.extensions?.getExtension?.('anthropic.claude-code');
+  const candidates = [
+    onPath('claude'),
+    path.join(os.homedir(), '.local', 'bin', exe),
+    extension && path.join(extension.extensionPath, 'resources', 'native-binary', exe),
+  ];
+  return candidates.find((candidate) => {
+    try {
+      return candidate && fs.statSync(candidate).isFile();
+    } catch {
+      return false;
+    }
+  });
+}
+
+/** Executable of the engine, or undefined (with an error shown) when Claude Code cannot be found. */
+function engineBinary(engine) {
+  if (engine !== 'claude') return vscode.workspace.getConfiguration('egmOffice').get('copilotPath', 'copilot');
+  const bin = claudeBinary();
+  if (!bin) {
+    vscode.window.showErrorMessage(
+      'EGM Office : Claude Code est introuvable. Installez Claude Code (commande `claude`) ou l’extension « Claude Code for VS Code », '
+      + 'ou indiquez l’exécutable dans le réglage « egmOffice.claudePath » ; sinon repassez « egmOffice.engine » sur Copilot.',
+    );
+  }
+  return bin;
+}
+
+const CLAUDE_MODELS = [
+  { label: 'auto', description: 'Modèle par défaut de Claude Code (aucun --model)', model: 'auto' },
+  { label: 'opus', description: 'Claude Opus, dernière version', model: 'opus' },
+  { label: 'sonnet', description: 'Claude Sonnet, dernière version', model: 'sonnet' },
+  { label: 'haiku', description: 'Claude Haiku, dernière version (rapide, économique)', model: 'haiku' },
+];
+
+/** Last Claude Code model chosen in EGM Office (also used by @egm-office on this engine). */
+function lastClaudeModel(context) {
+  return context.globalState.get('egmOffice.lastModel.claude', 'auto');
+}
+
+async function pickClaudeModel(context) {
+  const last = lastClaudeModel(context);
+  const items = [
+    ...CLAUDE_MODELS,
+    ...(CLAUDE_MODELS.some((m) => m.model === last) ? [] : [{ label: last, description: 'Modèle saisi précédemment', model: last }]),
+  ].map((item) => ({ ...item, description: item.model === last ? `${item.description} · dernier choix` : item.description }))
+    .sort((a, b) => (b.model === last) - (a.model === last));
+  items.push({ label: 'Autre…', description: 'Saisir un alias ou un nom complet de modèle Claude', model: '' });
+  const picked = await vscode.window.showQuickPick(items, {
+    title: 'EGM Office : modèle Claude Code pour cette action', placeHolder: 'auto ou un modèle précis', matchOnDescription: true,
+  });
+  if (!picked) return undefined;
+  let model = picked.model;
+  if (!model) {
+    model = (await vscode.window.showInputBox({
+      title: 'Modèle Claude Code (--model)', placeHolder: 'alias (opus, sonnet, haiku) ou nom complet du modèle',
+    }))?.trim();
+  }
+  if (model) await context.globalState.update('egmOffice.lastModel.claude', model);
+  return model || undefined;
+}
+
+async function pickModel(context, engine = 'copilot') {
+  if (engine === 'claude') return pickClaudeModel(context);
   const items = [{ label: 'auto', description: 'Copilot choisit le modèle', model: 'auto' }];
   try {
     const models = await vscode.lm.selectChatModels({ vendor: 'copilot' });
@@ -196,11 +290,13 @@ async function start(context) {
     vscode.window.showErrorMessage('EGM Office : EGM n’est pas installé pour ce projet ni pour l’utilisateur. Lancez install.ps1 ou install.sh.');
     return;
   }
+  const engine = configuredEngine();
+  if (!engineBinary(engine)) return;
   const action = await vscode.window.showQuickPick(ACTIONS.map((a) => ({ ...a, description: a.workflow })), {
     title: 'EGM Office : action à lancer', placeHolder: 'Brainstorm, revue…',
   });
   if (!action) return;
-  const model = await pickModel();
+  const model = await pickModel(context, engine);
   if (!model) return;
   const language = await pickLanguage(context);
   if (!language) return;
@@ -208,7 +304,7 @@ async function start(context) {
   if (args === undefined) return;
   const mod = await loadEngine(context);
   if (!mod) return;
-  launch(context, mod, { folder, runtime, workflow: action.workflow, label: action.label, args, model, language });
+  launch(context, mod, { folder, runtime, engine, workflow: action.workflow, label: action.label, args, model, language });
 }
 
 const STATUS_WORDS = {
@@ -226,14 +322,20 @@ async function loadEngine(context) {
   }
 }
 
-/** Starts a new run, or continues one when `resume` is set (same lead session, same folder). */
-function launch(context, mod, { folder, runtime, workflow, label, args, model, language, resume, history }) {
+/**
+ * Starts a new run, or continues one when `resume` is set (same lead session, same folder, same
+ * engine). Returns undefined when the engine's executable cannot be found.
+ */
+function launch(context, mod, { folder, runtime, engine = configuredEngine(), workflow, label, args, model, language, resume, history }) {
   const settings = vscode.workspace.getConfiguration('egmOffice');
+  const bin = engineBinary(engine);
+  if (!bin) return undefined;
   openPanel(context);
   const state = { finished: false, pendingAnswer: undefined };
   const run = new mod.OfficeRun({
     project: folder,
     runtime,
+    engine,
     workflow,
     args,
     model,
@@ -243,11 +345,11 @@ function launch(context, mod, { folder, runtime, workflow, label, args, model, l
     leadTimeoutMs: 20 * 60_000,
     goldfishTimeoutMs: 25 * 60_000,
     maxTurns: 60,
-    bin: settings.get('copilotPath', 'copilot'),
+    bin,
     answer: () => new Promise((resolve) => { state.pendingAnswer = resolve; }),
   });
   current = Object.assign(state, { run });
-  post({ type: 'reset', action: label, workflow, model, language, project: path.basename(folder), resumed: !!resume });
+  post({ type: 'reset', action: label, workflow, model, language, engine: ENGINE_LABELS[engine], project: path.basename(folder), resumed: !!resume });
   if (history?.length) post({ type: 'history', events: history.map((event) => relativize(event, folder)) });
   run.on('event', (event) => post({ type: 'event', event: relativize(event, folder) }));
   const done = run.start().then((status) => {
@@ -306,7 +408,7 @@ async function resumeRun(context) {
   const date = (iso) => new Date(iso).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
   const picked = await vscode.window.showQuickPick(runs.map((run) => ({
     label: `${ACTIONS.find((a) => a.workflow === run.workflow)?.label ?? run.workflow} — ${date(run.updated)}`,
-    description: `${STATUS_WORDS[run.status] ?? run.status} · ${run.turns} tour${run.turns > 1 ? 's' : ''} · modèle ${run.model} · ${run.language}`,
+    description: `${STATUS_WORDS[run.status] ?? run.status} · ${run.turns} tour${run.turns > 1 ? 's' : ''} · ${ENGINE_LABELS[run.engine ?? 'copilot']} · modèle ${run.model} · ${run.language}`,
     detail: run.args || undefined,
     run,
   })), { title: 'EGM Office : action à reprendre', placeHolder: 'La plus récente en premier', matchOnDetail: true });
@@ -320,7 +422,8 @@ async function resumeRun(context) {
   if (message === undefined) return;
   const { run } = picked;
   return launch(context, mod, {
-    folder, runtime, workflow: run.workflow, args: run.args, model: run.model, language: run.language,
+    // Same engine as the earlier part: its lead session only exists in that CLI.
+    folder, runtime, engine: run.engine ?? 'copilot', workflow: run.workflow, args: run.args, model: run.model, language: run.language,
     label: ACTIONS.find((a) => a.workflow === run.workflow)?.label ?? run.workflow,
     resume: { runDir: run.runDir, sessionId: run.sessionId, message },
     history: readHistory(run.runDir),
@@ -335,7 +438,7 @@ function relativize(event, folder) {
 
 /**
  * `#egmGoldfish`: lets the Copilot Chat `egm` agent (the Elephant) delegate Goldfish reviewers to
- * EGM Office. Each reviewer is a fresh read-only Copilot CLI process, animated in the panel; the
+ * EGM Office. Each reviewer is a fresh read-only Copilot CLI (or Claude Code) process, animated in the panel; the
  * tool returns their reports to the chat.
  */
 function goldfishTool(context) {
@@ -343,13 +446,15 @@ function goldfishTool(context) {
     prepareInvocation(options) {
       const count = Array.isArray(options.input?.reviewers) ? options.input.reviewers.length : 0;
       const model = vscode.workspace.getConfiguration('egmOffice').get('goldfishModel', 'auto');
+      const engine = configuredEngine();
+      const cost = engine === 'claude' ? 'un appel Claude Code par relecteur' : 'une requête Copilot par relecteur';
       return {
         invocationMessage: `EGM Office : ${count} goldfish au travail…`,
         confirmationMessages: {
           title: 'EGM Office : lancer des goldfish',
           message: new vscode.MarkdownString(
-            `${count} relecteur${count > 1 ? 's' : ''} Goldfish, chacun dans un processus Copilot CLI neuf, en lecture seule ` +
-            `(modèle \`${model}\`, une requête Copilot par relecteur). Ils apparaîtront dans le bureau EGM Office.`,
+            `${count} relecteur${count > 1 ? 's' : ''} Goldfish, chacun dans un processus ${ENGINE_LABELS[engine]} neuf, en lecture seule ` +
+            `(modèle \`${model}\`, ${cost}). Ils apparaîtront dans le bureau EGM Office.`,
           ),
         },
       };
@@ -366,18 +471,22 @@ function goldfishTool(context) {
       const configuredLanguage = settings.get('language', 'ask');
       const language = input.language || (configuredLanguage !== 'ask' ? configuredLanguage : context.globalState.get('egmOffice.lastLanguage', 'French'));
       const model = settings.get('goldfishModel', 'auto');
+      const engine = configuredEngine();
+      const bin = engine === 'claude' ? claudeBinary() : settings.get('copilotPath', 'copilot');
+      if (!bin) throw new Error('EGM Office: Claude Code was not found (setting egmOffice.claudePath); no reviewer was run.');
+      const runtime = findRuntime(folder);
       const abort = new AbortController();
       const cancel = token.onCancellationRequested(() => abort.abort());
       const state = { finished: false, pendingAnswer: undefined, run: { stop: () => abort.abort(), options: { project: folder }, runDir: path.join(folder, '.egm-office') } };
       current = state;
       openPanel(context);
-      post({ type: 'reset', action: 'Goldfish du chat Copilot', workflow: 'chat', model, language, project: path.basename(folder) });
-      post({ type: 'event', event: { type: 'chat.start', count: input.reviewers.length, model } });
+      post({ type: 'reset', action: 'Goldfish du chat Copilot', workflow: 'chat', model, language, engine: ENGINE_LABELS[engine], project: path.basename(folder) });
+      post({ type: 'event', event: { type: 'chat.start', count: input.reviewers.length, model, engine: ENGINE_LABELS[engine] } });
       try {
         const result = await mod.runChatWave({
           project: folder, reviewers: input.reviewers, model, language,
           maxParallel: settings.get('maxParallel', 8), timeoutMs: 25 * 60_000, signal: abort.signal,
-          bin: settings.get('copilotPath', 'copilot'),
+          bin, engine, readDirs: runtime ? [runtime] : [],
           emit: (event) => post({ type: 'event', event: relativize(event, folder) }),
         });
         const done = result.outcomes.filter((o) => o.status === 'completed').length;
@@ -395,18 +504,20 @@ function activate(context) {
   if (vscode.chat?.createChatParticipant) {
     context.subscriptions.push(require('./participant.cjs').registerParticipant(context, {
       ACTIONS, STATUS_WORDS, launch, loadEngine, findRuntime, pickLanguage, resumeRun, stop, answerCurrent,
-      getCurrent: () => current,
+      getCurrent: () => current, engine: configuredEngine, claudeModel: () => lastClaudeModel(context),
     }));
   }
   if (vscode.lm?.registerTool) context.subscriptions.push(vscode.lm.registerTool('egmOffice_goldfish', goldfishTool(context)));
   // Visible entry point: the scene only exists in the EGM Office panel, not in Copilot Chat.
   const button = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 50);
   button.text = '$(organization) EGM Office';
-  button.tooltip = 'Ouvrir le bureau EGM Office et lancer une action (brainstorm, revue…)';
+  const tooltip = () => `Ouvrir le bureau EGM Office et lancer une action (brainstorm, revue…) — moteur : ${ENGINE_LABELS[configuredEngine()]}`;
+  button.tooltip = tooltip();
   button.command = 'egmOffice.open';
   button.show();
   context.subscriptions.push(
     button,
+    vscode.workspace.onDidChangeConfiguration((e) => { if (e.affectsConfiguration('egmOffice.engine')) button.tooltip = tooltip(); }),
     vscode.commands.registerCommand('egmOffice.open', () => openPanel(context)),
     vscode.commands.registerCommand('egmOffice.start', () => start(context)),
     vscode.commands.registerCommand('egmOffice.resume', () => resumeRun(context)),

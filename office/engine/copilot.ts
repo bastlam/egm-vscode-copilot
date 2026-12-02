@@ -1,7 +1,15 @@
-// Runs GitHub Copilot CLI in non-interactive mode (`copilot -p`) and captures its answer.
+// Runs the agent CLI in non-interactive mode and captures its answer: GitHub Copilot CLI
+// (`copilot -p`, the default) or Claude Code (`claude -p`).
 import { spawn } from 'node:child_process';
 
+/** Which agent CLI runs the lead and the Goldfish reviewers. */
+export type Engine = 'copilot' | 'claude';
+
+export const ENGINE_NAMES: Record<Engine, string> = { copilot: 'Copilot CLI', claude: 'Claude Code' };
+
 export interface CopilotRun {
+  /** Agent CLI; defaults to `copilot`. */
+  engine?: Engine;
   prompt: string;
   cwd: string;
   model: string;
@@ -12,9 +20,9 @@ export interface CopilotRun {
   /** Extra flags (permissions). */
   flags: string[];
   timeoutMs: number;
-  /** Executable; defaults to `copilot` (override for tests). */
+  /** Executable; defaults to `copilot` or `claude` depending on the engine (override for tests). */
   bin?: string;
-  /** Arguments placed before Copilot's own (for example a script run by `node` in tests). */
+  /** Arguments placed before the CLI's own (for example a script run by `node` in tests). */
   binArgs?: string[];
   signal?: AbortSignal;
 }
@@ -34,6 +42,25 @@ export function copilotArgs(run: CopilotRun): string[] {
   return [...args, ...run.flags];
 }
 
+/**
+ * Claude Code arguments. `auto` leaves the model to Claude Code's own default. The extra flags come
+ * last: variadic options such as `--disallowedTools` would otherwise swallow the following words.
+ */
+export function claudeArgs(run: CopilotRun): string[] {
+  return [
+    '-p', run.prompt,
+    ...(run.model && run.model !== 'auto' ? ['--model', run.model] : []),
+    ...(run.sessionId ? ['--session-id', run.sessionId] : []),
+    ...(run.resume ? ['--resume', run.resume] : []),
+    ...run.flags,
+  ];
+}
+
+/** Arguments for the run's engine. */
+export function engineArgs(run: CopilotRun): string[] {
+  return run.engine === 'claude' ? claudeArgs(run) : copilotArgs(run);
+}
+
 export function runCopilot(run: CopilotRun): Promise<CopilotResult> {
   const started = Date.now();
   return new Promise((resolve) => {
@@ -41,7 +68,7 @@ export function runCopilot(run: CopilotRun): Promise<CopilotResult> {
       resolve({ code: null, stdout: '', stderr: 'stopped', ms: 0, timedOut: false });
       return;
     }
-    const child = spawn(run.bin ?? 'copilot', [...(run.binArgs ?? []), ...copilotArgs(run)], {
+    const child = spawn(run.bin ?? (run.engine === 'claude' ? 'claude' : 'copilot'), [...(run.binArgs ?? []), ...engineArgs(run)], {
       cwd: run.cwd,
       windowsHide: true,
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -77,5 +104,40 @@ export function goldfishFlags(): string[] {
   return [
     '--allow-all-tools', '--no-ask-user', '--deny-tool=shell', '--deny-tool=write', '--deny-tool=memory',
     '--excluded-tools', 'task', 'run_dynamic_workflow', 'write_agent',
+  ];
+}
+
+/** Engine flags for the lead (Elephant). `dirs`: extra readable directories (the EGM package), Claude only. */
+export function leadFlagsFor(engine: Engine | undefined, dirs: string[] = []): string[] {
+  return engine === 'claude' ? claudeLeadFlags(dirs) : leadFlags();
+}
+
+/** Engine flags for a Goldfish reviewer. */
+export function goldfishFlagsFor(engine: Engine | undefined, dirs: string[] = []): string[] {
+  return engine === 'claude' ? claudeGoldfishFlags(dirs) : goldfishFlags();
+}
+
+const addDirs = (dirs: string[]): string[] => (dirs.length > 0 ? ['--add-dir', ...dirs] : []);
+
+/**
+ * Claude Code lead: no permission prompt (none can be answered in `-p`), reads the EGM package
+ * outside the project, writes the project and its dispatch files; no shell (Bash, and PowerShell
+ * on Windows), no subagent, no plugin skill, no interactive question tool, no MCP server.
+ */
+export function claudeLeadFlags(dirs: string[] = []): string[] {
+  return [
+    '--permission-mode', 'bypassPermissions', '--strict-mcp-config', ...addDirs(dirs),
+    '--disallowedTools', 'Bash', 'PowerShell', 'Task', 'Agent', 'Skill', 'AskUserQuestion', 'NotebookEdit',
+  ];
+}
+
+/**
+ * Claude Code Goldfish reviewer: read-only (no Edit, Write or NotebookEdit), no shell, no subagent,
+ * no MCP server, nothing kept on disk; its answer is stdout.
+ */
+export function claudeGoldfishFlags(dirs: string[] = []): string[] {
+  return [
+    '--permission-mode', 'bypassPermissions', '--no-session-persistence', '--strict-mcp-config', ...addDirs(dirs),
+    '--disallowedTools', 'Bash', 'PowerShell', 'Edit', 'Write', 'NotebookEdit', 'Task', 'Agent', 'Skill', 'AskUserQuestion',
   ];
 }

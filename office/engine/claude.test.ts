@@ -1,0 +1,150 @@
+// The Claude Code engine: same runs, reviewers and resume as Copilot CLI, with Claude Code's argv.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { OfficeRun, listRuns } from './engine.ts';
+import type { OfficeEvent, RunOptions } from './engine.ts';
+import { runChatWave } from './chat.ts';
+import {
+  claudeArgs, claudeLeadFlags, claudeGoldfishFlags, copilotArgs, engineArgs, leadFlags, goldfishFlags,
+  leadFlagsFor, goldfishFlagsFor,
+} from './copilot.ts';
+import { officeGuide } from './protocol.ts';
+
+const fake = resolve(import.meta.dirname, 'fake-claude.mjs');
+
+function options(project: string, extra: Partial<RunOptions>): RunOptions {
+  return {
+    project, runtime: join(project, 'runtime'), engine: 'claude', workflow: 'egm-review', args: '', model: 'sonnet',
+    language: 'French', maxParallel: 8, leadTimeoutMs: 20_000, goldfishTimeoutMs: 20_000, maxTurns: 6,
+    answer: async ({ gate }) => gate?.options[0] ?? 'ok',
+    bin: process.execPath, binArgs: [fake], ...extra,
+  };
+}
+
+function withProject(body: (project: string) => Promise<void>): Promise<void> {
+  const project = mkdtempSync(join(tmpdir(), 'egm-office-claude-'));
+  return body(project).finally(() => rmSync(project, { recursive: true, force: true }));
+}
+
+test('Claude arguments: prompt first, auto leaves the model to Claude Code, session then resume, flags last', () => {
+  const base = { engine: 'claude' as const, prompt: 'p', cwd: '.', model: 'auto', flags: ['--disallowedTools', 'Bash'], timeoutMs: 1 };
+  assert.deepEqual(claudeArgs({ ...base, sessionId: 'abc' }), ['-p', 'p', '--session-id', 'abc', '--disallowedTools', 'Bash']);
+  assert.deepEqual(claudeArgs({ ...base, model: 'opus', resume: 'abc' }), ['-p', 'p', '--model', 'opus', '--resume', 'abc', '--disallowedTools', 'Bash']);
+  assert.deepEqual(engineArgs(base), claudeArgs(base));
+  assert.deepEqual(engineArgs({ ...base, engine: undefined }), copilotArgs(base), 'Copilot stays the default engine');
+});
+
+test('Claude lead has no shell or subagent; Claude Goldfish cannot write either; Copilot flags are unchanged', () => {
+  const lead = claudeLeadFlags(['/egm']);
+  const goldfish = claudeGoldfishFlags(['/egm']);
+  for (const flags of [lead, goldfish]) {
+    assert.equal(flags[flags.indexOf('--permission-mode') + 1], 'bypassPermissions');
+    assert.deepEqual(flags.slice(flags.indexOf('--add-dir') + 1, flags.indexOf('--add-dir') + 2), ['/egm']);
+    const denied = flags.slice(flags.indexOf('--disallowedTools') + 1);
+    for (const tool of ['Bash', 'PowerShell', 'Task', 'Agent']) assert.ok(denied.includes(tool), tool);
+    assert.ok(flags.indexOf('--disallowedTools') > flags.indexOf('--add-dir'), 'variadic deny list comes last');
+  }
+  const deniedToGoldfish = goldfish.slice(goldfish.indexOf('--disallowedTools') + 1);
+  for (const tool of ['Edit', 'Write', 'NotebookEdit']) assert.ok(deniedToGoldfish.includes(tool), tool);
+  assert.ok(!lead.includes('Write') && !lead.includes('Edit'), 'the lead writes the deliverables');
+  assert.ok(goldfish.includes('--no-session-persistence'));
+  assert.ok(!claudeLeadFlags().includes('--add-dir'));
+  assert.deepEqual(leadFlagsFor(undefined, ['/egm']), leadFlags());
+  assert.deepEqual(goldfishFlagsFor('copilot', ['/egm']), goldfishFlags());
+});
+
+test('only the Claude lead gets the Claude Code note; the Copilot guide is unchanged', () => {
+  const copilot = officeGuide('/egm', '/run', 'French');
+  assert.equal(officeGuide('/egm', '/run', 'French', 'copilot'), copilot);
+  const claude = officeGuide('/egm', '/run', 'French', 'claude');
+  assert.ok(claude.startsWith('# Claude Code note'));
+  assert.ok(claude.endsWith(copilot));
+  assert.ok(!copilot.includes('Claude Code'));
+});
+
+test('a Claude run dispatches, retries a failing Goldfish, ends on DONE and records its engine', () =>
+  withProject(async (project) => {
+    const log = join(project, 'argv.jsonl');
+    process.env.EGM_FAKE_CLAUDE_LOG = log;
+    try {
+      const events: OfficeEvent[] = [];
+      const run = new OfficeRun(options(project, {}));
+      run.on('event', (event: OfficeEvent) => events.push(event));
+      assert.equal(await run.start(), 'done');
+      const ends = events.filter((e) => e.type === 'goldfish.end');
+      assert.equal(ends.filter((e) => e.key === 'zoom_out').length, 2, 'failed reviewer retried once');
+      assert.match(readFileSync(join(run.runDir, 'results', '01-style.md'), 'utf8'), /constat du relecteur \(sonnet\)/);
+      const [record] = listRuns(project);
+      assert.equal(record.engine, 'claude');
+      const argvs = readFileSync(log, 'utf8').trim().split('\n').map((line) => JSON.parse(line) as string[]);
+      assert.ok(argvs.every((argv) => argv.includes(join(project, 'runtime'))), 'every process may read the EGM package');
+    } finally {
+      delete process.env.EGM_FAKE_CLAUDE_LOG;
+    }
+  }));
+
+test('a Claude run with model auto passes no --model', () =>
+  withProject(async (project) => {
+    const run = new OfficeRun(options(project, { model: 'auto' }));
+    assert.equal(await run.start(), 'done');
+    assert.match(readFileSync(join(run.runDir, 'results', '01-style.md'), 'utf8'), /constat du relecteur \(default\)/);
+  }));
+
+test('an unknown Claude model fails the run on the first lead turn with Claude Code\'s message', () =>
+  withProject(async (project) => {
+    const events: OfficeEvent[] = [];
+    const run = new OfficeRun(options(project, { model: 'missing-model' }));
+    run.on('event', (event: OfficeEvent) => events.push(event));
+    assert.equal(await run.start(), 'failed');
+    const error = events.find((e) => e.type === 'lead.error');
+    assert.ok(error && error.type === 'lead.error' && error.detail.includes('may not exist'));
+  }));
+
+test('a Claude run resumes on the same Claude session without re-running its reviewers', () =>
+  withProject(async (project) => {
+    const first = new OfficeRun(options(project, {}));
+    assert.equal(await first.start(), 'done');
+    const [record] = listRuns(project);
+    const events: OfficeEvent[] = [];
+    const resumed = new OfficeRun(options(project, {
+      engine: record.engine, resume: { runDir: record.runDir, sessionId: record.sessionId, message: 'Corrigé.' },
+    }));
+    resumed.on('event', (event: OfficeEvent) => events.push(event));
+    assert.equal(await resumed.start(), 'done');
+    assert.ok(!events.some((e) => e.type === 'goldfish.start'));
+    assert.equal(listRuns(project)[0].engine, 'claude');
+  }));
+
+test('a run recorded before engines existed is listed as a Copilot run', () =>
+  withProject(async (project) => {
+    const run = new OfficeRun(options(project, { engine: undefined, bin: process.execPath, binArgs: [resolve(import.meta.dirname, 'fake-copilot.mjs')] }));
+    assert.equal(await run.start(), 'done');
+    const file = join(run.runDir, 'run.json');
+    const record = JSON.parse(readFileSync(file, 'utf8'));
+    assert.equal(record.engine, 'copilot');
+    delete record.engine;
+    (await import('node:fs')).writeFileSync(file, JSON.stringify(record));
+    assert.equal(listRuns(project)[0].engine, 'copilot');
+  }));
+
+test('a chat wave on Claude Code runs read-only reviewers and names the engine to the chat', async () => {
+  const project = mkdtempSync(join(tmpdir(), 'egm-office-claude-chat-'));
+  try {
+    const result = await runChatWave({
+      project, model: 'haiku', language: 'French', maxParallel: 8, timeoutMs: 20_000, engine: 'claude', readDirs: ['/egm'],
+      signal: new AbortController().signal, emit: () => {}, bin: process.execPath, binArgs: [fake],
+      reviewers: [
+        { key: 'style', title: 'Style', task: 'Relire le document en entier, persona style.' },
+        { key: 'zoom_out', title: 'Zoom Out', task: 'ALWAYS-FAIL — reviewer that crashes every time.' },
+      ],
+    });
+    assert.deepEqual(result.outcomes.map((o) => [o.id, o.status]), [['01-style', 'completed'], ['02-zoom_out', 'not run']]);
+    assert.match(result.text, /fresh, read-only Claude Code process/);
+    assert.match(result.text, /constat du relecteur \(haiku\)/);
+  } finally {
+    rmSync(project, { recursive: true, force: true });
+  }
+});

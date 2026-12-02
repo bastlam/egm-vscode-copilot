@@ -4,8 +4,8 @@ import { mkdirSync, writeFileSync, appendFileSync, existsSync, readdirSync, read
 import { basename, join, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { runCopilot, leadFlags, goldfishFlags } from './copilot.ts';
-import type { CopilotResult } from './copilot.ts';
+import { runCopilot, leadFlagsFor, goldfishFlagsFor } from './copilot.ts';
+import type { CopilotResult, Engine } from './copilot.ts';
 import {
   officeGuide, firstLeadPrompt, goldfishPrompt, resultsPrompt, answerPrompt, resumePrompt,
   parseTurnEnd, readDispatches, summarizeReport, detectStage, STAGES,
@@ -16,6 +16,8 @@ export interface RunOptions {
   project: string;
   /** Installed EGM package root (runtime). */
   runtime: string;
+  /** Agent CLI for the lead and the Goldfish reviewers; defaults to `copilot`. */
+  engine?: Engine;
   workflow: string;
   args: string;
   model: string;
@@ -39,6 +41,8 @@ export interface RunRecord {
   runId: string;
   runDir: string;
   sessionId: string;
+  /** Absent in runs from versions before 0.7.0: those ran on Copilot CLI. */
+  engine?: Engine;
   workflow: string;
   args: string;
   model: string;
@@ -57,7 +61,7 @@ export function listRuns(project: string): RunRecord[] {
   for (const name of readdirSync(root)) {
     try {
       const record = JSON.parse(readFileSync(join(root, name, 'run.json'), 'utf8')) as RunRecord;
-      if (record.sessionId && record.workflow) records.push({ ...record, runDir: join(root, name) });
+      if (record.sessionId && record.workflow) records.push({ ...record, engine: record.engine ?? 'copilot', runDir: join(root, name) });
     } catch { /* runs from older versions have no run.json */ }
   }
   return records.sort((a, b) => b.updated.localeCompare(a.updated));
@@ -121,7 +125,7 @@ export class OfficeRun extends EventEmitter {
   private record(status: RunRecord['status'], turns: number): void {
     const o = this.options;
     const record: RunRecord = {
-      runId: this.runId, runDir: this.runDir, sessionId: this.sessionId, workflow: o.workflow, args: o.args,
+      runId: this.runId, runDir: this.runDir, sessionId: this.sessionId, engine: o.engine ?? 'copilot', workflow: o.workflow, args: o.args,
       model: o.model, language: o.language, status, turns, created: this.created, updated: new Date().toISOString(),
     };
     writeFileSync(join(this.runDir, 'run.json'), JSON.stringify(record, null, 2) + '\n');
@@ -156,7 +160,7 @@ export class OfficeRun extends EventEmitter {
     if (o.workflow === 'egm-brainstorm') this.emitEvent({ type: 'stage', stage: 'brainstorm', label: 'Brainstorm' });
     let prompt = o.resume
       ? resumePrompt(o.resume.message)
-      : firstLeadPrompt(officeGuide(o.runtime, this.runDir, o.language), o.workflow, o.args, gitAuthor(o.project));
+      : firstLeadPrompt(officeGuide(o.runtime, this.runDir, o.language, o.engine), o.workflow, o.args, gitAuthor(o.project));
     for (let step = 1; step <= o.maxTurns; step += 1) {
       const turn = this.turnOffset + step;
       if (this.stopped) return this.finish('stopped', turn - 1);
@@ -225,7 +229,8 @@ export class OfficeRun extends EventEmitter {
   private lead(prompt: string, first: boolean): Promise<CopilotResult> {
     const o = this.options;
     return runCopilot({
-      prompt, cwd: o.project, model: o.model, bin: o.bin, binArgs: o.binArgs, flags: leadFlags(),
+      prompt, cwd: o.project, model: o.model, bin: o.bin, binArgs: o.binArgs, engine: o.engine,
+      flags: leadFlagsFor(o.engine, [o.runtime]),
       timeoutMs: o.leadTimeoutMs, signal: this.abort.signal,
       ...(first ? { sessionId: this.sessionId } : { resume: this.sessionId }),
     });
@@ -237,7 +242,7 @@ export class OfficeRun extends EventEmitter {
     const outcomes = await runGoldfishWave(dispatches, {
       project: o.project, resultsDir: join(this.runDir, 'results'), model: o.model, language: o.language,
       maxParallel: o.maxParallel, timeoutMs: o.goldfishTimeoutMs, bin: o.bin, binArgs: o.binArgs,
-      signal: this.abort.signal, emit: (event) => this.emitEvent(event),
+      engine: o.engine, readDirs: [o.runtime], signal: this.abort.signal, emit: (event) => this.emitEvent(event),
     });
     return outcomes.map(outcomeLine).sort();
   }
@@ -253,6 +258,10 @@ export interface WaveContext {
   timeoutMs: number;
   bin?: string;
   binArgs?: string[];
+  /** Agent CLI of the reviewers; defaults to `copilot`. */
+  engine?: Engine;
+  /** Directories outside the project the reviewers may read (the EGM package); Claude only. */
+  readDirs?: string[];
   signal: AbortSignal;
   emit: (event: OfficeEvent) => void;
 }
@@ -275,7 +284,7 @@ export function outcomeLine(outcome: GoldfishOutcome): string {
 }
 
 /**
- * Runs Goldfish reviewers in parallel, each as a fresh read-only `copilot -p` whose stdout is its
+ * Runs Goldfish reviewers in parallel, each as a fresh read-only `copilot -p` (or `claude -p`) whose stdout is its
  * report; a failed reviewer is retried once. Shared by OfficeRun and the chat tool.
  */
 export async function runGoldfishWave(dispatches: Dispatch[], ctx: WaveContext): Promise<GoldfishOutcome[]> {
@@ -300,7 +309,7 @@ async function runGoldfish(dispatch: Dispatch, ctx: WaveContext): Promise<Goldfi
     ctx.emit({ type: 'goldfish.start', id: dispatch.id, key: dispatch.key, title: dispatch.title, attempt });
     const result = await runCopilot({
       prompt: goldfishPrompt(dispatch.task, ctx.language), cwd: ctx.project, model: ctx.model, bin: ctx.bin, binArgs: ctx.binArgs,
-      flags: goldfishFlags(), timeoutMs: ctx.timeoutMs, signal: ctx.signal,
+      engine: ctx.engine, flags: goldfishFlagsFor(ctx.engine, ctx.readDirs), timeoutMs: ctx.timeoutMs, signal: ctx.signal,
     });
     if (result.code === 0 && !result.timedOut && result.stdout.length > 0) {
       writeFileSync(report, result.stdout + '\n');

@@ -1,12 +1,13 @@
 // Phase 1 command line for the EGM Office engine (no UI).
 // node office/engine/cli.ts --project <dir> --workflow egm-review --args "<text>" [--model auto]
-//   [--language French] [--answers "0|texte|1"] [--max-parallel 8]
+//   [--language French] [--answers "0|texte|1"] [--max-parallel 8] [--engine copilot|claude] [--bin <path>]
 // node office/engine/cli.ts --project <dir> --resume <runId> [--message "<text>"] [--answers ...]
 import { resolve, join } from 'node:path';
 import { existsSync } from 'node:fs';
 import { createInterface } from 'node:readline/promises';
 import { OfficeRun, listRuns } from './engine.ts';
 import type { OfficeEvent } from './engine.ts';
+import type { Engine } from './copilot.ts';
 
 function option(name: string, fallback?: string): string {
   const index = process.argv.indexOf(`--${name}`);
@@ -26,10 +27,16 @@ const previous = resumeArg
   ? listRuns(project).find((r) => r.runId === resumeArg || resolve(r.runDir) === resolve(resumeArg))
   : undefined;
 if (resumeArg && !previous) throw new Error(`No resumable run found for ${resumeArg}`);
+// A resumed run keeps its engine (runs without one ran on Copilot CLI).
+const engine = (previous?.engine ?? option('engine', 'copilot')) as Engine;
+if (engine !== 'copilot' && engine !== 'claude') throw new Error(`--engine must be copilot or claude, not ${engine}`);
+const bin = option('bin', '') || undefined;
 
 const run = new OfficeRun({
   project,
   runtime,
+  engine,
+  bin,
   workflow: previous?.workflow ?? option('workflow'),
   args: previous?.args ?? option('args', ''),
   model: previous?.model ?? option('model', 'auto'),

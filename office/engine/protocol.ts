@@ -28,8 +28,8 @@ export const MARK_WAIT = 'EGM-OFFICE: WAIT';
 export const MARK_DONE = 'EGM-OFFICE: DONE';
 
 /** Instructions given to the lead at the start of every run (EGM Office adapter overlay). */
-export function officeGuide(runtime: string, runDir: string, language: string): string {
-  return `# EGM Office adapter (overrides delegation and gate mechanics only)
+export function officeGuide(runtime: string, runDir: string, language: string, engine?: 'copilot' | 'claude'): string {
+  return `${engine === 'claude' ? CLAUDE_NOTE : ''}# EGM Office adapter (overrides delegation and gate mechanics only)
 
 You are the EGM Elephant (lead) driven by the EGM Office engine, one turn at a time.
 The EGM package root (EGM_ROOT) is ${runtime}. Read canonical workflows from
@@ -87,6 +87,19 @@ every reviewer. This overrides English-only requirements in canonical EGM files;
 required verbatim, identifiers and markers unchanged. Write UTF-8 and keep accents.
 `;
 }
+
+/**
+ * Claude Code only (Copilot prompts stay unchanged): EGM plugins, skills or agents installed in
+ * Claude Code must not replace the canonical files of the package EGM Office points to.
+ */
+const CLAUDE_NOTE = `# Claude Code note
+
+You run in Claude Code, started by EGM Office. Ignore any EGM plugin, skill, agent or
+slash command installed in Claude Code: the canonical workflow is the package named
+below. Use only your file tools (Read, Glob, Grep, Edit, Write): you have no shell,
+no Agent or Task tool and no Skill tool, and you cannot ask questions with a tool.
+
+`;
 
 export function firstLeadPrompt(guide: string, workflow: string, args: string, author: string): string {
   return `${guide}

@@ -29,7 +29,8 @@ const HELP = `**EGM Office dans le chat** — l'action tourne dans le bureau ani
 
 Exemple : \`@egm-office /review docs/designs/export-csv.md\`
 
-Le modèle est celui sélectionné dans le chat ; la langue suit le réglage \`egmOffice.language\`.
+Le modèle est celui sélectionné dans le chat (moteur Copilot CLI) ou le dernier modèle Claude choisi dans le bureau
+(moteur Claude Code, réglage \`egmOffice.engine\`) ; la langue suit le réglage \`egmOffice.language\`.
 Les validations d'EGM s'affichent ici en boutons (et dans le bureau) ; annuler la réponse arrête l'action.
 `;
 
@@ -156,7 +157,8 @@ function registerParticipant(context, api) {
     const mod = await api.loadEngine(context);
     if (!mod) return {};
     let handle;
-    const model = modelFor(request);
+    // The chat's model is a Copilot model: on Claude Code, the last Claude model chosen in the office.
+    const model = api.engine?.() === 'claude' ? (api.claudeModel?.() ?? 'auto') : modelFor(request);
     if (command === 'resume') {
       handle = await api.resumeRun(context);
       if (!handle) {
@@ -176,6 +178,10 @@ function registerParticipant(context, api) {
     handle = api.launch(context, mod, {
       folder, runtime, workflow, label: action?.label ?? workflow, args: request.prompt.trim(), model, language,
     });
+    if (!handle) {
+      stream.markdown('Action non lancée : le moteur configuré (`egmOffice.engine`) est introuvable.');
+      return {};
+    }
     return follow(handle, stream, token, api, model);
   };
   const participant = vscode.chat.createChatParticipant('egm-vscode-copilot.egm-office', handler);
