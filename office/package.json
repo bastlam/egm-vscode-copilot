@@ -2,7 +2,7 @@
   "name": "egm-office",
   "displayName": "EGM Office",
   "description": "Bureau animé pour piloter EGM (Elephant-Goldfish Model) avec GitHub Copilot CLI.",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "publisher": "egm-vscode-copilot",
   "private": true,
   "engines": {
@@ -15,6 +15,7 @@
     "commands": [
       { "command": "egmOffice.open", "title": "Ouvrir le bureau", "category": "EGM Office" },
       { "command": "egmOffice.start", "title": "Lancer une action EGM", "category": "EGM Office" },
+      { "command": "egmOffice.resume", "title": "Reprendre une action EGM", "category": "EGM Office" },
       { "command": "egmOffice.stop", "title": "Arrêter l'action en cours", "category": "EGM Office" }
     ],
     "configuration": {

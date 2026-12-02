@@ -1,13 +1,13 @@
 // EGM Office engine: drives the lead turn by turn and runs Goldfish reviewers in parallel.
 import { EventEmitter } from 'node:events';
-import { mkdirSync, writeFileSync, appendFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { mkdirSync, writeFileSync, appendFileSync, existsSync, readdirSync, readFileSync } from 'node:fs';
+import { basename, join, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { runCopilot, leadFlags, goldfishFlags } from './copilot.ts';
 import type { CopilotResult } from './copilot.ts';
 import {
-  officeGuide, firstLeadPrompt, goldfishPrompt, resultsPrompt, answerPrompt,
+  officeGuide, firstLeadPrompt, goldfishPrompt, resultsPrompt, answerPrompt, resumePrompt,
   parseTurnEnd, readDispatches,
 } from './protocol.ts';
 import type { Dispatch, Gate } from './protocol.ts';
@@ -28,12 +28,43 @@ export interface RunOptions {
   answer: (prompt: { gate?: Gate; question?: string }) => Promise<string>;
   bin?: string;
   binArgs?: string[];
+  /** Continue an earlier run on the same lead session instead of starting a new one. */
+  resume?: { runDir: string; sessionId: string; message: string };
 }
 
 export type RunStatus = 'done' | 'failed' | 'max-turns' | 'stopped';
 
+/** What `.egm-office/runs/<id>/run.json` keeps so a run can be listed and resumed. */
+export interface RunRecord {
+  runId: string;
+  runDir: string;
+  sessionId: string;
+  workflow: string;
+  args: string;
+  model: string;
+  language: string;
+  status: RunStatus | 'running';
+  turns: number;
+  created: string;
+  updated: string;
+}
+
+/** Runs of a project, most recently updated first; unreadable records are skipped. */
+export function listRuns(project: string): RunRecord[] {
+  const root = resolve(project, '.egm-office', 'runs');
+  if (!existsSync(root)) return [];
+  const records: RunRecord[] = [];
+  for (const name of readdirSync(root)) {
+    try {
+      const record = JSON.parse(readFileSync(join(root, name, 'run.json'), 'utf8')) as RunRecord;
+      if (record.sessionId && record.workflow) records.push({ ...record, runDir: join(root, name) });
+    } catch { /* runs from older versions have no run.json */ }
+  }
+  return records.sort((a, b) => b.updated.localeCompare(a.updated));
+}
+
 export type OfficeEvent =
-  | { type: 'run.start'; runId: string; runDir: string; workflow: string; model: string }
+  | { type: 'run.start'; runId: string; runDir: string; workflow: string; model: string; resumed: boolean }
   | { type: 'lead.turn.start'; turn: number }
   | { type: 'lead.turn.end'; turn: number; ms: number; output: string; end: string }
   | { type: 'lead.error'; turn: number; detail: string }
@@ -57,16 +88,42 @@ export class OfficeRun extends EventEmitter {
   readonly runId: string;
   readonly runDir: string;
   readonly options: RunOptions;
-  private readonly sessionId = randomUUID();
+  readonly sessionId: string;
   private readonly handled = new Set<string>();
   private readonly abort = new AbortController();
+  /** Lead turns already played by an earlier part of this run (resume). */
+  private readonly turnOffset: number;
+  private readonly created: string;
 
   constructor(options: RunOptions) {
     super();
     this.options = options;
-    const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-    this.runId = `${options.workflow}-${stamp}`;
-    this.runDir = resolve(options.project, '.egm-office', 'runs', this.runId);
+    if (options.resume) {
+      this.runDir = resolve(options.resume.runDir);
+      this.runId = basename(this.runDir);
+      this.sessionId = options.resume.sessionId;
+      const files = existsSync(this.runDir) ? readdirSync(this.runDir) : [];
+      this.turnOffset = files.filter((name) => /^lead-turn-\d+\.md$/.test(name)).length;
+      // Reviewers of the earlier part were already run: never start them again.
+      for (const dispatch of readDispatches(join(this.runDir, 'dispatch'), new Set())) this.handled.add(dispatch.id);
+      this.created = listRuns(options.project).find((r) => r.runId === this.runId)?.created ?? new Date().toISOString();
+    } else {
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+      this.runId = `${options.workflow}-${stamp}`;
+      this.runDir = resolve(options.project, '.egm-office', 'runs', this.runId);
+      this.sessionId = randomUUID();
+      this.turnOffset = 0;
+      this.created = new Date().toISOString();
+    }
+  }
+
+  private record(status: RunRecord['status'], turns: number): void {
+    const o = this.options;
+    const record: RunRecord = {
+      runId: this.runId, runDir: this.runDir, sessionId: this.sessionId, workflow: o.workflow, args: o.args,
+      model: o.model, language: o.language, status, turns, created: this.created, updated: new Date().toISOString(),
+    };
+    writeFileSync(join(this.runDir, 'run.json'), JSON.stringify(record, null, 2) + '\n');
   }
 
   /** Stops the run: kills the lead and every running Goldfish. Reports stay on disk. */
@@ -85,6 +142,7 @@ export class OfficeRun extends EventEmitter {
 
   private finish(status: RunStatus, turns: number): RunStatus {
     this.emitEvent({ type: 'run.end', status, turns });
+    this.record(status, turns);
     return status;
   }
 
@@ -92,13 +150,16 @@ export class OfficeRun extends EventEmitter {
     const o = this.options;
     mkdirSync(join(this.runDir, 'dispatch'), { recursive: true });
     mkdirSync(join(this.runDir, 'results'), { recursive: true });
-    this.emitEvent({ type: 'run.start', runId: this.runId, runDir: this.runDir, workflow: o.workflow, model: o.model });
-    const guide = officeGuide(o.runtime, this.runDir, o.language);
-    let prompt = firstLeadPrompt(guide, o.workflow, o.args, gitAuthor(o.project));
-    for (let turn = 1; turn <= o.maxTurns; turn += 1) {
+    this.emitEvent({ type: 'run.start', runId: this.runId, runDir: this.runDir, workflow: o.workflow, model: o.model, resumed: !!o.resume });
+    this.record('running', this.turnOffset);
+    let prompt = o.resume
+      ? resumePrompt(o.resume.message)
+      : firstLeadPrompt(officeGuide(o.runtime, this.runDir, o.language), o.workflow, o.args, gitAuthor(o.project));
+    for (let step = 1; step <= o.maxTurns; step += 1) {
+      const turn = this.turnOffset + step;
       if (this.stopped) return this.finish('stopped', turn - 1);
       this.emitEvent({ type: 'lead.turn.start', turn });
-      const result = await this.lead(prompt, turn === 1);
+      const result = await this.lead(prompt, step === 1 && !o.resume);
       if (this.stopped) return this.finish('stopped', turn);
       if (result.code !== 0 || result.timedOut) {
         this.emitEvent({ type: 'lead.error', turn, detail: result.timedOut ? 'timeout' : (result.stderr || result.stdout).slice(-2000) });
@@ -129,9 +190,10 @@ export class OfficeRun extends EventEmitter {
       }
       if (this.stopped) return this.finish('stopped', turn);
       this.emitEvent({ type: 'answer', answer });
+      this.record('running', turn);
       prompt = answerPrompt(answer);
     }
-    return this.finish('max-turns', o.maxTurns);
+    return this.finish('max-turns', this.turnOffset + o.maxTurns);
   }
 
   /** Waits for the person, or for a stop. */

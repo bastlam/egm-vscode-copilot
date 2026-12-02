@@ -140,6 +140,7 @@ function html(context, webview) {
 
 async function onMessage(context, message) {
   if (message?.type === 'start') return start(context);
+  if (message?.type === 'resume') return resumeRun(context);
   if (message?.type === 'stop') return stop();
   if (message?.type === 'answer' && current?.pendingAnswer) {
     const resolve = current.pendingAnswer;
@@ -183,25 +184,39 @@ async function start(context) {
   if (!language) return;
   const args = await askArgs(action, folder);
   if (args === undefined) return;
+  const mod = await loadEngine(context);
+  if (!mod) return;
+  launch(context, mod, { folder, runtime, workflow: action.workflow, label: action.label, args, model, language });
+}
 
-  const settings = vscode.workspace.getConfiguration('egmOffice');
-  let OfficeRun;
+const STATUS_WORDS = {
+  done: 'terminée', failed: 'en échec', stopped: 'arrêtée', 'max-turns': 'interrompue (trop de tours)',
+  running: 'interrompue (VS Code fermé)',
+};
+
+async function loadEngine(context) {
   try {
-    ({ OfficeRun } = await engine(context));
+    return await engine(context);
   } catch (error) {
     enginePromise = undefined;
     vscode.window.showErrorMessage(`EGM Office : le moteur n’a pas pu être chargé (VS Code 1.100+ avec Node 22.18+ requis) : ${error?.message ?? error}`);
-    return;
+    return undefined;
   }
+}
+
+/** Starts a new run, or continues one when `resume` is set (same lead session, same folder). */
+function launch(context, mod, { folder, runtime, workflow, label, args, model, language, resume, history }) {
+  const settings = vscode.workspace.getConfiguration('egmOffice');
   openPanel(context);
   const state = { finished: false, pendingAnswer: undefined };
-  const run = new OfficeRun({
+  const run = new mod.OfficeRun({
     project: folder,
     runtime,
-    workflow: action.workflow,
+    workflow,
     args,
     model,
     language,
+    resume,
     maxParallel: settings.get('maxParallel', 8),
     leadTimeoutMs: 20 * 60_000,
     goldfishTimeoutMs: 25 * 60_000,
@@ -210,17 +225,70 @@ async function start(context) {
     answer: () => new Promise((resolve) => { state.pendingAnswer = resolve; }),
   });
   current = Object.assign(state, { run });
-  post({ type: 'reset', action: action.label, workflow: action.workflow, model, language, project: path.basename(folder) });
+  post({ type: 'reset', action: label, workflow, model, language, project: path.basename(folder), resumed: !!resume });
+  if (history?.length) post({ type: 'history', events: history.map((event) => relativize(event, folder)) });
   run.on('event', (event) => post({ type: 'event', event: relativize(event, folder) }));
   run.start().then((status) => {
     state.finished = true;
-    const words = { done: 'terminée', failed: 'en échec', stopped: 'arrêtée', 'max-turns': 'interrompue (trop de tours)' };
     const notify = status === 'done' ? vscode.window.showInformationMessage : vscode.window.showWarningMessage;
-    notify(`EGM Office : action ${action.label} ${words[status] ?? status}.`);
+    notify(`EGM Office : action ${label} ${STATUS_WORDS[status] ?? status}.${status === 'done' ? '' : ' Elle peut être reprise.'}`);
   }, (error) => {
     state.finished = true;
     post({ type: 'event', event: { type: 'lead.error', turn: 0, detail: String(error?.message ?? error) } });
     vscode.window.showErrorMessage(`EGM Office : ${error?.message ?? error}`);
+  });
+}
+
+function readHistory(runDir) {
+  try {
+    return fs.readFileSync(path.join(runDir, 'events.jsonl'), 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line));
+  } catch {
+    return [];
+  }
+}
+
+/** Lists the project's earlier runs and continues the chosen one on its own lead session. */
+async function resumeRun(context) {
+  if (current && !current.finished) {
+    vscode.window.showWarningMessage('EGM Office : une action est déjà en cours. Arrêtez-la avant d’en reprendre une autre.');
+    openPanel(context);
+    return;
+  }
+  const folder = await pickFolder();
+  if (!folder) return;
+  const runtime = findRuntime(folder);
+  if (!runtime) {
+    vscode.window.showErrorMessage('EGM Office : EGM n’est pas installé pour ce projet ni pour l’utilisateur.');
+    return;
+  }
+  const mod = await loadEngine(context);
+  if (!mod) return;
+  const runs = mod.listRuns(folder);
+  if (runs.length === 0) {
+    vscode.window.showInformationMessage('EGM Office : aucune action à reprendre dans ce projet.');
+    return;
+  }
+  const date = (iso) => new Date(iso).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+  const picked = await vscode.window.showQuickPick(runs.map((run) => ({
+    label: `${ACTIONS.find((a) => a.workflow === run.workflow)?.label ?? run.workflow} — ${date(run.updated)}`,
+    description: `${STATUS_WORDS[run.status] ?? run.status} · ${run.turns} tour${run.turns > 1 ? 's' : ''} · modèle ${run.model} · ${run.language}`,
+    detail: run.args || undefined,
+    run,
+  })), { title: 'EGM Office : action à reprendre', placeHolder: 'La plus récente en premier', matchOnDetail: true });
+  if (!picked) return;
+  const message = await vscode.window.showInputBox({
+    title: 'EGM Office : message pour l’éléphant',
+    prompt: 'Facultatif : ce qui a changé depuis la pause (le lead relit le document et reprend l’étape en cours).',
+    placeHolder: 'Ex. : les modifications du document sont faites, reprends la revue.',
+    ignoreFocusOut: true,
+  });
+  if (message === undefined) return;
+  const { run } = picked;
+  launch(context, mod, {
+    folder, runtime, workflow: run.workflow, args: run.args, model: run.model, language: run.language,
+    label: ACTIONS.find((a) => a.workflow === run.workflow)?.label ?? run.workflow,
+    resume: { runDir: run.runDir, sessionId: run.sessionId, message },
+    history: readHistory(run.runDir),
   });
 }
 
@@ -241,6 +309,7 @@ function activate(context) {
     button,
     vscode.commands.registerCommand('egmOffice.open', () => openPanel(context)),
     vscode.commands.registerCommand('egmOffice.start', () => start(context)),
+    vscode.commands.registerCommand('egmOffice.resume', () => resumeRun(context)),
     vscode.commands.registerCommand('egmOffice.stop', () => stop()),
   );
 }
