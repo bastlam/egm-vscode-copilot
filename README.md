@@ -1,13 +1,29 @@
+<p align="center"><img src="office/media/icon.png" width="96" alt="EGM Office : un goldfish en pixel art"></p>
+
 # EGM pour GitHub Copilot dans VS Code
 
 Package d'installation de [Elephant-Goldfish Model (EGM)](https://github.com/google/elephant-goldfish-model)
-pour GitHub Copilot dans VS Code, sous Linux et Windows. Pas de serveur MCP,
-d'extension VSIX ni de clé API supplémentaire.
+pour GitHub Copilot dans VS Code, sous Linux et Windows. Pas de serveur MCP ni de
+clé API supplémentaire ; l'extension EGM Office (bureau animé) est facultative.
 
 EGM aide à explorer une idée, rédiger une spécification et la faire relire
 par des sous-agents disposant de nouveaux contextes. Ce package installe les
 workflows officiels, un agent `egm` et huit profils de revue en lecture seule.
 Il ne contient pas de modèle d'IA.
+
+![EGM Office pendant une revue : l'éléphant attend la validation de l'étape 7, les goldfish affichent leurs constats](docs/images/egm-office-review.png)
+
+<details>
+<summary>Le bureau pendant un brainstorm : 7 goldfish au travail, ambiance violette</summary>
+
+![EGM Office pendant un brainstorm : sept goldfish à leur poste et le personnage au bonnet d'âne sur la chaise libre](docs/images/egm-office-brainstorm.png)
+
+</details>
+
+Avec **EGM Office**, chaque goldfish (relecteur EGM) vient s'asseoir à son poste
+avec un contexte neuf, travaille, affiche ses constats en bulle puis repart ; la
+lumière suit l'étape EGM et les validations se font en boutons. Voir
+[EGM Office](#egm-office-facultatif-expérimental).
 
 **Statut : adaptateur VS Code expérimental.** Les tests de ce dépôt valident
 l'installation et les fichiers générés, pas l'exécution des workflows par un
@@ -60,11 +76,18 @@ irm https://github.com/bastlam/egm-vscode-copilot/releases/latest/download/insta
 .\install-egm.ps1 --scope user --with-office
 ```
 
+Pour un seul projet plutôt que pour tous vos projets :
+
+```powershell
+.\install-egm.ps1 --scope project --project "C:\Projets\mon-projet" --with-office
+```
+
 Linux ou macOS :
 
 ```bash
 curl -fsSLO https://github.com/bastlam/egm-vscode-copilot/releases/latest/download/install-egm.sh
 bash install-egm.sh --scope user --with-office
+bash install-egm.sh --scope project --project "/chemin/mon-projet" --with-office
 ```
 
 Le même script accepte `doctor`, `status` et `uninstall` en premier argument

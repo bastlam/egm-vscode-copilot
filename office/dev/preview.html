@@ -73,6 +73,51 @@
       }
     }
     document.querySelectorAll('[data-run]').forEach((b) => b.addEventListener('click', () => replay(b.dataset.run)));
+
+    // ?demo=brainstorm|review: a scripted scene for README screenshots (headless browser, ~9 s).
+    const DEMOS = {
+      brainstorm: {
+        reset: { action: 'Brainstorm', workflow: 'egm-brainstorm', model: 'auto', language: 'French', project: 'boutique-en-ligne' },
+        script: [
+          [0, { type: 'run.start', model: 'auto', workflow: 'egm-brainstorm' }],
+          [50, { type: 'stage', stage: 'brainstorm', label: 'Brainstorm' }],
+          [100, { type: 'lead.turn.start', turn: 4 }],
+          [900, { type: 'lead.turn.end', turn: 4, ms: 41000, end: 'wait', output: 'Hypothèse validée : je lance les 7 lentilles Goldfish.\nEGM-OFFICE: WAIT' }],
+          ...['zoom_out', 'inventive_catalyst', 'design_critic', 'structural', 'comprehension', 'implementation_readiness', 'codebase_details']
+            .map((k, i) => [1000 + i * 350, { type: 'goldfish.start', id: `01-${k}`, key: k, title: k, attempt: 1 }]),
+          [8200, { type: 'goldfish.end', id: '01-inventive_catalyst', key: 'inventive_catalyst', status: 'completed', ms: 13000, report: 'r.md', attempt: 1,
+            summary: { blocker: 0, major: 2, nit: 1, excerpt: 'Faux compromis : export rapide ou export sûr ? Les deux, en flux.' } }],
+        ],
+      },
+      review: {
+        reset: { action: 'Revue', workflow: 'egm-review', model: 'auto', language: 'French', project: 'boutique-en-ligne' },
+        script: [
+          [0, { type: 'run.start', model: 'auto', workflow: 'egm-review' }],
+          [100, { type: 'lead.turn.start', turn: 1 }],
+          [800, { type: 'stage', stage: '7', label: 'Étape 7 — Revue critique' }],
+          [900, { type: 'lead.turn.end', turn: 1, ms: 30580, end: 'wait', output: 'Portée de l’étape 7 : lignes 1 à 19.\nEGM-OFFICE: WAIT' }],
+          ...['design_critic', 'structural', 'style'].map((k, i) => [1000 + i * 300, { type: 'goldfish.start', id: `01-${k}`, key: k, title: k, attempt: 1 }]),
+          [6200, { type: 'goldfish.end', id: '01-style', key: 'style', status: 'completed', ms: 13000, report: 'r1.md', attempt: 1,
+            summary: { blocker: 0, major: 4, nit: 3, excerpt: '« vraiment pénible » : formulation subjective, à remplacer par un fait.' } }],
+          [6900, { type: 'goldfish.end', id: '01-design_critic', key: 'design_critic', status: 'completed', ms: 15800, report: 'r2.md', attempt: 1,
+            summary: { blocker: 2, major: 3, nit: 1, excerpt: 'Authentification sans autorisation : tout utilisateur exporte toutes les commandes.' } }],
+          [7300, { type: 'goldfish.end', id: '01-structural', key: 'structural', status: 'completed', ms: 16200, report: 'r3.md', attempt: 1,
+            summary: { blocker: 1, major: 2, nit: 3, excerpt: 'Section « Alternatives envisagées » absente.' } }],
+          [7600, { type: 'lead.turn.start', turn: 2 }],
+          [8300, { type: 'lead.turn.end', turn: 2, ms: 23788, end: 'gate', output: 'Synthèse écrite dans critic_report.md.' }],
+          [8350, { type: 'gate', gate: { question: 'Étape 7 (revue critique) terminée : 5 bloquants, 5 majeurs, 4 mineurs dans critic_report.md. Comment souhaitez-vous poursuivre ?',
+            options: ['Passer à l’étape 8 : revue intermédiaire de la vue d’ensemble', 'Résoudre les constats avec l’agent', 'Je modifie le document moi-même (pause)', 'Mettre la revue en pause'] } }],
+        ],
+      },
+    };
+    const demo = DEMOS[new URLSearchParams(location.search).get('demo')];
+    if (demo) {
+      document.querySelector('.dev').hidden = true;
+      window.postMessage({ type: 'reset', ...demo.reset }, '*');
+      for (const [at, event] of demo.script) setTimeout(() => window.postMessage({ type: 'event', event }, '*'), 200 + at);
+      // Let the Goldfish walk to their desks before the bubbles appear (headless clocks are slow).
+      setTimeout(() => window.EGMPanel.scene.advance(9000), 4200);
+    }
   </script>
 </body>
 </html>

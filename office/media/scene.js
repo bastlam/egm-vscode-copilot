@@ -30,7 +30,8 @@
       this.dunce = this.makeDunce();
       this.fit();
       window.addEventListener('resize', () => this.fit());
-      const loop = (t) => { this.update(t); this.draw(t); requestAnimationFrame(loop); };
+      this.offset = 0; // added by advance(): the scene clock may run ahead of the page clock
+      const loop = (t) => { this.update(t + this.offset); this.draw(t + this.offset); requestAnimationFrame(loop); };
       requestAnimationFrame(loop);
     }
 
@@ -158,7 +159,18 @@
     }
 
     /** Applies one engine event (same objects as the engine emits). */
-    handle(event, now = performance.now()) {
+    now() {
+      return performance.now() + this.offset;
+    }
+
+    /** Plays `ms` of animation at once (used to stage screenshots). */
+    advance(ms) {
+      const start = this.last || this.now();
+      for (let t = 50; t <= ms; t += 50) this.update(start + t);
+      this.offset += ms;
+    }
+
+    handle(event, now = this.now()) {
       const lead = this.lead;
       switch (event.type) {
         case 'run.start':
@@ -224,7 +236,7 @@
           const apply = () => {
             fish.bubble = event.status === 'completed' ? 'ok' : 'bad';
             fish.state = 'resting';
-            if (final) this.leave(fish, performance.now() + 1800);
+            if (final) this.leave(fish, this.now() + 1800);
           };
           if (fish.state === 'walk-in') fish.pending = apply;
           else apply();
@@ -240,7 +252,7 @@
     }
 
     update(t) {
-      const dt = Math.min(0.1, this.last ? (t - this.last) / 1000 : 0);
+      const dt = Math.max(0, Math.min(0.1, this.last ? (t - this.last) / 1000 : 0));
       this.last = t;
       if (this.lead.until && t > this.lead.until) Object.assign(this.lead, { bubble: null, until: 0 });
       this.updateDunce(t, dt);

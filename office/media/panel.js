@@ -297,5 +297,5 @@
   });
 
   renderRoster();
-  window.EGMPanel = { onEvent };
+  window.EGMPanel = { onEvent, scene };
 }());
