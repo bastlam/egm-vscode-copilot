@@ -11,6 +11,9 @@
 - Correctif : fermer puis rouvrir l'onglet du bureau rétablit l'action en cours
   (journal, goldfish, enveloppes, validation en attente) ; « Reprendre » n'est plus
   proposé tant qu'elle tourne.
+- Correctif : un fichier de dispatch illisible que l'éléphant corrige sur place est
+  relu (il était ignoré, ce qui coûtait un tour) ; les chemins Windows non échappés
+  (`d:wks…`) d'un dispatch sont réparés au lieu de le rejeter.
 
 ## 0.5.1 — 2026-12-02
 

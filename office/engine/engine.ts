@@ -77,7 +77,8 @@ export type OfficeEvent =
   | { type: 'deliverable'; path: string; turn: number }
   | { type: 'run.end'; status: RunStatus; turns: number };
 
-const SKIPPED_DIRS = new Set(['.git', 'node_modules', '.egm-office', '.venv', 'venv', '__pycache__', 'dist', 'build', 'out', 'target']);
+// Tool folders: EGM itself is installed under .github, and its files are not deliverables.
+const SKIPPED_DIRS = new Set(['.git', '.github', '.vscode', '.claude', '.copilot', 'node_modules', '.egm-office', '.venv', 'venv', '__pycache__', 'dist', 'build', 'out', 'target']);
 
 /**
  * Markdown files of the project modified since `since` (ms): the deliverables a lead turn wrote
@@ -275,7 +276,7 @@ export class OfficeRun extends EventEmitter {
   }
 
   private async runWave(dispatches: Dispatch[]): Promise<string[]> {
-    for (const dispatch of dispatches) this.handled.add(dispatch.id);
+    for (const dispatch of dispatches) this.handled.add(dispatch.task ? dispatch.id : `${dispatch.id}@${dispatch.mtime ?? 0}`);
     const o = this.options;
     const outcomes = await runGoldfishWave(dispatches, {
       project: o.project, resultsDir: join(this.runDir, 'results'), model: o.model, language: o.language,
@@ -337,7 +338,7 @@ async function runGoldfish(dispatch: Dispatch, ctx: WaveContext): Promise<Goldfi
   const base = { id: dispatch.id, key: dispatch.key, title: dispatch.title, report };
   if (!dispatch.task) {
     ctx.emit({ type: 'goldfish.end', id: dispatch.id, key: dispatch.key, status: 'not run', ms: 0, report, attempt: 0 });
-    return { ...base, status: 'not run', reason: 'unreadable dispatch file' };
+    return { ...base, status: 'not run', reason: 'unreadable dispatch file (invalid JSON or no task); fix that file in place or write a new one' };
   }
   for (let attempt = 1; attempt <= 2 && !ctx.signal.aborted; attempt += 1) {
     ctx.emit({ type: 'goldfish.start', id: dispatch.id, key: dispatch.key, title: dispatch.title, attempt });
