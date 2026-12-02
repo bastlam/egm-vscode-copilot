@@ -1,0 +1,52 @@
+name: EGM upstream check
+
+# Weekly: compares the pinned EGM revision with Google's latest release and opens
+# one issue per new version, with the adapter impact report. Nothing is changed in the repo.
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Compare with upstream
+        id: compare
+        run: |
+          set +e
+          python -m egm_copilot.upstream --target latest --output report.md
+          code=$?
+          set -e
+          if [ "$code" -eq 10 ]; then
+            echo "update=true" >> "$GITHUB_OUTPUT"
+            echo "title=$(head -n 1 report.md | sed 's/^# //') disponible" >> "$GITHUB_OUTPUT"
+            cat report.md >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$code" -ne 0 ]; then
+            exit "$code"
+          fi
+      - name: Open an issue for the new version
+        if: steps.compare.outputs.update == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ steps.compare.outputs.title }}
+        run: |
+          existing=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number --jq 'length')
+          if [ "$existing" -gt 0 ]; then
+            echo "An open issue already tracks: $TITLE"
+            exit 0
+          fi
+          {
+            cat report.md
+            echo
+            echo "Pour traiter cette mise à jour : skill \`egm-upstream-update\` (.claude/skills/egm-upstream-update/SKILL.md)."
+          } > body.md
+          gh issue create --title "$TITLE" --body-file body.md

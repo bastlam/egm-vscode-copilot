@@ -194,6 +194,29 @@ bash ./install.sh --project "/chemin/mon-projet" --source "/chemin/elephant-gold
 Cette copie est marquée `local-unverified` : le package ne prétend pas vérifier
 son commit ou son origine. Les scripts ne sont pas exécutés lors de l'installation.
 
+### Suivre les évolutions d'EGM (mainteneurs)
+
+Pour savoir si Google a publié une nouvelle version et ce qu'elle change pour
+l'adaptateur :
+
+```bash
+python3 -m egm_copilot.upstream --target latest
+```
+
+Le code de sortie vaut 0 si la révision épinglée est la dernière version, 10 sinon.
+Dans ce cas, le rapport liste les skills et personas ajoutés ou retirés (bloquants
+pour l'installation), les normes de documents modifiées, les fichiers amont dont
+dépendent le guide d'adaptation et EGM Office, et les actions EGM Office à
+ajouter. `--target head` compare avec la branche `main` de l'amont, `--json`
+produit un rapport exploitable par un outil.
+
+La procédure complète (adapter, mettre à jour l'épinglage et le README, vérifier,
+livrer sur une branche) est décrite dans la skill
+[`egm-upstream-update`](.claude/skills/egm-upstream-update/SKILL.md), utilisable
+par Claude Code et GitHub Copilot : demander par exemple « mets à jour EGM ».
+L'action GitHub `EGM upstream check` lance la comparaison chaque lundi et ouvre
+une issue par nouvelle version, sans rien modifier dans le dépôt.
+
 ## Encodage UTF-8
 
 La documentation et les fichiers texte générés utilisent UTF-8 sans BOM.
