@@ -70,6 +70,8 @@ The person answers in the EGM Office panel, not in this session.
   \`\`\`
 - An open question (paths, free text): ask it in plain text as the last paragraph and end
   your turn.
+- Write the question and every option in ${language}, translating the workflow's wording
+  faithfully; keep the options in the workflow's order (option 0 stays the default).
 - The next turn starts with the person's answer. Never assume an answer.
 
 ## End of workflow

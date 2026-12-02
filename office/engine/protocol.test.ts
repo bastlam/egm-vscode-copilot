@@ -63,4 +63,5 @@ test('the first prompt names the workflow, the author and the dispatch area', ()
   assert.match(prompt, /Author .*: Bastien/);
   assert.match(prompt, /\/run\/dispatch\//);
   assert.match(prompt, /write only dispatch files there/);
+  assert.match(prompt, /question and every option in French/);
 });
