@@ -168,6 +168,14 @@ repart sur la même session Copilot, avec le même modèle et la même langue, r
 le document et poursuit l'étape en cours ; le journal précédent est réaffiché et
 les goldfish déjà passés ne sont pas relancés.
 
+**Depuis le chat Copilot.** Avec `--with-office`, l'agent `egm` du chat garde son
+rôle d'éléphant (mêmes workflows, mêmes validations dans le chat), mais confie ses
+goldfish à l'outil `#egmGoldfish` d'EGM Office : chaque relecteur tourne dans un
+processus Copilot CLI neuf et en lecture seule, apparaît dans le bureau, et son
+rapport revient dans le chat. VS Code demande d'autoriser l'outil à son premier
+appel. Le modèle des goldfish lancés ainsi se règle avec `egmOffice.goldfishModel`
+(`auto` par défaut). Sans EGM Office, l'agent utilise ses sous-agents natifs.
+
 `status --with-office` vérifie la version installée ; `uninstall --with-office`
 retire aussi l'extension.
 

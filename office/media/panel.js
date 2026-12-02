@@ -192,6 +192,17 @@
         log(kind === 'done' ? 'lead' : 'bad', `Action ${text} (${event.turns} tour${event.turns > 1 ? 's' : ''}).`);
         break;
       }
+      case 'chat.start':
+        setRunning(true);
+        setStatus('goldfish au travail', 'run');
+        log('lead', `Le chat Copilot (l’éléphant) demande ${event.count} goldfish (modèle ${event.model}).`);
+        break;
+      case 'chat.end':
+        setRunning(false);
+        setStatus(event.stopped ? 'arrêtée' : 'rapports envoyés au chat', event.stopped ? 'bad' : 'done');
+        log(event.completed === event.total ? 'lead' : 'bad',
+          `${event.completed} goldfish sur ${event.total} ont rendu leur rapport ; la suite se passe dans le chat Copilot.`);
+        break;
       default:
         break;
     }

@@ -100,7 +100,26 @@ def locations(args):
     return home / "egm-copilot", home / "skills", agents_dir
 
 
-def adapter_guide():
+OFFICE_TOOL = "egm-vscode-copilot.egm-office/egmGoldfish"
+
+OFFICE_DELEGATION = f"""## EGM Office delegation (installed with --with-office)
+
+When the `{OFFICE_TOOL}` tool (`#egmGoldfish`) is available, use it for
+every Goldfish reviewer instead of native delegation: one call per stage with
+all reviewers of that stage. For each reviewer pass `key` (persona file stem,
+for example design_critic), `title` (role title) and a self-contained `task`
+with absolute paths: EGM_ROOT/agents/<persona>.md, Mode, target and line range,
+document standard or none, explicit reading list. Pass the output `language`.
+Each reviewer then runs as a fresh, read-only Copilot CLI process shown in the
+EGM Office panel; the result holds each reviewer's status and full report, so
+synthesize from it in this session. A reviewer marked not run did not review.
+Use native delegation only when the tool is unavailable or the person asks
+for it; never review inline.
+
+"""
+
+
+def adapter_guide(office=False):
     return """# EGM for VS Code (experimental)
 
 This file's parent directory is the installed EGM package root (EGM_ROOT).
@@ -112,7 +131,7 @@ documents and artifacts against the user's project working directory. Never
 change the working directory to the package. Stop if a resource is missing.
 When a workflow calls another EGM skill, read its canonical SKILL.md here.
 
-## Native delegation
+""" + (OFFICE_DELEGATION if office else "") + """## Native delegation
 
 Use the VS Code native agent delegation tool. Inspect its actual schema.
 Delegate directly to the installed egm-design, egm-codebase-details,
@@ -144,7 +163,7 @@ This adapter does not validate model behavior.
 """ + LANGUAGE_POLICY
 
 
-def build_files(source, root, skills_dir, agents_dir):
+def build_files(source, root, skills_dir, agents_dir, office=False):
     runtime = root / "runtime"
     required = [source / "skills" / name / "SKILL.md" for name in SKILLS]
     required.extend(source / "agents" / name for name in REVIEWERS.values())
@@ -164,7 +183,7 @@ def build_files(source, root, skills_dir, agents_dir):
             if candidate.is_file():
                 files[runtime / candidate.relative_to(source)] = candidate.read_bytes()
     guide = runtime / "VSCODE.md"
-    files[guide] = text(adapter_guide())
+    files[guide] = text(adapter_guide(office))
     workspace = workspace_of(root)
     for name in SKILLS:
         destination = skills_dir / name / "SKILL.md"
@@ -180,12 +199,15 @@ def build_files(source, root, skills_dir, agents_dir):
     destination = agents_dir / "egm.agent.md"
     files[destination] = text(
         "---\nname: egm\ndescription: 'Design and review with EGM in VS Code.'\n"
-        "tools: [read, search, edit, agent]\n---\n\n"
+        f"tools: [read, search, edit, agent{', ' + OFFICE_TOOL if office else ''}]\n---\n\n"
         f"Read the {reference('VS Code adapter guide', destination, guide, workspace)} before work.\n"
         "Ask which EGM workflow to run if none was requested. Read that workflow's\n"
         "canonical SKILL.md from the installed package. Follow its human gates.\n"
-        "Delegate Goldfish reviews only to the installed read-only reviewer profiles.\n"
-        "\n" + LANGUAGE_POLICY
+        + ("Delegate Goldfish reviews to EGM Office with #egmGoldfish (see the guide);\n"
+           "use the installed read-only reviewer profiles only if that tool is unavailable.\n"
+           if office else
+           "Delegate Goldfish reviews only to the installed read-only reviewer profiles.\n")
+        + "\n" + LANGUAGE_POLICY
     )
     for name, persona in REVIEWERS.items():
         destination = agents_dir / f"{name}.agent.md"
@@ -259,13 +281,13 @@ def apply_files(files, removed):
         raise
 
 
-def install(source, root, skills_dir, agents_dir, revision):
+def install(source, root, skills_dir, agents_dir, revision, office=False):
     old = load_manifest(root)
-    files = build_files(source, root, skills_dir, agents_dir)
+    files = build_files(source, root, skills_dir, agents_dir, office)
     check_managed(root, old, files)
     manifest = {
         "schema": 1, "package": "egm-copilot", "version": __version__,
-        "upstream": UPSTREAM, "revision": revision,
+        "upstream": UPSTREAM, "revision": revision, "office": office,
         "directories": [relative_path(path, root) for path in (root, skills_dir, agents_dir)],
         "files": {relative_path(path, root): digest(content) for path, content in files.items()},
     }
@@ -344,14 +366,14 @@ def main(argv=None):
                 print(f"EGM Office removed: {office.uninstall_office()}")
         else:
             if args.source:
-                install(args.source.expanduser().resolve(), root, skills_dir, agents_dir, "local-unverified")
+                install(args.source.expanduser().resolve(), root, skills_dir, agents_dir, "local-unverified", args.with_office)
             else:
                 if not shutil.which("git"):
                     raise ValueError("Git is required for downloading EGM. Install Git or use --source.")
                 with tempfile.TemporaryDirectory(prefix="egm-copilot-") as temporary:
                     source = Path(temporary) / "upstream"
                     fetch_source(source, args.revision)
-                    install(source, root, skills_dir, agents_dir, args.revision)
+                    install(source, root, skills_dir, agents_dir, args.revision, args.with_office)
             print(f"EGM Copilot installed: {root}\nReload VS Code, select the egm agent, then use /egm-brainstorm.")
             if args.with_office:
                 identifier = office.install_office()

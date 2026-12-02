@@ -218,38 +218,83 @@ export class OfficeRun extends EventEmitter {
   }
 
   private async runWave(dispatches: Dispatch[]): Promise<string[]> {
-    const lines: string[] = [];
-    const queue = [...dispatches];
-    const workers = Array.from({ length: Math.min(this.options.maxParallel, queue.length) }, async () => {
-      for (let item = queue.shift(); item && !this.stopped; item = queue.shift()) lines.push(await this.goldfish(item));
-    });
-    await Promise.all(workers);
-    return lines.sort();
-  }
-
-  private async goldfish(dispatch: Dispatch): Promise<string> {
+    for (const dispatch of dispatches) this.handled.add(dispatch.id);
     const o = this.options;
-    this.handled.add(dispatch.id);
-    const report = join(this.runDir, 'results', `${dispatch.id}.md`);
-    if (!dispatch.task) {
-      this.emitEvent({ type: 'goldfish.end', id: dispatch.id, key: dispatch.key, status: 'not run', ms: 0, report, attempt: 0 });
-      return `${dispatch.id} (${dispatch.key}): not run (unreadable dispatch file)`;
-    }
-    for (let attempt = 1; attempt <= 2 && !this.stopped; attempt += 1) {
-      this.emitEvent({ type: 'goldfish.start', id: dispatch.id, key: dispatch.key, title: dispatch.title, attempt });
-      const result = await runCopilot({
-        prompt: goldfishPrompt(dispatch.task, o.language), cwd: o.project, model: o.model, bin: o.bin, binArgs: o.binArgs,
-        flags: goldfishFlags(), timeoutMs: o.goldfishTimeoutMs, signal: this.abort.signal,
-      });
-      const ok = result.code === 0 && !result.timedOut && result.stdout.length > 0;
-      if (ok) {
-        writeFileSync(report, result.stdout + '\n');
-        this.emitEvent({ type: 'goldfish.end', id: dispatch.id, key: dispatch.key, status: 'completed', ms: result.ms, report, attempt });
-        return `${dispatch.id} (${dispatch.key}): completed, findings in ${report}`;
-      }
-      writeFileSync(report.replace(/\.md$/, `.attempt${attempt}.err.txt`), `${result.timedOut ? 'timeout\n' : ''}${result.stderr}`);
-      this.emitEvent({ type: 'goldfish.end', id: dispatch.id, key: dispatch.key, status: 'not run', ms: result.ms, report, attempt });
-    }
-    return `${dispatch.id} (${dispatch.key}): not run (failed twice)`;
+    const outcomes = await runGoldfishWave(dispatches, {
+      project: o.project, resultsDir: join(this.runDir, 'results'), model: o.model, language: o.language,
+      maxParallel: o.maxParallel, timeoutMs: o.goldfishTimeoutMs, bin: o.bin, binArgs: o.binArgs,
+      signal: this.abort.signal, emit: (event) => this.emitEvent(event),
+    });
+    return outcomes.map(outcomeLine).sort();
   }
+}
+
+export interface WaveContext {
+  project: string;
+  /** Where each reviewer's report (`<id>.md`) and error logs are written. */
+  resultsDir: string;
+  model: string;
+  language: string;
+  maxParallel: number;
+  timeoutMs: number;
+  bin?: string;
+  binArgs?: string[];
+  signal: AbortSignal;
+  emit: (event: OfficeEvent) => void;
+}
+
+export interface GoldfishOutcome {
+  id: string;
+  key: string;
+  title: string;
+  status: 'completed' | 'not run';
+  /** Absolute path of the report (only written when completed). */
+  report: string;
+  /** Why it did not run, when it did not. */
+  reason?: string;
+}
+
+export function outcomeLine(outcome: GoldfishOutcome): string {
+  return outcome.status === 'completed'
+    ? `${outcome.id} (${outcome.key}): completed, findings in ${outcome.report}`
+    : `${outcome.id} (${outcome.key}): not run (${outcome.reason})`;
+}
+
+/**
+ * Runs Goldfish reviewers in parallel, each as a fresh read-only `copilot -p` whose stdout is its
+ * report; a failed reviewer is retried once. Shared by OfficeRun and the chat tool.
+ */
+export async function runGoldfishWave(dispatches: Dispatch[], ctx: WaveContext): Promise<GoldfishOutcome[]> {
+  mkdirSync(ctx.resultsDir, { recursive: true });
+  const outcomes: GoldfishOutcome[] = [];
+  const queue = [...dispatches];
+  const workers = Array.from({ length: Math.min(ctx.maxParallel, queue.length) }, async () => {
+    for (let item = queue.shift(); item && !ctx.signal.aborted; item = queue.shift()) outcomes.push(await runGoldfish(item, ctx));
+  });
+  await Promise.all(workers);
+  return outcomes;
+}
+
+async function runGoldfish(dispatch: Dispatch, ctx: WaveContext): Promise<GoldfishOutcome> {
+  const report = join(ctx.resultsDir, `${dispatch.id}.md`);
+  const base = { id: dispatch.id, key: dispatch.key, title: dispatch.title, report };
+  if (!dispatch.task) {
+    ctx.emit({ type: 'goldfish.end', id: dispatch.id, key: dispatch.key, status: 'not run', ms: 0, report, attempt: 0 });
+    return { ...base, status: 'not run', reason: 'unreadable dispatch file' };
+  }
+  for (let attempt = 1; attempt <= 2 && !ctx.signal.aborted; attempt += 1) {
+    ctx.emit({ type: 'goldfish.start', id: dispatch.id, key: dispatch.key, title: dispatch.title, attempt });
+    const result = await runCopilot({
+      prompt: goldfishPrompt(dispatch.task, ctx.language), cwd: ctx.project, model: ctx.model, bin: ctx.bin, binArgs: ctx.binArgs,
+      flags: goldfishFlags(), timeoutMs: ctx.timeoutMs, signal: ctx.signal,
+    });
+    if (result.code === 0 && !result.timedOut && result.stdout.length > 0) {
+      writeFileSync(report, result.stdout + '\n');
+      ctx.emit({ type: 'goldfish.end', id: dispatch.id, key: dispatch.key, status: 'completed', ms: result.ms, report, attempt });
+      return { ...base, status: 'completed' };
+    }
+    writeFileSync(report.replace(/\.md$/, `.attempt${attempt}.err.txt`), `${result.timedOut ? 'timeout\n' : ''}${result.stderr}`);
+    ctx.emit({ type: 'goldfish.end', id: dispatch.id, key: dispatch.key, status: 'not run', ms: result.ms, report, attempt });
+  }
+  return { ...base, status: 'not run', reason: ctx.signal.aborted ? 'stopped' : 'failed twice' };
 }
