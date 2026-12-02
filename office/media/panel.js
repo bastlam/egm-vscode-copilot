@@ -202,7 +202,7 @@
       $('log').replaceChildren();
       scene.reset();
       $('action').textContent = `EGM Office — ${data.action}`;
-      $('meta').textContent = `${data.project} · ${data.workflow} · modèle ${data.model}`;
+      $('meta').textContent = `${data.project} · ${data.workflow} · modèle ${data.model}${data.language ? ` · langue ${data.language}` : ''}`;
       setStatus('démarrage', 'run');
       setRunning(true);
     } else if (data.type === 'event') {

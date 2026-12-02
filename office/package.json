@@ -2,7 +2,7 @@
   "name": "egm-office",
   "displayName": "EGM Office",
   "description": "Bureau animé pour piloter EGM (Elephant-Goldfish Model) avec GitHub Copilot CLI.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "publisher": "egm-vscode-copilot",
   "private": true,
   "engines": {
@@ -22,8 +22,10 @@
       "properties": {
         "egmOffice.language": {
           "type": "string",
-          "default": "French",
-          "description": "Langue des échanges, rapports et consignes des goldfish."
+          "default": "ask",
+          "enum": ["ask", "French", "English", "Spanish", "German", "Italian", "Portuguese"],
+          "enumItemLabels": ["Demander à chaque action", "Français", "English", "Español", "Deutsch", "Italiano", "Português"],
+          "markdownDescription": "Langue des échanges, des validations, des livrables et des consignes des goldfish. **Demander à chaque action** propose le choix au lancement (le dernier choix est présélectionné)."
         },
         "egmOffice.maxParallel": {
           "type": "integer",

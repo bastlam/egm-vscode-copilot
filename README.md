@@ -146,9 +146,12 @@ Prérequis supplémentaires : la commande `code` de VS Code dans le `PATH` et
 `office/` et installée avec `code --install-extension` ; aucune autre dépendance.
 
 Utilisation : recharger VS Code, puis lancer **EGM Office: Lancer une action EGM**
-depuis la palette de commandes. Choisir l'action (brainstorm, revue…), le modèle
-Copilot (`auto` ou un modèle précis, utilisé par le lead et tous les goldfish de
-l'action), puis les arguments. Le lead et les goldfish tournent avec
+depuis la palette de commandes ou le bouton **EGM Office** de la barre d'état.
+Choisir l'action (brainstorm, revue…), le modèle Copilot (`auto` ou un modèle
+précis, utilisé par le lead et tous les goldfish de l'action), la langue, puis les
+arguments. La langue vaut pour les échanges, les validations, les livrables et les
+consignes des goldfish ; le réglage `egmOffice.language` la fixe une fois pour toutes
+(par défaut, elle est demandée à chaque action, dernier choix présélectionné). Le lead et les goldfish tournent avec
 `copilot -p` : le lead sans terminal ni sous-agent caché, les goldfish en lecture
 seule (écriture et shell refusés), leur réponse étant leur sortie standard.
 

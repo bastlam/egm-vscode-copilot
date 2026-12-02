@@ -66,6 +66,35 @@ async function pickModel() {
   return typed?.trim() || undefined;
 }
 
+const LANGUAGES = [
+  { label: 'Français', language: 'French' },
+  { label: 'English', language: 'English' },
+  { label: 'Español', language: 'Spanish' },
+  { label: 'Deutsch', language: 'German' },
+  { label: 'Italiano', language: 'Italian' },
+  { label: 'Português', language: 'Portuguese' },
+];
+
+/** The configured language, or a pick (last choice first) when the setting is "ask". */
+async function pickLanguage(context) {
+  const configured = vscode.workspace.getConfiguration('egmOffice').get('language', 'ask');
+  if (configured && configured !== 'ask') return configured;
+  const last = context.globalState.get('egmOffice.lastLanguage', 'French');
+  const items = [
+    ...LANGUAGES.map((l) => ({ ...l, description: l.language === last ? 'dernier choix' : undefined })),
+    { label: 'Autre…', language: '' },
+  ].sort((a, b) => (b.language === last) - (a.language === last));
+  const picked = await vscode.window.showQuickPick(items, {
+    title: 'EGM Office : langue de cette action',
+    placeHolder: 'Échanges, validations, livrables et consignes des goldfish (réglage « egmOffice.language » pour ne plus demander)',
+  });
+  if (!picked) return undefined;
+  let language = picked.language;
+  if (!language) language = (await vscode.window.showInputBox({ title: 'Langue (en anglais, ex. Dutch)', value: last }))?.trim();
+  if (language) await context.globalState.update('egmOffice.lastLanguage', language);
+  return language || undefined;
+}
+
 async function askArgs(action, folder) {
   let value = '';
   const editor = vscode.window.activeTextEditor;
@@ -150,6 +179,8 @@ async function start(context) {
   if (!action) return;
   const model = await pickModel();
   if (!model) return;
+  const language = await pickLanguage(context);
+  if (!language) return;
   const args = await askArgs(action, folder);
   if (args === undefined) return;
 
@@ -170,7 +201,7 @@ async function start(context) {
     workflow: action.workflow,
     args,
     model,
-    language: settings.get('language', 'French'),
+    language,
     maxParallel: settings.get('maxParallel', 8),
     leadTimeoutMs: 20 * 60_000,
     goldfishTimeoutMs: 25 * 60_000,
@@ -179,7 +210,7 @@ async function start(context) {
     answer: () => new Promise((resolve) => { state.pendingAnswer = resolve; }),
   });
   current = Object.assign(state, { run });
-  post({ type: 'reset', action: action.label, workflow: action.workflow, model, project: path.basename(folder) });
+  post({ type: 'reset', action: action.label, workflow: action.workflow, model, language, project: path.basename(folder) });
   run.on('event', (event) => post({ type: 'event', event: relativize(event, folder) }));
   run.start().then((status) => {
     state.finished = true;
