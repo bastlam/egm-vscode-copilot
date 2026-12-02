@@ -43,6 +43,37 @@ La vérification seule se lance avec :
 py -3 -m egm_copilot doctor
 ```
 
+## Installation Sans Clone (Releases)
+
+Chaque [release](https://github.com/bastlam/egm-vscode-copilot/releases) publie
+un script d'installation qui suffit : il télécharge l'archive de sa version,
+vérifie son empreinte SHA-256 (inscrite dans le script), l'extrait dans un
+dossier temporaire, lance l'installation avec vos options puis nettoie. EGM est
+inclus dans l'archive à la révision épinglée : ni `git` ni clone ne sont
+nécessaires. Mêmes options que ci-dessous (`--scope`, `--project`,
+`--with-office`, `--yes`, `--no-fix`).
+
+Windows (PowerShell) :
+
+```powershell
+irm https://github.com/bastlam/egm-vscode-copilot/releases/latest/download/install-egm.ps1 -OutFile install-egm.ps1
+.\install-egm.ps1 --scope user --with-office
+```
+
+Linux ou macOS :
+
+```bash
+curl -fsSLO https://github.com/bastlam/egm-vscode-copilot/releases/latest/download/install-egm.sh
+bash install-egm.sh --scope user --with-office
+```
+
+Le même script accepte `doctor`, `status` et `uninstall` en premier argument
+(par exemple `.\install-egm.ps1 uninstall --scope user --with-office`). Si une
+politique PowerShell bloque le script, respecter celle de votre organisation.
+La release joint aussi l'archive, le `.vsix` d'EGM Office et `SHA256SUMS`.
+L'action GitHub `Release` construit ces fichiers à chaque tag `v*`
+(`python release/build_release.py` les produit en local).
+
 ## Installation Rapide
 
 Depuis une copie locale de ce dépôt, choisir **une** des deux portées.

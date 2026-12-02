@@ -1,0 +1,49 @@
+# EGM for VS Code __EGM_VERSION__ - release installer (Windows PowerShell 5.1+ or PowerShell 7).
+# Downloads this release's archive, checks its SHA-256, runs install.ps1 with your arguments, then
+# removes the temporary files. No git clone needed: EGM ships inside the archive.
+#
+#   .\install-egm.ps1 --scope user --with-office
+#   .\install-egm.ps1 --scope project --project "C:\Projets\mon-projet" --with-office
+#   .\install-egm.ps1 doctor
+#   .\install-egm.ps1 uninstall --scope user --with-office
+$ErrorActionPreference = 'Stop'
+$version = '__EGM_VERSION__'
+$archiveName = '__EGM_ZIP__'
+$expected = '__EGM_SHA256__'
+$url = if ($env:EGM_ARCHIVE_URL) { $env:EGM_ARCHIVE_URL } else { "https://github.com/__EGM_REPO__/releases/download/v$version/$archiveName" }
+
+$forward = @($args)
+$egmCommand = 'install'
+if ($forward.Count -gt 0 -and @('install', 'uninstall', 'status', 'doctor') -contains $forward[0]) {
+    $egmCommand = $forward[0]
+    $forward = @($forward | Select-Object -Skip 1)
+}
+
+$work = Join-Path ([IO.Path]::GetTempPath()) ('egm-release-' + [Guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $work | Out-Null
+$previousProtocol = [Net.ServicePointManager]::SecurityProtocol
+$previousCommand = $env:EGM_COMMAND
+$exitCode = 1
+try {
+    $archive = Join-Path $work $archiveName
+    Write-Host "[EGM] Downloading EGM for VS Code $version..."
+    if ($url -match '^https?://') {
+        [Net.ServicePointManager]::SecurityProtocol = $previousProtocol -bor [Net.SecurityProtocolType]::Tls12
+        Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $archive
+    } else {
+        Copy-Item -LiteralPath $url -Destination $archive
+    }
+    Write-Host '[EGM] Verifying archive (SHA-256)...'
+    if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $expected) {
+        throw 'Archive SHA-256 verification failed; nothing was installed.'
+    }
+    Expand-Archive -LiteralPath $archive -DestinationPath $work
+    $env:EGM_COMMAND = $egmCommand
+    & (Join-Path $work "egm-vscode-copilot-$version\install.ps1") @forward
+    $exitCode = $LASTEXITCODE
+} finally {
+    $env:EGM_COMMAND = $previousCommand
+    [Net.ServicePointManager]::SecurityProtocol = $previousProtocol
+    Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
+}
+exit $exitCode
