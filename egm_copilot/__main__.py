@@ -86,7 +86,8 @@ def reference(label, source, target, workspace):
     if workspace is not None:
         hint = f"`{relative_path(target, workspace)}`, relative to the workspace root"
     else:
-        hint = f"`{target.as_posix()}`"
+        # Resolved so Windows 8.3 short names (RUNNER~1) never reach the model.
+        hint = f"`{target.resolve().as_posix()}`"
     return f"[{label}]({link(source, target)}) ({hint})"
 
 
