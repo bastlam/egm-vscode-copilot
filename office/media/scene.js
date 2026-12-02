@@ -175,7 +175,9 @@
       const lead = this.lead;
       switch (event.type) {
         case 'run.start':
-          this.reset();
+          // A resumed run keeps the envelopes (and lights) the replayed history just put back.
+          if (event.resumed) Object.assign(lead, { mode: 'idle', bubble: null, until: 0 });
+          else this.reset();
           break;
         case 'lead.turn.start':
           this.light.waiting = false;
