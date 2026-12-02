@@ -8,6 +8,9 @@
   const DOOR = { x: 160, y: 178 };
   const LEAD = { x: 160, y: 62 };
   const SPEED = 46; // pixels per second
+  const DUNCE_SPEED = 26;
+  const AISLE = 160;
+  const CORNER = { x: 26, y: 150 };
   const ORDER = ['zoom_out', 'inventive_catalyst', 'design_critic', 'structural', 'comprehension', 'style', 'implementation_readiness', 'codebase_details'];
   const COLUMNS = [48, 112, 208, 272];
   const ROWS = [{ desk: 104, lane: 80 }, { desk: 150, lane: 126 }];
@@ -24,6 +27,7 @@
       this.canvas = canvas;
       this.ctx = canvas.getContext('2d');
       this.reset();
+      this.dunce = this.makeDunce();
       this.fit();
       window.addEventListener('resize', () => this.fit());
       const loop = (t) => { this.update(t); this.draw(t); requestAnimationFrame(loop); };
@@ -50,6 +54,92 @@
       this.canvas.height = H;
       this.canvas.style.width = `${W * scale}px`;
       this.canvas.style.height = `${H * scale}px`;
+    }
+
+    /**
+     * The dunce: decorative only. It sits on a free chair, moves to another one from time to time,
+     * gives its chair up as soon as a Goldfish heads there, and shows an emoticon now and then.
+     */
+    makeDunce() {
+      const st = STATIONS[3];
+      return { st, x: st.x, y: st.seat, state: 'sit', path: [], dir: 'down', until: 9000, bubble: null, bubbleUntil: 0, nextBubble: 4000, target: null };
+    }
+
+    claimed(st) {
+      for (const f of this.fish.values()) {
+        if (f.state !== 'gone' && f.st.x === st.x && f.st.desk === st.desk) return true;
+      }
+      return false;
+    }
+
+    routeTo(from, laneOfFrom, target) {
+      const path = [{ x: from.x, y: laneOfFrom }];
+      if (laneOfFrom !== target.lane) path.push({ x: AISLE, y: laneOfFrom }, { x: AISLE, y: target.lane });
+      path.push({ x: target.x, y: target.lane }, { x: target.x, y: target.seat });
+      return path;
+    }
+
+    updateDunce(t, dt) {
+      const d = this.dunce;
+      if (d.bubble && t > d.bubbleUntil) d.bubble = null;
+      if (t > d.nextBubble) {
+        const kinds = d.state === 'sit' ? ['zzz', 'zzz', 'note', 'heart', 'star'] : ['note', 'star', 'heart', 'sweat'];
+        d.bubble = kinds[Math.floor(Math.random() * kinds.length)];
+        d.bubbleUntil = t + 2600;
+        d.nextBubble = t + 7000 + Math.random() * 9000;
+      }
+      const lane = d.st ? d.st.lane : ROWS[1].lane;
+      const leave = () => {
+        const free = STATIONS.filter((st) => st !== d.st && !this.claimed(st));
+        const from = { x: d.x, y: d.y };
+        if (free.length === 0) {
+          d.target = null;
+          d.path = [{ x: d.x, y: lane }, { x: CORNER.x, y: lane }, { x: CORNER.x, y: CORNER.y }];
+        } else {
+          d.target = free[Math.floor(Math.random() * free.length)];
+          d.path = this.routeTo(from, lane, d.target);
+        }
+        d.state = 'walk';
+        d.st = null;
+        d.fromLane = lane;
+      };
+      if (d.state === 'sit' && this.claimed(d.st)) {
+        Object.assign(d, { bubble: 'sweat', bubbleUntil: t + 1500 });
+        leave();
+      } else if (d.state === 'sit' && t > d.until) {
+        // Moves only when another chair is free; otherwise naps a little longer.
+        if (STATIONS.some((st) => st !== d.st && !this.claimed(st))) leave();
+        else d.until = t + 8000;
+      } else if (d.state === 'stand' && t > d.until) {
+        const free = STATIONS.filter((st) => !this.claimed(st));
+        if (free.length) {
+          d.target = free[Math.floor(Math.random() * free.length)];
+          d.path = [{ x: CORNER.x, y: ROWS[1].lane }, ...this.routeTo({ x: CORNER.x }, ROWS[1].lane, d.target).slice(1)];
+          d.state = 'walk';
+        } else {
+          d.until = t + 3000;
+        }
+      }
+      if (d.state !== 'walk') return;
+      const next = d.path[0];
+      if (!next) {
+        if (d.target && !this.claimed(d.target)) {
+          Object.assign(d, { state: 'sit', st: d.target, dir: 'down', until: t + 12000 + Math.random() * 14000 });
+        } else if (d.target) {
+          // Someone took the chair on the way: pick another one from here.
+          d.st = d.target;
+          leave();
+        } else {
+          Object.assign(d, { state: 'stand', dir: 'down', until: t + 4000 });
+        }
+        return;
+      }
+      const dx = next.x - d.x;
+      const dy = next.y - d.y;
+      const dist = Math.hypot(dx, dy);
+      const stepLen = DUNCE_SPEED * dt;
+      if (dist <= stepLen) { d.x = next.x; d.y = next.y; d.path.shift(); } else { d.x += (dx / dist) * stepLen; d.y += (dy / dist) * stepLen; }
+      d.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
     }
 
     station(key) {
@@ -153,6 +243,7 @@
       const dt = Math.min(0.1, this.last ? (t - this.last) / 1000 : 0);
       this.last = t;
       if (this.lead.until && t > this.lead.until) Object.assign(this.lead, { bubble: null, until: 0 });
+      this.updateDunce(t, dt);
       for (const fish of this.fish.values()) {
         if (fish.leaveAt && t >= fish.leaveAt && fish.state !== 'leave' && fish.state !== 'gone') {
           fish.state = 'leave';
@@ -202,10 +293,14 @@
         const who = seated.find((f) => f.st === st);
         S.chair(ctx, st.x, st.desk);
         if (who) S.goldfish(ctx, st.x, st.seat, this.color(who.key), 'down', false, true, t, 1);
+        else if (this.dunce.state === 'sit' && this.dunce.st === st) S.dunce(ctx, st.x, st.seat, 'down', false, true, t);
         S.desk(ctx, st.x, st.desk, this.color(st.key), !!who && who.state === 'working', t);
       }
       const walkers = [...this.fish.values()].filter((f) => f.state === 'walk-in' || f.state === 'leave').sort((a, b) => a.y - b.y);
       for (const f of walkers) S.goldfish(ctx, f.x, f.y, this.color(f.key), f.dir || 'up', true, false, t, f.alpha);
+      const d = this.dunce;
+      if (d.state !== 'sit') S.dunce(ctx, d.x, d.y, d.dir, d.state === 'walk', false, t);
+      if (d.bubble) S.bubble(ctx, d.x, d.y - (d.state === 'sit' ? 18 : 18), d.bubble, t);
       if (this.lead.bubble) S.bubble(ctx, LEAD.x - 3, LEAD.y - 22, this.lead.bubble, t);
       for (const f of seated) if (f.bubble) S.bubble(ctx, f.x, f.y - 12, f.bubble, t);
       this.drawAmbient(ctx, t);
