@@ -4,7 +4,6 @@
   "description": "Bureau animé pour piloter EGM (Elephant-Goldfish Model) avec GitHub Copilot CLI.",
   "version": "0.1.0",
   "publisher": "egm-vscode-copilot",
-  "license": "MIT",
   "private": true,
   "engines": {
     "vscode": "^1.100.0"

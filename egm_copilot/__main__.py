@@ -10,6 +10,7 @@ import sys
 import tempfile
 
 from egm_copilot import __version__
+from egm_copilot import office
 
 
 UPSTREAM = "https://github.com/google/elephant-goldfish-model.git"
@@ -299,6 +300,8 @@ def main(argv=None):
     parser.add_argument("--vscode-prompts-dir", type=Path, help="Override the user agent directory (legacy VS Code profiles).")
     parser.add_argument("--source", type=Path, help="Use a trusted local complete EGM checkout (offline).")
     parser.add_argument("--revision", default=REVISION, help="Full upstream commit SHA for network installs.")
+    parser.add_argument("--with-office", action="store_true",
+                        help="Also install, check or remove the EGM Office VS Code extension (animated panel).")
     args = parser.parse_args(argv)
     root, skills_dir, agents_dir = locations(args)
     try:
@@ -308,9 +311,16 @@ def main(argv=None):
                 raise ValueError(f"No EGM Copilot installation found at {root}")
             check_managed(root, manifest, {}, require_present=True)
             print(json.dumps(manifest, indent=2, ensure_ascii=False))
+            if args.with_office:
+                status = office.office_status()
+                print(json.dumps(status, indent=2, ensure_ascii=False))
+                if status["installed"] != status["available"]:
+                    raise ValueError("EGM Office is missing or outdated; rerun the installation with --with-office.")
         elif args.command == "uninstall":
             uninstall(root)
             print(f"EGM Copilot removed: {root}")
+            if args.with_office:
+                print(f"EGM Office removed: {office.uninstall_office()}")
         else:
             if args.source:
                 install(args.source.expanduser().resolve(), root, skills_dir, agents_dir, "local-unverified")
@@ -322,6 +332,10 @@ def main(argv=None):
                     fetch_source(source, args.revision)
                     install(source, root, skills_dir, agents_dir, args.revision)
             print(f"EGM Copilot installed: {root}\nReload VS Code, select the egm agent, then use /egm-brainstorm.")
+            if args.with_office:
+                identifier = office.install_office()
+                print(f"EGM Office installed: {identifier}\n"
+                      "Reload VS Code, then run 'EGM Office: Lancer une action EGM' from the Command Palette.")
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         print(f"egm-copilot: {error}", file=sys.stderr)
         return 1
