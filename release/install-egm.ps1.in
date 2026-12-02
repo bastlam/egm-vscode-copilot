@@ -29,15 +29,20 @@ try {
     Write-Host "[EGM] Downloading EGM for VS Code $version..."
     if ($url -match '^https?://') {
         [Net.ServicePointManager]::SecurityProtocol = $previousProtocol -bor [Net.SecurityProtocolType]::Tls12
-        Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $archive
+        (New-Object Net.WebClient).DownloadFile($url, $archive)
     } else {
         Copy-Item -LiteralPath $url -Destination $archive
     }
     Write-Host '[EGM] Verifying archive (SHA-256)...'
-    if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $expected) {
+    # .NET directly: Get-FileHash can be missing when Windows PowerShell 5.1 inherits another PSModulePath.
+    $stream = [IO.File]::OpenRead($archive)
+    try { $actual = -join ([Security.Cryptography.SHA256]::Create().ComputeHash($stream) | ForEach-Object { $_.ToString('x2') }) }
+    finally { $stream.Dispose() }
+    if ($actual -ne $expected) {
         throw 'Archive SHA-256 verification failed; nothing was installed.'
     }
-    Expand-Archive -LiteralPath $archive -DestinationPath $work
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [IO.Compression.ZipFile]::ExtractToDirectory($archive, $work)
     $env:EGM_COMMAND = $egmCommand
     & (Join-Path $work "egm-vscode-copilot-$version\install.ps1") @forward
     $exitCode = $LASTEXITCODE
