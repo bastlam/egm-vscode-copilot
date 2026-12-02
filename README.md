@@ -27,6 +27,22 @@ Les scripts ne téléchargent pas Git et ne modifient pas les réglages
 de sécurité du système. Ils utilisent seulement la bibliothèque standard Python.
 Les dépendances propres à certains workflows EGM restent celles de l'amont.
 
+L'installation vérifie d'abord deux outils : la ligne de commande de VS Code
+(`code` dans le `PATH`) et [GitHub Copilot CLI](https://docs.github.com/copilot/how-tos/set-up/install-copilot-cli)
+(`copilot`), nécessaires à EGM Office. Pour chaque manque, elle propose une
+correction et ne l'applique qu'après accord : ajouter au `PATH` utilisateur le
+dossier `bin` d'un VS Code déjà installé (Windows), installer VS Code
+(`winget`, Homebrew ou snap) ou Copilot CLI (`winget install GitHub.Copilot` ou
+`npm install -g @github/copilot`). `--yes` applique les corrections sans
+demander, `--no-fix` se contente de les afficher ; sans terminal interactif,
+rien n'est modifié. Avec `--with-office`, l'installation s'arrête avant toute
+écriture si `code` reste introuvable ; sans, elle signale seulement les manques.
+La vérification seule se lance avec :
+
+```powershell
+py -3 -m egm_copilot doctor
+```
+
 ## Installation Rapide
 
 Depuis une copie locale de ce dépôt, choisir **une** des deux portées.

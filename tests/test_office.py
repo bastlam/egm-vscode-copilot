@@ -80,7 +80,7 @@ class OfficePackagingTests(unittest.TestCase):
         self.assertEqual(status, {"extension": identifier, "installed": "0.0.9", "available": package["version"]})
 
     def test_missing_code_cli_is_a_clear_error(self):
-        with patch("egm_copilot.office.shutil.which", return_value=None):
+        with patch("egm_copilot.office.shutil.which", return_value=None),                 patch("egm_copilot.prereqs.code_candidates", return_value=[]):
             with self.assertRaisesRegex(ValueError, "VS Code command line"):
                 office.install_office(run=lambda *a, **k: None)
 

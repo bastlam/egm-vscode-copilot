@@ -11,6 +11,7 @@ import tempfile
 
 from egm_copilot import __version__
 from egm_copilot import office
+from egm_copilot import prereqs
 
 
 UPSTREAM = "https://github.com/google/elephant-goldfish-model.git"
@@ -337,7 +338,7 @@ def fetch_source(destination, revision):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Install EGM for GitHub Copilot in VS Code.")
     parser.add_argument("--version", action="version", version=__version__)
-    parser.add_argument("command", choices=("install", "uninstall", "status"))
+    parser.add_argument("command", choices=("install", "uninstall", "status", "doctor"))
     parser.add_argument("--scope", choices=("project", "user"), default="project")
     parser.add_argument("--project", type=Path, default=Path.cwd())
     parser.add_argument("--vscode-prompts-dir", type=Path, help="Override the user agent directory (legacy VS Code profiles).")
@@ -345,9 +346,28 @@ def main(argv=None):
     parser.add_argument("--revision", default=REVISION, help="Full upstream commit SHA for network installs.")
     parser.add_argument("--with-office", action="store_true",
                         help="Also install, check or remove the EGM Office VS Code extension (animated panel).")
+    fixes = parser.add_mutually_exclusive_group()
+    fixes.add_argument("--yes", action="store_true", help="Apply the proposed prerequisite fixes without asking.")
+    fixes.add_argument("--no-fix", action="store_true", help="Only report missing prerequisites; never offer fixes.")
     args = parser.parse_args(argv)
     root, skills_dir, agents_dir = locations(args)
+    assume = True if args.yes else False if args.no_fix else None
     try:
+        if args.command == "doctor":
+            print("Checking prerequisites (VS Code command line, GitHub Copilot CLI)...")
+            checks = prereqs.resolve(prereqs.check_all(), assume)
+            missing = [c.name for c in checks if not c.ok]
+            print("All prerequisites are available." if not missing else f"Still missing: {', '.join(missing)}.")
+            return 1 if missing else 0
+        if args.command == "install":
+            print("Checking prerequisites (VS Code command line, GitHub Copilot CLI)...")
+            checks = {c.name: c for c in prereqs.resolve(prereqs.check_all(), assume)}
+            if args.with_office and not prereqs.find_code()[0]:
+                raise ValueError("EGM Office needs the VS Code command line (`code`); nothing was installed. "
+                                 "Fix it (see above), then rerun the installation.")
+            if not checks["copilot"].ok:
+                print("Warning: EGM Office actions and #egmGoldfish need GitHub Copilot CLI; "
+                      "the classic Copilot Chat workflows work without it.")
         if args.command == "status":
             manifest = load_manifest(root)
             if not manifest:
