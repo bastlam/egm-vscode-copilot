@@ -150,6 +150,63 @@ export function parseTurnEnd(output: string): TurnEnd {
   return { kind: 'question', question: text.split(/\n\s*\n/).pop()?.trim() ?? text };
 }
 
+export interface ReportSummary {
+  blocker: number;
+  major: number;
+  nit: number;
+  /** One short line from the most severe finding, for the speech bubble. */
+  excerpt: string;
+}
+
+const SEVERITIES: Array<[keyof Omit<ReportSummary, 'excerpt'>, RegExp]> = [
+  ['blocker', /\b(blocker|bloquant|bloquante)\b|🔴/i],
+  ['major', /\b(major|majeur|majeure)\b|🟡/i],
+  ['nit', /\b(nit|mineur|mineure)\b|🟢/i],
+];
+
+function plain(line: string): string {
+  return line
+    .replace(/^[#>\s]*/, '').replace(/^([-*+]|\d+[.)])\s+/, '')
+    .replace(/[*_`]/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[🔴🟡🟢]/gu, '').replace(/\s+/g, ' ').trim();
+}
+
+/** Counts findings by severity (one per line) and picks a short excerpt of the most severe one. */
+export function summarizeReport(text: string): ReportSummary {
+  const lines = text.split('\n').map((line) => line.trim()).filter(Boolean);
+  const summary: ReportSummary = { blocker: 0, major: 0, nit: 0, excerpt: '' };
+  const first: Partial<Record<keyof Omit<ReportSummary, 'excerpt'>, string>> = {};
+  for (const line of lines) {
+    const hit = SEVERITIES.find(([, pattern]) => pattern.test(line));
+    if (!hit) continue;
+    summary[hit[0]] += 1;
+    first[hit[0]] ??= line;
+  }
+  const chosen = first.blocker ?? first.major ?? first.nit ?? lines.find((line) => !line.startsWith('#')) ?? '';
+  // Drop a leading "Severity:" label so the bubble shows the finding itself.
+  const excerpt = plain(chosen)
+    .replace(/^(severity|sévérité|gravité)\s*:\s*\S+\s*[-—:]?\s*/i, '')
+    .replace(/\s*[-—]\s*(severity|sévérité|gravité)\s*:\s*\S+\s*$/i, '')
+    .replace(/^(blocker|bloquant|major|majeur|nit|mineur)\s*[:—-]\s*/i, '');
+  summary.excerpt = excerpt.length > 90 ? `${excerpt.slice(0, 87).trimEnd()}…` : excerpt;
+  return summary;
+}
+
+export const STAGES: Record<string, string> = {
+  '5': 'Vue d’ensemble initiale',
+  '6': 'Test de compréhension',
+  '7': 'Revue critique',
+  '8': 'Vue d’ensemble intermédiaire',
+  '9': 'Prêt à implémenter',
+};
+
+/** The EGM review stage (5 to 9) a lead turn or gate is about: its last mention wins. */
+export function detectStage(text: string): string | undefined {
+  // No \b before "étape": JavaScript word boundaries ignore accented letters.
+  const matches = [...text.matchAll(/(?<!\p{L})(?:stage|étape|etape)\s*([5-9])(?!\d)/giu)];
+  return matches.at(-1)?.[1];
+}
+
 /** Reads dispatch requests not yet handled. */
 export function readDispatches(dispatchDir: string, handled: Set<string>): Dispatch[] {
   if (!existsSync(dispatchDir)) return [];

@@ -68,6 +68,54 @@
     li.scrollIntoView({ block: 'nearest' });
   }
 
+
+  const STAGE_COLORS = { brainstorm: '#b35fe0', 5: '#4f8fe8', 6: '#2fb5a3', 7: '#e0524f', 8: '#4f8fe8', 9: '#5bb34a' };
+
+  function setStage(event) {
+    const pill = $('stage');
+    if (!event) { pill.hidden = true; return; }
+    pill.hidden = false;
+    pill.textContent = event.label;
+    pill.style.setProperty('--stage-color', STAGE_COLORS[event.stage] || 'var(--fg)');
+  }
+
+  /** Speech bubble over a Goldfish's desk: findings by severity and the most severe one. */
+  function showNote(event) {
+    const spot = scene.stationAt(event.key);
+    const s = event.summary;
+    if (!spot || !s) return;
+    const canvas = $('scene');
+    const layer = $('notes');
+    const scale = canvas.clientWidth / canvas.width;
+    const box = layer.getBoundingClientRect();
+    const rect = canvas.getBoundingClientRect();
+    layer.querySelector(`[data-key="${event.key}"]`)?.remove();
+    const note = document.createElement('div');
+    note.className = 'note';
+    note.dataset.key = event.key;
+    note.style.left = `${rect.left - box.left + spot.x * scale}px`;
+    note.style.top = `${rect.top - box.top + spot.y * scale}px`;
+    note.title = 'Ouvrir le rapport';
+    const counts = document.createElement('div');
+    counts.className = 'counts';
+    for (const [cls, n, label] of [['b', s.blocker, 'bloquant'], ['m', s.major, 'majeur'], ['n', s.nit, 'mineur']]) {
+      if (!n) continue;
+      const chip = document.createElement('span');
+      chip.className = cls;
+      chip.textContent = `${n} ${label}${n > 1 ? 's' : ''}`;
+      counts.append(chip);
+    }
+    if (!counts.childElementCount) counts.textContent = 'aucun constat classé';
+    const text = document.createElement('div');
+    text.textContent = s.excerpt;
+    note.append(counts, text);
+    note.addEventListener('click', () => send({ type: 'open', path: event.report }));
+    layer.append(note);
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(() => note.classList.add('fade'), reduce ? 9000 : 8000);
+    setTimeout(() => note.remove(), 9000);
+  }
+
   function renderRoster() {
     const list = $('roster');
     list.replaceChildren();
@@ -169,6 +217,7 @@
         roster.set(event.id, item);
         renderRoster();
         if (!ok) log('bad', `${LENS[event.key] || event.key} : échec (essai ${event.attempt})`);
+        if (ok && !replay) showNote(event);
         break;
       }
       case 'gate':
@@ -192,6 +241,10 @@
         log(kind === 'done' ? 'lead' : 'bad', `Action ${text} (${event.turns} tour${event.turns > 1 ? 's' : ''}).`);
         break;
       }
+      case 'stage':
+        setStage(event);
+        log('lead', event.label);
+        break;
       case 'chat.start':
         setRunning(true);
         setStatus('goldfish au travail', 'run');
@@ -228,6 +281,8 @@
       renderRoster();
       hideGate();
       $('log').replaceChildren();
+      $('notes').replaceChildren();
+      setStage(null);
       scene.reset();
       $('action').textContent = `EGM Office — ${data.action}`;
       $('meta').textContent = `${data.project} · ${data.workflow} · modèle ${data.model}${data.language ? ` · langue ${data.language}` : ''}`;
