@@ -120,6 +120,19 @@ export function answerPrompt(answer: string): string {
 Continue the workflow.`;
 }
 
+/** First prompt of a resumed run: same lead session, after a pause, a stop or a closed editor. */
+export function resumePrompt(message: string): string {
+  return `The person resumes this EGM Office run (it was paused, stopped or interrupted).
+Their message: ${message.trim() || 'Continue where you stopped.'}
+The EGM Office adapter rules given at the start of this session still apply: dispatch
+files for every reviewer, egm-gate blocks or plain questions for the person, the
+EGM-OFFICE markers, and the working language. If the workflow was paused for manual
+edits, re-read the target document (line ranges may have shifted) and follow the
+workflow's resume rule (re-run the current stage when it says so). Otherwise continue
+from where you stopped; do not redo completed stages unless the workflow requires it.
+If the workflow had already ended, say so and ask the person what to do next.`;
+}
+
 export function parseTurnEnd(output: string): TurnEnd {
   const text = output.trimEnd();
   const gate = /```egm-gate\s*\n([\s\S]*?)\n```\s*$/.exec(text);

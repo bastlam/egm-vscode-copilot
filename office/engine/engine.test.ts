@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, readFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, rmSync, readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
-import { OfficeRun } from './engine.ts';
+import { OfficeRun, listRuns } from './engine.ts';
 import type { OfficeEvent, RunOptions } from './engine.ts';
 
 const fake = resolve(import.meta.dirname, 'fake-copilot.mjs');
@@ -67,4 +67,34 @@ test('stop while waiting for the person ends the run as stopped', () =>
     run.on('event', (event: OfficeEvent) => { if (event.type === 'gate') setTimeout(() => run.stop(), 10); });
     assert.equal(await run.start(), 'stopped');
     release('trop tard');
+  }));
+
+test('a finished run is listed and resumes on the same lead session without re-running its reviewers', () =>
+  withProject(async (project) => {
+    const first = new OfficeRun(options(project, {}));
+    assert.equal(await first.start(), 'done');
+    const [record] = listRuns(project);
+    assert.equal(record.runId, first.runId);
+    assert.equal(record.sessionId, first.sessionId);
+    assert.equal(record.status, 'done');
+    assert.equal(record.model, 'test-model');
+    const turnsBefore = readdirSync(first.runDir).filter((n) => n.startsWith('lead-turn-')).length;
+
+    const events: OfficeEvent[] = [];
+    const asked: string[] = [];
+    const resumed = new OfficeRun(options(project, {
+      resume: { runDir: record.runDir, sessionId: record.sessionId, message: 'Le document est corrigé.' },
+      answer: async ({ gate }) => { asked.push(gate?.question ?? ''); return gate?.options[0] ?? ''; },
+    }));
+    resumed.on('event', (event: OfficeEvent) => events.push(event));
+    assert.equal(await resumed.start(), 'done');
+    assert.equal(resumed.runDir, first.runDir);
+    assert.deepEqual(asked, ['Reprise : Le document est corrigé.']);
+    assert.ok(!events.some((e) => e.type === 'goldfish.start'), 'earlier reviewers are not started again');
+    const turns = events.filter((e) => e.type === 'lead.turn.start').map((e) => (e.type === 'lead.turn.start' ? e.turn : 0));
+    assert.deepEqual(turns, [turnsBefore + 1, turnsBefore + 2], 'turn numbers continue');
+    const after = listRuns(project);
+    assert.equal(after.length, 1);
+    assert.equal(after[0].created, record.created);
+    assert.equal(after[0].turns, turnsBefore + 2);
   }));

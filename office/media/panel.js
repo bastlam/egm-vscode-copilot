@@ -12,8 +12,10 @@
   const scene = new window.EGMScene($('scene'));
   const roster = new Map();
   let running = false;
+  /** Timestamp of the history event being replayed, so the journal shows its original time. */
+  let replayTs;
 
-  const clock = () => new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const clock = (ts) => new Date(ts ?? Date.now()).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   const seconds = (ms) => (ms >= 60_000 ? `${Math.round(ms / 60_000)} min` : `${Math.max(1, Math.round(ms / 1000))} s`);
 
   function setStatus(text, kind) {
@@ -26,6 +28,7 @@
     running = value;
     $('stop').disabled = !value;
     $('start').disabled = value;
+    $('resume').disabled = value;
   }
 
   /** Text with clickable Markdown file paths (opened in the editor by the extension). */
@@ -48,7 +51,7 @@
     const li = document.createElement('li');
     li.className = kind;
     const time = document.createElement('time');
-    time.textContent = clock();
+    time.textContent = replayTs ? clock(replayTs) : clock();
     if (detail) {
       const box = document.createElement('details');
       const sum = document.createElement('summary');
@@ -129,13 +132,25 @@
     setStatus('attend votre réponse', 'ask');
   }
 
-  function onEvent(event) {
-    scene.handle(event);
+  /**
+   * Applies one engine event. With `replay` (history of a resumed run) the event only
+   * fills the journal and the roster: no animation, no gate, no status change.
+   */
+  function onEvent(event, replay = false) {
+    replayTs = replay ? event.ts : undefined;
+    if (!replay) scene.handle(event);
+    if (replay && (event.type === 'run.start' || event.type === 'run.end' || event.type === 'gate' || event.type === 'question')) {
+      if (event.type === 'run.start') log('lead', event.resumed ? 'Reprise de l’action.' : `Action lancée (modèle ${event.model}).`);
+      else if (event.type === 'run.end') log('bad', `Action interrompue (${event.status}).`);
+      else log('ask', event.type === 'gate' ? event.gate.question : event.question);
+      replayTs = undefined;
+      return;
+    }
     switch (event.type) {
       case 'run.start':
         setRunning(true);
         setStatus('au travail', 'run');
-        log('lead', `Action lancée (modèle ${event.model}).`);
+        log('lead', event.resumed ? `Reprise sur la même session (modèle ${event.model}).` : `Action lancée (modèle ${event.model}).`);
         break;
       case 'lead.turn.start':
         log('lead', `L’éléphant réfléchit (tour ${event.turn})…`);
@@ -180,9 +195,11 @@
       default:
         break;
     }
+    replayTs = undefined;
   }
 
   $('start').addEventListener('click', () => send({ type: 'start' }));
+  $('resume').addEventListener('click', () => send({ type: 'resume' }));
   $('stop').addEventListener('click', () => { send({ type: 'stop' }); setStatus('arrêt…', 'bad'); });
   $('gate-form').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -205,6 +222,9 @@
       $('meta').textContent = `${data.project} · ${data.workflow} · modèle ${data.model}${data.language ? ` · langue ${data.language}` : ''}`;
       setStatus('démarrage', 'run');
       setRunning(true);
+    } else if (data.type === 'history' && Array.isArray(data.events)) {
+      for (const event of data.events) onEvent(event, true);
+      log('lead', '— Reprise —');
     } else if (data.type === 'event') {
       onEvent(data.event);
     }

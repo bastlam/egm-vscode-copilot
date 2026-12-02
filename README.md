@@ -160,6 +160,14 @@ Les fichiers de travail (requêtes, réponses des goldfish, journal) vont dans
 sont écrits dans le projet comme en mode classique. Chaque goldfish consomme des
 requêtes Copilot : un brainstorm en lance 7, une revue complète une dizaine.
 
+Une action mise en pause (« Pause Review », « je modifie le document moi-même »),
+arrêtée ou interrompue par la fermeture de VS Code se reprend avec le bouton
+**Reprendre** ou la commande **EGM Office: Reprendre une action EGM** : choisir
+l'action, ajouter si besoin un message (« les modifications sont faites »). Le lead
+repart sur la même session Copilot, avec le même modèle et la même langue, relit
+le document et poursuit l'étape en cours ; le journal précédent est réaffiché et
+les goldfish déjà passés ne sont pas relancés.
+
 `status --with-office` vérifie la version installée ; `uninstall --with-office`
 retire aussi l'extension.
 

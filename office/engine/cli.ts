@@ -1,10 +1,11 @@
 // Phase 1 command line for the EGM Office engine (no UI).
 // node office/engine/cli.ts --project <dir> --workflow egm-review --args "<text>" [--model auto]
 //   [--language French] [--answers "0|texte|1"] [--max-parallel 8]
+// node office/engine/cli.ts --project <dir> --resume <runId> [--message "<text>"] [--answers ...]
 import { resolve, join } from 'node:path';
 import { existsSync } from 'node:fs';
 import { createInterface } from 'node:readline/promises';
-import { OfficeRun } from './engine.ts';
+import { OfficeRun, listRuns } from './engine.ts';
 import type { OfficeEvent } from './engine.ts';
 
 function option(name: string, fallback?: string): string {
@@ -19,14 +20,21 @@ const runtime = resolve(option('runtime', join(project, '.github', 'egm-copilot'
 if (!existsSync(join(runtime, 'skills'))) throw new Error(`EGM runtime not found: ${runtime}`);
 const scripted = option('answers', '').split('|').filter((value) => value !== '');
 const minutes = (value: string): number => Number(value) * 60_000;
+// --resume <runDir or runId> continues an earlier run on its own lead session (--message optional).
+const resumeArg = option('resume', '').replace(/[\\/]+$/, '');
+const previous = resumeArg
+  ? listRuns(project).find((r) => r.runId === resumeArg || resolve(r.runDir) === resolve(resumeArg))
+  : undefined;
+if (resumeArg && !previous) throw new Error(`No resumable run found for ${resumeArg}`);
 
 const run = new OfficeRun({
   project,
   runtime,
-  workflow: option('workflow'),
-  args: option('args', ''),
-  model: option('model', 'auto'),
-  language: option('language', 'French'),
+  workflow: previous?.workflow ?? option('workflow'),
+  args: previous?.args ?? option('args', ''),
+  model: previous?.model ?? option('model', 'auto'),
+  language: previous?.language ?? option('language', 'French'),
+  resume: previous ? { runDir: previous.runDir, sessionId: previous.sessionId, message: option('message', '') } : undefined,
   maxParallel: Number(option('max-parallel', '8')),
   leadTimeoutMs: minutes(option('lead-timeout-min', '20')),
   goldfishTimeoutMs: minutes(option('goldfish-timeout-min', '25')),

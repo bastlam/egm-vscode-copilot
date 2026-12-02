@@ -40,6 +40,11 @@ if (prompt.startsWith('Goldfish results')) {
   process.stdout.write('Synthèse écrite.\n\n```egm-gate\n{"question": "Étape 7 terminée. Suite ?", "options": ["Passer à l’étape 8", "Arrêter"]}\n```\n');
   process.exit(0);
 }
+if (prompt.startsWith('The person resumes')) {
+  const message = /Their message: (.*)/.exec(prompt)?.[1] ?? '';
+  process.stdout.write(`Reprise.\n\n\`\`\`egm-gate\n{"question": "Reprise : ${message}", "options": ["Continuer"]}\n\`\`\`\n`);
+  process.exit(0);
+}
 if (prompt.startsWith('The person answered:')) {
   process.stdout.write(`Réponse reçue : ${prompt.split('\n')[0]}\nEGM-OFFICE: DONE\n`);
   process.exit(0);
