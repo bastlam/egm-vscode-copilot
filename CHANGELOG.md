@@ -1,5 +1,27 @@
 # Journal des modifications
 
+## 0.4.0 — 2026-12-02
+
+### EGM Office (extension 0.5.0)
+
+- **Participant `@egm-office`** dans le chat Copilot : `/review`, `/brainstorm`,
+  `/draft`, `/review-loop`, `/resolve`, `/lite`, `/drift-report` lancent l'action
+  dans le bureau avec le modèle du chat ; `/resume` et `/stop`. Le chat suit l'action
+  (étape, constats de chaque goldfish avec lien vers le rapport, texte de
+  l'éléphant) et affiche les validations EGM en boutons, synchronisées avec le
+  bureau ; annuler la réponse arrête l'action. `@egm-office` seul affiche le mode
+  d'emploi.
+- **Bouton « Aide »** dans le bureau : façons de lancer une action, commandes du chat
+  (`@egm-office`, agent `egm`, `#egmGoldfish`), personnages et couleurs des
+  lentilles, lumières par étape, validations, pause et reprise, réglages et fichiers.
+- Bulles de constats plus étroites (elles se chevauchaient entre postes voisins).
+
+### Documentation
+
+- README : icône, aperçus d'EGM Office (revue et brainstorm), exemples
+  `--scope project` pour le script de release, mode d'emploi de `@egm-office`.
+- `.claude/launch.json` pour prévisualiser le bureau dans un navigateur.
+
 ## 0.3.0 — 2026-12-02
 
 ### Installation sans clone
