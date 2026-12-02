@@ -121,3 +121,7 @@ textarea { width: 100%; resize: vertical; font: inherit; color: var(--fg); backg
 .report-body .sev-b { color: var(--bad); font-weight: 600; } .report-body .sev-m { color: var(--wait); font-weight: 600; } .report-body .sev-n { color: var(--ok); font-weight: 600; }
 #scene { cursor: default; }
 #scene.clickable { cursor: pointer; }
+.report-files { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.report-files button { font-size: 11px; padding: 2px 8px; }
+.report-files button[aria-current="true"] { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
+#log a.read-here { margin-left: 6px; font-weight: 600; }

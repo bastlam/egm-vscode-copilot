@@ -1,6 +1,6 @@
 // EGM Office engine: drives the lead turn by turn and runs Goldfish reviewers in parallel.
 import { EventEmitter } from 'node:events';
-import { mkdirSync, writeFileSync, appendFileSync, existsSync, readdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, appendFileSync, existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -74,7 +74,43 @@ export type OfficeEvent =
   | { type: 'gate'; gate: Gate }
   | { type: 'question'; question: string }
   | { type: 'answer'; answer: string }
+  | { type: 'deliverable'; path: string; turn: number }
   | { type: 'run.end'; status: RunStatus; turns: number };
+
+// Tool folders: EGM itself is installed under .github, and its files are not deliverables.
+const SKIPPED_DIRS = new Set(['.git', '.github', '.vscode', '.claude', '.copilot', 'node_modules', '.egm-office', '.venv', 'venv', '__pycache__', 'dist', 'build', 'out', 'target']);
+
+/**
+ * Markdown files of the project modified since `since` (ms): the deliverables a lead turn wrote
+ * (reports, briefs, drafts). Goldfish cannot write and run between lead turns, so they never count.
+ */
+export function writtenFiles(project: string, since: number, limit = 20_000): { path: string; mtime: number }[] {
+  const found: { path: string; mtime: number }[] = [];
+  const pending = [resolve(project)];
+  let seen = 0;
+  while (pending.length > 0 && seen < limit) {
+    const dir = pending.pop() as string;
+    let entries;
+    try {
+      entries = readdirSync(dir, { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    for (const entry of entries) {
+      seen += 1;
+      const full = join(dir, entry.name);
+      if (entry.isDirectory()) {
+        if (!SKIPPED_DIRS.has(entry.name)) pending.push(full);
+      } else if (entry.isFile() && /\.md$/i.test(entry.name)) {
+        try {
+          const mtime = statSync(full).mtimeMs;
+          if (mtime >= since) found.push({ path: full, mtime });
+        } catch { /* removed meanwhile */ }
+      }
+    }
+  }
+  return found.sort((a, b) => a.path.localeCompare(b.path));
+}
 
 /** The brief's author, as EGM resolves it; the lead has no shell to read it itself. */
 export function gitAuthor(project: string): string {
@@ -91,6 +127,8 @@ export class OfficeRun extends EventEmitter {
   readonly options: RunOptions;
   readonly sessionId: string;
   private readonly handled = new Set<string>();
+  /** Deliverables already announced, with the modification time they had then. */
+  private readonly delivered = new Map<string, number>();
   private readonly abort = new AbortController();
   /** Lead turns already played by an earlier part of this run (resume). */
   private readonly turnOffset: number;
@@ -161,6 +199,7 @@ export class OfficeRun extends EventEmitter {
       const turn = this.turnOffset + step;
       if (this.stopped) return this.finish('stopped', turn - 1);
       this.emitEvent({ type: 'lead.turn.start', turn });
+      const turnStarted = Date.now() - 1000;
       const result = await this.lead(prompt, step === 1 && !o.resume);
       if (this.stopped) return this.finish('stopped', turn);
       if (result.code !== 0 || result.timedOut) {
@@ -170,6 +209,11 @@ export class OfficeRun extends EventEmitter {
       const end = parseTurnEnd(result.stdout);
       writeFileSync(join(this.runDir, `lead-turn-${String(turn).padStart(2, '0')}.md`), result.stdout);
       this.emitEvent({ type: 'lead.turn.end', turn, ms: result.ms, output: result.stdout, end: end.kind });
+      for (const file of writtenFiles(o.project, turnStarted)) {
+        if (this.delivered.get(file.path) === file.mtime) continue;
+        this.delivered.set(file.path, file.mtime);
+        this.emitEvent({ type: 'deliverable', path: file.path, turn });
+      }
       // Options of a gate name the next stage ("Proceed to Stage 8"): only the question counts.
       this.trackStage(result.stdout.replace(/```egm-gate[\s\S]*$/, '') + (end.kind === 'gate' ? `\n${end.gate.question}` : ''));
       if (end.kind === 'done') return this.finish('done', turn);
@@ -232,7 +276,7 @@ export class OfficeRun extends EventEmitter {
   }
 
   private async runWave(dispatches: Dispatch[]): Promise<string[]> {
-    for (const dispatch of dispatches) this.handled.add(dispatch.id);
+    for (const dispatch of dispatches) this.handled.add(dispatch.task ? dispatch.id : `${dispatch.id}@${dispatch.mtime ?? 0}`);
     const o = this.options;
     const outcomes = await runGoldfishWave(dispatches, {
       project: o.project, resultsDir: join(this.runDir, 'results'), model: o.model, language: o.language,
@@ -294,7 +338,7 @@ async function runGoldfish(dispatch: Dispatch, ctx: WaveContext): Promise<Goldfi
   const base = { id: dispatch.id, key: dispatch.key, title: dispatch.title, report };
   if (!dispatch.task) {
     ctx.emit({ type: 'goldfish.end', id: dispatch.id, key: dispatch.key, status: 'not run', ms: 0, report, attempt: 0 });
-    return { ...base, status: 'not run', reason: 'unreadable dispatch file' };
+    return { ...base, status: 'not run', reason: 'unreadable dispatch file (invalid JSON or no task); fix that file in place or write a new one' };
   }
   for (let attempt = 1; attempt <= 2 && !ctx.signal.aborted; attempt += 1) {
     ctx.emit({ type: 'goldfish.start', id: dispatch.id, key: dispatch.key, title: dispatch.title, attempt });

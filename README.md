@@ -230,6 +230,14 @@ son rapport n'a pas été lu. Pour lire ses constats sans quitter le bureau, cli
 sur lui ou sur son poste (enveloppe), sur sa bulle ou sur son nom dans la liste : le rapport s'affiche
 mis en forme dans le panneau, avec un bouton pour l'ouvrir dans l'éditeur.
 
+Les documents écrits par l'éléphant (rapport de compréhension, synthèse, brief…)
+sont signalés dans le journal et déposés en enveloppe sur son bureau : un clic sur
+son bureau, ou sur « lire » dans le journal, les affiche de la même façon, avec une
+liste pour passer de l'un à l'autre.
+
+Fermer l'onglet du bureau n'arrête pas l'action : en le rouvrant, le journal, les
+goldfish, les enveloppes et la validation en attente sont rétablis.
+
 Les fichiers de travail (requêtes, réponses des goldfish, journal) vont dans
 `.egm-office/` à la racine du projet : à ajouter au `.gitignore`. Les livrables EGM
 sont écrits dans le projet comme en mode classique. Chaque goldfish consomme des

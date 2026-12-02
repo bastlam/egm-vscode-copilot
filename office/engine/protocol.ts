@@ -1,5 +1,5 @@
 // Contract between the EGM Office engine and the lead (Elephant): dispatch files, gates, turn ends.
-import { readdirSync, readFileSync, existsSync } from 'node:fs';
+import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 export interface Dispatch {
@@ -9,6 +9,8 @@ export interface Dispatch {
   key: string;
   /** Title shown on the floor, for example `Skeptical Architect`. */
   title: string;
+  /** Modification time of an unreadable file (empty task), so a fixed file is read again. */
+  mtime?: number;
   /** Full task for the reviewer, written by the lead (paths absolute). */
   task: string;
 }
@@ -207,7 +209,24 @@ export function detectStage(text: string): string | undefined {
   return matches.at(-1)?.[1];
 }
 
-/** Reads dispatch requests not yet handled. */
+/**
+ * Parses a dispatch file. A lead on Windows often writes paths unescaped (`d:\wks\x.md`), which is
+ * not JSON: when strict parsing fails, every backslash run inside a drive path becomes `\\`.
+ */
+export function parseDispatch(text: string): Partial<Dispatch> {
+  try {
+    return JSON.parse(text) as Partial<Dispatch>;
+  } catch (error) {
+    const repaired = text.replace(/[A-Za-z]:\\[^"\s]*/g, (path) => path.replace(/\\+/g, '\\\\'));
+    if (repaired === text) throw error;
+    return JSON.parse(repaired) as Partial<Dispatch>;
+  }
+}
+
+/**
+ * Reads dispatch requests not yet handled. `handled` holds the ids already run, and `<id>@<mtime>`
+ * for unreadable ones: an unreadable file the lead fixes in place is read again.
+ */
 export function readDispatches(dispatchDir: string, handled: Set<string>): Dispatch[] {
   if (!existsSync(dispatchDir)) return [];
   const found: Dispatch[] = [];
@@ -215,12 +234,17 @@ export function readDispatches(dispatchDir: string, handled: Set<string>): Dispa
     if (!name.endsWith('.json')) continue;
     const id = name.slice(0, -5);
     if (handled.has(id)) continue;
+    let mtime = 0;
     try {
-      const value = JSON.parse(readFileSync(join(dispatchDir, name), 'utf8')) as Partial<Dispatch>;
+      mtime = statSync(join(dispatchDir, name)).mtimeMs;
+    } catch { /* removed meanwhile */ }
+    if (handled.has(`${id}@${mtime}`)) continue;
+    try {
+      const value = parseDispatch(readFileSync(join(dispatchDir, name), 'utf8'));
       if (typeof value.task !== 'string' || !value.task.trim()) throw new Error('missing task');
       found.push({ id, key: String(value.key ?? id), title: String(value.title ?? value.key ?? id), task: value.task });
     } catch (error) {
-      found.push({ id, key: id, title: id, task: '' });
+      found.push({ id, key: id, title: id, task: '', mtime });
     }
   }
   return found;

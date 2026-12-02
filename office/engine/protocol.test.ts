@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, utimesSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { parseTurnEnd, readDispatches, officeGuide, firstLeadPrompt, MARK_WAIT, MARK_DONE, summarizeReport, detectStage } from './protocol.ts';
@@ -36,6 +36,25 @@ test('dispatch files are read once, in order, and an unreadable one has no task'
     assert.equal(first[0].task, '');
     assert.equal(first[1].title, 'design_critic');
     assert.deepEqual(readDispatches(dispatch, new Set(first.map((d) => d.id))), []);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('an unreadable dispatch is read again once the lead fixes it; Windows paths are repaired', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'egm-office-'));
+  try {
+    const file = join(dir, '02-comprehension.json');
+    writeFileSync(file, '{"key": "comprehension", "task": ');
+    const [broken] = readDispatches(dir, new Set());
+    assert.equal(broken.task, '');
+    const handled = new Set([`${broken.id}@${broken.mtime}`]);
+    assert.deepEqual(readDispatches(dir, handled), [], 'unchanged: not read again');
+    // Fixed in place, but with the unescaped Windows paths a lead often writes (\r, \n, \b included).
+    writeFileSync(file, String.raw`{"key": "comprehension", "task": "Lis d:\wks\Labo\runtime\agents\comprehension.md puis d:\new\b.md."}`);
+    utimesSync(file, new Date(), new Date(Date.now() + 5000));
+    const [fixed] = readDispatches(dir, handled);
+    assert.equal(fixed.task, String.raw`Lis d:\wks\Labo\runtime\agents\comprehension.md puis d:\new\b.md.`);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

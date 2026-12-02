@@ -104,7 +104,21 @@ async function askArgs(action, folder) {
   return vscode.window.showInputBox({ title: `EGM Office : ${action.label}`, prompt: action.prompt, value, ignoreFocusOut: true });
 }
 
+/**
+ * What the panel was told since the last action started: replayed when the panel is closed and
+ * opened again, so a running (or finished) action is shown as it stands.
+ */
+let transcript = [];
+/** Set when the panel is created while an action is shown: it gets the transcript once ready. */
+let needsRestore = false;
+const KEPT = new Set(['reset', 'history', 'event', 'answered']);
+
 function post(message) {
+  if (message.type === 'reset') { transcript = []; needsRestore = false; }
+  if (KEPT.has(message.type)) {
+    transcript.push(message.type === 'event' && message.event.ts === undefined
+      ? { ...message, event: { ts: Date.now(), ...message.event } } : message);
+  }
   panel?.webview.postMessage(message);
 }
 
@@ -118,6 +132,7 @@ function openPanel(context) {
     retainContextWhenHidden: true,
     localResourceRoots: [vscode.Uri.file(path.join(context.extensionPath, 'media'))],
   });
+  needsRestore = transcript.length > 0;
   panel.iconPath = vscode.Uri.file(path.join(context.extensionPath, 'media', 'icon.svg'));
   panel.webview.html = html(context, panel.webview);
   panel.onDidDispose(() => { panel = undefined; }, null, context.subscriptions);
@@ -140,6 +155,11 @@ function html(context, webview) {
 }
 
 async function onMessage(context, message) {
+  if (message?.type === 'ready') {
+    if (needsRestore && transcript.length) panel?.webview.postMessage({ type: 'restore', messages: transcript, running: !!current && !current.finished });
+    needsRestore = false;
+    return undefined;
+  }
   if (message?.type === 'start') return start(context);
   if (message?.type === 'resume') return resumeRun(context);
   if (message?.type === 'stop') return stop();
@@ -185,7 +205,7 @@ function stop() {
 
 async function start(context) {
   if (current && !current.finished) {
-    vscode.window.showWarningMessage('EGM Office : une action est déjà en cours. Arrêtez-la avant d’en lancer une autre.');
+    vscode.window.showWarningMessage('EGM Office : une action est toujours en cours, le bureau l’affiche. Arrêtez-la avant d’en lancer une autre.');
     openPanel(context);
     return;
   }
@@ -285,7 +305,7 @@ function readHistory(runDir) {
 /** Lists the project's earlier runs and continues the chosen one on its own lead session. */
 async function resumeRun(context) {
   if (current && !current.finished) {
-    vscode.window.showWarningMessage('EGM Office : une action est déjà en cours. Arrêtez-la avant d’en reprendre une autre.');
+    vscode.window.showWarningMessage('EGM Office : une action est toujours en cours, le bureau l’affiche. Arrêtez-la avant d’en reprendre une autre.');
     openPanel(context);
     return;
   }
@@ -329,8 +349,10 @@ async function resumeRun(context) {
 
 /** Report paths are shown relative to the project when they are inside it. */
 function relativize(event, folder) {
-  if (event.type !== 'goldfish.end') return event;
-  return { ...event, report: path.relative(folder, event.report).split(path.sep).join('/') };
+  const rel = (file) => path.relative(folder, file).split(path.sep).join('/');
+  if (event.type === 'goldfish.end') return { ...event, report: rel(event.report) };
+  if (event.type === 'deliverable') return { ...event, path: rel(event.path) };
+  return event;
 }
 
 /**
