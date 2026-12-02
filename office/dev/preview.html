@@ -87,7 +87,7 @@
       <h3>Qui fait quoi</h3>
       <ul>
         <li><strong>L’éléphant</strong> (bureau du haut) : le lead. Il suit le workflow EGM officiel, écrit les livrables, synthétise les rapports et vous pose les questions (bulle « ? »).</li>
-        <li><strong>Les goldfish</strong> : les relecteurs, un poste et une couleur par lentille. Chacun arrive avec un contexte neuf, en lecture seule, relit, affiche ses constats en bulle puis repart. Cliquez sur un goldfish (ou son poste), sa bulle ou son nom dans la liste pour lire ses constats ici même ; « Ouvrir dans l’éditeur » ouvre le fichier.</li>
+        <li><strong>Les goldfish</strong> : les relecteurs, un poste et une couleur par lentille. Chacun arrive avec un contexte neuf, en lecture seule, relit, affiche ses constats en bulle puis repart en laissant une enveloppe sur son bureau (fermée tant que le rapport n’est pas lu). Cliquez sur un goldfish ou son poste, sa bulle ou son nom dans la liste pour lire ses constats ici même ; « Ouvrir dans l’éditeur » ouvre le fichier.</li>
         <li><strong>Le personnage au bonnet d’âne</strong> : décoratif. Il occupe les chaises libres (7 goldfish au plus travaillent en même temps, pour 8 postes).</li>
       </ul>
       <ul class="lenses" id="help-lenses"></ul>
@@ -212,6 +212,8 @@
         });
         setTimeout(() => document.querySelector('.note')?.click(), 7800);
       }
+      // &after: fast-forward until the Goldfish have left (their envelopes stay on the desks).
+      if (new URLSearchParams(location.search).has('after')) setTimeout(() => window.EGMPanel.scene.advance(8000), 9000);
     }
   </script>
 </body>

@@ -41,6 +41,7 @@
       this.lead = { mode: 'idle', bubble: null, until: 0 };
       this.last = 0;
       this.light = { stage: null, color: null, waiting: false, done: false };
+      this.mail = new Map(); // lens key -> { read }: reports waiting on the desks
     }
 
     /** Ambient light of the office: one color per EGM stage, amber pulse while the person is asked. */
@@ -230,6 +231,7 @@
           break;
         }
         case 'goldfish.end': {
+          if (event.status === 'completed') this.addMail(event.key);
           const fish = this.fish.get(event.id);
           if (!fish) break;
           const final = event.status === 'completed' || event.attempt >= 2 || event.attempt === 0;
@@ -307,6 +309,8 @@
         if (who) S.goldfish(ctx, st.x, st.seat, this.color(who.key), 'down', false, true, t, 1);
         else if (this.dunce.state === 'sit' && this.dunce.st === st) S.dunce(ctx, st.x, st.seat, 'down', false, true, t);
         S.desk(ctx, st.x, st.desk, this.color(st.key), !!who && who.state === 'working', t);
+        const mail = this.mail.get(st.key);
+        if (mail) S.envelope(ctx, st.x - 13, st.desk + 1, mail.read, t);
       }
       const walkers = [...this.fish.values()].filter((f) => f.state === 'walk-in' || f.state === 'leave').sort((a, b) => a.y - b.y);
       for (const f of walkers) S.goldfish(ctx, f.x, f.y, this.color(f.key), f.dir || 'up', true, false, t, f.alpha);
@@ -349,6 +353,16 @@
       ctx.fillStyle = a.color;
       ctx.fillRect(0, 0, W, H);
       ctx.restore();
+    }
+
+    /** A finished report is left on the lens's desk as an envelope (closed until read). */
+    addMail(key) {
+      this.mail.set(key, { read: false });
+    }
+
+    markRead(key) {
+      const mail = this.mail.get(key);
+      if (mail) mail.read = true;
     }
 
     /** The lens whose desk (or seated Goldfish) is at logical canvas point (x, y), if any. */
