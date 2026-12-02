@@ -126,6 +126,43 @@ EGM artifact directory: .dev/docs
 L'agent `egm` sert à la conception et à la revue, pas à exécuter des commandes
 terminal. Revenir à l'agent général pour implémenter la spécification approuvée.
 
+## EGM Office (facultatif, expérimental)
+
+EGM Office est une extension VS Code qui ajoute un bureau animé en pixel art :
+l'éléphant (le lead) travaille à son bureau et chaque goldfish (relecteur) vient
+s'asseoir à son poste, avec un contexte neuf, puis repart. Les validations EGM
+s'affichent en boutons et les rapports s'ouvrent d'un clic. Le mode classique
+ci-dessus reste disponible et utilise les mêmes fichiers.
+
+Installation, avec l'une des portées EGM habituelles :
+
+```powershell
+.\install.ps1 --scope project --project "C:\Projets\mon-projet" --with-office
+```
+
+Prérequis supplémentaires : la commande `code` de VS Code dans le `PATH` et
+[GitHub Copilot CLI](https://docs.github.com/copilot/concepts/agents/about-copilot-cli)
+(`copilot`) installé et connecté. L'extension est construite localement depuis
+`office/` et installée avec `code --install-extension` ; aucune autre dépendance.
+
+Utilisation : recharger VS Code, puis lancer **EGM Office: Lancer une action EGM**
+depuis la palette de commandes ou le bouton **EGM Office** de la barre d'état.
+Choisir l'action (brainstorm, revue…), le modèle Copilot (`auto` ou un modèle
+précis, utilisé par le lead et tous les goldfish de l'action), la langue, puis les
+arguments. La langue vaut pour les échanges, les validations, les livrables et les
+consignes des goldfish ; le réglage `egmOffice.language` la fixe une fois pour toutes
+(par défaut, elle est demandée à chaque action, dernier choix présélectionné). Le lead et les goldfish tournent avec
+`copilot -p` : le lead sans terminal ni sous-agent caché, les goldfish en lecture
+seule (écriture et shell refusés), leur réponse étant leur sortie standard.
+
+Les fichiers de travail (requêtes, réponses des goldfish, journal) vont dans
+`.egm-office/` à la racine du projet : à ajouter au `.gitignore`. Les livrables EGM
+sont écrits dans le projet comme en mode classique. Chaque goldfish consomme des
+requêtes Copilot : un brainstorm en lance 7, une revue complète une dizaine.
+
+`status --with-office` vérifie la version installée ; `uninstall --with-office`
+retire aussi l'extension.
+
 ## Fichiers Installés
 
 | Portée | Contenu EGM | Skills | Agents VS Code |

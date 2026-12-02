@@ -1,0 +1,252 @@
+// EGM Office: VS Code side. Commands, action and model pickers, bridge between the engine and the panel.
+'use strict';
+const vscode = require('vscode');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const { pathToFileURL } = require('node:url');
+
+const ACTIONS = [
+  { workflow: 'egm-brainstorm', label: 'Brainstorm', detail: 'Explorer une idée avec 7 goldfish', prompt: 'Idée ou concept à explorer' },
+  { workflow: 'egm-draft', label: 'Rédaction', detail: 'Rédiger la spécification à partir du brief', prompt: 'Brief ou consignes (facultatif)' },
+  { workflow: 'egm-review', label: 'Revue', detail: 'Revue Goldfish d’un document (étapes 5 à 9)', prompt: 'Document à relire', target: true },
+  { workflow: 'egm-review-loop', label: 'Boucle de revue', detail: 'Revue et corrections en boucle', prompt: 'Document à relire', target: true },
+  { workflow: 'egm-resolve', label: 'Résolution', detail: 'Traiter les constats d’un rapport', prompt: 'Rapport et document concernés' },
+  { workflow: 'egm-lite', label: 'EGM Lite', detail: 'Protocole rapide pour petites itérations', prompt: 'Changement à traiter' },
+  { workflow: 'egm-drift-report', label: 'Rapport de dérive', detail: 'Écarts entre la spécification et le code', prompt: 'Spécification à comparer', target: true },
+];
+
+let panel;
+let current; // { run, pendingAnswer }
+let enginePromise;
+
+function engine(context) {
+  enginePromise ??= import(pathToFileURL(path.join(context.extensionPath, 'engine', 'engine.ts')).href);
+  return enginePromise;
+}
+
+function findRuntime(folder) {
+  const candidates = [
+    path.join(folder, '.github', 'egm-copilot', 'runtime'),
+    path.join(os.homedir(), '.copilot', 'egm-copilot', 'runtime'),
+  ];
+  return candidates.find((dir) => fs.existsSync(path.join(dir, 'skills')));
+}
+
+async function pickFolder() {
+  const folders = vscode.workspace.workspaceFolders ?? [];
+  if (folders.length === 0) {
+    vscode.window.showErrorMessage('EGM Office : ouvrez d’abord le dossier du projet.');
+    return undefined;
+  }
+  if (folders.length === 1) return folders[0].uri.fsPath;
+  const picked = await vscode.window.showWorkspaceFolderPick({ placeHolder: 'Projet sur lequel travailler' });
+  return picked?.uri.fsPath;
+}
+
+async function pickModel() {
+  const items = [{ label: 'auto', description: 'Copilot choisit le modèle', model: 'auto' }];
+  try {
+    const models = await vscode.lm.selectChatModels({ vendor: 'copilot' });
+    const seen = new Set(['auto']);
+    for (const m of models) {
+      if (seen.has(m.id)) continue;
+      seen.add(m.id);
+      items.push({ label: m.name || m.id, description: m.id, model: m.id });
+    }
+  } catch { /* no language model access: auto and free entry remain */ }
+  items.push({ label: 'Autre…', description: 'Saisir un identifiant de modèle Copilot CLI', model: '' });
+  const picked = await vscode.window.showQuickPick(items, {
+    title: 'EGM Office : modèle Copilot pour cette action', placeHolder: 'auto ou un modèle précis', matchOnDescription: true,
+  });
+  if (!picked) return undefined;
+  if (picked.model) return picked.model;
+  const typed = await vscode.window.showInputBox({ title: 'Identifiant du modèle Copilot CLI', placeHolder: 'ex. claude-sonnet-5.5' });
+  return typed?.trim() || undefined;
+}
+
+const LANGUAGES = [
+  { label: 'Français', language: 'French' },
+  { label: 'English', language: 'English' },
+  { label: 'Español', language: 'Spanish' },
+  { label: 'Deutsch', language: 'German' },
+  { label: 'Italiano', language: 'Italian' },
+  { label: 'Português', language: 'Portuguese' },
+];
+
+/** The configured language, or a pick (last choice first) when the setting is "ask". */
+async function pickLanguage(context) {
+  const configured = vscode.workspace.getConfiguration('egmOffice').get('language', 'ask');
+  if (configured && configured !== 'ask') return configured;
+  const last = context.globalState.get('egmOffice.lastLanguage', 'French');
+  const items = [
+    ...LANGUAGES.map((l) => ({ ...l, description: l.language === last ? 'dernier choix' : undefined })),
+    { label: 'Autre…', language: '' },
+  ].sort((a, b) => (b.language === last) - (a.language === last));
+  const picked = await vscode.window.showQuickPick(items, {
+    title: 'EGM Office : langue de cette action',
+    placeHolder: 'Échanges, validations, livrables et consignes des goldfish (réglage « egmOffice.language » pour ne plus demander)',
+  });
+  if (!picked) return undefined;
+  let language = picked.language;
+  if (!language) language = (await vscode.window.showInputBox({ title: 'Langue (en anglais, ex. Dutch)', value: last }))?.trim();
+  if (language) await context.globalState.update('egmOffice.lastLanguage', language);
+  return language || undefined;
+}
+
+async function askArgs(action, folder) {
+  let value = '';
+  const editor = vscode.window.activeTextEditor;
+  if (action.target && editor && editor.document.uri.scheme === 'file' && editor.document.fileName.endsWith('.md')) {
+    value = path.relative(folder, editor.document.fileName).split(path.sep).join('/');
+  }
+  return vscode.window.showInputBox({ title: `EGM Office : ${action.label}`, prompt: action.prompt, value, ignoreFocusOut: true });
+}
+
+function post(message) {
+  panel?.webview.postMessage(message);
+}
+
+function openPanel(context) {
+  if (panel) {
+    panel.reveal(vscode.ViewColumn.Beside, true);
+    return panel;
+  }
+  panel = vscode.window.createWebviewPanel('egmOffice', 'EGM Office', { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true }, {
+    enableScripts: true,
+    retainContextWhenHidden: true,
+    localResourceRoots: [vscode.Uri.file(path.join(context.extensionPath, 'media'))],
+  });
+  panel.iconPath = vscode.Uri.file(path.join(context.extensionPath, 'media', 'icon.svg'));
+  panel.webview.html = html(context, panel.webview);
+  panel.onDidDispose(() => { panel = undefined; }, null, context.subscriptions);
+  panel.webview.onDidReceiveMessage((message) => onMessage(context, message), null, context.subscriptions);
+  return panel;
+}
+
+function html(context, webview) {
+  const nonce = crypto.randomBytes(16).toString('base64');
+  const media = (name) => webview.asWebviewUri(vscode.Uri.file(path.join(context.extensionPath, 'media', name)));
+  const template = fs.readFileSync(path.join(context.extensionPath, 'media', 'office.html'), 'utf8');
+  return template
+    .replaceAll('{{csp}}', `default-src 'none'; img-src ${webview.cspSource} data:; style-src ${webview.cspSource}; script-src 'nonce-${nonce}';`)
+    .replaceAll('{{nonce}}', nonce)
+    .replaceAll('{{style}}', String(media('office.css')))
+    .replaceAll('{{sprites}}', String(media('sprites.js')))
+    .replaceAll('{{scene}}', String(media('scene.js')))
+    .replaceAll('{{panel}}', String(media('panel.js')));
+}
+
+async function onMessage(context, message) {
+  if (message?.type === 'start') return start(context);
+  if (message?.type === 'stop') return stop();
+  if (message?.type === 'answer' && current?.pendingAnswer) {
+    const resolve = current.pendingAnswer;
+    current.pendingAnswer = undefined;
+    resolve(String(message.text ?? ''));
+  }
+  if (message?.type === 'open' && typeof message.path === 'string' && current) {
+    const target = path.resolve(current.run.options.project, message.path);
+    const inside = [current.run.options.project, current.run.runDir].some((root) => !path.relative(root, target).startsWith('..'));
+    if (inside && fs.existsSync(target)) vscode.window.showTextDocument(vscode.Uri.file(target), { preview: true, viewColumn: vscode.ViewColumn.One });
+  }
+  return undefined;
+}
+
+function stop() {
+  if (!current) return;
+  current.run.stop();
+  current.pendingAnswer?.('');
+}
+
+async function start(context) {
+  if (current && !current.finished) {
+    vscode.window.showWarningMessage('EGM Office : une action est déjà en cours. Arrêtez-la avant d’en lancer une autre.');
+    openPanel(context);
+    return;
+  }
+  const folder = await pickFolder();
+  if (!folder) return;
+  const runtime = findRuntime(folder);
+  if (!runtime) {
+    vscode.window.showErrorMessage('EGM Office : EGM n’est pas installé pour ce projet ni pour l’utilisateur. Lancez install.ps1 ou install.sh.');
+    return;
+  }
+  const action = await vscode.window.showQuickPick(ACTIONS.map((a) => ({ ...a, description: a.workflow })), {
+    title: 'EGM Office : action à lancer', placeHolder: 'Brainstorm, revue…',
+  });
+  if (!action) return;
+  const model = await pickModel();
+  if (!model) return;
+  const language = await pickLanguage(context);
+  if (!language) return;
+  const args = await askArgs(action, folder);
+  if (args === undefined) return;
+
+  const settings = vscode.workspace.getConfiguration('egmOffice');
+  let OfficeRun;
+  try {
+    ({ OfficeRun } = await engine(context));
+  } catch (error) {
+    enginePromise = undefined;
+    vscode.window.showErrorMessage(`EGM Office : le moteur n’a pas pu être chargé (VS Code 1.100+ avec Node 22.18+ requis) : ${error?.message ?? error}`);
+    return;
+  }
+  openPanel(context);
+  const state = { finished: false, pendingAnswer: undefined };
+  const run = new OfficeRun({
+    project: folder,
+    runtime,
+    workflow: action.workflow,
+    args,
+    model,
+    language,
+    maxParallel: settings.get('maxParallel', 8),
+    leadTimeoutMs: 20 * 60_000,
+    goldfishTimeoutMs: 25 * 60_000,
+    maxTurns: 60,
+    bin: settings.get('copilotPath', 'copilot'),
+    answer: () => new Promise((resolve) => { state.pendingAnswer = resolve; }),
+  });
+  current = Object.assign(state, { run });
+  post({ type: 'reset', action: action.label, workflow: action.workflow, model, language, project: path.basename(folder) });
+  run.on('event', (event) => post({ type: 'event', event: relativize(event, folder) }));
+  run.start().then((status) => {
+    state.finished = true;
+    const words = { done: 'terminée', failed: 'en échec', stopped: 'arrêtée', 'max-turns': 'interrompue (trop de tours)' };
+    const notify = status === 'done' ? vscode.window.showInformationMessage : vscode.window.showWarningMessage;
+    notify(`EGM Office : action ${action.label} ${words[status] ?? status}.`);
+  }, (error) => {
+    state.finished = true;
+    post({ type: 'event', event: { type: 'lead.error', turn: 0, detail: String(error?.message ?? error) } });
+    vscode.window.showErrorMessage(`EGM Office : ${error?.message ?? error}`);
+  });
+}
+
+/** Report paths are shown relative to the project when they are inside it. */
+function relativize(event, folder) {
+  if (event.type !== 'goldfish.end') return event;
+  return { ...event, report: path.relative(folder, event.report).split(path.sep).join('/') };
+}
+
+function activate(context) {
+  // Visible entry point: the scene only exists in the EGM Office panel, not in Copilot Chat.
+  const button = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 50);
+  button.text = '$(organization) EGM Office';
+  button.tooltip = 'Ouvrir le bureau EGM Office et lancer une action (brainstorm, revue…)';
+  button.command = 'egmOffice.open';
+  button.show();
+  context.subscriptions.push(
+    button,
+    vscode.commands.registerCommand('egmOffice.open', () => openPanel(context)),
+    vscode.commands.registerCommand('egmOffice.start', () => start(context)),
+    vscode.commands.registerCommand('egmOffice.stop', () => stop()),
+  );
+}
+
+function deactivate() {
+  current?.run.stop();
+}
+
+module.exports = { activate, deactivate };
