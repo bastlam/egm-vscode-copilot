@@ -1,5 +1,7 @@
 """Checks the tools EGM Office needs (`code` on PATH, GitHub Copilot CLI) and offers fixes.
 
+Claude Code (the optional `claude` engine of EGM Office) is reported, never required.
+
 Every fix is shown first and runs only after the person agrees (or with --yes).
 """
 from dataclasses import dataclass, field
@@ -11,6 +13,7 @@ import sys
 
 VSCODE_DOCS = "https://code.visualstudio.com/docs/setup/setup-overview"
 COPILOT_DOCS = "https://docs.github.com/copilot/how-tos/set-up/install-copilot-cli"
+CLAUDE_DOCS = "https://docs.claude.com/en/docs/claude-code/setup"
 
 
 @dataclass
@@ -55,6 +58,17 @@ def copilot_candidates():
     return [Path.home() / ".local/bin/copilot", Path("/usr/local/bin/copilot"), Path("/opt/homebrew/bin/copilot")]
 
 
+def claude_candidates():
+    """The native installer's location, then the binary bundled with the Claude Code VS Code extension."""
+    exe = "claude.exe" if _windows() else "claude"
+    candidates = [Path.home() / ".local" / "bin" / exe]
+    extensions = Path.home() / ".vscode" / "extensions"
+    if extensions.is_dir():
+        bundled = sorted(extensions.glob("anthropic.claude-code-*"), reverse=True)
+        candidates += [folder / "resources" / "native-binary" / exe for folder in bundled]
+    return candidates
+
+
 def find_code(which=None):
     which = which or shutil.which
     """(path, on_path): the VS Code CLI, and whether it is reachable through PATH."""
@@ -73,6 +87,17 @@ def find_copilot(which=None):
     if found:
         return found, True
     for candidate in copilot_candidates():
+        if candidate.is_file():
+            return str(candidate), False
+    return None, False
+
+
+def find_claude(which=None):
+    which = which or shutil.which
+    found = which("claude")
+    if found:
+        return found, True
+    for candidate in claude_candidates():
         if candidate.is_file():
             return str(candidate), False
     return None, False
@@ -127,6 +152,22 @@ def check_copilot(which=None, run=None):
         fixes.append(Fix("Install GitHub Copilot CLI with npm (Node.js 22+)", ["npm", "install", "-g", "@github/copilot"]))
     return Check("copilot", False, "GitHub Copilot CLI (`copilot`) not found.", fixes,
                  f"Install it: {COPILOT_DOCS}, then run `copilot` once to sign in.")
+
+
+def check_claude(which=None, run=None):
+    """Optional: Claude Code, used only when the EGM Office setting egmOffice.engine is `claude`."""
+    which, run = which or shutil.which, run or subprocess.run
+    path, on_path = find_claude(which)
+    if not path:
+        return Check("claude", False, "Claude Code (`claude`) not found (optional: EGM Office engine `claude`).",
+                     help=f"Install Claude Code ({CLAUDE_DOCS}) or the Claude Code for VS Code extension.")
+    try:
+        version = run([path, "--version"], capture_output=True, text=True, timeout=30).stdout.strip().splitlines()[0]
+    except (OSError, subprocess.SubprocessError, IndexError):
+        version = "version unknown"
+    note = "" if on_path else " (not on PATH: EGM Office finds it there)"
+    return Check("claude", True, f"Claude Code (optional engine): {path} — {version}{note}",
+                 help="Run `claude` once and sign in if you have not yet.")
 
 
 def check_all(which=None, run=None):

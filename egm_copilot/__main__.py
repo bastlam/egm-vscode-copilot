@@ -370,6 +370,11 @@ def main(argv=None):
             checks = prereqs.resolve(prereqs.check_all(), assume)
             missing = [c.name for c in checks if not c.ok]
             print("All prerequisites are available." if not missing else f"Still missing: {', '.join(missing)}.")
+            # Optional, reported only: the Claude Code engine of EGM Office (setting egmOffice.engine).
+            claude = prereqs.check_claude()
+            print(f"[{'ok' if claude.ok else 'optional'}] {claude.detail}")
+            if claude.help:
+                print(f"      {claude.help}")
             return 1 if missing else 0
         if args.command == "install":
             print("Checking prerequisites (VS Code command line, GitHub Copilot CLI)...")
