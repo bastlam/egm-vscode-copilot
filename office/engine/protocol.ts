@@ -107,10 +107,10 @@ Task:
 ${task}`;
 }
 
-export function resultsPrompt(lines: string[]): string {
+export function resultsPrompt(lines: string[], droppedQuestion = false): string {
   return `Goldfish results for your last dispatch:
 ${lines.map((line) => `- ${line}`).join('\n')}
-Continue the workflow.`;
+${droppedQuestion ? 'Your last turn also asked the person a question; it was NOT shown, because reviewers were still running. Ask it again when it is still needed.\n' : ''}Continue the workflow.`;
 }
 
 export function answerPrompt(answer: string): string {

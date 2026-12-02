@@ -14,6 +14,8 @@ export interface CopilotRun {
   timeoutMs: number;
   /** Executable; defaults to `copilot` (override for tests). */
   bin?: string;
+  /** Arguments placed before Copilot's own (for example a script run by `node` in tests). */
+  binArgs?: string[];
   signal?: AbortSignal;
 }
 
@@ -35,7 +37,11 @@ export function copilotArgs(run: CopilotRun): string[] {
 export function runCopilot(run: CopilotRun): Promise<CopilotResult> {
   const started = Date.now();
   return new Promise((resolve) => {
-    const child = spawn(run.bin ?? 'copilot', copilotArgs(run), {
+    if (run.signal?.aborted) {
+      resolve({ code: null, stdout: '', stderr: 'stopped', ms: 0, timedOut: false });
+      return;
+    }
+    const child = spawn(run.bin ?? 'copilot', [...(run.binArgs ?? []), ...copilotArgs(run)], {
       cwd: run.cwd,
       windowsHide: true,
       stdio: ['ignore', 'pipe', 'pipe'],
