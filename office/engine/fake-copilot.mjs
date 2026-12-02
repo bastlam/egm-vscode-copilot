@@ -1,0 +1,47 @@
+// Fake `copilot -p` for engine tests: plays a scripted lead and Goldfish reviewers.
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const argv = process.argv.slice(2);
+const prompt = argv[argv.indexOf('-p') + 1] ?? '';
+const has = (flag) => argv.some((arg) => arg.startsWith(flag));
+const fail = (message, code = 2) => { process.stderr.write(message); process.exit(code); };
+
+if (!argv.includes('--model')) fail('missing --model');
+const model = argv[argv.indexOf('--model') + 1];
+if (model === 'missing-model') fail(`Execution failed: Model "${model}" is not available.`, 1);
+
+if (prompt.startsWith('You are an EGM Goldfish reviewer')) {
+  if (!has('--deny-tool=write') || !has('--deny-tool=shell')) fail('goldfish is not read-only');
+  if (prompt.includes('ALWAYS-FAIL')) fail('reviewer crashed', 1);
+  if (prompt.includes('SLOW')) await new Promise((r) => setTimeout(r, 5000));
+  process.stdout.write(`- Major: constat du relecteur (${model}).\n`);
+  process.exit(0);
+}
+
+if (prompt.includes('Run the EGM workflow')) {
+  if (!has('--session-id=')) fail('first lead turn must start a session');
+  const runDir = /into (.+?)[\\/]dispatch[\\/]/.exec(prompt)?.[1];
+  if (!runDir) fail('no dispatch directory in the guide');
+  const dispatch = join(runDir, 'dispatch');
+  mkdirSync(dispatch, { recursive: true });
+  const slow = prompt.includes('args: slow') ? ' SLOW' : '';
+  writeFileSync(join(dispatch, '01-style.json'), JSON.stringify({ key: 'style', title: 'Style', task: `Relire.${slow}` }));
+  writeFileSync(join(dispatch, '01-zoom_out.json'), JSON.stringify({ key: 'zoom_out', title: 'Zoom Out', task: 'ALWAYS-FAIL' }));
+  // Asks a question in the same turn as a dispatch: the engine must hold it back.
+  process.stdout.write('Relecteurs lancés.\n\n```egm-gate\n{"question": "Trop tôt ?", "options": ["a"]}\n```\n');
+  process.exit(0);
+}
+
+if (!has('--resume=')) fail('later lead turns must resume the session');
+if (prompt.startsWith('Goldfish results')) {
+  const ok = prompt.includes('01-style (style): completed') && prompt.includes('01-zoom_out (zoom_out): not run (failed twice)');
+  if (!ok || !prompt.includes('NOT shown')) fail(`unexpected results prompt: ${prompt}`);
+  process.stdout.write('Synthèse écrite.\n\n```egm-gate\n{"question": "Étape 7 terminée. Suite ?", "options": ["Passer à l’étape 8", "Arrêter"]}\n```\n');
+  process.exit(0);
+}
+if (prompt.startsWith('The person answered:')) {
+  process.stdout.write(`Réponse reçue : ${prompt.split('\n')[0]}\nEGM-OFFICE: DONE\n`);
+  process.exit(0);
+}
+fail(`unexpected prompt: ${prompt}`);

@@ -1,0 +1,70 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, readFileSync, existsSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { OfficeRun } from './engine.ts';
+import type { OfficeEvent, RunOptions } from './engine.ts';
+
+const fake = resolve(import.meta.dirname, 'fake-copilot.mjs');
+
+function options(project: string, extra: Partial<RunOptions>): RunOptions {
+  return {
+    project, runtime: join(project, 'runtime'), workflow: 'egm-review', args: '', model: 'test-model',
+    language: 'French', maxParallel: 8, leadTimeoutMs: 20_000, goldfishTimeoutMs: 20_000, maxTurns: 6,
+    answer: async ({ gate }) => gate?.options[0] ?? 'ok',
+    bin: process.execPath, binArgs: [fake], ...extra,
+  };
+}
+
+function withProject(body: (project: string) => Promise<void>): Promise<void> {
+  const project = mkdtempSync(join(tmpdir(), 'egm-office-run-'));
+  return body(project).finally(() => rmSync(project, { recursive: true, force: true }));
+}
+
+test('a run dispatches, retries a failing Goldfish once, holds back an early question and ends on DONE', () =>
+  withProject(async (project) => {
+    const events: OfficeEvent[] = [];
+    const asked: string[] = [];
+    const run = new OfficeRun(options(project, {
+      answer: async ({ gate }) => { asked.push(gate?.question ?? ''); return gate?.options[0] ?? ''; },
+    }));
+    run.on('event', (event: OfficeEvent) => events.push(event));
+    assert.equal(await run.start(), 'done');
+    const types = events.map((e) => e.type);
+    assert.deepEqual(asked, ['Étape 7 terminée. Suite ?'], 'the question asked with the dispatch is never shown');
+    const ends = events.filter((e) => e.type === 'goldfish.end');
+    assert.equal(ends.filter((e) => e.key === 'zoom_out').length, 2, 'failed reviewer retried once');
+    assert.ok(ends.some((e) => e.key === 'style' && e.status === 'completed'));
+    assert.equal(types.at(-1), 'run.end');
+    assert.match(readFileSync(join(run.runDir, 'results', '01-style.md'), 'utf8'), /constat du relecteur \(test-model\)/);
+    assert.ok(existsSync(join(run.runDir, 'events.jsonl')));
+  }));
+
+test('an unknown model fails the run on the first lead turn with Copilot\'s message', () =>
+  withProject(async (project) => {
+    const events: OfficeEvent[] = [];
+    const run = new OfficeRun(options(project, { model: 'missing-model' }));
+    run.on('event', (event: OfficeEvent) => events.push(event));
+    assert.equal(await run.start(), 'failed');
+    const error = events.find((e) => e.type === 'lead.error');
+    assert.ok(error && error.type === 'lead.error' && error.detail.includes('is not available'));
+  }));
+
+test('stop kills running Goldfish and ends the run as stopped', () =>
+  withProject(async (project) => {
+    const run = new OfficeRun(options(project, { args: 'slow' }));
+    run.on('event', (event: OfficeEvent) => { if (event.type === 'goldfish.start' && event.key === 'style') run.stop(); });
+    const started = Date.now();
+    assert.equal(await run.start(), 'stopped');
+    assert.ok(Date.now() - started < 4000, 'did not wait for the slow reviewer');
+  }));
+
+test('stop while waiting for the person ends the run as stopped', () =>
+  withProject(async (project) => {
+    let release: (value: string) => void = () => {};
+    const run = new OfficeRun(options(project, { answer: () => new Promise((r) => { release = r; }) }));
+    run.on('event', (event: OfficeEvent) => { if (event.type === 'gate') setTimeout(() => run.stop(), 10); });
+    assert.equal(await run.start(), 'stopped');
+    release('trop tard');
+  }));

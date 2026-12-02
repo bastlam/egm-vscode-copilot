@@ -1,0 +1,81 @@
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+import zipfile
+
+from egm_copilot import office
+
+
+class OfficePackagingTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory(prefix="egm office ")
+        self.addCleanup(self.temporary.cleanup)
+        self.base = Path(self.temporary.name)
+
+    def test_vsix_contains_the_extension_and_excludes_dev_and_test_files(self):
+        vsix = self.base / "egm-office.vsix"
+        identifier = office.build_vsix(vsix)
+        package = json.loads((office.OFFICE_DIR / "package.json").read_text(encoding="utf-8"))
+        self.assertEqual(identifier, f"{package['publisher']}.{package['name']}")
+        with zipfile.ZipFile(vsix) as archive:
+            names = set(archive.namelist())
+            manifest = archive.read("extension.vsixmanifest").decode("utf-8")
+            types = archive.read("[Content_Types].xml").decode("utf-8")
+        for required in ("extension/package.json", "extension/extension.cjs", "extension/engine/engine.ts",
+                         "extension/engine/protocol.ts", "extension/engine/copilot.ts", "extension/media/office.html",
+                         "extension/media/scene.js", "extension/media/sprites.js", "extension/media/panel.js"):
+            self.assertIn(required, names)
+        self.assertFalse([n for n in names if n.startswith("extension/dev/") or n.endswith(".test.ts")])
+        self.assertNotIn("extension/engine/fake-copilot.mjs", names)
+        self.assertIn(f'Version="{package["version"]}"', manifest)
+        self.assertIn('Path="extension/package.json"', manifest)
+        for suffix in (".ts", ".cjs", ".svg", ".vsixmanifest"):
+            self.assertIn(f'Extension="{suffix}"', types)
+
+    def test_engine_and_media_references_resolve_inside_the_package(self):
+        files = office.office_files()
+        html = files["media/office.html"].decode("utf-8")
+        for placeholder in ("{{style}}", "{{sprites}}", "{{scene}}", "{{panel}}", "{{csp}}", "{{nonce}}"):
+            self.assertIn(placeholder, html)
+        extension = files["extension.cjs"].decode("utf-8")
+        for name in ("office.css", "sprites.js", "scene.js", "panel.js", "office.html", "icon.svg"):
+            self.assertIn(f"media/{name}", files)
+            self.assertIn(name, extension)
+        self.assertIn("'engine', 'engine.ts'", extension)
+
+    def test_install_uses_the_code_cli_with_a_built_vsix(self):
+        calls = []
+
+        def run(command, check):
+            vsix = Path(command[2])
+            self.assertTrue(zipfile.is_zipfile(vsix))
+            calls.append(command)
+
+        with patch("egm_copilot.office.shutil.which", side_effect=lambda name: f"/bin/{name}"):
+            identifier = office.install_office(run=run)
+        self.assertEqual(calls[0][0], "/bin/code")
+        self.assertEqual(calls[0][1], "--install-extension")
+        self.assertEqual(calls[0][3], "--force")
+        self.assertTrue(identifier.endswith(".egm-office"))
+
+    def test_status_reports_installed_and_available_versions(self):
+        identifier, package = office.extension_id()
+
+        def run(command, check, capture_output, text):
+            return subprocess.CompletedProcess(command, 0, stdout=f"other.ext@1.0.0\n{identifier}@0.0.9\n")
+
+        with patch("egm_copilot.office.shutil.which", return_value="/bin/code"):
+            status = office.office_status(run=run)
+        self.assertEqual(status, {"extension": identifier, "installed": "0.0.9", "available": package["version"]})
+
+    def test_missing_code_cli_is_a_clear_error(self):
+        with patch("egm_copilot.office.shutil.which", return_value=None):
+            with self.assertRaisesRegex(ValueError, "VS Code command line"):
+                office.install_office(run=lambda *a, **k: None)
+
+
+if __name__ == "__main__":
+    unittest.main()

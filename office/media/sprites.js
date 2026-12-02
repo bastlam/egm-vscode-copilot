@@ -1,0 +1,166 @@
+// EGM Office pixel art, drawn in code (original characters and decor; 1 unit = 1 screen pixel before scaling).
+(function () {
+  'use strict';
+  const P = {
+    outline: '#2b2233', wallTop: '#3d4a6b', wall: '#55648c', wallTrim: '#2f3a57', window: '#9fd3e8', windowLight: '#d6f1fa',
+    floorA: '#b98b5a', floorB: '#a97c4f', floorLine: '#8d643d', rug: '#7a3e48', rugEdge: '#e0b45a',
+    desk: '#8a5a34', deskTop: '#a8743f', deskEdge: '#5e3b20', monitor: '#26303d', screen: '#5fd3a0', screenOff: '#33424f',
+    paper: '#f4efe2', chair: '#4a3b5c', plant: '#3f9b4f', plantDark: '#2c7239', pot: '#c2683f', water: '#74c7ec', glass: '#cfeffa',
+    elephant: '#9aa3b5', elephantShade: '#7c8598', elephantEar: '#c79aa8', tusk: '#f6f2e4', eye: '#1c1720', cheek: '#e9a7b3',
+    fish: '#f28c28', fishShade: '#d36b14', fishFin: '#ffc15e', skin: '#ffffff', shoe: '#2b2233', pants: '#3b4766',
+    bubble: '#ffffff', ok: '#3fbf6f', bad: '#e5484d', wait: '#f5b83d', ink: '#2b2233', door: '#6b4426', doorFrame: '#4a2e18', gold: '#e0b45a',
+  };
+  const LENS_COLORS = {
+    zoom_out: '#4f8fe8', inventive_catalyst: '#b35fe0', comprehension: '#2fb5a3', design_critic: '#e0524f',
+    structural: '#e0a03c', style: '#e86fb4', implementation_readiness: '#5bb34a', codebase_details: '#6f7de0',
+  };
+
+  function rect(ctx, x, y, w, h, color) { ctx.fillStyle = color; ctx.fillRect(Math.round(x), Math.round(y), w, h); }
+
+  function floor(ctx, w, h, top) {
+    for (let y = top; y < h; y += 8) {
+      const shift = ((y - top) / 8) % 2 ? 12 : 0;
+      for (let x = -shift; x < w; x += 24) {
+        rect(ctx, x, y, 24, 8, ((x + shift) / 24 + (y - top) / 8) % 2 ? P.floorA : P.floorB);
+        rect(ctx, x, y + 7, 24, 1, P.floorLine);
+        rect(ctx, x + 23, y, 1, 7, P.floorLine);
+      }
+    }
+  }
+
+  function wall(ctx, w, height) {
+    rect(ctx, 0, 0, w, height, P.wall);
+    rect(ctx, 0, 0, w, 6, P.wallTop);
+    rect(ctx, 0, height - 3, w, 3, P.wallTrim);
+    for (const wx of [24, 76, 228, 280]) {
+      rect(ctx, wx - 1, 9, 30, 20, P.wallTrim);
+      rect(ctx, wx, 10, 28, 18, P.window);
+      rect(ctx, wx + 2, 12, 8, 5, P.windowLight);
+      rect(ctx, wx + 13, 10, 2, 18, P.wallTrim);
+      rect(ctx, wx, 18, 28, 1, P.wallTrim);
+    }
+  }
+
+  /** Aquarium on the wall: the goldfish's home, with a fish swimming (t in ms). */
+  function aquarium(ctx, x, y, t) {
+    rect(ctx, x - 1, y - 1, 42, 22, P.outline);
+    rect(ctx, x, y, 40, 20, P.water);
+    rect(ctx, x, y, 40, 3, P.glass);
+    rect(ctx, x + 2, y + 16, 36, 4, P.gold);
+    rect(ctx, x + 6, y + 10, 2, 6, P.plant); rect(ctx, x + 9, y + 8, 2, 8, P.plantDark); rect(ctx, x + 32, y + 11, 2, 5, P.plant);
+    const fx = x + 14 + Math.round(Math.sin(t / 900) * 10);
+    const fy = y + 8 + Math.round(Math.sin(t / 400) * 1.5);
+    const left = Math.cos(t / 900) < 0;
+    rect(ctx, fx, fy, 5, 3, P.fish);
+    rect(ctx, left ? fx + 5 : fx - 2, fy, 2, 3, P.fishFin);
+    rect(ctx, left ? fx + 1 : fx + 3, fy, 1, 1, P.eye);
+    if (Math.floor(t / 600) % 3 === 0) rect(ctx, fx + 2, fy - 3 - (Math.floor(t / 200) % 3), 1, 1, P.glass);
+  }
+
+  function plant(ctx, x, y) {
+    rect(ctx, x + 2, y + 10, 8, 7, P.pot); rect(ctx, x + 1, y + 10, 10, 2, '#a8532f');
+    rect(ctx, x + 3, y + 2, 6, 8, P.plant); rect(ctx, x, y + 4, 4, 5, P.plantDark); rect(ctx, x + 8, y + 3, 4, 5, P.plantDark);
+    rect(ctx, x + 5, y, 2, 3, P.plant);
+  }
+
+  function door(ctx, x, y) {
+    rect(ctx, x - 2, y - 2, 28, 14, P.doorFrame);
+    rect(ctx, x, y, 24, 12, P.door);
+    rect(ctx, x + 11, y, 2, 12, P.doorFrame);
+    rect(ctx, x + 8, y + 6, 2, 2, P.gold); rect(ctx, x + 14, y + 6, 2, 2, P.gold);
+  }
+
+  /** Chair back, drawn before the seated character. */
+  function chair(ctx, x, y) {
+    rect(ctx, x - 6, y - 15, 12, 9, P.outline);
+    rect(ctx, x - 5, y - 14, 10, 8, '#7b6896');
+    rect(ctx, x - 5, y - 14, 10, 2, '#9886b3');
+  }
+
+  /** A workstation seen from the front: desk and monitor (lit while busy); accent = lens color. */
+  function desk(ctx, x, y, accent, lit, t) {
+    rect(ctx, x - 14, y + 2, 28, 12, P.deskEdge);
+    rect(ctx, x - 14, y, 28, 11, P.deskTop);
+    rect(ctx, x - 14, y + 10, 28, 1, P.desk);
+    // Monitor on the right side, so the person behind the desk stays visible.
+    rect(ctx, x + 3, y - 8, 11, 8, P.monitor);
+    rect(ctx, x + 4, y - 7, 9, 6, lit ? (Math.floor(t / 300) % 2 ? P.screen : '#7fe6b8') : P.screenOff);
+    rect(ctx, x + 7, y, 3, 1, P.monitor);
+    rect(ctx, x - 5, y + 3, 10, 3, '#d9d4c7');
+    rect(ctx, x - 4, y + 4, 8, 1, '#b3ad9f');
+    rect(ctx, x - 13, y + 2, 6, 5, P.paper);
+    rect(ctx, x - 13, y + 1, 4, 1, accent);
+  }
+
+  /** The Elephant (lead). mode: idle | typing | waiting | happy | upset. */
+  function elephant(ctx, x, y, mode, t) {
+    const bob = mode === 'typing' ? Math.floor(t / 180) % 2 : 0;
+    rect(ctx, x - 9, y - 4, 4, 9, P.elephantEar); rect(ctx, x + 5, y - 4, 4, 9, P.elephantEar);
+    rect(ctx, x - 10, y - 5, 5, 11, P.elephantShade); rect(ctx, x + 5, y - 5, 5, 11, P.elephantShade);
+    rect(ctx, x - 9, y - 4, 3, 9, P.elephantEar); rect(ctx, x + 6, y - 4, 3, 9, P.elephantEar);
+    rect(ctx, x - 5, y - 7, 10, 10, P.elephant);
+    rect(ctx, x - 5, y - 7, 10, 2, '#b2bac9');
+    rect(ctx, x - 3, y - 3, 1, 2, P.eye); rect(ctx, x + 2, y - 3, 1, 2, P.eye);
+    rect(ctx, x - 4, y, 2, 1, P.cheek); rect(ctx, x + 2, y, 2, 1, P.cheek);
+    rect(ctx, x - 1, y + 1, 2, 5 + bob, P.elephantShade);
+    rect(ctx, x - 3, y + 2, 1, 2, P.tusk); rect(ctx, x + 2, y + 2, 1, 2, P.tusk);
+    rect(ctx, x - 6, y + 3, 12, 8, P.elephant);
+    rect(ctx, x - 7, y + 6 - bob, 3, 3, P.elephantShade); rect(ctx, x + 4, y + 6 - (1 - bob), 3, 3, P.elephantShade);
+    if (mode === 'happy') { rect(ctx, x - 8, y - 10, 2, 2, P.gold); rect(ctx, x + 7, y - 11, 2, 2, P.gold); }
+  }
+
+  /**
+   * A Goldfish reviewer: fish head on an office worker body. dir: down | up | left | right.
+   * walking toggles the legs; seated hides them behind the desk.
+   */
+  function goldfish(ctx, x, y, shirt, dir, walking, seated, t, alpha) {
+    ctx.globalAlpha = alpha;
+    const step = walking ? Math.floor(t / 140) % 2 : 0;
+    if (!seated) {
+      rect(ctx, x - 3, y + 6, 2, 4 - step, P.pants); rect(ctx, x + 1, y + 6, 2, 3 + step, P.pants);
+      rect(ctx, x - 3, y + 10 - step, 2, 1, P.shoe); rect(ctx, x + 1, y + 9 + step, 2, 1, P.shoe);
+    }
+    rect(ctx, x - 4, y, 8, 7, shirt);
+    rect(ctx, x - 1, y, 2, 2, P.skin);
+    rect(ctx, x - 5, y + 1 + step, 1, 4, shirt); rect(ctx, x + 4, y + 2 - step, 1, 4, shirt);
+    // Head: round orange fish, fins on the sides, tail fin on top.
+    rect(ctx, x - 4, y - 8, 8, 7, P.fish);
+    rect(ctx, x - 3, y - 9, 6, 1, P.fish);
+    rect(ctx, x - 4, y - 3, 8, 2, P.fishShade);
+    rect(ctx, x - 2, y - 11, 4, 2, P.fishFin);
+    rect(ctx, x - 6, y - 6, 2, 3, P.fishFin); rect(ctx, x + 4, y - 6, 2, 3, P.fishFin);
+    if (dir !== 'up') {
+      const ex = dir === 'left' ? -2 : dir === 'right' ? 1 : 0;
+      rect(ctx, x - 2 + ex, y - 6, 2, 2, P.skin); rect(ctx, x + 1 + ex, y - 6, 2, 2, P.skin);
+      rect(ctx, x - 1 + ex, y - 5, 1, 1, P.eye); rect(ctx, x + 2 + ex, y - 5, 1, 1, P.eye);
+      rect(ctx, x + ex, y - 3, 1, 1, P.fishShade);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /** Speech bubble above a character: kind = thinking | question | ok | bad | paper | stop. */
+  function bubble(ctx, x, y, kind, t) {
+    const lift = kind === 'question' ? Math.round(Math.sin(t / 150)) : 0;
+    const by = y - 12 + lift;
+    rect(ctx, x - 6, by - 1, 12, 10, P.outline);
+    rect(ctx, x - 5, by, 10, 8, P.bubble);
+    rect(ctx, x - 1, by + 8, 2, 2, P.outline);
+    if (kind === 'thinking') {
+      const n = Math.floor(t / 300) % 4;
+      for (let i = 0; i < 3; i += 1) rect(ctx, x - 4 + i * 3, by + 4, 2, 2, i < n ? P.ink : '#c9c4d1');
+    } else if (kind === 'question') {
+      rect(ctx, x - 2, by + 1, 4, 1, P.wait); rect(ctx, x + 1, by + 2, 1, 2, P.wait); rect(ctx, x - 1, by + 4, 2, 1, P.wait); rect(ctx, x - 1, by + 6, 2, 1, P.wait);
+    } else if (kind === 'ok') {
+      rect(ctx, x - 3, by + 4, 1, 1, P.ok); rect(ctx, x - 2, by + 5, 1, 1, P.ok); rect(ctx, x - 1, by + 6, 1, 1, P.ok);
+      rect(ctx, x, by + 5, 1, 1, P.ok); rect(ctx, x + 1, by + 4, 1, 1, P.ok); rect(ctx, x + 2, by + 3, 1, 1, P.ok); rect(ctx, x + 3, by + 2, 1, 1, P.ok);
+    } else if (kind === 'bad') {
+      rect(ctx, x - 1, by + 1, 2, 4, P.bad); rect(ctx, x - 1, by + 6, 2, 1, P.bad);
+    } else if (kind === 'paper') {
+      rect(ctx, x - 3, by + 1, 6, 6, P.paper); rect(ctx, x - 2, by + 2, 4, 1, '#9a93a6'); rect(ctx, x - 2, by + 4, 4, 1, '#9a93a6');
+    } else if (kind === 'stop') {
+      rect(ctx, x - 2, by + 2, 4, 4, P.bad);
+    }
+  }
+
+  window.EGMSprites = { P, LENS_COLORS, rect, floor, wall, aquarium, plant, door, chair, desk, elephant, goldfish, bubble };
+}());

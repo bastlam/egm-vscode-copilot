@@ -1,0 +1,215 @@
+// EGM Office panel: header, gates as buttons, Goldfish roster and journal, wired to the extension.
+(function () {
+  'use strict';
+  const vscode = typeof acquireVsCodeApi === 'function' ? acquireVsCodeApi() : null;
+  const send = (message) => (vscode ? vscode.postMessage(message) : window.dispatchEvent(new CustomEvent('egm-office-out', { detail: message })));
+  const $ = (id) => document.getElementById(id);
+  const LENS = {
+    zoom_out: 'Vue d’ensemble', inventive_catalyst: 'Catalyseur inventif', comprehension: 'Compréhension',
+    design_critic: 'Critique de conception', structural: 'Structure', style: 'Style',
+    implementation_readiness: 'Prêt à implémenter', codebase_details: 'Détails du code',
+  };
+  const scene = new window.EGMScene($('scene'));
+  const roster = new Map();
+  let running = false;
+
+  const clock = () => new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const seconds = (ms) => (ms >= 60_000 ? `${Math.round(ms / 60_000)} min` : `${Math.max(1, Math.round(ms / 1000))} s`);
+
+  function setStatus(text, kind) {
+    const pill = $('status');
+    pill.textContent = text;
+    pill.className = `pill ${kind}`;
+  }
+
+  function setRunning(value) {
+    running = value;
+    $('stop').disabled = !value;
+    $('start').disabled = value;
+  }
+
+  /** Text with clickable Markdown file paths (opened in the editor by the extension). */
+  function linkify(parent, text) {
+    const pattern = /`?((?:[A-Za-z]:)?[\p{L}\p{N}_.\-/\\]+\.md)`?/gu;
+    let last = 0;
+    for (const match of text.matchAll(pattern)) {
+      parent.append(text.slice(last, match.index));
+      const a = document.createElement('a');
+      a.textContent = match[1];
+      a.title = 'Ouvrir dans l’éditeur';
+      a.addEventListener('click', () => send({ type: 'open', path: match[1].trim() }));
+      parent.append(a);
+      last = match.index + match[0].length;
+    }
+    parent.append(text.slice(last));
+  }
+
+  function log(kind, summary, detail) {
+    const li = document.createElement('li');
+    li.className = kind;
+    const time = document.createElement('time');
+    time.textContent = clock();
+    if (detail) {
+      const box = document.createElement('details');
+      const sum = document.createElement('summary');
+      sum.append(time, summary);
+      const pre = document.createElement('pre');
+      linkify(pre, detail);
+      box.append(sum, pre);
+      li.append(box);
+    } else {
+      li.append(time);
+      linkify(li, summary);
+    }
+    $('log').append(li);
+    li.scrollIntoView({ block: 'nearest' });
+  }
+
+  function renderRoster() {
+    const list = $('roster');
+    list.replaceChildren();
+    for (const item of roster.values()) {
+      const li = document.createElement('li');
+      const swatch = document.createElement('span');
+      swatch.className = 'swatch';
+      swatch.style.background = window.EGMSprites.LENS_COLORS[item.key] || '#8a8f9c';
+      const name = document.createElement('span');
+      name.textContent = `${LENS[item.key] || item.title || item.key}`;
+      name.title = item.title || item.key;
+      const state = document.createElement('span');
+      state.className = `state ${item.kind || ''}`;
+      if (item.report && item.kind === 'ok') {
+        const a = document.createElement('a');
+        a.textContent = item.text;
+        a.title = 'Ouvrir les constats';
+        a.addEventListener('click', () => send({ type: 'open', path: item.report }));
+        state.append(a);
+      } else {
+        state.textContent = item.text;
+      }
+      li.append(swatch, name, state);
+      list.append(li);
+    }
+    $('roster-empty').hidden = roster.size > 0;
+  }
+
+  function hideGate() {
+    $('gate').hidden = true;
+    $('gate-options').replaceChildren();
+    $('gate-form').hidden = true;
+  }
+
+  function answer(text, shown) {
+    hideGate();
+    setStatus('au travail', 'run');
+    log('ask', `Votre réponse : ${shown}`);
+    send({ type: 'answer', text });
+  }
+
+  function showGate(question, options) {
+    $('gate').hidden = false;
+    $('gate-question').textContent = question;
+    const box = $('gate-options');
+    box.replaceChildren();
+    if (options) {
+      options.forEach((option, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = index === 0 ? 'primary' : '';
+        button.textContent = option;
+        button.addEventListener('click', () => answer(`option ${index}: ${option}`, option));
+        box.append(button);
+      });
+      box.querySelector('button')?.focus();
+    } else {
+      $('gate-form').hidden = false;
+      $('gate-text').value = '';
+      $('gate-text').focus();
+    }
+    setStatus('attend votre réponse', 'ask');
+  }
+
+  function onEvent(event) {
+    scene.handle(event);
+    switch (event.type) {
+      case 'run.start':
+        setRunning(true);
+        setStatus('au travail', 'run');
+        log('lead', `Action lancée (modèle ${event.model}).`);
+        break;
+      case 'lead.turn.start':
+        log('lead', `L’éléphant réfléchit (tour ${event.turn})…`);
+        break;
+      case 'lead.turn.end':
+        log('lead', `Tour ${event.turn} terminé en ${seconds(event.ms)}`, event.output);
+        break;
+      case 'goldfish.start':
+        roster.set(event.id, { key: event.key, title: event.title, text: event.attempt > 1 ? 'nouvel essai…' : 'au travail…' });
+        renderRoster();
+        break;
+      case 'goldfish.end': {
+        const item = roster.get(event.id) || { key: event.key };
+        const ok = event.status === 'completed';
+        Object.assign(item, { kind: ok ? 'ok' : 'bad', text: ok ? `fini en ${seconds(event.ms)}` : 'échec', report: ok ? event.report : undefined });
+        roster.set(event.id, item);
+        renderRoster();
+        if (!ok) log('bad', `${LENS[event.key] || event.key} : échec (essai ${event.attempt})`);
+        break;
+      }
+      case 'gate':
+        log('ask', event.gate.question);
+        showGate(event.gate.question, event.gate.options);
+        break;
+      case 'question':
+        log('ask', event.question);
+        showGate(event.question, null);
+        break;
+      case 'lead.error':
+        log('bad', 'Erreur du lead', event.detail || 'inconnue');
+        setStatus('en échec', 'bad');
+        break;
+      case 'run.end': {
+        hideGate();
+        setRunning(false);
+        const labels = { done: ['terminée', 'done'], stopped: ['arrêtée', 'bad'], failed: ['en échec', 'bad'], 'max-turns': ['trop de tours', 'bad'] };
+        const [text, kind] = labels[event.status] || [event.status, 'bad'];
+        setStatus(text, kind);
+        log(kind === 'done' ? 'lead' : 'bad', `Action ${text} (${event.turns} tour${event.turns > 1 ? 's' : ''}).`);
+        break;
+      }
+      default:
+        break;
+    }
+  }
+
+  $('start').addEventListener('click', () => send({ type: 'start' }));
+  $('stop').addEventListener('click', () => { send({ type: 'stop' }); setStatus('arrêt…', 'bad'); });
+  $('gate-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = $('gate-text').value.trim();
+    if (text) answer(text, text);
+  });
+  $('gate-text').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('gate-form').requestSubmit();
+  });
+
+  window.addEventListener('message', (message) => {
+    const data = message.data || {};
+    if (data.type === 'reset') {
+      roster.clear();
+      renderRoster();
+      hideGate();
+      $('log').replaceChildren();
+      scene.reset();
+      $('action').textContent = `EGM Office — ${data.action}`;
+      $('meta').textContent = `${data.project} · ${data.workflow} · modèle ${data.model}${data.language ? ` · langue ${data.language}` : ''}`;
+      setStatus('démarrage', 'run');
+      setRunning(true);
+    } else if (data.type === 'event') {
+      onEvent(data.event);
+    }
+  });
+
+  renderRoster();
+  window.EGMPanel = { onEvent };
+}());

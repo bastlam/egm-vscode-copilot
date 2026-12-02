@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EGM Office preview</title>
+  <link rel="stylesheet" href="../media/office.css">
+  <style>
+    .dev { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 8px 16px; border-bottom: 1px dashed #555; font: 12px system-ui, sans-serif; }
+    .dev label { display: flex; gap: 4px; align-items: center; }
+  </style>
+</head>
+<body>
+  <div class="dev">
+    <strong>Prévisualisation (hors VS Code)</strong>
+    <button type="button" data-run="brainstorm">Rejouer le brainstorm</button>
+    <button type="button" data-run="review">Rejouer la revue</button>
+    <label>Vitesse <select id="speed"><option value="40">×40</option><option value="10" selected>×10</option><option value="3">×3</option></select></label>
+    <span id="dev-state"></span>
+  </div>
+  <!-- Same body as media/office.html -->
+  <header class="bar">
+    <div class="title"><strong id="action">EGM Office</strong><span id="meta" class="muted">Aucune action en cours</span></div>
+    <span id="status" class="pill idle">au repos</span>
+    <button id="start" class="primary" type="button">Lancer une action</button>
+    <button id="stop" type="button" disabled>Arrêter</button>
+  </header>
+  <main>
+    <section class="stage" aria-label="Le bureau"><canvas id="scene" width="320" height="184"></canvas></section>
+    <section id="gate" class="gate" hidden aria-live="polite">
+      <p class="gate-label">L'éléphant vous demande</p>
+      <p id="gate-question" class="gate-question"></p>
+      <div id="gate-options" class="gate-options"></div>
+      <form id="gate-form" class="gate-form" hidden><textarea id="gate-text" rows="3" placeholder="Votre réponse"></textarea><button class="primary" type="submit">Répondre</button></form>
+    </section>
+    <div class="columns">
+      <section class="card"><h2>Goldfish</h2><ul id="roster" class="roster"></ul><p id="roster-empty" class="muted">Aucun goldfish au travail.</p></section>
+      <section class="card"><h2>Journal</h2><ol id="log" class="log"></ol></section>
+    </div>
+  </main>
+  <script src="../media/sprites.js"></script>
+  <script src="../media/scene.js"></script>
+  <script src="../media/panel.js"></script>
+  <script src="replay.js"></script>
+  <script>
+    // Replays recorded events with their real timing (divided by the speed); gates wait for a click.
+    let token = 0;
+    let waiting = null;
+    window.addEventListener('egm-office-out', (e) => {
+      document.getElementById('dev-state').textContent = `message vers l'extension : ${JSON.stringify(e.detail)}`;
+      if (e.detail.type === 'answer' && waiting) { const go = waiting; waiting = null; go(); }
+    });
+    async function replay(name) {
+      const mine = ++token;
+      const events = window.EGM_REPLAY[name];
+      const speed = Number(document.getElementById('speed').value);
+      window.postMessage({ type: 'reset', action: name === 'review' ? 'Revue' : 'Brainstorm', workflow: events[0].workflow, model: events[0].model, project: 'office-poc' }, '*');
+      await new Promise((r) => setTimeout(r, 50));
+      let prev = events[0].ts;
+      for (const event of events) {
+        if (mine !== token) return;
+        const delay = Math.min(6000, (event.ts - prev) / speed);
+        prev = event.ts;
+        await new Promise((r) => setTimeout(r, delay));
+        if (event.type === 'answer') continue; // the person's click produces it
+        window.postMessage({ type: 'event', event }, '*');
+        if (event.type === 'gate' || event.type === 'question') {
+          await new Promise((r) => { waiting = r; });
+          prev = Date.now() * 0 + event.ts;
+        }
+      }
+    }
+    document.querySelectorAll('[data-run]').forEach((b) => b.addEventListener('click', () => replay(b.dataset.run)));
+  </script>
+</body>
+</html>
