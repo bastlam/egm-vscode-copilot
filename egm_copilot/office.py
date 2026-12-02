@@ -11,7 +11,7 @@ OFFICE_DIR = Path(__file__).resolve().parents[1] / "office"
 EXCLUDED = ("dev/", "engine/cli.ts", "engine/fake-copilot.mjs")
 CONTENT_TYPES = {
     ".json": "application/json", ".cjs": "application/javascript", ".js": "application/javascript",
-    ".ts": "text/plain", ".html": "text/html", ".css": "text/css", ".svg": "image/svg+xml",
+    ".ts": "text/plain", ".html": "text/html", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png",
     ".vsixmanifest": "text/xml", ".md": "text/markdown",
 }
 
@@ -42,13 +42,22 @@ def build_vsix(destination, office_dir=OFFICE_DIR):
     """Writes a VSIX (zip with an OPC manifest) that `code --install-extension` accepts."""
     identifier, package = extension_id(office_dir)
     files = office_files(office_dir)
+    icon = package.get("icon")
+    if icon and icon not in files:
+        raise ValueError(f"EGM Office icon not found: {icon}")
+    icon_tag = f"\n    <Icon>extension/{escape(icon)}</Icon>" if icon else ""
+    icon_asset = (
+        "\n    <Asset Type=\"Microsoft.VisualStudio.Services.Icons.Default\" "
+        f"Path=\"extension/{escape(icon)}\" Addressable=\"true\" />"
+        if icon else ""
+    )
     manifest = f"""<?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
   <Metadata>
     <Identity Language="en-US" Id="{escape(package['name'])}" Version="{escape(package['version'])}" Publisher="{escape(package['publisher'])}" />
     <DisplayName>{escape(package['displayName'])}</DisplayName>
     <Description xml:space="preserve">{escape(package['description'])}</Description>
-    <Categories>Other</Categories>
+    <Categories>Other</Categories>{icon_tag}
     <Properties>
       <Property Id="Microsoft.VisualStudio.Code.Engine" Value="{escape(package['engines']['vscode'])}" />
       <Property Id="Microsoft.VisualStudio.Code.ExtensionDependencies" Value="" />
@@ -61,7 +70,7 @@ def build_vsix(destination, office_dir=OFFICE_DIR):
   </Installation>
   <Dependencies />
   <Assets>
-    <Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true" />
+    <Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true" />{icon_asset}
   </Assets>
 </PackageManifest>
 """
