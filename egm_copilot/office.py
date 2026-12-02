@@ -5,6 +5,8 @@ import shutil
 import subprocess
 import tempfile
 import zipfile
+
+from egm_copilot import prereqs
 from xml.sax.saxutils import escape
 
 OFFICE_DIR = Path(__file__).resolve().parents[1] / "office"
@@ -89,18 +91,19 @@ def build_vsix(destination, office_dir=OFFICE_DIR):
 
 
 def code_cli():
-    code = shutil.which("code")
+    """The VS Code command line: on PATH, or at its usual install location."""
+    code, _ = prereqs.find_code()
     if not code:
         raise ValueError(
-            "The VS Code command line (`code`) is required for EGM Office. In VS Code, run "
-            "'Shell Command: Install code command in PATH' (macOS/Linux) or reinstall with 'Add to PATH' (Windows)."
+            "The VS Code command line (`code`) is required for EGM Office. Run "
+            "`python -m egm_copilot doctor` to check and fix the prerequisites."
         )
     return code
 
 
 def install_office(office_dir=OFFICE_DIR, run=subprocess.run):
     code = code_cli()
-    if not shutil.which("copilot"):
+    if not prereqs.find_copilot()[0]:
         print("EGM Office: GitHub Copilot CLI (`copilot`) was not found; install it and sign in before launching an action.")
     with tempfile.TemporaryDirectory(prefix="egm-office-") as temporary:
         vsix = Path(temporary) / "egm-office.vsix"
