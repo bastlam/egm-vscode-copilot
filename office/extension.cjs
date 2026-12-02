@@ -154,7 +154,14 @@ async function start(context) {
   if (args === undefined) return;
 
   const settings = vscode.workspace.getConfiguration('egmOffice');
-  const { OfficeRun } = await engine(context);
+  let OfficeRun;
+  try {
+    ({ OfficeRun } = await engine(context));
+  } catch (error) {
+    enginePromise = undefined;
+    vscode.window.showErrorMessage(`EGM Office : le moteur n’a pas pu être chargé (VS Code 1.100+ avec Node 22.18+ requis) : ${error?.message ?? error}`);
+    return;
+  }
   openPanel(context);
   const state = { finished: false, pendingAnswer: undefined };
   const run = new OfficeRun({
@@ -193,7 +200,14 @@ function relativize(event, folder) {
 }
 
 function activate(context) {
+  // Visible entry point: the scene only exists in the EGM Office panel, not in Copilot Chat.
+  const button = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 50);
+  button.text = '$(organization) EGM Office';
+  button.tooltip = 'Ouvrir le bureau EGM Office et lancer une action (brainstorm, revue…)';
+  button.command = 'egmOffice.open';
+  button.show();
   context.subscriptions.push(
+    button,
     vscode.commands.registerCommand('egmOffice.open', () => openPanel(context)),
     vscode.commands.registerCommand('egmOffice.start', () => start(context)),
     vscode.commands.registerCommand('egmOffice.stop', () => stop()),
