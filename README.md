@@ -246,6 +246,27 @@ rapport revient dans le chat. VS Code demande d'autoriser l'outil à son premier
 appel. Le modèle des goldfish lancés ainsi se règle avec `egmOffice.goldfishModel`
 (`auto` par défaut). Sans EGM Office, l'agent utilise ses sous-agents natifs.
 
+**Le participant `@egm-office`.** Autre façon de lancer une action depuis le chat :
+l'éléphant est alors le moteur d'EGM Office (comme avec le bouton du bureau), et le
+chat suit l'action en direct — étape en cours, constats de chaque goldfish avec un
+lien vers son rapport, texte de l'éléphant — et affiche chaque validation EGM en
+boutons (une question ouverte ouvre une zone de saisie). Le bureau reste synchronisé :
+on peut répondre d'un côté ou de l'autre. Le modèle est celui sélectionné dans le chat.
+
+| Dans le chat | Effet |
+| --- | --- |
+| `@egm-office` | Affiche le mode d'emploi et les commandes |
+| `@egm-office /review docs/designs/export-csv.md` | Revue Goldfish (étapes 5 à 9) |
+| `@egm-office /brainstorm Exporter les commandes en CSV` | Brainstorm avec 7 goldfish |
+| `@egm-office /draft`, `/review-loop`, `/resolve`, `/lite`, `/drift-report` | Autres workflows EGM, avec leurs arguments |
+| `@egm-office /resume` | Reprendre une action mise en pause, arrêtée ou interrompue |
+| `@egm-office /stop` | Arrêter l'action en cours (annuler la réponse du chat aussi) |
+
+En résumé : l'agent `egm` (`/egm-review`…) garde la conversation dans le chat et
+montre ses goldfish dans le bureau ; `@egm-office` pilote le bureau depuis le chat.
+Le bouton **Aide** du bureau récapitule toutes ces commandes, les personnages, les
+lumières et les réglages.
+
 `status --with-office` vérifie la version installée ; `uninstall --with-office`
 retire aussi l'extension.
 

@@ -2,22 +2,42 @@
   "name": "egm-office",
   "displayName": "EGM Office",
   "description": "Bureau animé pour piloter EGM (Elephant-Goldfish Model) avec GitHub Copilot CLI.",
-  "version": "0.4.3",
+  "version": "0.5.0",
   "publisher": "egm-vscode-copilot",
   "icon": "media/icon.png",
   "private": true,
   "engines": {
     "vscode": "^1.100.0"
   },
-  "categories": ["Other"],
+  "categories": [
+    "Other"
+  ],
   "main": "./extension.cjs",
-  "activationEvents": ["onStartupFinished"],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "contributes": {
     "commands": [
-      { "command": "egmOffice.open", "title": "Ouvrir le bureau", "category": "EGM Office" },
-      { "command": "egmOffice.start", "title": "Lancer une action EGM", "category": "EGM Office" },
-      { "command": "egmOffice.resume", "title": "Reprendre une action EGM", "category": "EGM Office" },
-      { "command": "egmOffice.stop", "title": "Arrêter l'action en cours", "category": "EGM Office" }
+      {
+        "command": "egmOffice.open",
+        "title": "Ouvrir le bureau",
+        "category": "EGM Office"
+      },
+      {
+        "command": "egmOffice.start",
+        "title": "Lancer une action EGM",
+        "category": "EGM Office"
+      },
+      {
+        "command": "egmOffice.resume",
+        "title": "Reprendre une action EGM",
+        "category": "EGM Office"
+      },
+      {
+        "command": "egmOffice.stop",
+        "title": "Arrêter l'action en cours",
+        "category": "EGM Office"
+      }
     ],
     "languageModelTools": [
       {
@@ -30,7 +50,9 @@
         "icon": "$(organization)",
         "inputSchema": {
           "type": "object",
-          "required": ["reviewers"],
+          "required": [
+            "reviewers"
+          ],
           "properties": {
             "reviewers": {
               "type": "array",
@@ -39,15 +61,30 @@
               "description": "Reviewers of one stage; they run in parallel.",
               "items": {
                 "type": "object",
-                "required": ["key", "task"],
+                "required": [
+                  "key",
+                  "task"
+                ],
                 "properties": {
-                  "key": { "type": "string", "description": "Persona file stem, for example design_critic, structural, style, zoom_out." },
-                  "title": { "type": "string", "description": "Role title shown in the EGM Office panel." },
-                  "task": { "type": "string", "description": "Complete, self-contained reviewer task with absolute paths." }
+                  "key": {
+                    "type": "string",
+                    "description": "Persona file stem, for example design_critic, structural, style, zoom_out."
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "Role title shown in the EGM Office panel."
+                  },
+                  "task": {
+                    "type": "string",
+                    "description": "Complete, self-contained reviewer task with absolute paths."
+                  }
                 }
               }
             },
-            "language": { "type": "string", "description": "Output language for the reviewers, for example French." }
+            "language": {
+              "type": "string",
+              "description": "Output language for the reviewers, for example French."
+            }
           }
         }
       }
@@ -58,8 +95,24 @@
         "egmOffice.language": {
           "type": "string",
           "default": "ask",
-          "enum": ["ask", "French", "English", "Spanish", "German", "Italian", "Portuguese"],
-          "enumItemLabels": ["Demander à chaque action", "Français", "English", "Español", "Deutsch", "Italiano", "Português"],
+          "enum": [
+            "ask",
+            "French",
+            "English",
+            "Spanish",
+            "German",
+            "Italian",
+            "Portuguese"
+          ],
+          "enumItemLabels": [
+            "Demander à chaque action",
+            "Français",
+            "English",
+            "Español",
+            "Deutsch",
+            "Italiano",
+            "Português"
+          ],
           "markdownDescription": "Langue des échanges, des validations, des livrables et des consignes des goldfish. **Demander à chaque action** propose le choix au lancement (le dernier choix est présélectionné)."
         },
         "egmOffice.maxParallel": {
@@ -80,7 +133,54 @@
           "markdownDescription": "Modèle Copilot CLI des goldfish lancés depuis le chat Copilot (outil `#egmGoldfish`), par exemple `auto` ou `mai-code-2`. Les actions lancées depuis le bureau demandent le modèle au lancement."
         }
       }
-    }
+    },
+    "chatParticipants": [
+      {
+        "id": "egm-vscode-copilot.egm-office",
+        "name": "egm-office",
+        "fullName": "EGM Office",
+        "description": "Lance une action EGM (revue, brainstorm…) dans le bureau animé et la suit ici",
+        "isSticky": true,
+        "commands": [
+          {
+            "name": "review",
+            "description": "Revue Goldfish d'un document (étapes 5 à 9)"
+          },
+          {
+            "name": "brainstorm",
+            "description": "Explorer une idée avec 7 goldfish"
+          },
+          {
+            "name": "draft",
+            "description": "Rédiger la spécification à partir du brief"
+          },
+          {
+            "name": "review-loop",
+            "description": "Revue et corrections en boucle"
+          },
+          {
+            "name": "resolve",
+            "description": "Traiter les constats d'un rapport"
+          },
+          {
+            "name": "lite",
+            "description": "Protocole rapide pour petites itérations"
+          },
+          {
+            "name": "drift-report",
+            "description": "Écarts entre la spécification et le code"
+          },
+          {
+            "name": "resume",
+            "description": "Reprendre une action mise en pause ou interrompue"
+          },
+          {
+            "name": "stop",
+            "description": "Arrêter l'action en cours"
+          }
+        ]
+      }
+    ]
   },
   "scripts": {
     "test": "node --test \"engine/*.test.ts\""

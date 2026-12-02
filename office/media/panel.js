@@ -262,6 +262,31 @@
     replayTs = undefined;
   }
 
+  /** Help page: commands, characters, lights and settings. */
+  function toggleHelp(open) {
+    const help = $('help');
+    const show = open ?? help.hidden;
+    help.hidden = !show;
+    $('help-open').setAttribute('aria-expanded', String(show));
+    if (show) {
+      help.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      $('help-close').focus();
+    } else {
+      $('help-open').focus();
+    }
+  }
+  for (const [key, name] of Object.entries(LENS)) {
+    const li = document.createElement('li');
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    dot.style.background = window.EGMSprites.LENS_COLORS[key];
+    li.append(dot, name);
+    $('help-lenses').append(li);
+  }
+  $('help-open').addEventListener('click', () => toggleHelp());
+  $('help-close').addEventListener('click', () => toggleHelp(false));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('help').hidden) toggleHelp(false); });
+
   $('start').addEventListener('click', () => send({ type: 'start' }));
   $('resume').addEventListener('click', () => send({ type: 'resume' }));
   $('stop').addEventListener('click', () => { send({ type: 'stop' }); setStatus('arrêt…', 'bad'); });
@@ -291,6 +316,13 @@
     } else if (data.type === 'history' && Array.isArray(data.events)) {
       for (const event of data.events) onEvent(event, true);
       log('lead', '— Reprise —');
+    } else if (data.type === 'answered') {
+      // Answered from the Copilot Chat (@egm-office buttons): close the gate shown here too.
+      if (!$('gate').hidden) {
+        hideGate();
+        setStatus('au travail', 'run');
+        log('ask', `Votre réponse (chat) : ${String(data.text ?? '').replace(/^option \d+: /, '')}`);
+      }
     } else if (data.type === 'event') {
       onEvent(data.event);
     }
