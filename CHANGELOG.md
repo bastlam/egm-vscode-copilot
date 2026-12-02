@@ -27,6 +27,8 @@
   actions sont des actions Copilot). Le bureau, l'aide et la barre d'état nomment le
   moteur. Le mode Copilot est inchangé (mêmes arguments, mêmes consignes).
 - `doctor` signale Claude Code comme prérequis facultatif.
+- Correctif : une question ouverte de l'éléphant s'affiche en entier dans le bureau
+  (liste de questions comprise, mise en forme), et plus seulement son dernier paragraphe.
 
 ## 0.5.1 — 2026-12-02
 

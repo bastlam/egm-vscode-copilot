@@ -161,7 +161,7 @@
 
   function showGate(question, options) {
     $('gate').hidden = false;
-    $('gate-question').textContent = question;
+    renderMarkdown($('gate-question'), question);
     const box = $('gate-options');
     box.replaceChildren();
     if (options) {

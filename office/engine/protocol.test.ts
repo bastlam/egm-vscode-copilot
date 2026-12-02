@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, utimesSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { parseTurnEnd, readDispatches, officeGuide, firstLeadPrompt, MARK_WAIT, MARK_DONE, summarizeReport, detectStage } from './protocol.ts';
+import { parseTurnEnd, questionText, readDispatches, officeGuide, firstLeadPrompt, MARK_WAIT, MARK_DONE, summarizeReport, detectStage } from './protocol.ts';
 import { goldfishFlags, leadFlags, copilotArgs } from './copilot.ts';
 
 test('a fenced egm-gate block at the end is a single-select gate', () => {
@@ -21,6 +21,23 @@ test('an invalid gate falls back to an open question with the last paragraph', (
   const end = parseTurnEnd('Contexte.\n\nQuel est le chemin du document ?');
   assert.deepEqual(end, { kind: 'question', question: 'Quel est le chemin du document ?' });
   assert.equal(parseTurnEnd('```egm-gate\n{"question": "Q", "options": []}\n```').kind, 'question');
+});
+
+test('an open question keeps the listed questions when the last paragraph only says how to answer', () => {
+  const turn = [
+    'Avant de lancer la revue, il faut préciser le besoin.',
+    '**Points faibles :**',
+    '- Un script de quelques lignes suffit peut-être.',
+    '**Questions ouvertes :**',
+    '1. Dans quel contexte le GUID sera-t-il utilisé ?\n2. Quel format de sortie voulez-vous ?',
+    'Répondez à ces questions dans le chat. Ensuite je proposerai une hypothèse.',
+  ].join('\n\n');
+  assert.deepEqual(parseTurnEnd(turn), {
+    kind: 'question',
+    question: '**Questions ouvertes :**\n\n1. Dans quel contexte le GUID sera-t-il utilisé ?\n2. Quel format de sortie voulez-vous ?\n\nRépondez à ces questions dans le chat. Ensuite je proposerai une hypothèse.',
+  });
+  // No question mark at all: the last paragraph, as before.
+  assert.equal(questionText('Contexte.\n\nDécrivez le besoin.'), 'Décrivez le besoin.');
 });
 
 test('dispatch files are read once, in order, and an unreadable one has no task', () => {

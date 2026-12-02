@@ -165,7 +165,24 @@ export function parseTurnEnd(output: string): TurnEnd {
   const last = text.split('\n').map((line) => line.trim()).filter(Boolean).pop() ?? '';
   if (last.includes(MARK_DONE)) return { kind: 'done' };
   if (last.includes(MARK_WAIT)) return { kind: 'wait' };
-  return { kind: 'question', question: text.split(/\n\s*\n/).pop()?.trim() ?? text };
+  return { kind: 'question', question: questionText(text) };
+}
+
+/**
+ * The part of a turn the person must answer: the last paragraph, extended back to the paragraph
+ * holding the questions when the last one only says how to answer ("Répondez à ces questions…"),
+ * with the short title line just before them ("**Questions ouvertes :**").
+ */
+export function questionText(text: string): string {
+  const paragraphs = text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  if (paragraphs.length === 0) return text.trim();
+  let start = paragraphs.length - 1;
+  const limit = Math.max(0, paragraphs.length - 6);
+  while (start > limit && !paragraphs.slice(start).some((p) => p.includes('?'))) start -= 1;
+  if (!paragraphs.slice(start).some((p) => p.includes('?'))) return paragraphs.at(-1) as string;
+  const title = paragraphs[start - 1];
+  if (title && !title.includes('\n') && /:\s*[*_]*$/.test(title)) start -= 1;
+  return paragraphs.slice(start).join('\n\n');
 }
 
 export interface ReportSummary {
