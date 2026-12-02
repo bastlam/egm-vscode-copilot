@@ -1,8 +1,8 @@
 {
   "name": "egm-office",
   "displayName": "EGM Office",
-  "description": "Bureau animé pour piloter EGM (Elephant-Goldfish Model) avec GitHub Copilot CLI.",
-  "version": "0.6.2",
+  "description": "Bureau animé pour piloter EGM (Elephant-Goldfish Model) avec GitHub Copilot CLI ou Claude Code.",
+  "version": "0.7.0",
   "publisher": "egm-vscode-copilot",
   "icon": "media/icon.png",
   "private": true,
@@ -44,8 +44,8 @@
         "name": "egmOffice_goldfish",
         "toolReferenceName": "egmGoldfish",
         "displayName": "EGM Office : goldfish",
-        "userDescription": "Lance des relecteurs Goldfish EGM, chacun dans un processus Copilot CLI neuf et en lecture seule, visibles dans le bureau EGM Office.",
-        "modelDescription": "Runs EGM Goldfish reviewers for the Elephant-Goldfish Model. Each reviewer runs as a separate, fresh-context, read-only GitHub Copilot CLI process (it cannot write files, run commands or delegate) and is shown in the EGM Office panel. Use it instead of any subagent tool whenever an EGM workflow asks to spawn, launch or delegate to Goldfish reviewers: call it once per stage with every reviewer of that stage. Each task must be self-contained: absolute path of the persona file (agents/<name>.md in the installed EGM package), Mode, absolute target path and line range, absolute document standard path or none, explicit reading list and output language; never include conversation history, your conclusions or expected answers. Returns each reviewer's status (completed or not run) and full report. A reviewer marked not run did not review.",
+        "userDescription": "Lance des relecteurs Goldfish EGM, chacun dans un processus Copilot CLI (ou Claude Code, selon egmOffice.engine) neuf et en lecture seule, visibles dans le bureau EGM Office.",
+        "modelDescription": "Runs EGM Goldfish reviewers for the Elephant-Goldfish Model. Each reviewer runs as a separate, fresh-context, read-only GitHub Copilot CLI or Claude Code process, depending on the EGM Office engine setting (it cannot write files, run commands or delegate) and is shown in the EGM Office panel. Use it instead of any subagent tool whenever an EGM workflow asks to spawn, launch or delegate to Goldfish reviewers: call it once per stage with every reviewer of that stage. Each task must be self-contained: absolute path of the persona file (agents/<name>.md in the installed EGM package), Mode, absolute target path and line range, absolute document standard path or none, explicit reading list and output language; never include conversation history, your conclusions or expected answers. Returns each reviewer's status (completed or not run) and full report. A reviewer marked not run did not review.",
         "canBeReferencedInPrompt": true,
         "icon": "$(organization)",
         "inputSchema": {
@@ -115,6 +115,23 @@
           ],
           "markdownDescription": "Langue des échanges, des validations, des livrables et des consignes des goldfish. **Demander à chaque action** propose le choix au lancement (le dernier choix est présélectionné)."
         },
+        "egmOffice.engine": {
+          "type": "string",
+          "default": "copilot",
+          "enum": [
+            "copilot",
+            "claude"
+          ],
+          "enumItemLabels": [
+            "GitHub Copilot CLI",
+            "Claude Code"
+          ],
+          "enumDescriptions": [
+            "L'éléphant et les goldfish tournent avec GitHub Copilot CLI (`copilot -p`).",
+            "L'éléphant et les goldfish tournent avec Claude Code (`claude -p`), installé seul ou fourni par l'extension Claude Code for VS Code."
+          ],
+          "markdownDescription": "Moteur des actions EGM Office et de l'outil `#egmGoldfish` : **GitHub Copilot CLI** (par défaut) ou **Claude Code**. Une action reprise garde le moteur avec lequel elle a commencé."
+        },
         "egmOffice.maxParallel": {
           "type": "integer",
           "default": 8,
@@ -127,10 +144,15 @@
           "default": "copilot",
           "description": "Exécutable GitHub Copilot CLI."
         },
+        "egmOffice.claudePath": {
+          "type": "string",
+          "default": "claude",
+          "markdownDescription": "Exécutable Claude Code (moteur `claude`). Avec `claude`, EGM Office cherche dans le `PATH`, puis dans `~/.local/bin`, puis le binaire fourni par l'extension Claude Code for VS Code."
+        },
         "egmOffice.goldfishModel": {
           "type": "string",
           "default": "auto",
-          "markdownDescription": "Modèle Copilot CLI des goldfish lancés depuis le chat Copilot (outil `#egmGoldfish`), par exemple `auto` ou `mai-code-2`. Les actions lancées depuis le bureau demandent le modèle au lancement."
+          "markdownDescription": "Modèle des goldfish lancés depuis le chat Copilot (outil `#egmGoldfish`), pour le moteur choisi : par exemple `auto` ou `mai-code-2` (Copilot CLI), `auto`, `sonnet` ou `haiku` (Claude Code ; `auto` = modèle par défaut de Claude Code). Les actions lancées depuis le bureau demandent le modèle au lancement."
         }
       }
     },
