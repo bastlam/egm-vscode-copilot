@@ -11,6 +11,8 @@
   };
   const scene = new window.EGMScene($('scene'));
   const roster = new Map();
+  /** Documents the Elephant wrote, oldest first: { report, title, turn, deliverable: true }. */
+  const deliverables = [];
   let running = false;
   /** Timestamp of the history event being replayed, so the journal shows its original time. */
   let replayTs;
@@ -184,10 +186,11 @@
    * Applies one engine event. With `replay` (history of a resumed run) the event only
    * fills the journal and the roster: no animation, no gate, no status change.
    */
-  function onEvent(event, replay = false) {
-    replayTs = replay ? event.ts : undefined;
+  function onEvent(event, replay = false, restoring = false) {
+    replayTs = replay || restoring ? event.ts : undefined;
     if (!replay) scene.handle(event);
     else if (event.type === 'goldfish.end' && event.status === 'completed') scene.addMail(event.key);
+    else if (event.type === 'deliverable') scene.addLeadMail();
     if (replay && (event.type === 'run.start' || event.type === 'run.end' || event.type === 'gate' || event.type === 'question')) {
       if (event.type === 'run.start') log('lead', event.resumed ? 'Reprise de l’action.' : `Action lancée (modèle ${event.model}).`);
       else if (event.type === 'run.end') log('bad', `Action interrompue (${event.status}).`);
@@ -218,7 +221,7 @@
         roster.set(event.id, item);
         renderRoster();
         if (!ok) log('bad', `${LENS[event.key] || event.key} : échec (essai ${event.attempt})`);
-        if (ok && !replay) showNote(event);
+        if (ok && !replay && !restoring) showNote(event);
         break;
       }
       case 'gate':
@@ -242,6 +245,9 @@
         log(kind === 'done' ? 'lead' : 'bad', `Action ${text} (${event.turns} tour${event.turns > 1 ? 's' : ''}).`);
         break;
       }
+      case 'deliverable':
+        addDeliverable(event);
+        break;
       case 'stage':
         setStage(event);
         log('lead', event.label);
@@ -263,6 +269,28 @@
     replayTs = undefined;
   }
 
+
+  /** A document the Elephant wrote: listed, logged with a link to read it here, envelope on its desk. */
+  function addDeliverable(event) {
+    const known = deliverables.findIndex((item) => item.report === event.path);
+    if (known >= 0) deliverables.splice(known, 1);
+    const item = { report: event.path, title: event.path.split('/').pop(), turn: event.turn, deliverable: true };
+    deliverables.push(item);
+    const li = document.createElement('li');
+    li.className = 'lead';
+    const time = document.createElement('time');
+    time.textContent = replayTs ? clock(replayTs) : clock();
+    li.append(time);
+    linkify(li, `Livrable écrit : ${event.path}`);
+    const read = document.createElement('a');
+    read.className = 'read-here';
+    read.textContent = 'lire';
+    read.title = 'Lire ici';
+    read.addEventListener('click', () => showReport(item));
+    li.append(read);
+    $('log').append(li);
+    li.scrollIntoView({ block: 'nearest' });
+  }
 
   /** Report viewer: asks the extension for a Goldfish report and renders it as Markdown (textContent only). */
   let shownReport = null;
@@ -336,11 +364,30 @@
     }
   }
 
+  /** Buttons to switch between the Elephant's documents, shown above one of them. */
+  function renderFiles(item) {
+    const box = $('report-files');
+    box.replaceChildren();
+    box.hidden = !item.deliverable || deliverables.length < 2;
+    if (box.hidden) return;
+    for (const other of deliverables) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = other.title;
+      button.title = other.report;
+      button.setAttribute('aria-current', String(other.report === item.report));
+      button.addEventListener('click', () => showReport(other));
+      box.append(button);
+    }
+  }
+
   function showReport(item) {
     if (!item || !item.report) return;
     shownReport = item;
-    scene.markRead(item.key);
-    const title = `${LENS[item.key] || item.title || item.key} — constats`;
+    if (item.deliverable) scene.markLeadRead();
+    else scene.markRead(item.key);
+    renderFiles(item);
+    const title = item.deliverable ? `Livrable — ${item.title}` : `${LENS[item.key] || item.title || item.key} — constats`;
     $('report-title').textContent = title;
     countChips($('report-counts'), item.summary);
     $('report-body').textContent = 'Chargement…';
@@ -361,19 +408,25 @@
 
   $('report-close').addEventListener('click', closeReport);
   $('report-editor').addEventListener('click', () => shownReport && send({ type: 'open', path: shownReport.report }));
-  $('scene').addEventListener('click', (e) => {
+  /** What a click at this page point would open: a Goldfish report or the Elephant's newest document. */
+  function itemAt(e) {
     const canvas = $('scene');
     const rect = canvas.getBoundingClientRect();
-    const key = scene.stationAtPoint((e.clientX - rect.left) * canvas.width / rect.width, (e.clientY - rect.top) * canvas.height / rect.height);
-    if (key) showReport(reportOf(key));
+    const x = (e.clientX - rect.left) * canvas.width / rect.width;
+    const y = (e.clientY - rect.top) * canvas.height / rect.height;
+    if (scene.leadAtPoint(x, y)) return deliverables.at(-1);
+    const key = scene.stationAtPoint(x, y);
+    return key ? reportOf(key) : undefined;
+  }
+  $('scene').addEventListener('click', (e) => {
+    const item = itemAt(e);
+    if (item) showReport(item);
   });
   $('scene').addEventListener('mousemove', (e) => {
     const canvas = $('scene');
-    const rect = canvas.getBoundingClientRect();
-    const key = scene.stationAtPoint((e.clientX - rect.left) * canvas.width / rect.width, (e.clientY - rect.top) * canvas.height / rect.height);
-    const item = key && reportOf(key);
+    const item = itemAt(e);
     canvas.classList.toggle('clickable', !!item);
-    canvas.title = item ? `Lire le rapport : ${LENS[item.key] || item.key}` : '';
+    canvas.title = !item ? '' : item.deliverable ? `Lire le livrable : ${item.title}` : `Lire le rapport : ${LENS[item.key] || item.key}`;
   });
 
   /** Help page: commands, characters, lights and settings. */
@@ -413,10 +466,11 @@
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('gate-form').requestSubmit();
   });
 
-  window.addEventListener('message', (message) => {
-    const data = message.data || {};
+  /** Applies one message from the extension; `restoring` replays a panel closed and opened again. */
+  function receive(data, restoring = false) {
     if (data.type === 'reset') {
       roster.clear();
+      deliverables.length = 0;
       renderRoster();
       hideGate();
       $('log').replaceChildren();
@@ -436,6 +490,12 @@
         if (data.found && data.text) renderMarkdown($('report-body'), data.text);
         else $('report-body').textContent = 'Rapport introuvable (déplacé ou supprimé ?).';
       }
+    } else if (data.type === 'seen' && typeof data.path === 'string') {
+      // A report read before the panel was closed: its envelope is open again. Order matters:
+      // a report that arrived after this reading comes later in the replay and seals it again.
+      const goldfish = [...roster.values()].find((item) => item.report === data.path);
+      if (goldfish) scene.markRead(goldfish.key);
+      else if (deliverables.some((item) => item.report === data.path)) scene.markLeadRead();
     } else if (data.type === 'answered') {
       // Answered from the Copilot Chat (@egm-office buttons): close the gate shown here too.
       if (!$('gate').hidden) {
@@ -444,10 +504,18 @@
         log('ask', `Votre réponse (chat) : ${String(data.text ?? '').replace(/^option \d+: /, '')}`);
       }
     } else if (data.type === 'event') {
-      onEvent(data.event);
+      onEvent(data.event, false, restoring);
+    } else if (data.type === 'restore' && Array.isArray(data.messages)) {
+      for (const item of data.messages) receive(item, true);
+      // Lets the walks finish at once: Goldfish at their desks, or gone when their wave is over.
+      scene.advance(10_000);
+      if (!data.running) setRunning(false);
     }
-  });
+  }
+
+  window.addEventListener('message', (message) => receive(message.data || {}));
 
   renderRoster();
+  send({ type: 'ready' });
   window.EGMPanel = { onEvent, scene };
 }());

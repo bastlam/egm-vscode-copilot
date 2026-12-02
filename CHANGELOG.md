@@ -1,9 +1,20 @@
 # Journal des modifications
 
-## 0.7.0 — non publiée
+## Non publié
 
 ### EGM Office (extension 0.7.0)
 
+- **Livrables de l'éléphant** : chaque document Markdown écrit par le lead pendant
+  un tour (rapport de compréhension, synthèse, brief…) est signalé dans le journal
+  avec un lien « lire » et déposé en enveloppe sur le bureau de l'éléphant ; un clic
+  l'affiche dans le panneau, avec une liste pour passer d'un livrable à l'autre.
+- Correctif : fermer puis rouvrir l'onglet du bureau rétablit l'action en cours
+  (journal, goldfish, enveloppes, validation en attente) ; « Reprendre » n'est plus
+  proposé tant qu'elle tourne.
+  Les enveloppes déjà lues restent ouvertes, sauf celles d'un rapport arrivé depuis.
+- Correctif : un fichier de dispatch illisible que l'éléphant corrige sur place est
+  relu (il était ignoré, ce qui coûtait un tour) ; les chemins Windows non échappés
+  (`d:\wks\…`) d'un dispatch sont réparés au lieu de le rejeter.
 - **Moteur Claude Code** : réglage `egmOffice.engine` (`copilot` par défaut, ou
   `claude`). L'éléphant tourne avec `claude -p` (`--session-id` puis `--resume`), sans
   terminal, sous-agent, skill ni serveur MCP ; chaque goldfish est un `claude -p` neuf

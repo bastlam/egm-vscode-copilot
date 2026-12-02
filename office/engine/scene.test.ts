@@ -20,6 +20,7 @@ function loadScene() {
   const Scene = window.EGMScene as new (c: unknown) => {
     reset(): void; addMail(k: string): void; markRead(k: string): void;
     handle(e: Record<string, unknown>): void; mail: Map<string, { read: boolean }>;
+    leadMail: { read: boolean } | null; markLeadRead(): void; leadAtPoint(x: number, y: number): boolean;
   };
   return new Scene(canvas);
 }
@@ -46,4 +47,21 @@ test('resuming keeps the envelopes of the replayed history; a new action clears 
   assert.equal(scene.mail.get('style')?.read, true);
   scene.handle({ type: 'run.start', resumed: false });
   assert.equal(scene.mail.size, 0);
+});
+
+test('a document the Elephant writes leaves an envelope on the lead desk', () => {
+  const scene = loadScene();
+  assert.equal(scene.leadMail, null);
+  scene.handle({ type: 'deliverable', path: 'docs/comprehension_report.md', turn: 3 });
+  assert.equal(scene.leadMail?.read, false);
+  scene.markLeadRead();
+  assert.equal(scene.leadMail?.read, true);
+  scene.handle({ type: 'deliverable', path: 'docs/synthesis.md', turn: 4 });
+  assert.equal(scene.leadMail?.read, false, 'a new document seals the envelope again');
+  assert.ok(scene.leadAtPoint(160, 60));
+  assert.ok(!scene.leadAtPoint(48, 100));
+  scene.handle({ type: 'run.start', resumed: true });
+  assert.ok(scene.leadMail, 'kept on resume');
+  scene.handle({ type: 'run.start', resumed: false });
+  assert.equal(scene.leadMail, null);
 });
