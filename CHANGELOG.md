@@ -1,5 +1,36 @@
 # Journal des modifications
 
+## 0.3.0 — 2026-12-02
+
+### Installation sans clone
+
+- Chaque release publie `install-egm.ps1` (Windows) et `install-egm.sh` (Linux,
+  macOS) : le script télécharge l'archive de sa version, vérifie son empreinte
+  SHA-256 (inscrite dans le script), lance l'installation puis nettoie. EGM est
+  inclus dans l'archive à la révision épinglée : ni `git` ni clone nécessaires.
+  `doctor`, `status` et `uninstall` passent par le même script.
+- Action GitHub `Release` : construit et publie l'archive, le `.vsix`, les scripts et
+  `SHA256SUMS` à chaque tag `v*`.
+
+### Prérequis
+
+- L'installation vérifie la ligne de commande de VS Code (`code`) et GitHub Copilot
+  CLI, et propose de corriger (ajout au `PATH`, installation par `winget`, Homebrew,
+  snap ou npm), seulement après accord ; `--yes`, `--no-fix` et commande `doctor`.
+  Avec `--with-office`, arrêt avant toute écriture si `code` reste introuvable.
+
+### EGM Office (extension 0.4.2)
+
+- **Chat Copilot** : l'outil `#egmGoldfish` permet à l'agent `egm` de confier ses
+  goldfish à EGM Office (processus neufs en lecture seule, visibles dans le bureau,
+  rapports renvoyés au chat). Avec `--with-office`, le profil de l'agent et le guide
+  d'adaptation l'imposent ; réglage `egmOffice.goldfishModel`.
+- **Animation** : bulles de constats au-dessus des postes (nombre par gravité et
+  extrait du plus grave), lumière et étiquette selon l'étape EGM, pulsation ambre
+  pendant une validation.
+- Personnage décoratif au bonnet d'âne sur les chaises libres.
+- Icône de l'extension.
+
 ## 0.2.0 — 2026-12-02
 
 ### EGM Office (nouveau, facultatif)
