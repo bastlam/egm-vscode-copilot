@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## 0.5.0 — 2026-12-02
+
+### EGM Office (extension 0.6.0)
+
+- **Lire les constats dans le bureau** : un clic sur un goldfish (ou son poste), sur
+  sa bulle ou sur son nom dans la liste affiche son rapport dans le panneau, mis en
+  forme (constats numérotés, gravités en couleur, tableaux, code), avec les
+  compteurs et un bouton « Ouvrir dans l'éditeur ».
+- Le texte des rapports n'est jamais interprété comme du HTML ; l'extension ne lit
+  et n'ouvre que des fichiers du projet ou de l'action en cours.
+
 ## 0.4.0 — 2026-12-02
 
 ### EGM Office (extension 0.5.0)
