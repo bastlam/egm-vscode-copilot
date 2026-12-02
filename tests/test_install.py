@@ -208,6 +208,8 @@ class InstallationTests(unittest.TestCase):
         wrapper = self.base / "bootstrap.ps1"
         wrapper.write_text(r"""
 $ErrorActionPreference = 'Stop'
+# Windows PowerShell 5.1 autoloads Get-FileHash from this module and would bypass the mock below.
+Import-Module Microsoft.PowerShell.Utility
 function Get-Command {
     param($Name, $ErrorAction)
     if ($env:EGM_TEST_SCENARIO -eq 'empty-launcher' -and $Name -eq 'py') {
