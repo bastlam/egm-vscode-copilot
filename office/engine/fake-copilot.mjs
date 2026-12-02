@@ -37,6 +37,7 @@ if (!has('--resume=')) fail('later lead turns must resume the session');
 if (prompt.startsWith('Goldfish results')) {
   const ok = prompt.includes('01-style (style): completed') && prompt.includes('01-zoom_out (zoom_out): not run (failed twice)');
   if (!ok || !prompt.includes('NOT shown')) fail(`unexpected results prompt: ${prompt}`);
+  writeFileSync('synthesis_report.md', '# Synthèse\n');
   process.stdout.write('Synthèse écrite.\n\n```egm-gate\n{"question": "Étape 7 terminée. Suite ?", "options": ["Passer à l’étape 8", "Arrêter"]}\n```\n');
   process.exit(0);
 }

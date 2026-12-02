@@ -42,6 +42,7 @@
       this.last = 0;
       this.light = { stage: null, color: null, waiting: false, done: false };
       this.mail = new Map(); // lens key -> { read }: reports waiting on the desks
+      this.leadMail = null; // { read }: deliverables the Elephant wrote
     }
 
     /** Ambient light of the office: one color per EGM stage, amber pulse while the person is asked. */
@@ -232,6 +233,9 @@
           }
           break;
         }
+        case 'deliverable':
+          this.addLeadMail();
+          break;
         case 'goldfish.end': {
           if (event.status === 'completed') this.addMail(event.key);
           const fish = this.fish.get(event.id);
@@ -304,6 +308,7 @@
       S.chair(ctx, LEAD.x, LEAD.y + 2);
       S.elephant(ctx, LEAD.x - 3, LEAD.y - 13, this.lead.mode, t);
       S.desk(ctx, LEAD.x, LEAD.y, S.P.gold, this.lead.mode === 'typing', t);
+      if (this.leadMail) S.envelope(ctx, LEAD.x - 13, LEAD.y + 1, this.leadMail.read, t);
       const seated = [...this.fish.values()].filter((f) => f.state === 'working' || f.state === 'resting');
       for (const st of [...STATIONS, ...this.extra.filter((e) => !STATIONS.includes(e))]) {
         const who = seated.find((f) => f.st === st);
@@ -365,6 +370,20 @@
     markRead(key) {
       const mail = this.mail.get(key);
       if (mail) mail.read = true;
+    }
+
+    /** A document the Elephant wrote (synthesis, report, brief): an envelope on the lead desk. */
+    addLeadMail() {
+      this.leadMail = { read: false };
+    }
+
+    markLeadRead() {
+      if (this.leadMail) this.leadMail.read = true;
+    }
+
+    /** True when logical canvas point (x, y) is on the Elephant or its desk. */
+    leadAtPoint(x, y) {
+      return Math.abs(x - LEAD.x) <= 18 && y >= LEAD.y - 26 && y <= LEAD.y + 14;
     }
 
     /** The lens whose desk (or seated Goldfish) is at logical canvas point (x, y), if any. */

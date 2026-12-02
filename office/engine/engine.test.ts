@@ -45,6 +45,9 @@ test('a run dispatches, retries a failing Goldfish once, holds back an early que
     // The gate (options ignored) sets stage 7; the next turn, after « Passer à l’étape 8 », moves to stage 8.
     assert.deepEqual(stages, ['Étape 7 — Revue critique', 'Étape 8 — Vue d’ensemble intermédiaire']);
     assert.ok(existsSync(join(run.runDir, 'events.jsonl')));
+    // The synthesis the lead wrote is a deliverable of that turn; Goldfish reports are not.
+    const deliverables = events.filter((e) => e.type === 'deliverable');
+    assert.deepEqual(deliverables.map((e) => (e.type === 'deliverable' ? [e.path, e.turn] : [])), [[join(project, 'synthesis_report.md'), 2]]);
   }));
 
 test('an unknown model fails the run on the first lead turn with Copilot\'s message', () =>
