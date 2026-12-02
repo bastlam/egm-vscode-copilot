@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# EGM for VS Code __EGM_VERSION__ - release installer (Linux, macOS).
+# Downloads this release's archive, checks its SHA-256, runs install.sh with your arguments, then
+# removes the temporary files. No git clone needed: EGM ships inside the archive.
+#
+#   bash install-egm.sh --scope user --with-office
+#   bash install-egm.sh --scope project --project "/chemin/mon-projet" --with-office
+#   bash install-egm.sh doctor
+#   bash install-egm.sh uninstall --scope user --with-office
+set -euo pipefail
+
+VERSION='__EGM_VERSION__'
+ARCHIVE='__EGM_ZIP__'
+EXPECTED='__EGM_SHA256__'
+URL="${EGM_ARCHIVE_URL:-https://github.com/__EGM_REPO__/releases/download/v$VERSION/$ARCHIVE}"
+PYTHON="${EGM_PYTHON:-python3}"
+
+if ! command -v "$PYTHON" >/dev/null 2>&1; then
+    printf '%s\n' 'Python 3.10+ is required. Install it or set EGM_PYTHON.' >&2
+    exit 1
+fi
+
+COMMAND=install
+case "${1:-}" in
+    install|uninstall|status|doctor) COMMAND="$1"; shift ;;
+esac
+
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+
+printf '[EGM] Downloading EGM for VS Code %s...\n' "$VERSION"
+case "$URL" in
+    http://*|https://*)
+        "$PYTHON" -c 'import shutil, sys, urllib.request
+with urllib.request.urlopen(sys.argv[1]) as r, open(sys.argv[2], "wb") as f:
+    shutil.copyfileobj(r, f)' "$URL" "$WORK/$ARCHIVE" ;;
+    *) cp "$URL" "$WORK/$ARCHIVE" ;;
+esac
+
+printf '%s\n' '[EGM] Verifying archive (SHA-256)...'
+ACTUAL="$("$PYTHON" -c 'import hashlib, sys; print(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest())' "$WORK/$ARCHIVE")"
+if [ "$ACTUAL" != "$EXPECTED" ]; then
+    printf '%s\n' 'Archive SHA-256 verification failed; nothing was installed.' >&2
+    exit 1
+fi
+
+"$PYTHON" -m zipfile -e "$WORK/$ARCHIVE" "$WORK"
+EGM_COMMAND="$COMMAND" EGM_PYTHON="$PYTHON" bash "$WORK/egm-vscode-copilot-$VERSION/install.sh" "$@"

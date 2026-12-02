@@ -14,5 +14,11 @@ if ! "$PYTHON" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)
     exit 1
 fi
 
-export PYTHONPATH="$SCRIPT_DIR${PYTHONPATH:+:$PYTHONPATH}"
-exec "$PYTHON" -m egm_copilot install "$@"
+# Git Bash on Windows: a Windows Python needs a Windows path (and ; as separator) in PYTHONPATH.
+if command -v cygpath >/dev/null 2>&1; then
+    export PYTHONPATH="$(cygpath -w "$SCRIPT_DIR")${PYTHONPATH:+;$PYTHONPATH}"
+else
+    export PYTHONPATH="$SCRIPT_DIR${PYTHONPATH:+:$PYTHONPATH}"
+fi
+# EGM_COMMAND lets the release bootstrap run uninstall, status or doctor.
+exec "$PYTHON" -m egm_copilot "${EGM_COMMAND:-install}" "$@"

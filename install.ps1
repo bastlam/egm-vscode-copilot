@@ -96,8 +96,10 @@ try {
     if ($previousPythonPath) {
         $env:PYTHONPATH += [IO.Path]::PathSeparator + $previousPythonPath
     }
-    Write-Host '[EGM] Installing EGM...'
-    & $python @prefix @moduleArguments install @args
+    # EGM_COMMAND lets the release bootstrap run uninstall, status or doctor through the same Python lookup.
+    $egmCommand = if ($env:EGM_COMMAND) { $env:EGM_COMMAND } else { 'install' }
+    if ($egmCommand -eq 'install') { Write-Host '[EGM] Installing EGM...' } else { Write-Host "[EGM] Running: $egmCommand" }
+    & $python @prefix @moduleArguments $egmCommand @args
     $installerExit = $LASTEXITCODE
 } finally {
     $env:PYTHONPATH = $previousPythonPath
@@ -107,9 +109,10 @@ try {
         Remove-Item -LiteralPath $portableDirectory -Recurse -Force
     }
 }
+$label = if ($env:EGM_COMMAND -and $env:EGM_COMMAND -ne 'install') { $env:EGM_COMMAND } else { 'Installation' }
 if ($installerExit -eq 0) {
-    Write-Host '[EGM] Installation completed.'
+    Write-Host "[EGM] $label completed."
 } else {
-    Write-Host "[EGM] Installation failed (exit code $installerExit)."
+    Write-Host "[EGM] $label failed (exit code $installerExit)."
 }
 exit $installerExit

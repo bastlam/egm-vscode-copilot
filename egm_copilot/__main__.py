@@ -319,6 +319,18 @@ def uninstall(root):
             pass
 
 
+BUNDLED_DIR = Path(__file__).resolve().parents[1] / "egm-upstream"
+
+
+def bundled_source(revision, directory=None):
+    """EGM shipped inside a release archive, when it is exactly the requested revision."""
+    directory = directory or BUNDLED_DIR
+    marker = directory / ".egm-revision"
+    if marker.is_file() and marker.read_text(encoding="utf-8").strip() == revision:
+        return directory
+    return None
+
+
 def fetch_source(destination, revision):
     if not re.fullmatch(r"[0-9a-f]{40}", revision):
         raise ValueError("--revision must be a full lowercase 40-character commit SHA.")
@@ -385,8 +397,13 @@ def main(argv=None):
             if args.with_office:
                 print(f"EGM Office removed: {office.uninstall_office()}")
         else:
+            bundled = bundled_source(args.revision)
             if args.source:
                 install(args.source.expanduser().resolve(), root, skills_dir, agents_dir, "local-unverified", args.with_office)
+            elif bundled:
+                # Release archive: EGM at the pinned revision ships with it (archive checked by SHA-256).
+                print(f"Using EGM {args.revision} bundled with this release (no download).")
+                install(bundled, root, skills_dir, agents_dir, args.revision, args.with_office)
             else:
                 if not shutil.which("git"):
                     raise ValueError("Git is required for downloading EGM. Install Git or use --source.")
