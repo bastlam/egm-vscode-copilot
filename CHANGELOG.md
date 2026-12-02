@@ -1,5 +1,22 @@
 # Journal des modifications
 
+## 0.7.0 — non publiée
+
+### EGM Office (extension 0.7.0)
+
+- **Moteur Claude Code** : réglage `egmOffice.engine` (`copilot` par défaut, ou
+  `claude`). L'éléphant tourne avec `claude -p` (`--session-id` puis `--resume`), sans
+  terminal, sous-agent, skill ni serveur MCP ; chaque goldfish est un `claude -p` neuf
+  en lecture seule (Edit, Write, NotebookEdit refusés, session non conservée).
+- Exécutable : `egmOffice.claudePath`, sinon `claude` dans le `PATH`, `~/.local/bin`,
+  puis le binaire de l'extension Claude Code for VS Code.
+- Choix du modèle Claude au lancement (`auto`, `opus`, `sonnet`, `haiku`, autre),
+  dernier choix retenu ; `#egmGoldfish` et `@egm-office` suivent le moteur réglé.
+- Une action reprise garde son moteur (enregistré dans `run.json` ; les anciennes
+  actions sont des actions Copilot). Le bureau, l'aide et la barre d'état nomment le
+  moteur. Le mode Copilot est inchangé (mêmes arguments, mêmes consignes).
+- `doctor` signale Claude Code comme prérequis facultatif.
+
 ## 0.5.1 — 2026-12-02
 
 ### EGM Office (extension 0.6.2)
