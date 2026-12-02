@@ -29,6 +29,9 @@
 - `doctor` signale Claude Code comme prérequis facultatif.
 - Correctif : une question ouverte de l'éléphant s'affiche en entier dans le bureau
   (liste de questions comprise, mise en forme), et plus seulement son dernier paragraphe.
+  Une liste d'options écrite juste avant la question est gardée. L'éléphant est invité à
+  proposer tout choix entre options sous forme de boutons, et à reposer à la reprise une
+  question restée en attente sous la même forme.
 
 ## 0.5.1 — 2026-12-02
 

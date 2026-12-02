@@ -40,6 +40,16 @@ test('an open question keeps the listed questions when the last paragraph only s
   assert.equal(questionText('Contexte.\n\nDécrivez le besoin.'), 'Décrivez le besoin.');
 });
 
+test('a choice asked in plain text keeps the listed options and their intro line', () => {
+  const turn = [
+    'Je n’ai pas encore votre réponse.',
+    'Les trois options restent :',
+    '1. Garder le fichier `.ps1` avec les garde-fous.\n2. Passer à la commande sans fichier.\n3. Ajouter des contraintes avant de décider.',
+    'Quelle option choisissez-vous ?',
+  ].join('\n\n');
+  assert.equal(questionText(turn), turn.split('\n\n').slice(1).join('\n\n'));
+});
+
 test('dispatch files are read once, in order, and an unreadable one has no task', () => {
   const dir = mkdtempSync(join(tmpdir(), 'egm-office-'));
   try {
