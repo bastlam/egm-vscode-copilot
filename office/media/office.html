@@ -11,8 +11,9 @@
   <header class="bar">
     <div class="title">
       <strong id="action">EGM Office</strong>
-      <span id="meta" class="muted">Aucune action en cours : cliquez sur « Lancer une action ». Le chat Copilot (agent egm) ne pilote pas ce bureau.</span>
+      <span id="meta" class="muted">Aucune action en cours : cliquez sur « Lancer une action », ou demandez une revue à l’agent egm du chat Copilot (outil #egmGoldfish).</span>
     </div>
+    <span id="stage" class="pill stage-pill" hidden></span>
     <span id="status" class="pill idle">au repos</span>
     <button id="start" class="primary" type="button">Lancer une action</button>
     <button id="resume" type="button" title="Reprendre une action mise en pause, arrêtée ou interrompue">Reprendre</button>
@@ -22,6 +23,7 @@
   <main>
     <section class="stage" aria-label="Le bureau">
       <canvas id="scene" width="320" height="184" role="img" aria-label="Bureau animé : l'éléphant et les goldfish"></canvas>
+      <div id="notes" class="notes" aria-live="polite"></div>
     </section>
 
     <section id="gate" class="gate" hidden aria-live="polite">

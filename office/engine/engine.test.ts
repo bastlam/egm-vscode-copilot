@@ -38,6 +38,12 @@ test('a run dispatches, retries a failing Goldfish once, holds back an early que
     assert.ok(ends.some((e) => e.key === 'style' && e.status === 'completed'));
     assert.equal(types.at(-1), 'run.end');
     assert.match(readFileSync(join(run.runDir, 'results', '01-style.md'), 'utf8'), /constat du relecteur \(test-model\)/);
+    const styleEnd = ends.find((e) => e.key === 'style' && e.status === 'completed');
+    assert.ok(styleEnd && styleEnd.type === 'goldfish.end');
+    assert.deepEqual(styleEnd.summary, { blocker: 0, major: 1, nit: 0, excerpt: 'constat du relecteur (test-model).' });
+    const stages = events.filter((e) => e.type === 'stage').map((e) => (e.type === 'stage' ? e.label : ''));
+    // The gate (options ignored) sets stage 7; the next turn, after « Passer à l’étape 8 », moves to stage 8.
+    assert.deepEqual(stages, ['Étape 7 — Revue critique', 'Étape 8 — Vue d’ensemble intermédiaire']);
     assert.ok(existsSync(join(run.runDir, 'events.jsonl')));
   }));
 

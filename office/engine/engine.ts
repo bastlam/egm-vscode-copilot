@@ -8,9 +8,9 @@ import { runCopilot, leadFlags, goldfishFlags } from './copilot.ts';
 import type { CopilotResult } from './copilot.ts';
 import {
   officeGuide, firstLeadPrompt, goldfishPrompt, resultsPrompt, answerPrompt, resumePrompt,
-  parseTurnEnd, readDispatches,
+  parseTurnEnd, readDispatches, summarizeReport, detectStage, STAGES,
 } from './protocol.ts';
-import type { Dispatch, Gate } from './protocol.ts';
+import type { Dispatch, Gate, ReportSummary } from './protocol.ts';
 
 export interface RunOptions {
   project: string;
@@ -69,7 +69,8 @@ export type OfficeEvent =
   | { type: 'lead.turn.end'; turn: number; ms: number; output: string; end: string }
   | { type: 'lead.error'; turn: number; detail: string }
   | { type: 'goldfish.start'; id: string; key: string; title: string; attempt: number }
-  | { type: 'goldfish.end'; id: string; key: string; status: 'completed' | 'not run'; ms: number; report: string; attempt: number }
+  | { type: 'goldfish.end'; id: string; key: string; status: 'completed' | 'not run'; ms: number; report: string; attempt: number; summary?: ReportSummary }
+  | { type: 'stage'; stage: string; label: string }
   | { type: 'gate'; gate: Gate }
   | { type: 'question'; question: string }
   | { type: 'answer'; answer: string }
@@ -152,6 +153,7 @@ export class OfficeRun extends EventEmitter {
     mkdirSync(join(this.runDir, 'results'), { recursive: true });
     this.emitEvent({ type: 'run.start', runId: this.runId, runDir: this.runDir, workflow: o.workflow, model: o.model, resumed: !!o.resume });
     this.record('running', this.turnOffset);
+    if (o.workflow === 'egm-brainstorm') this.emitEvent({ type: 'stage', stage: 'brainstorm', label: 'Brainstorm' });
     let prompt = o.resume
       ? resumePrompt(o.resume.message)
       : firstLeadPrompt(officeGuide(o.runtime, this.runDir, o.language), o.workflow, o.args, gitAuthor(o.project));
@@ -168,6 +170,8 @@ export class OfficeRun extends EventEmitter {
       const end = parseTurnEnd(result.stdout);
       writeFileSync(join(this.runDir, `lead-turn-${String(turn).padStart(2, '0')}.md`), result.stdout);
       this.emitEvent({ type: 'lead.turn.end', turn, ms: result.ms, output: result.stdout, end: end.kind });
+      // Options of a gate name the next stage ("Proceed to Stage 8"): only the question counts.
+      this.trackStage(result.stdout.replace(/```egm-gate[\s\S]*$/, '') + (end.kind === 'gate' ? `\n${end.gate.question}` : ''));
       if (end.kind === 'done') return this.finish('done', turn);
       const dispatches = readDispatches(join(this.runDir, 'dispatch'), this.handled);
       if (dispatches.length > 0) {
@@ -194,6 +198,16 @@ export class OfficeRun extends EventEmitter {
       prompt = answerPrompt(answer);
     }
     return this.finish('max-turns', this.turnOffset + o.maxTurns);
+  }
+
+  private stage?: string;
+
+  /** Emits a `stage` event when a lead turn moves the review to another EGM stage (5 to 9). */
+  private trackStage(text: string): void {
+    const stage = detectStage(text);
+    if (!stage || stage === this.stage) return;
+    this.stage = stage;
+    this.emitEvent({ type: 'stage', stage, label: `Étape ${stage} — ${STAGES[stage]}` });
   }
 
   /** Waits for the person, or for a stop. */
@@ -290,7 +304,10 @@ async function runGoldfish(dispatch: Dispatch, ctx: WaveContext): Promise<Goldfi
     });
     if (result.code === 0 && !result.timedOut && result.stdout.length > 0) {
       writeFileSync(report, result.stdout + '\n');
-      ctx.emit({ type: 'goldfish.end', id: dispatch.id, key: dispatch.key, status: 'completed', ms: result.ms, report, attempt });
+      ctx.emit({
+        type: 'goldfish.end', id: dispatch.id, key: dispatch.key, status: 'completed', ms: result.ms, report, attempt,
+        summary: summarizeReport(result.stdout),
+      });
       return { ...base, status: 'completed' };
     }
     writeFileSync(report.replace(/\.md$/, `.attempt${attempt}.err.txt`), `${result.timedOut ? 'timeout\n' : ''}${result.stderr}`);

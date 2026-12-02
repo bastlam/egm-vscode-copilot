@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { parseTurnEnd, readDispatches, officeGuide, firstLeadPrompt, MARK_WAIT, MARK_DONE } from './protocol.ts';
+import { parseTurnEnd, readDispatches, officeGuide, firstLeadPrompt, MARK_WAIT, MARK_DONE, summarizeReport, detectStage } from './protocol.ts';
 import { goldfishFlags, leadFlags, copilotArgs } from './copilot.ts';
 
 test('a fenced egm-gate block at the end is a single-select gate', () => {
@@ -64,4 +64,29 @@ test('the first prompt names the workflow, the author and the dispatch area', ()
   assert.match(prompt, /\/run\/dispatch\//);
   assert.match(prompt, /write only dispatch files there/);
   assert.match(prompt, /question and every option in French/);
+});
+
+test('a report summary counts findings by severity and quotes the most severe one', () => {
+  const report = [
+    '# Revue Style',
+    '- **Nit** : virgule en trop ligne 3.',
+    '### Authentification sans autorisation - Severity: Blocker',
+    '- 🟡 Major : le séparateur dépend « du cas » (ligne 16).',
+    '- Mineur : titre vague.',
+    'Fichiers lus : docs/designs/export-csv.md',
+  ].join('\n');
+  const s = summarizeReport(report);
+  assert.deepEqual([s.blocker, s.major, s.nit], [1, 1, 2]);
+  assert.equal(s.excerpt, 'Authentification sans autorisation');
+  assert.equal(summarizeReport('- 🟡 Major : le séparateur dépend du cas.').excerpt, 'le séparateur dépend du cas.');
+  assert.equal(summarizeReport('Aucun constat.').excerpt, 'Aucun constat.');
+  assert.ok(summarizeReport(`- Blocker : ${'x'.repeat(200)}`).excerpt.length <= 90);
+});
+
+test('the review stage is read from French and English wording, last mention first', () => {
+  assert.equal(detectStage('Étape 7 (revue critique) terminée.'), '7');
+  assert.equal(detectStage('Stage 5 done. Proceed to next stage: Stage 6 (Comprehension Test)'), '6');
+  assert.equal(detectStage('Je lance l’étape 9 sur le plan.'), '9');
+  assert.equal(detectStage('Prototype 7 étapes'), undefined);
+  assert.equal(detectStage('étape 10'), undefined);
 });

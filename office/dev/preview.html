@@ -21,13 +21,14 @@
   <!-- Same body as media/office.html -->
   <header class="bar">
     <div class="title"><strong id="action">EGM Office</strong><span id="meta" class="muted">Aucune action en cours</span></div>
+    <span id="stage" class="pill stage-pill" hidden></span>
     <span id="status" class="pill idle">au repos</span>
     <button id="start" class="primary" type="button">Lancer une action</button>
     <button id="resume" type="button">Reprendre</button>
     <button id="stop" type="button" disabled>Arrêter</button>
   </header>
   <main>
-    <section class="stage" aria-label="Le bureau"><canvas id="scene" width="320" height="184"></canvas></section>
+    <section class="stage" aria-label="Le bureau"><canvas id="scene" width="320" height="184"></canvas><div id="notes" class="notes"></div></section>
     <section id="gate" class="gate" hidden aria-live="polite">
       <p class="gate-label">L'éléphant vous demande</p>
       <p id="gate-question" class="gate-question"></p>

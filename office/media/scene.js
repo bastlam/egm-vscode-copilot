@@ -11,6 +11,9 @@
   const ORDER = ['zoom_out', 'inventive_catalyst', 'design_critic', 'structural', 'comprehension', 'style', 'implementation_readiness', 'codebase_details'];
   const COLUMNS = [48, 112, 208, 272];
   const ROWS = [{ desk: 104, lane: 80 }, { desk: 150, lane: 126 }];
+  const STAGE_LIGHT = {
+    brainstorm: '#b35fe0', 5: '#4f8fe8', 6: '#2fb5a3', 7: '#e0524f', 8: '#4f8fe8', 9: '#5bb34a',
+  };
   const STATIONS = ORDER.map((key, i) => {
     const row = ROWS[Math.floor(i / 4)];
     return { key, x: COLUMNS[i % 4], desk: row.desk, seat: row.desk - 8, lane: row.lane };
@@ -32,6 +35,12 @@
       this.extra = [];
       this.lead = { mode: 'idle', bubble: null, until: 0 };
       this.last = 0;
+      this.light = { stage: null, color: null, waiting: false, done: false };
+    }
+
+    /** Ambient light of the office: one color per EGM stage, amber pulse while the person is asked. */
+    lightFor(stage) {
+      return STAGE_LIGHT[stage] || null;
     }
 
     fit() {
@@ -66,6 +75,7 @@
           this.reset();
           break;
         case 'lead.turn.start':
+          this.light.waiting = false;
           Object.assign(lead, { mode: 'typing', bubble: 'thinking', until: 0 });
           break;
         case 'lead.turn.end':
@@ -75,12 +85,17 @@
         case 'gate':
         case 'question':
           Object.assign(lead, { mode: 'waiting', bubble: 'question', until: 0 });
+          this.light.waiting = true;
           break;
         case 'answer':
           Object.assign(lead, { mode: 'typing', bubble: 'thinking', until: 0 });
+          this.light.waiting = false;
           break;
         case 'lead.error':
           Object.assign(lead, { mode: 'upset', bubble: 'bad', until: 0 });
+          break;
+        case 'stage':
+          Object.assign(this.light, { stage: event.stage, color: this.lightFor(event.stage), done: false });
           break;
         case 'chat.start':
           // The Elephant is the Copilot Chat agent: it hands the work over and waits.
@@ -92,6 +107,7 @@
           for (const fish of this.fish.values()) if (fish.state !== 'gone' && fish.state !== 'leave') this.leave(fish, now + 1800);
           break;
         case 'run.end':
+          Object.assign(this.light, { waiting: false, done: event.status === 'done' });
           if (event.status === 'done') Object.assign(lead, { mode: 'happy', bubble: 'ok', until: 0 });
           else if (event.status === 'stopped') Object.assign(lead, { mode: 'idle', bubble: 'stop', until: 0 });
           else Object.assign(lead, { mode: 'upset', bubble: 'bad', until: 0 });
@@ -173,6 +189,7 @@
       S.floor(ctx, W, H, WALL);
       S.wall(ctx, W, WALL);
       S.aquarium(ctx, 140, 10, t);
+      this.drawLamps(ctx, t);
       S.rect(ctx, 136, 52, 48, 26, S.P.rug); S.rect(ctx, 136, 52, 48, 1, S.P.rugEdge); S.rect(ctx, 136, 77, 48, 1, S.P.rugEdge);
       S.plant(ctx, 4, WALL + 2); S.plant(ctx, W - 16, WALL + 2); S.plant(ctx, 4, H - 22); S.plant(ctx, W - 16, H - 22);
       S.door(ctx, DOOR.x - 12, H - 10);
@@ -191,6 +208,46 @@
       for (const f of walkers) S.goldfish(ctx, f.x, f.y, this.color(f.key), f.dir || 'up', true, false, t, f.alpha);
       if (this.lead.bubble) S.bubble(ctx, LEAD.x - 3, LEAD.y - 22, this.lead.bubble, t);
       for (const f of seated) if (f.bubble) S.bubble(ctx, f.x, f.y - 12, f.bubble, t);
+      this.drawAmbient(ctx, t);
+    }
+
+    /** Current light color and strength (0..1), or null for the plain office. */
+    ambient(t) {
+      const l = this.light;
+      if (l.waiting) return { color: '#f5b83d', strength: 0.55 + 0.45 * Math.sin(t / 260) };
+      if (l.done) return { color: '#ffe8a3', strength: 0.6 };
+      return l.color ? { color: l.color, strength: 1 } : null;
+    }
+
+    drawLamps(ctx, t) {
+      const a = this.ambient(t);
+      for (const x of [60, 120, 200, 262]) {
+        S.rect(ctx, x - 3, 30, 6, 2, S.P.wallTrim);
+        S.rect(ctx, x - 2, 32, 4, 3, a ? a.color : '#c9c4b0');
+        if (!a) continue;
+        ctx.globalAlpha = 0.25 * a.strength;
+        S.rect(ctx, x - 6, 35, 12, 3, a.color);
+        ctx.globalAlpha = 0.12 * a.strength;
+        S.rect(ctx, x - 10, 38, 20, 4, a.color);
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    drawAmbient(ctx, t) {
+      const a = this.ambient(t);
+      if (!a) return;
+      ctx.save();
+      ctx.globalCompositeOperation = 'soft-light';
+      ctx.globalAlpha = 0.45 * a.strength;
+      ctx.fillStyle = a.color;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+
+    /** Where a station sits on the canvas (logical pixels), for overlays drawn by the panel. */
+    stationAt(key) {
+      const st = STATIONS.find((s) => s.key === key) || this.extra.find((s) => s.key === key);
+      return st ? { x: st.x, y: st.seat - 22 } : null;
     }
   }
 
