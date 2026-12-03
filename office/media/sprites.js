@@ -28,14 +28,31 @@
     }
   }
 
-  function wall(ctx, w, height) {
+  /** Color between a and b (#rrggbb), k from 0 (a) to 1 (b). */
+  function mix(a, b, k) {
+    const n = (hex, i) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
+    return `rgb(${[0, 1, 2].map((i) => Math.round(n(a, i) + (n(b, i) - n(a, i)) * k)).join(',')})`;
+  }
+
+  /** Back wall and its windows; night (0..1) turns the sky dark, with stars and a moon. */
+  function wall(ctx, w, height, night = 0) {
     rect(ctx, 0, 0, w, height, P.wall);
     rect(ctx, 0, 0, w, 6, P.wallTop);
     rect(ctx, 0, height - 3, w, 3, P.wallTrim);
     for (const wx of [24, 76, 228, 280]) {
       rect(ctx, wx - 1, 9, 30, 20, P.wallTrim);
-      rect(ctx, wx, 10, 28, 18, P.window);
-      rect(ctx, wx + 2, 12, 8, 5, P.windowLight);
+      rect(ctx, wx, 10, 28, 18, night ? mix(P.window, '#141a3a', night) : P.window);
+      if (night < 1) {
+        ctx.globalAlpha = 1 - night;
+        rect(ctx, wx + 2, 12, 8, 5, P.windowLight);
+        ctx.globalAlpha = 1;
+      }
+      if (night > 0.5) {
+        ctx.globalAlpha = (night - 0.5) * 2;
+        for (const [sx, sy] of [[4, 3], [20, 5], [9, 13], [24, 14], [17, 2]]) rect(ctx, wx + sx, 10 + sy, 1, 1, '#e8ecff');
+        if (wx === 228) { rect(ctx, wx + 4, 12, 4, 4, '#f4f1d0'); rect(ctx, wx + 6, 12, 2, 2, '#141a3a'); }
+        ctx.globalAlpha = 1;
+      }
       rect(ctx, wx + 13, 10, 2, 18, P.wallTrim);
       rect(ctx, wx, 18, 28, 1, P.wallTrim);
     }

@@ -19,7 +19,8 @@
   les affiche quand ils diffèrent. Ligne de commande : `--goldfish-model`.
 - **Bureau endormi** : sans action en cours, ou quelques secondes après la fin ou l'arrêt
   d'une action, l'éléphant et le personnage au bonnet d'âne dorment (yeux fermés,
-  « zzz ») ; ils se réveillent quand une action démarre.
+  « zzz ») et la nuit tombe en fondu (pièce assombrie, lampes éteintes, ciel étoilé et
+  lune aux fenêtres) ; le jour revient quand une action démarre.
 - Réglage `egmOffice.fontSize` : taille du texte du bureau (9 à 24 px, 13 par défaut),
   appliquée aussitôt.
 

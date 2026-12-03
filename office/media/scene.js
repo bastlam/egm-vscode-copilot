@@ -31,6 +31,7 @@
       // No action yet: the Elephant and the dunce sleep until one starts.
       this.asleep = true;
       this.sleepAt = 0;
+      this.night = 1; // 0 = day, 1 = night: follows asleep over about two seconds
       this.fit();
       window.addEventListener('resize', () => this.fit());
       this.offset = 0; // added by advance(): the scene clock may run ahead of the page clock
@@ -297,6 +298,10 @@
       const dt = Math.max(0, Math.min(0.1, this.last ? (t - this.last) / 1000 : 0));
       this.last = t;
       if (this.sleepAt && t > this.sleepAt) this.sleep();
+      // Dusk or dawn over two seconds of scene time (not frames: a hidden panel draws few).
+      const dusk = this.asleep ? 1 : 0;
+      if (this.fade?.to !== dusk) this.fade = { to: dusk, from: this.night, at: t };
+      this.night = this.fade.from + (dusk - this.fade.from) * Math.min(1, Math.max(0, t - this.fade.at) / 2000);
       if (this.lead.until && t > this.lead.until) Object.assign(this.lead, { bubble: null, until: 0 });
       this.updateDunce(t, dt);
       for (const fish of this.fish.values()) {
@@ -333,7 +338,7 @@
       const ctx = this.ctx;
       ctx.imageSmoothingEnabled = false;
       S.floor(ctx, W, H, WALL);
-      S.wall(ctx, W, WALL);
+      S.wall(ctx, W, WALL, this.night);
       S.aquarium(ctx, 140, 10, t);
       this.drawLamps(ctx, t);
       S.rect(ctx, 136, 52, 48, 26, S.P.rug); S.rect(ctx, 136, 52, 48, 1, S.P.rugEdge); S.rect(ctx, 136, 77, 48, 1, S.P.rugEdge);
@@ -358,6 +363,16 @@
       for (const f of walkers) S.goldfish(ctx, f.x, f.y, this.color(f.key), f.dir || 'up', true, false, t, f.alpha);
       const d = this.dunce;
       if (d.state !== 'sit') S.dunce(ctx, d.x, d.y, d.dir, d.state === 'walk', false, t);
+      // Night: the room darkens (bubbles drawn after it stay readable).
+      if (this.night > 0) {
+        ctx.save();
+        ctx.globalAlpha = 0.5 * this.night;
+        ctx.fillStyle = '#0b0f2a';
+        ctx.fillRect(0, WALL, W, H - WALL);
+        ctx.globalAlpha = 0.35 * this.night;
+        ctx.fillRect(0, 0, W, WALL);
+        ctx.restore();
+      }
       if (d.bubble) S.bubble(ctx, d.x, d.y - (d.state === 'sit' ? 18 : 18), d.bubble, t);
       const leadBubble = this.asleep ? (Math.floor(t / 1800) % 3 === 2 ? null : 'zzz') : this.lead.bubble;
       if (leadBubble) S.bubble(ctx, LEAD.x - 3, LEAD.y - 22, leadBubble, t);
@@ -368,6 +383,7 @@
     /** Current light color and strength (0..1), or null for the plain office. */
     ambient(t) {
       const l = this.light;
+      if (this.night > 0.5) return null; // lights out while the office sleeps
       if (l.waiting) return { color: '#f5b83d', strength: 0.55 + 0.45 * Math.sin(t / 260) };
       if (l.done) return { color: '#ffe8a3', strength: 0.6 };
       return l.color ? { color: l.color, strength: 1 } : null;
