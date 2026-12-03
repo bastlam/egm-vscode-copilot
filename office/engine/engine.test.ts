@@ -121,3 +121,36 @@ test('a finished run is listed and resumes on the same lead session without re-r
     assert.equal(after[0].created, record.created);
     assert.equal(after[0].turns, turnsBefore + 2);
   }));
+
+test('each Copilot CLI Goldfish runs in its own session, deleted once its report is written', async () => {
+  const { runGoldfishWave } = await import('./engine.ts');
+  const { forgetCopilotSession } = await import('./copilot.ts');
+  const { writeFileSync, mkdirSync } = await import('node:fs');
+  const root = mkdtempSync(join(tmpdir(), 'egm-sessions-'));
+  const project = mkdtempSync(join(tmpdir(), 'egm-wave-'));
+  const previous = process.env.EGM_FAKE_SESSIONS;
+  process.env.EGM_FAKE_SESSIONS = root;
+  try {
+    const outcomes = await runGoldfishWave([
+      { id: '01-style', key: 'style', title: 'Style', task: 'Relire.' },
+      { id: '01-structural', key: 'structural', title: 'Structure', task: 'Relire.' },
+    ], {
+      project, resultsDir: join(project, 'results'), model: 'test-model', language: 'French', maxParallel: 2, timeoutMs: 20_000,
+      bin: process.execPath, binArgs: [fake], copilotSessions: root, signal: new AbortController().signal, emit: () => {},
+    });
+    assert.deepEqual(outcomes.map((o) => o.status), ['completed', 'completed']);
+    const left = readdirSync(root);
+    assert.equal(left.filter((name) => name.startsWith('seen-')).length, 2, 'each reviewer got a session id');
+    assert.deepEqual(left.filter((name) => !name.startsWith('seen-')), [], 'and its session folder is gone');
+    // Only a generated id (a UUID) is ever deleted.
+    mkdirSync(join(root, 'keep'));
+    writeFileSync(join(root, 'keep', 'workspace.yaml'), '');
+    forgetCopilotSession('keep', root);
+    forgetCopilotSession('../keep', root);
+    assert.ok(existsSync(join(root, 'keep', 'workspace.yaml')));
+  } finally {
+    if (previous === undefined) delete process.env.EGM_FAKE_SESSIONS; else process.env.EGM_FAKE_SESSIONS = previous;
+    rmSync(root, { recursive: true, force: true });
+    rmSync(project, { recursive: true, force: true });
+  }
+});

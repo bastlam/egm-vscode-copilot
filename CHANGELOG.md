@@ -18,6 +18,12 @@
 
 ### EGM Office (extension 0.9.0)
 
+- **Moins de sessions Copilot CLI** : chaque goldfish lancé avec Copilot CLI laissait une
+  session enregistrée (`~/.copilot/session-state`), visible dans la liste des sessions
+  du chat de VS Code. Le moteur lui donne désormais un identifiant de session et la
+  supprime une fois le rapport écrit ; seule celle de l'éléphant reste, pour reprendre
+  l'action. Les sessions laissées par les versions précédentes ne sont pas supprimées :
+  elles se reconnaissent à leur nom « You are an EGM Goldfish reviewer… ».
 - **Outils pour le harness Copilot** : le harness Copilot de VS Code n'exécute pas les
   participants de chat (`@egm-office` y est absent, et le harness Local disparaîtra en
   février 2027). L'extension fournit des outils : `egmOffice_start` (lancer une

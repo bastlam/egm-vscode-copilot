@@ -1,6 +1,28 @@
 // Runs the agent CLI in non-interactive mode and captures its answer: GitHub Copilot CLI
 // (`copilot -p`, the default) or Claude Code (`claude -p`).
 import { spawn } from 'node:child_process';
+import { rmSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+
+/** Where Copilot CLI saves its sessions, one folder per session id. */
+export function copilotSessionsDir(): string {
+  return join(homedir(), '.copilot', 'session-state');
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Deletes a finished Copilot CLI session that nobody will resume (a Goldfish reviewer's): without
+ * this, every reviewer adds a session to the CLI's list, and to VS Code's chat sessions. Only a
+ * session id the engine generated (a UUID) is accepted; a failure is ignored.
+ */
+export function forgetCopilotSession(id: string, root = copilotSessionsDir()): void {
+  if (!UUID.test(id)) return;
+  try {
+    rmSync(join(root, id), { recursive: true, force: true });
+  } catch { /* still in use or already gone: harmless */ }
+}
 
 /** Which agent CLI runs the lead and the Goldfish reviewers. */
 export type Engine = 'copilot' | 'claude';
