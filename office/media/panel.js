@@ -239,6 +239,7 @@
   function onEvent(event, replay = false, restoring = false) {
     replayTs = replay || restoring ? event.ts : undefined;
     if (!replay) scene.handle(event);
+    else if (event.type === 'goldfish.start') scene.waveStart(event);
     else if (event.type === 'goldfish.end' && event.status === 'completed') scene.addMail(event.key);
     else if (event.type === 'deliverable') scene.addLeadMail();
     if (replay && (event.type === 'run.start' || event.type === 'run.end' || event.type === 'gate' || event.type === 'question')) {
@@ -517,24 +518,37 @@
   $('report-close').addEventListener('click', closeReport);
   $('report-editor').addEventListener('click', () => shownReport && send({ type: 'open', path: shownReport.report }));
   /** What a click at this page point would open: a Goldfish report or the Elephant's newest document. */
-  function itemAt(e) {
+  function pointOf(e) {
     const canvas = $('scene');
     const rect = canvas.getBoundingClientRect();
-    const x = (e.clientX - rect.left) * canvas.width / rect.width;
-    const y = (e.clientY - rect.top) * canvas.height / rect.height;
+    return { x: (e.clientX - rect.left) * canvas.width / rect.width, y: (e.clientY - rect.top) * canvas.height / rect.height };
+  }
+  function itemAt(e) {
+    const { x, y } = pointOf(e);
     if (scene.leadAtPoint(x, y)) return deliverables.at(-1);
     const key = scene.stationAtPoint(x, y);
-    return key ? reportOf(key) : undefined;
+    // Only a desk with an envelope (latest wave) opens its report.
+    return key && scene.mail.has(key) ? reportOf(key) : undefined;
+  }
+  /** The dunce is drawn over the desks: a click on it pokes it instead of opening a report. */
+  function onDunce(e) {
+    const { x, y } = pointOf(e);
+    return scene.dunceAtPoint(x, y);
   }
   $('scene').addEventListener('click', (e) => {
+    if (onDunce(e)) {
+      scene.pokeDunce();
+      return;
+    }
     const item = itemAt(e);
     if (item) showReport(item);
   });
   $('scene').addEventListener('mousemove', (e) => {
     const canvas = $('scene');
-    const item = itemAt(e);
-    canvas.classList.toggle('clickable', !!item);
-    canvas.title = !item ? '' : item.deliverable ? `Lire le livrable : ${item.title}` : `Lire le rapport : ${LENS[item.key] || item.key}`;
+    const dunce = onDunce(e);
+    const item = dunce ? undefined : itemAt(e);
+    canvas.classList.toggle('clickable', dunce || !!item);
+    canvas.title = dunce ? 'Le bonnet d’âne' : !item ? '' : item.deliverable ? `Lire le livrable : ${item.title}` : `Lire le rapport : ${LENS[item.key] || item.key}`;
   });
 
   /** Help page: commands, characters, lights and settings. */

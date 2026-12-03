@@ -71,10 +71,63 @@
     /**
      * The dunce: decorative only. It sits on a free chair, moves to another one from time to time,
      * gives its chair up as soon as a Goldfish heads there, and shows an emoticon now and then.
+     * It also reacts to clicks (pokeDunce).
      */
     makeDunce() {
       const st = STATIONS[3];
-      return { st, x: st.x, y: st.seat, state: 'sit', path: [], dir: 'down', until: 9000, bubble: null, bubbleUntil: 0, nextBubble: 4000, target: null };
+      return {
+        st, x: st.x, y: st.seat, state: 'sit', path: [], dir: 'down', until: 9000, bubble: null, bubbleUntil: 0, nextBubble: 4000, target: null,
+        falls: [], awakeUntil: 0, sleeping: false, resume: 'walk',
+      };
+    }
+
+    /** True when logical canvas point (x, y) is on the dunce (seated, walking or on the floor). */
+    dunceAtPoint(x, y) {
+      const d = this.dunce;
+      if (d.state === 'fall') return Math.abs(x - d.x) <= 14 && y >= d.y + 2 && y <= d.y + 12;
+      return Math.abs(x - d.x) <= 7 && y >= d.y - 19 && y <= d.y + 11;
+    }
+
+    /**
+     * A click on the dunce. Seated, it gets up and walks to a free chair (perhaps the same one);
+     * walking, it trips and falls. Three falls within 15 s and it grumbles before walking on.
+     * Asleep (no action running), it wakes up for a while and reacts the same way. Returns false
+     * while it is on the floor or grumbling (clicks are ignored then).
+     */
+    pokeDunce(t = this.now()) {
+      const d = this.dunce;
+      if (d.state === 'fall' || d.state === 'grumble') return false;
+      d.awakeUntil = t + 25_000;
+      d.sleeping = false;
+      if (d.state === 'sit') {
+        Object.assign(d, { bubble: 'sweat', bubbleUntil: t + 1500, nextBubble: t + 6000 });
+        this.dunceLeave(true);
+        return true;
+      }
+      d.falls = d.falls.filter((at) => t - at < 15_000);
+      d.falls.push(t);
+      Object.assign(d, { resume: d.state, state: 'fall', until: t + 1400, bubble: 'dizzy', bubbleUntil: t + 1400 });
+      return true;
+    }
+
+    /**
+     * The dunce gets up and heads for a free chair (any one but its own, unless `anyChair`), or
+     * for the corner when none is free.
+     */
+    dunceLeave(anyChair = false) {
+      const d = this.dunce;
+      const lane = d.st ? d.st.lane : ROWS[1].lane;
+      const free = STATIONS.filter((st) => (anyChair || st !== d.st) && !this.claimed(st));
+      if (free.length === 0) {
+        d.target = null;
+        d.path = [{ x: d.x, y: lane }, { x: CORNER.x, y: lane }, { x: CORNER.x, y: CORNER.y }];
+      } else {
+        d.target = free[Math.floor(Math.random() * free.length)];
+        d.path = this.routeTo({ x: d.x, y: d.y }, lane, d.target);
+      }
+      d.state = 'walk';
+      d.st = null;
+      d.fromLane = lane;
     }
 
     claimed(st) {
@@ -108,10 +161,27 @@
 
     updateDunce(t, dt) {
       const d = this.dunce;
-      if (this.asleep && d.state === 'sit') {
+      // A click wakes it for a while, even when the office sleeps.
+      d.sleeping = this.asleep && d.state === 'sit' && t >= d.awakeUntil;
+      if (d.sleeping) {
         // Fast asleep on its chair: no wandering, a slow "zzz" coming and going.
         d.bubble = Math.floor(t / 1500) % 3 === 2 ? null : 'zzz';
         d.until = t + 4000;
+        return;
+      }
+      if (d.state === 'fall') {
+        if (t <= d.until) return;
+        if (d.falls.length >= 3) {
+          // One fall too many: it grumbles, then walks on.
+          d.falls = [];
+          Object.assign(d, { state: 'grumble', dir: 'down', until: t + 2400, bubble: 'grumble', bubbleUntil: t + 2400 });
+        } else {
+          Object.assign(d, { state: d.resume, bubble: null });
+        }
+        return;
+      }
+      if (d.state === 'grumble') {
+        if (t > d.until) Object.assign(d, { state: d.resume, bubble: null, nextBubble: t + 5000 });
         return;
       }
       if (d.bubble && t > d.bubbleUntil) d.bubble = null;
@@ -121,21 +191,7 @@
         d.bubbleUntil = t + 2600;
         d.nextBubble = t + 7000 + Math.random() * 9000;
       }
-      const lane = d.st ? d.st.lane : ROWS[1].lane;
-      const leave = () => {
-        const free = STATIONS.filter((st) => st !== d.st && !this.claimed(st));
-        const from = { x: d.x, y: d.y };
-        if (free.length === 0) {
-          d.target = null;
-          d.path = [{ x: d.x, y: lane }, { x: CORNER.x, y: lane }, { x: CORNER.x, y: CORNER.y }];
-        } else {
-          d.target = free[Math.floor(Math.random() * free.length)];
-          d.path = this.routeTo(from, lane, d.target);
-        }
-        d.state = 'walk';
-        d.st = null;
-        d.fromLane = lane;
-      };
+      const leave = () => this.dunceLeave();
       if (d.state === 'sit' && this.claimed(d.st)) {
         Object.assign(d, { bubble: 'sweat', bubbleUntil: t + 1500 });
         leave();
@@ -255,6 +311,7 @@
           this.sleepAt = now + 5000;
           break;
         case 'goldfish.start': {
+          this.waveStart(event);
           const st = this.station(event.key);
           let fish = this.fish.get(event.id);
           if (fish && (fish.state === 'working' || fish.state === 'resting')) {
@@ -354,7 +411,7 @@
         const who = seated.find((f) => f.st === st);
         S.chair(ctx, st.x, st.desk);
         if (who) S.goldfish(ctx, st.x, st.seat, this.color(who.key), 'down', false, true, t, 1);
-        else if (this.dunce.state === 'sit' && this.dunce.st === st) S.dunce(ctx, st.x, st.seat, 'down', false, true, t, this.asleep);
+        else if (this.dunce.state === 'sit' && this.dunce.st === st) S.dunce(ctx, st.x, st.seat, 'down', false, true, t, this.dunce.sleeping);
         S.desk(ctx, st.x, st.desk, this.color(st.key), !!who && who.state === 'working', t);
         const mail = this.mail.get(st.key);
         if (mail) S.envelope(ctx, st.x - 13, st.desk + 1, mail.read, t);
@@ -362,7 +419,9 @@
       const walkers = [...this.fish.values()].filter((f) => f.state === 'walk-in' || f.state === 'leave').sort((a, b) => a.y - b.y);
       for (const f of walkers) S.goldfish(ctx, f.x, f.y, this.color(f.key), f.dir || 'up', true, false, t, f.alpha);
       const d = this.dunce;
-      if (d.state !== 'sit') S.dunce(ctx, d.x, d.y, d.dir, d.state === 'walk', false, t);
+      if (d.state === 'fall') S.dunceFallen(ctx, d.x, d.y, d.dir, t);
+      else if (d.state === 'grumble') S.dunce(ctx, d.x + (Math.floor(t / 90) % 2 ? 1 : -1), d.y, 'down', false, false, t);
+      else if (d.state !== 'sit') S.dunce(ctx, d.x, d.y, d.dir, d.state === 'walk', false, t);
       // Night: the room darkens (bubbles drawn after it stay readable).
       if (this.night > 0) {
         ctx.save();
@@ -373,7 +432,7 @@
         ctx.fillRect(0, 0, W, WALL);
         ctx.restore();
       }
-      if (d.bubble) S.bubble(ctx, d.x, d.y - (d.state === 'sit' ? 18 : 18), d.bubble, t);
+      if (d.bubble) S.bubble(ctx, d.x, d.y - (d.state === 'fall' ? 2 : 18), d.bubble, t);
       const leadBubble = this.asleep ? (Math.floor(t / 1800) % 3 === 2 ? null : 'zzz') : this.lead.bubble;
       if (leadBubble) S.bubble(ctx, LEAD.x - 3, LEAD.y - 22, leadBubble, t);
       for (const f of seated) if (f.bubble) S.bubble(ctx, f.x, f.y - 12, f.bubble, t);
@@ -412,6 +471,17 @@
       ctx.fillStyle = a.color;
       ctx.fillRect(0, 0, W, H);
       ctx.restore();
+    }
+
+    /**
+     * A Goldfish starts. When it opens a new wave (no Goldfish at work, not a retry), the earlier
+     * wave's envelopes leave the desks: only the latest reports wait there (the earlier ones stay
+     * in the Goldfish list). Also called for the history of a resumed run, where nobody is at work.
+     */
+    waveStart(event) {
+      if (event.attempt > 1) return;
+      const busy = [...this.fish.values()].some((f) => f.state === 'walk-in' || f.state === 'working');
+      if (!busy) this.mail.clear();
     }
 
     /** A finished report is left on the lens's desk as an envelope (closed until read). */

@@ -196,6 +196,19 @@
     } else if (kind === 'sweat') {
       const c = '#74c7ec';
       rect(ctx, x, by + 1, 1, 1, c); rect(ctx, x - 1, by + 2, 2, 2, c); rect(ctx, x - 2, by + 4, 4, 2, c); rect(ctx, x - 1, by + 6, 2, 1, c);
+    } else if (kind === 'dizzy') {
+      // Three little stars turning around: knocked out for a moment.
+      for (let i = 0; i < 3; i += 1) {
+        const a = t / 160 + (i * Math.PI * 2) / 3;
+        rect(ctx, Math.round(x - 1 + Math.cos(a) * 3), Math.round(by + 3 + Math.sin(a) * 2), 2, 2, i === 0 ? P.gold : '#fff6c9');
+      }
+    } else if (kind === 'grumble') {
+      // A cartoon swear: zigzag, then a red "!" that shakes.
+      const c = P.bad;
+      const s = Math.floor(t / 90) % 2;
+      rect(ctx, x - 4, by + 2 + s, 1, 1, c); rect(ctx, x - 3, by + 3 - s, 1, 1, c); rect(ctx, x - 2, by + 2 + s, 1, 1, c); rect(ctx, x - 1, by + 3 - s, 1, 1, c);
+      rect(ctx, x - 4, by + 5 - s, 1, 1, '#2b2233'); rect(ctx, x - 3, by + 6, 1, 1, '#2b2233'); rect(ctx, x - 2, by + 5 + s, 1, 1, '#2b2233');
+      rect(ctx, x + 2, by + 1, 2, 4, c); rect(ctx, x + 2, by + 6, 2, 1, c);
     }
   }
 
@@ -265,5 +278,25 @@
     rect(ctx, x - 1 + tilt, y - 13, 2, 1, P.bad);
   }
 
-  window.EGMSprites = { P, LENS_COLORS, rect, floor, wall, aquarium, plant, door, chair, desk, envelope, elephant, goldfish, dunce, bubble };
+  /**
+   * The dunce flat on the floor after a fall, head towards where it was going, its cap rolled off
+   * beside it. (x, y) is where it stood (same as dunce()).
+   */
+  function dunceFallen(ctx, x, y, dir, t) {
+    const f = dir === 'left' ? -1 : 1; // head side
+    const shirt = '#8fa3bf';
+    const at = (dx, dy, w, h, c) => rect(ctx, f > 0 ? x + dx : x - dx - w, y + dy, w, h, c);
+    // Legs and shoes (behind), shirt, then the head lying on its side.
+    at(-11, 6, 5, 2, P.pants); at(-11, 8, 5, 1, P.pants); at(-12, 6, 1, 3, P.shoe);
+    at(-6, 5, 8, 5, shirt); at(-6, 7, 8, 1, '#7a8fad');
+    at(2, 4, 7, 6, '#f1c9a5'); at(2, 4, 1, 6, '#d9a982');
+    // Crossed-out eyes (x x).
+    at(5, 5, 1, 1, P.eye); at(7, 7, 1, 1, P.eye); at(7, 5, 1, 1, P.eye); at(5, 7, 1, 1, P.eye); at(6, 6, 1, 1, P.eye);
+    // The cap, rolled a little further, rocking.
+    const rock = Math.round(Math.sin(t / 200));
+    at(11, 8 + rock, 2, 2, P.paper); at(13, 8, 3, 2, P.paper); at(16, 8 - rock, 2, 2, P.paper);
+    at(13, 8, 1, 2, P.bad); at(11, 10, 7, 1, P.outline);
+  }
+
+  window.EGMSprites = { P, LENS_COLORS, rect, floor, wall, aquarium, plant, door, chair, desk, envelope, elephant, goldfish, dunce, dunceFallen, bubble };
 }());

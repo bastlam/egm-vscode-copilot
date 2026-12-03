@@ -80,3 +80,55 @@ test('the Elephant and the dunce sleep with no action, wake when one starts and 
   scene.update(7000);
   assert.equal(scene.asleep, true);
 });
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Any = any;
+const run = (scene: Any, from: number, to: number) => { for (let t = from; t <= to; t += 50) scene.update(t); };
+
+test('only the latest wave leaves envelopes on the desks', () => {
+  const scene: Any = loadScene();
+  scene.handle({ type: 'run.start', resumed: false });
+  scene.handle({ type: 'goldfish.start', id: '01-style', key: 'style', attempt: 1 });
+  scene.handle({ type: 'goldfish.start', id: '01-zoom_out', key: 'zoom_out', attempt: 1 });
+  run(scene, 0, 8000);
+  scene.handle({ type: 'goldfish.end', id: '01-style', key: 'style', status: 'completed', attempt: 1 }, 8000);
+  scene.handle({ type: 'goldfish.start', id: '01-zoom_out', key: 'zoom_out', attempt: 2 }, 8000);
+  assert.deepEqual([...scene.mail.keys()], ['style'], 'a retry or a Goldfish still at work keeps the wave going');
+  scene.handle({ type: 'goldfish.end', id: '01-zoom_out', key: 'zoom_out', status: 'completed', attempt: 2 }, 8000);
+  assert.deepEqual([...scene.mail.keys()], ['style', 'zoom_out']);
+  run(scene, 8050, 20000);
+  scene.handle({ type: 'goldfish.start', id: '02-design_critic', key: 'design_critic', attempt: 1 });
+  assert.equal(scene.mail.size, 0, 'a new wave: the earlier envelopes leave');
+  // History of a resumed run: nobody at work, each wave start clears the one before.
+  const replay: Any = loadScene();
+  replay.waveStart({ attempt: 1 }); replay.addMail('style');
+  replay.waveStart({ attempt: 1 }); replay.addMail('comprehension');
+  assert.deepEqual([...replay.mail.keys()], ['comprehension']);
+});
+
+test('the dunce: a click seated sends it to a chair, walking makes it fall, three falls and it grumbles', () => {
+  const scene: Any = loadScene();
+  const d = scene.dunce;
+  scene.update(100);
+  assert.equal(d.sleeping, true, 'asleep with the office');
+  assert.ok(scene.dunceAtPoint(d.x, d.y - 5));
+  assert.equal(scene.pokeDunce(200), true);
+  assert.equal(d.state, 'walk', 'woken up, it walks to a chair');
+  assert.equal(scene.asleep, true, 'the office itself stays asleep');
+  run(scene, 250, 600);
+  assert.equal(scene.pokeDunce(650), true);
+  assert.equal(d.state, 'fall');
+  assert.equal(scene.pokeDunce(700), false, 'no click while on the floor');
+  run(scene, 750, 2200);
+  assert.equal(d.state, 'walk', 'back on its feet, walking on');
+  scene.pokeDunce(2300); run(scene, 2350, 3800);
+  scene.pokeDunce(3900); run(scene, 3950, 5400);
+  assert.equal(d.state, 'grumble', 'the third fall in a row');
+  assert.equal(d.bubble, 'grumble');
+  run(scene, 5450, 8000);
+  assert.equal(d.state, 'walk', 'then it walks on');
+  run(scene, 8050, 30000);
+  assert.equal(d.state, 'sit', 'it ends up on a chair');
+  run(scene, 30050, 40000);
+  assert.equal(d.sleeping, true, 'and dozes off again while the office sleeps');
+});

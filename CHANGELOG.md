@@ -50,6 +50,12 @@
   fermeture de VS Code « interrompue (VS Code fermé) », sans question restée ouverte.
 - Le lecteur de rapports colore de nouveau les gravités (bloquant, majeur, mineur) :
   un caractère de contrôle à la place de `\b` empêchait toute correspondance.
+- **Bonnet d'âne cliquable** : assis, il se lève et part vers une chaise libre (parfois
+  la même) ; en marche, il tombe ; après trois chutes de suite il râle, puis repart.
+  Endormi, un clic le réveille un moment et il réagit de même, le bureau restant éteint.
+- **Enveloppes** : seules celles de la dernière vague de goldfish restent sur les
+  bureaux ; une nouvelle vague retire les précédentes (leurs rapports restent dans
+  « Rapports précédents »). Un clic sur un bureau sans enveloppe n'ouvre plus de rapport.
 - **Participant `@egm-office` retiré** : VS Code a déprécié les participants de chat et
   le signalait dans sa liste de migrations (« Replace Chat Participant »). Le skill
   `/egm-office` et ses outils le remplacent, y compris la reprise ; ils fonctionnent dans
