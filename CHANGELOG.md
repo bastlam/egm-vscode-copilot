@@ -1,6 +1,6 @@
 # Journal des modifications
 
-## Non publié
+## 0.8.0 — 2026-12-04
 
 ### Installation
 
