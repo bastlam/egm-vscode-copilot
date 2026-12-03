@@ -167,3 +167,24 @@ test('awake, the dunce chats with various bubbles but never "zzz"', () => {
   run(scene, 600_050, 640_000);
   assert.equal(scene.dunce.bubble === 'zzz' || scene.dunce.bubble === null, true);
 });
+
+test('the dunce does not keep showing the same bubble: varied reactions, never twice in a row', () => {
+  const scene: Any = loadScene();
+  scene.handle({ type: 'run.start', resumed: false }, 0);
+  const shown: string[] = [];
+  let last: string | null = null;
+  for (let t = 0; t <= 1_200_000; t += 50) {
+    // Goldfish come and go, taking its chair now and then.
+    if (t % 40_000 === 0) scene.handle({ type: 'goldfish.start', id: `w${t}-structural`, key: 'structural', attempt: 1 }, t);
+    if (t % 40_000 === 20_000) scene.handle({ type: 'goldfish.end', id: `w${t - 20_000}-structural`, key: 'structural', status: 'completed', attempt: 1 }, t);
+    if (t % 30_000 === 0 && scene.dunce.state === 'sit') scene.pokeDunce(t);
+    scene.update(t);
+    const b = scene.dunce.bubble;
+    if (b && b !== last) shown.push(b);
+    last = b;
+  }
+  const sweat = shown.filter((b) => b === 'sweat').length;
+  assert.ok(shown.length > 40, `enough bubbles: ${shown.length}`);
+  assert.ok(sweat / shown.length < 0.2, `sweat ${sweat} of ${shown.length}`);
+  assert.ok(new Set(shown).size >= 8, [...new Set(shown)].join(', '));
+});

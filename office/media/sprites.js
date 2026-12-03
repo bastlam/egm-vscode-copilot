@@ -196,6 +196,11 @@
     } else if (kind === 'sweat') {
       const c = '#74c7ec';
       rect(ctx, x, by + 1, 1, 1, c); rect(ctx, x - 1, by + 2, 2, 2, c); rect(ctx, x - 2, by + 4, 4, 2, c); rect(ctx, x - 1, by + 6, 2, 1, c);
+    } else if (kind === 'surprise') {
+      // "!?" jumping up a little.
+      const j = Math.floor(t / 200) % 2;
+      rect(ctx, x - 3, by + 1 - j, 2, 4, '#e0524f'); rect(ctx, x - 3, by + 6 - j, 2, 1, '#e0524f');
+      rect(ctx, x, by + 1, 3, 1, '#4f8fe8'); rect(ctx, x + 2, by + 2, 1, 2, '#4f8fe8'); rect(ctx, x + 1, by + 4, 1, 1, '#4f8fe8'); rect(ctx, x + 1, by + 6, 1, 1, '#4f8fe8');
     } else if (kind === 'smile') {
       const c = '#e0b45a';
       rect(ctx, x - 3, by + 1, 6, 6, c); rect(ctx, x - 4, by + 2, 8, 4, c);

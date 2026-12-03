@@ -11,7 +11,15 @@
   const DUNCE_SPEED = 26;
   /** What the dunce says, at random, when awake (bubble kinds of sprites.js). */
   const DUNCE_SEATED_TALK = ['note', 'heart', 'star', 'smile', 'idea', 'coffee', 'music', 'flower', 'pizza', 'laugh'];
-  const DUNCE_WALKING_TALK = ['note', 'star', 'heart', 'sweat', 'smile', 'music', 'sun', 'flower', 'laugh'];
+  const DUNCE_WALKING_TALK = ['note', 'star', 'heart', 'smile', 'music', 'sun', 'flower', 'laugh'];
+  /** Its reaction when a Goldfish takes its chair, or when it is clicked while seated. */
+  const DUNCE_DISPLACED = ['sweat', 'surprise', 'note', 'smile', 'music'];
+  const DUNCE_POKED = ['surprise', 'laugh', 'sweat', 'heart', 'star'];
+  /** A random item of `list`, other than `last` when possible (no same bubble twice in a row). */
+  const pick = (list, last) => {
+    const choices = list.length > 1 ? list.filter((k) => k !== last) : list;
+    return choices[Math.floor(Math.random() * choices.length)];
+  };
   const AISLE = 160;
   const CORNER = { x: 26, y: 150 };
   const ORDER = ['zoom_out', 'inventive_catalyst', 'design_critic', 'structural', 'comprehension', 'style', 'implementation_readiness', 'codebase_details'];
@@ -104,7 +112,8 @@
       d.awakeUntil = t + 25_000;
       d.sleeping = false;
       if (d.state === 'sit') {
-        Object.assign(d, { bubble: 'sweat', bubbleUntil: t + 1500, nextBubble: t + 6000 });
+        Object.assign(d, { bubble: pick(DUNCE_POKED, d.lastTalk), bubbleUntil: t + 1500, nextBubble: t + 6000 });
+        d.lastTalk = d.bubble;
         this.dunceLeave(true);
         return true;
       }
@@ -192,13 +201,15 @@
       if (t > d.nextBubble) {
         // Awake, it chats (no "zzz": that one is only for its sleep).
         const kinds = d.state === 'sit' ? DUNCE_SEATED_TALK : DUNCE_WALKING_TALK;
-        d.bubble = kinds[Math.floor(Math.random() * kinds.length)];
+        d.bubble = pick(kinds, d.lastTalk);
+        d.lastTalk = d.bubble;
         d.bubbleUntil = t + 2600;
         d.nextBubble = t + 7000 + Math.random() * 9000;
       }
       const leave = () => this.dunceLeave();
       if (d.state === 'sit' && this.claimed(d.st)) {
-        Object.assign(d, { bubble: 'sweat', bubbleUntil: t + 1500 });
+        Object.assign(d, { bubble: pick(DUNCE_DISPLACED, d.lastTalk), bubbleUntil: t + 1500 });
+        d.lastTalk = d.bubble;
         leave();
       } else if (d.state === 'sit' && t > d.until) {
         // Moves only when another chair is free; otherwise naps a little longer.
