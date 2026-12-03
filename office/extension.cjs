@@ -455,7 +455,11 @@ function readHistory(runDir) {
 }
 
 /** Lists the project's earlier runs and continues the chosen one on its own lead session. */
-async function resumeRun(context, { askInChat = false } = {}) {
+/**
+ * `message`: the note for the Elephant when it is already known (egmOffice_resume); otherwise
+ * the person is asked for it.
+ */
+async function resumeRun(context, { askInChat = false, message: given } = {}) {
   if (current && !current.finished) {
     vscode.window.showWarningMessage('EGM Office : une action est toujours en cours, le bureau l’affiche. Arrêtez-la avant d’en reprendre une autre.');
     openPanel(context);
@@ -483,7 +487,7 @@ async function resumeRun(context, { askInChat = false } = {}) {
     run,
   })), { title: 'EGM Office : action à reprendre', placeHolder: 'La plus récente en premier', matchOnDetail: true });
   if (!picked) return;
-  const message = await vscode.window.showInputBox({
+  const message = typeof given === 'string' ? given : await vscode.window.showInputBox({
     title: 'EGM Office : message pour l’éléphant',
     prompt: 'Facultatif : ce qui a changé depuis la pause (le lead relit le document et reprend l’étape en cours).',
     placeHolder: 'Ex. : les modifications du document sont faites, reprends la revue.',
@@ -599,6 +603,13 @@ async function startTool(context, { workflow, args, language }) {
     ?? 'Action not started: the configured engine was not found.';
 }
 
+/** egmOffice_resume: the person picks the action to resume; the chat then asks its questions. */
+async function resumeTool(context, { message }) {
+  if (current && !current.finished) return 'EGM Office is busy with another action: wait for it (egmOffice_status) or stop it (egmOffice_stop).';
+  const handle = await resumeRun(context, { askInChat: true, message: typeof message === 'string' && message.trim() ? message.trim() : undefined });
+  return handle ?? 'No action was resumed: there was none to resume in this project, EGM is not installed, or the person cancelled.';
+}
+
 function activate(context) {
   if (vscode.chat?.createChatParticipant) {
     context.subscriptions.push(require('./participant.cjs').registerParticipant(context, {
@@ -610,7 +621,7 @@ function activate(context) {
     context.subscriptions.push(vscode.lm.registerTool('egmOffice_goldfish', goldfishTool(context)));
     // The Copilot harness runs extension tools but not chat participants: these replace @egm-office there.
     context.subscriptions.push(...require('./tools.cjs').registerTools(context, {
-      startTool, stop, answer: (text) => answerCurrent(text), getTracker: () => tracker,
+      startTool, resumeTool, stop, answer: (text) => answerCurrent(text), getTracker: () => tracker,
     }));
   }
   // Visible entry point: the scene only exists in the EGM Office panel, not in Copilot Chat.

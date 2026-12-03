@@ -269,15 +269,17 @@ appel. Le modèle des goldfish lancés ainsi se règle avec `egmOffice.goldfishM
 **Le skill `/egm-office` (harness Copilot).** Le harness Copilot de VS Code n'exécute
 pas les participants de chat : `@egm-office` n'y est pas disponible, et le harness
 Local qui les exécute disparaîtra en février 2027. Avec `--with-office`, l'installation
-ajoute donc le skill `egm-office`, qui pilote le bureau par quatre outils de
-l'extension : `egmOffice_start` (lancer une action), `egmOffice_answer` (transmettre
-votre réponse), `egmOffice_status` (suivre l'action) et `egmOffice_stop` (l'arrêter).
+ajoute donc le skill `egm-office`, qui pilote le bureau par cinq outils de
+l'extension : `egmOffice_start` (lancer une action), `egmOffice_resume` (reprendre une
+action mise en pause, arrêtée ou interrompue), `egmOffice_answer` (transmettre votre
+réponse), `egmOffice_status` (suivre l'action) et `egmOffice_stop` (l'arrêter).
 
 | Dans le chat | Effet |
 | --- | --- |
 | `/egm-office review docs/designs/export-csv.md` | Revue Goldfish (étapes 5 à 9) |
 | `/egm-office brainstorm Exporter les commandes en CSV` | Brainstorm avec 7 goldfish |
 | `/egm-office draft`, `review-loop`, `resolve`, `lite`, `drift-report` | Autres workflows EGM, avec leurs arguments |
+| `/egm-office resume les modifications sont faites` | Reprendre une action : vous la choisissez dans VS Code, le message (facultatif) va à l'éléphant |
 
 Le modèle de l'éléphant, celui des goldfish et la langue se choisissent dans VS Code,
 comme depuis le bureau. Chaque appel d'outil rend la main à la question suivante de
@@ -286,7 +288,8 @@ ses options telles quelles, et transmet votre réponse. Le bureau n'affiche alor
 question : son journal indique qu'elle est posée dans le chat, avec un lien « répondre
 ici » en secours (chat fermé, par exemple). Si les outils manquent, cochez le groupe **EGM Office** dans la liste des
 outils du chat. `status` vérifie la présence du skill avec les autres fichiers
-installés. La reprise d'une action passe par le bouton **Reprendre** du bureau.
+installés. Une action reprise par `/egm-office resume` est suivie dans le chat comme une
+action lancée depuis le chat ; le bouton **Reprendre** du bureau reste disponible.
 
 **Le participant `@egm-office` (harness Local).** Autre façon de lancer une action depuis le chat :
 l'éléphant est alors le moteur d'EGM Office (comme avec le bouton du bureau), et le

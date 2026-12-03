@@ -207,7 +207,7 @@ class InstallationTests(unittest.TestCase):
         skill_text = skill.read_text(encoding="utf-8")
         self.assertIn("name: egm-office\n", skill_text)
         self.assertIn("disable-model-invocation: true", skill_text)
-        for tool in ("egmOffice_start", "egmOffice_answer", "egmOffice_status", "egmOffice_stop"):
+        for tool in ("egmOffice_start", "egmOffice_resume", "egmOffice_answer", "egmOffice_status", "egmOffice_stop"):
             self.assertIn(tool, skill_text)
         self.assertIn("skills/egm-office/SKILL.md", "\n".join(manifest["files"]).replace("\\", "/"))
         # Reinstalling without the flag restores the classic files and removes the office skill.

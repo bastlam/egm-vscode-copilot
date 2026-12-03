@@ -123,7 +123,7 @@ for it; never review inline.
 OFFICE_SKILL = """---
 name: egm-office
 description: 'Run an EGM action in the EGM Office panel and relay its questions in the chat.'
-argument-hint: '<review|brainstorm|draft|review-loop|resolve|lite|drift-report> <arguments>'
+argument-hint: '<review|brainstorm|draft|review-loop|resolve|lite|drift-report|resume> <arguments>'
 disable-model-invocation: true
 ---
 
@@ -138,6 +138,10 @@ deliverables or play the Elephant yourself.
    arguments. If no workflow is given, ask which one to run.
 2. Call `egmOffice_start` with `workflow` and `args`. The person chooses the
    models (and the language) in VS Code.
+   If the first word is resume (or the person asks to resume, continue or restart
+   a paused, stopped or interrupted action), call `egmOffice_resume` instead, with
+   the rest of the request, unchanged, as `message` (omit it when empty). The
+   person picks the action in VS Code; then go on as below.
 3. Each tool result says what happened (stage, findings of each Goldfish with its
    report, deliverables, the Elephant's text) and what comes next:
    - WAITING FOR THE PERSON: summarize the new findings in a few lines, then ask
@@ -147,7 +151,7 @@ deliverables or play the Elephant yourself.
      answer in the panel, then call `egmOffice_status`.
    - Still running: call `egmOffice_status` again.
    - Finished or ended: give a short summary with the report and deliverable
-     paths. An ended action can be resumed from the panel (Reprendre).
+     paths. An ended action can be resumed with `/egm-office resume`.
 4. Call `egmOffice_stop` only when the person asks to stop.
 
 Only one EGM Office action runs at a time. A Goldfish marked "did not review"

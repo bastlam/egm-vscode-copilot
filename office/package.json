@@ -127,6 +127,24 @@
         }
       },
       {
+        "name": "egmOffice_resume",
+        "toolReferenceName": "egmOfficeResume",
+        "displayName": "EGM Office : reprendre une action",
+        "userDescription": "Reprend une action EGM Office mise en pause, arrêtée ou interrompue, et la suit jusqu'à la prochaine question de l'éléphant ou à la fin.",
+        "modelDescription": "Resumes an EGM Office action that was paused, stopped or interrupted (for example after the person edited the document): the person picks the action in VS Code, and the Elephant continues on the same session, re-reading the document. Pass the person's note for the Elephant as message (for example 'the changes are done'), unchanged; omit it to let VS Code ask. Then follows the action exactly like egmOffice_start: ask the person each question word for word, call egmOffice_answer with their answer, egmOffice_status while it is still running. Only one action runs at a time.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(debug-continue)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "message": {
+              "type": "string",
+              "description": "The person's note for the Elephant, unchanged (what changed since the pause). Omit to let VS Code ask for it."
+            }
+          }
+        }
+      },
+      {
         "name": "egmOffice_answer",
         "toolReferenceName": "egmOfficeAnswer",
         "displayName": "EGM Office : répondre à l'éléphant",

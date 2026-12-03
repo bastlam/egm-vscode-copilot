@@ -1,5 +1,5 @@
 // EGM Office extension tools for Copilot Chat (works in the Copilot harness, unlike the
-// @egm-office participant): start an action, answer the Elephant, follow it, stop it.
+// @egm-office participant): start or resume an action, answer the Elephant, follow it, stop it.
 'use strict';
 const path = require('node:path');
 
@@ -113,7 +113,7 @@ class RunTracker {
     if (this.status) {
       return this.status === 'done'
         ? `Action "${this.label}" finished.`
-        : `Action "${this.label}" ended: ${this.status}. The person can resume it from the EGM Office panel (Reprendre).`;
+        : `Action "${this.label}" ended: ${this.status}. It can be resumed with egmOffice_resume (or Reprendre in the EGM Office panel).`;
     }
     if (this.pending?.type === 'gate') {
       const { question, options } = this.pending.gate;
@@ -160,7 +160,7 @@ class RunTracker {
   }
 }
 
-/** Registers egmOffice_start, egmOffice_answer, egmOffice_status and egmOffice_stop. */
+/** Registers egmOffice_start, egmOffice_resume, egmOffice_answer, egmOffice_status and egmOffice_stop. */
 function registerTools(context, api) {
   const vscode = require('vscode');
   const result = (text) => new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(text)]);
@@ -197,6 +197,23 @@ function registerTools(context, api) {
       const workflow = workflowOf(input.workflow);
       if (!workflow) throw new Error(`Unknown EGM workflow "${input.workflow}". Use one of: ${Object.keys(WORKFLOWS).join(', ')}.`);
       const handle = await api.startTool(context, { workflow, args: String(input.args ?? ''), language: input.language });
+      if (typeof handle === 'string') throw new Error(handle);
+      return follow(token);
+    },
+  };
+
+  const resume = {
+    prepareInvocation() {
+      return {
+        invocationMessage: 'EGM Office : reprise d’une action…',
+        confirmationMessages: {
+          title: 'EGM Office : reprendre une action',
+          message: new vscode.MarkdownString('Choisir l’action mise en pause, arrêtée ou interrompue à reprendre ; l’éléphant repart sur la même session.'),
+        },
+      };
+    },
+    async invoke(options, token) {
+      const handle = await api.resumeTool(context, { message: options.input?.message });
       if (typeof handle === 'string') throw new Error(handle);
       return follow(token);
     },
@@ -246,6 +263,7 @@ function registerTools(context, api) {
 
   return [
     vscode.lm.registerTool('egmOffice_start', start),
+    vscode.lm.registerTool('egmOffice_resume', resume),
     vscode.lm.registerTool('egmOffice_answer', answer),
     vscode.lm.registerTool('egmOffice_status', status),
     vscode.lm.registerTool('egmOffice_stop', stopTool),

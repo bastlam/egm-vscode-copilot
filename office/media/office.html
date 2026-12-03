@@ -65,13 +65,14 @@
       </ul>
 
       <h3>Le skill <code>/egm-office</code> (harness Copilot)</h3>
-      <p class="muted">Le harness Copilot de VS Code n’exécute pas <code>@egm-office</code>. Avec <code>--with-office</code>, le skill <code>egm-office</code> pilote ce bureau par les outils <code>egmOffice_start</code>, <code>egmOffice_answer</code>, <code>egmOffice_status</code> et <code>egmOffice_stop</code> : l’agent vous pose les questions de l’éléphant dans le chat et transmet vos réponses. Ces questions ne s’affichent pas dans le bureau : le journal indique « Question de l’éléphant posée dans le chat Copilot », avec un lien « répondre ici » en secours.</p>
+      <p class="muted">Le harness Copilot de VS Code n’exécute pas <code>@egm-office</code>. Avec <code>--with-office</code>, le skill <code>egm-office</code> pilote ce bureau par les outils <code>egmOffice_start</code>, <code>egmOffice_resume</code>, <code>egmOffice_answer</code>, <code>egmOffice_status</code> et <code>egmOffice_stop</code> : l’agent vous pose les questions de l’éléphant dans le chat et transmet vos réponses. Ces questions ne s’affichent pas dans le bureau : le journal indique « Question de l’éléphant posée dans le chat Copilot », avec un lien « répondre ici » en secours.</p>
       <table>
         <tr><td><code>/egm-office review &lt;document.md&gt;</code></td><td>Revue Goldfish d’un document (étapes 5 à 9)</td></tr>
         <tr><td><code>/egm-office brainstorm &lt;idée&gt;</code></td><td>Explorer une idée avec 7 goldfish</td></tr>
         <tr><td><code>/egm-office draft</code>, <code>review-loop</code>, <code>resolve</code>, <code>lite</code>, <code>drift-report</code></td><td>Autres workflows EGM, avec leurs arguments</td></tr>
+        <tr><td><code>/egm-office resume [message]</code></td><td>Reprendre une action mise en pause, arrêtée ou interrompue (choix de l’action dans VS Code ; le message va à l’éléphant)</td></tr>
       </table>
-      <p class="muted">Si les outils manquent, cochez le groupe EGM Office dans la liste des outils du chat. Pour reprendre une action : « Reprendre » ici.</p>
+      <p class="muted">Si les outils manquent, cochez le groupe EGM Office dans la liste des outils du chat.</p>
 
       <h3>Commandes de <code>@egm-office</code> (harness Local)</h3>
       <table>

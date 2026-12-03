@@ -75,7 +75,7 @@ test('the tracker returns at the end of the run, and after its time limit while 
   const waiting = tracker.wait(5_000);
   finish('stopped');
   assert.equal(await waiting, true);
-  assert.match(tracker.digest(), /ended: stopped\. The person can resume it/);
+  assert.match(tracker.digest(), /ended: stopped\. It can be resumed with egmOffice_resume/);
 });
 
 test('an aborted wait returns at once', async () => {
@@ -103,6 +103,7 @@ test('the tools start an action, hand back the gate, pass the answer on and foll
     let tracker: InstanceType<typeof RunTracker> | undefined;
     const { run, done, finish } = fakeRun();
     const answers: string[] = [];
+    const resumed: Array<string | undefined> = [];
     registerTools({}, {
       startTool: async (_c: unknown, input: { workflow: string; args: string }) => {
         assert.deepEqual([input.workflow, input.args], ['egm-review', 'docs/spec.md']);
@@ -117,10 +118,18 @@ test('the tools start an action, hand back the gate, pass the answer on and foll
         setTimeout(() => finish('done'), 40);
         return true;
       },
+      resumeTool: async (_c: unknown, input: { message?: string }) => {
+        resumed.push(input.message);
+        if (input.message === 'rien') return 'No action was resumed: there was none to resume in this project.';
+        const again = fakeRun();
+        tracker = new RunTracker(again.run, again.done, { folder, label: 'Revue' });
+        setTimeout(() => again.run.emit('event', { type: 'question', question: 'Document relu ?' }), 10);
+        return { run: again.run };
+      },
       stop: () => finish('stopped'),
       getTracker: () => tracker,
     });
-    assert.deepEqual([...registered.keys()], ['egmOffice_start', 'egmOffice_answer', 'egmOffice_status', 'egmOffice_stop']);
+    assert.deepEqual([...registered.keys()], ['egmOffice_start', 'egmOffice_resume', 'egmOffice_answer', 'egmOffice_status', 'egmOffice_stop']);
     const started = await registered.get('egmOffice_start')!.invoke({ input: { workflow: 'review', args: 'docs/spec.md' } });
     assert.match(started.parts[0].value, /Question: Suite \?\n1\. Étape 8\n2\. Pause/);
     const answered = await registered.get('egmOffice_answer')!.invoke({ input: { answer: 'Pause' } });
@@ -129,6 +138,11 @@ test('the tools start an action, hand back the gate, pass the answer on and foll
     assert.doesNotMatch(answered.parts[0].value, /WAITING FOR THE PERSON/, 'the question just answered is not handed back');
     await assert.rejects(registered.get('egmOffice_answer')!.invoke({ input: { answer: 'x' } }), /No EGM Office action is running/);
     await assert.rejects(registered.get('egmOffice_start')!.invoke({ input: { workflow: 'deploy' } }), /Unknown EGM workflow/);
+    // Resuming from the chat: the note goes to the Elephant, then the action is followed as usual.
+    const back = await registered.get('egmOffice_resume')!.invoke({ input: { message: 'Les modifications sont faites.' } });
+    assert.match(back.parts[0].value, /WAITING FOR THE PERSON[\s\S]*Document relu \?/);
+    await assert.rejects(registered.get('egmOffice_resume')!.invoke({ input: { message: 'rien' } }), /No action was resumed/);
+    assert.deepEqual(resumed, ['Les modifications sont faites.', 'rien']);
   } finally {
     Module._load = original;
   }
