@@ -611,15 +611,9 @@ async function resumeTool(context, { message }) {
 }
 
 function activate(context) {
-  if (vscode.chat?.createChatParticipant) {
-    context.subscriptions.push(require('./participant.cjs').registerParticipant(context, {
-      ACTIONS, STATUS_WORDS, launch, loadEngine, findRuntime, pickLanguage, resumeRun, stop, answerCurrent,
-      getCurrent: () => current, engine: configuredEngine, claudeModel: () => lastClaudeModel(context),
-    }));
-  }
   if (vscode.lm?.registerTool) {
     context.subscriptions.push(vscode.lm.registerTool('egmOffice_goldfish', goldfishTool(context)));
-    // The Copilot harness runs extension tools but not chat participants: these replace @egm-office there.
+    // Chat tools (used by the egm-office skill): they replaced the deprecated @egm-office participant.
     context.subscriptions.push(...require('./tools.cjs').registerTools(context, {
       startTool, resumeTool, stop, answer: (text) => answerCurrent(text), getTracker: () => tracker,
     }));

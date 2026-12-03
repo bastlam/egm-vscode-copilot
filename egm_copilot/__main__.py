@@ -237,7 +237,7 @@ def build_files(source, root, skills_dir, agents_dir, office=False):
             "\n" + LANGUAGE_POLICY
         )
     if office:
-        # Replaces the @egm-office participant, which the Copilot harness does not run.
+        # Replaces the former @egm-office participant (chat participants are deprecated).
         files[skills_dir / "egm-office" / "SKILL.md"] = text(OFFICE_SKILL)
     destination = agents_dir / "egm.agent.md"
     files[destination] = text(

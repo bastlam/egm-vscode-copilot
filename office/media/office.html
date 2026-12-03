@@ -60,12 +60,12 @@
       <ul>
         <li><strong>Depuis ce bureau</strong> : « Lancer une action », puis l’action, le modèle de l’éléphant, celui des goldfish (Copilot ou Claude, selon le moteur), la langue et les arguments.</li>
         <li><strong>Depuis la palette</strong> (<kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>P</kbd>) : <code>EGM Office: Lancer une action EGM</code>, <code>Reprendre une action EGM</code>, <code>Arrêter l’action en cours</code>, <code>Ouvrir le bureau</code>. Bouton « EGM Office » dans la barre d’état.</li>
-        <li><strong>Depuis le chat Copilot, avec <code>@egm-office</code></strong> : l’action tourne ici et le chat la suit (étapes, constats, validations en boutons) avec le modèle choisi dans le chat (moteur Claude Code : le dernier modèle Claude choisi dans ce bureau).</li>
+        <li><strong>Depuis le chat Copilot, avec le skill <code>/egm-office</code></strong> : l’action tourne ici et le chat la suit (étapes, constats, questions de l’éléphant).</li>
         <li><strong>Depuis le chat Copilot, avec l’agent <code>egm</code></strong> (mode classique, installé avec <code>--with-office</code>) : l’agent reste l’éléphant dans le chat et confie ses goldfish à ce bureau par l’outil <code>#egmGoldfish</code>.</li>
       </ul>
 
-      <h3>Le skill <code>/egm-office</code> (harness Copilot)</h3>
-      <p class="muted">Le harness Copilot de VS Code n’exécute pas <code>@egm-office</code>. Avec <code>--with-office</code>, le skill <code>egm-office</code> pilote ce bureau par les outils <code>egmOffice_start</code>, <code>egmOffice_resume</code>, <code>egmOffice_answer</code>, <code>egmOffice_status</code> et <code>egmOffice_stop</code> : l’agent vous pose les questions de l’éléphant dans le chat et transmet vos réponses. Ces questions ne s’affichent pas dans le bureau : le journal indique « Question de l’éléphant posée dans le chat Copilot », avec un lien « répondre ici » en secours.</p>
+      <h3>Le skill <code>/egm-office</code></h3>
+      <p class="muted">Avec <code>--with-office</code>, le skill <code>egm-office</code> (qui remplace l’ancien participant <code>@egm-office</code>) pilote ce bureau par les outils <code>egmOffice_start</code>, <code>egmOffice_resume</code>, <code>egmOffice_answer</code>, <code>egmOffice_status</code> et <code>egmOffice_stop</code> : l’agent vous pose les questions de l’éléphant dans le chat et transmet vos réponses. Ces questions ne s’affichent pas dans le bureau : le journal indique « Question de l’éléphant posée dans le chat Copilot », avec un lien « répondre ici » en secours.</p>
       <table>
         <tr><td><code>/egm-office review &lt;document.md&gt;</code></td><td>Revue Goldfish d’un document (étapes 5 à 9)</td></tr>
         <tr><td><code>/egm-office brainstorm &lt;idée&gt;</code></td><td>Explorer une idée avec 7 goldfish</td></tr>
@@ -73,20 +73,6 @@
         <tr><td><code>/egm-office resume [message]</code></td><td>Reprendre une action mise en pause, arrêtée ou interrompue (choix de l’action dans VS Code ; le message va à l’éléphant)</td></tr>
       </table>
       <p class="muted">Si les outils manquent, cochez le groupe EGM Office dans la liste des outils du chat.</p>
-
-      <h3>Commandes de <code>@egm-office</code> (harness Local)</h3>
-      <table>
-        <tr><td><code>/review &lt;document.md&gt;</code></td><td>Revue Goldfish d’un document (étapes 5 à 9)</td></tr>
-        <tr><td><code>/brainstorm &lt;idée&gt;</code></td><td>Explorer une idée avec 7 goldfish</td></tr>
-        <tr><td><code>/draft [consignes]</code></td><td>Rédiger la spécification à partir du brief</td></tr>
-        <tr><td><code>/review-loop &lt;document.md&gt;</code></td><td>Revue et corrections en boucle</td></tr>
-        <tr><td><code>/resolve &lt;rapport et document&gt;</code></td><td>Traiter les constats d’un rapport</td></tr>
-        <tr><td><code>/lite &lt;changement&gt;</code></td><td>Protocole rapide pour petites itérations</td></tr>
-        <tr><td><code>/drift-report &lt;spécification&gt;</code></td><td>Écarts entre la spécification et le code</td></tr>
-        <tr><td><code>/resume</code></td><td>Reprendre une action mise en pause, arrêtée ou interrompue</td></tr>
-        <tr><td><code>/stop</code></td><td>Arrêter l’action en cours</td></tr>
-      </table>
-      <p class="muted">Exemple : <code>@egm-office /review docs/designs/export-csv.md</code>. <code>@egm-office</code> seul affiche ce résumé dans le chat.</p>
 
       <h3>Commandes du chat avec l’agent <code>egm</code> (mode classique)</h3>
       <p class="muted">Dans le chat Copilot, choisissez l’agent <strong>egm</strong> puis tapez une commande suivie de ses arguments. L’agent reste l’éléphant dans le chat ; ses goldfish passent par ce bureau si EGM a été installé avec <code>--with-office</code>.</p>

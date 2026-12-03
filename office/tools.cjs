@@ -1,5 +1,5 @@
-// EGM Office extension tools for Copilot Chat (works in the Copilot harness, unlike the
-// @egm-office participant): start or resume an action, answer the Elephant, follow it, stop it.
+// EGM Office extension tools for Copilot Chat (they replace the former @egm-office participant):
+// start or resume an action, answer the Elephant, follow it, stop it.
 'use strict';
 const path = require('node:path');
 

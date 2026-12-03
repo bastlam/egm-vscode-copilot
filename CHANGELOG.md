@@ -19,7 +19,7 @@
   chat chaque question de l'éléphant avec ses options telles quelles, transmet la
   réponse et résume les constats, sans jamais répondre à la place de la personne.
   `status` vérifie sa présence avec les autres fichiers installés.
-- Une action pilotée depuis le chat (outils, skill ou `@egm-office`) pose les questions de
+- Une action pilotée depuis le chat (skill et outils) pose les questions de
   l'éléphant dans le chat seulement : le bureau n'affiche plus le cadre de question, son
   journal indique « Question de l'éléphant posée dans le chat Copilot » avec un lien
   « répondre ici » en secours. Une action lancée depuis le bureau est inchangée.
@@ -34,7 +34,10 @@
 - **Encart Éléphant** : au-dessus de la liste Goldfish, les fichiers écrits par
   l'éléphant (plus récent en tête, avec son tour) ; un clic sur le nom les lit dans le
   bureau, « fichier » les ouvre dans l'éditeur. L'encart est caché tant qu'il n'y en a pas.
-- `@egm-office` reste disponible dans le harness Local, jusqu'à sa suppression.
+- **Participant `@egm-office` retiré** : VS Code a déprécié les participants de chat et
+  le signalait dans sa liste de migrations (« Replace Chat Participant »). Le skill
+  `/egm-office` et ses outils le remplacent, y compris la reprise ; ils fonctionnent dans
+  les harness Copilot et Local.
 
 ## 0.7.0 — 2026-12-03
 

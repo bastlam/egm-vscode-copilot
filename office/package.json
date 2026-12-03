@@ -265,54 +265,7 @@
           "markdownDescription": "Taille du texte du bureau EGM Office, en pixels (de 9 à 24). Les titres, la liste des goldfish, le journal, les questions et le lecteur de rapports suivent ; l'animation garde sa taille. Appliquée aussitôt au bureau ouvert."
         }
       }
-    },
-    "chatParticipants": [
-      {
-        "id": "egm-vscode-copilot.egm-office",
-        "name": "egm-office",
-        "fullName": "EGM Office",
-        "description": "Lance une action EGM (revue, brainstorm…) dans le bureau animé et la suit ici",
-        "isSticky": true,
-        "commands": [
-          {
-            "name": "review",
-            "description": "Revue Goldfish d'un document (étapes 5 à 9)"
-          },
-          {
-            "name": "brainstorm",
-            "description": "Explorer une idée avec 7 goldfish"
-          },
-          {
-            "name": "draft",
-            "description": "Rédiger la spécification à partir du brief"
-          },
-          {
-            "name": "review-loop",
-            "description": "Revue et corrections en boucle"
-          },
-          {
-            "name": "resolve",
-            "description": "Traiter les constats d'un rapport"
-          },
-          {
-            "name": "lite",
-            "description": "Protocole rapide pour petites itérations"
-          },
-          {
-            "name": "drift-report",
-            "description": "Écarts entre la spécification et le code"
-          },
-          {
-            "name": "resume",
-            "description": "Reprendre une action mise en pause ou interrompue"
-          },
-          {
-            "name": "stop",
-            "description": "Arrêter l'action en cours"
-          }
-        ]
-      }
-    ]
+    }
   },
   "scripts": {
     "test": "node --test \"engine/*.test.ts\""

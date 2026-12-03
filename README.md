@@ -270,10 +270,11 @@ rapport revient dans le chat. VS Code demande d'autoriser l'outil à son premier
 appel. Le modèle des goldfish lancés ainsi se règle avec `egmOffice.goldfishModel`
 (`auto` par défaut). Sans EGM Office, l'agent utilise ses sous-agents natifs.
 
-**Le skill `/egm-office` (harness Copilot).** Le harness Copilot de VS Code n'exécute
-pas les participants de chat : `@egm-office` n'y est pas disponible, et le harness
-Local qui les exécute disparaîtra en février 2027. Avec `--with-office`, l'installation
-ajoute donc le skill `egm-office`, qui pilote le bureau par cinq outils de
+**Le skill `/egm-office`.** Pour lancer une action du bureau depuis le chat, l'éléphant
+étant le moteur d'EGM Office (comme avec le bouton du bureau). VS Code a déprécié les
+participants de chat, que le harness Copilot n'exécute pas : le skill remplace l'ancien
+participant `@egm-office`, retiré de l'extension. Avec `--with-office`, l'installation
+ajoute le skill `egm-office`, qui pilote le bureau par cinq outils de
 l'extension : `egmOffice_start` (lancer une action), `egmOffice_resume` (reprendre une
 action mise en pause, arrêtée ou interrompue), `egmOffice_answer` (transmettre votre
 réponse), `egmOffice_status` (suivre l'action) et `egmOffice_stop` (l'arrêter).
@@ -295,24 +296,8 @@ outils du chat. `status` vérifie la présence du skill avec les autres fichiers
 installés. Une action reprise par `/egm-office resume` est suivie dans le chat comme une
 action lancée depuis le chat ; le bouton **Reprendre** du bureau reste disponible.
 
-**Le participant `@egm-office` (harness Local).** Autre façon de lancer une action depuis le chat :
-l'éléphant est alors le moteur d'EGM Office (comme avec le bouton du bureau), et le
-chat suit l'action en direct — étape en cours, constats de chaque goldfish avec un
-lien vers son rapport, texte de l'éléphant — et affiche chaque validation EGM en
-boutons (une question ouverte ouvre une zone de saisie). Le bureau ne montre pas ces
-questions, seulement leur mention dans le journal avec un lien « répondre ici ». Le modèle est celui sélectionné dans le chat.
-
-| Dans le chat | Effet |
-| --- | --- |
-| `@egm-office` | Affiche le mode d'emploi et les commandes |
-| `@egm-office /review docs/designs/export-csv.md` | Revue Goldfish (étapes 5 à 9) |
-| `@egm-office /brainstorm Exporter les commandes en CSV` | Brainstorm avec 7 goldfish |
-| `@egm-office /draft`, `/review-loop`, `/resolve`, `/lite`, `/drift-report` | Autres workflows EGM, avec leurs arguments |
-| `@egm-office /resume` | Reprendre une action mise en pause, arrêtée ou interrompue |
-| `@egm-office /stop` | Arrêter l'action en cours (annuler la réponse du chat aussi) |
-
 En résumé : l'agent `egm` (`/egm-review`…) garde la conversation dans le chat et
-montre ses goldfish dans le bureau ; `@egm-office` pilote le bureau depuis le chat.
+montre ses goldfish dans le bureau ; `/egm-office` pilote le bureau depuis le chat.
 Le bouton **Aide** du bureau récapitule toutes ces commandes, les personnages, les
 lumières et les réglages.
 
@@ -336,7 +321,6 @@ pour changer, régler `egmOffice.engine` sur **Claude Code** (`"egmOffice.engine
 - **Modèle** : au lancement, pour l'éléphant puis pour les goldfish (« Comme l'éléphant »
   ou un autre), `auto` (modèle par défaut de Claude Code, sans `--model`),
   `opus`, `sonnet`, `haiku` ou un autre nom saisi ; les derniers choix sont présélectionnés.
-  `@egm-office` utilise ce dernier choix (le modèle du chat est un modèle Copilot), et
   `egmOffice.goldfishModel` règle les goldfish de `#egmGoldfish` (`auto` conseillé).
 - **Garanties** : l'éléphant tourne avec `claude -p` sans terminal (Bash et PowerShell
   refusés), sans sous-agent (Task, Agent) ni skill, sans serveur MCP ; il lit le paquet
