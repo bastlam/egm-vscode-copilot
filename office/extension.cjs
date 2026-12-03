@@ -6,6 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { pathToFileURL } = require('node:url');
+const { readHistory, relativize, restoreMessages } = require('./restore.cjs');
 
 const ACTIONS = [
   { workflow: 'egm-brainstorm', label: 'Brainstorm', detail: 'Explorer une idée avec 7 goldfish', prompt: 'Idée ou concept à explorer' },
@@ -233,6 +234,8 @@ let transcript = [];
  * which tells it whether the chat asks the questions) is never lost.
  */
 let panelReady = false;
+/** The project and run folder of the action shown (running, or restored from its files). */
+let shown;
 const KEPT = new Set(['reset', 'history', 'event', 'answered']);
 
 function post(message) {
@@ -286,6 +289,7 @@ async function onMessage(context, message) {
   if (message?.type === 'ready') {
     panel?.webview.postMessage(panelConfig());
     panelReady = true;
+    if (!transcript.length && !current) transcript = await lastRun(context);
     if (transcript.length) panel?.webview.postMessage({ type: 'restore', messages: transcript, running: !!current && !current.finished });
     return undefined;
   }
@@ -315,12 +319,36 @@ async function onMessage(context, message) {
   return undefined;
 }
 
-/** A file the panel may show or open: inside the current project or run folder only. */
+/**
+ * The panel messages of the most recent action of the open projects, read from its files: after
+ * VS Code is reopened the panel shows it as it was left (paused, stopped…), journal and files.
+ */
+async function lastRun(context) {
+  let mod;
+  try {
+    mod = await engine(context);
+  } catch {
+    enginePromise = undefined;
+    return [];
+  }
+  const latest = (vscode.workspace.workspaceFolders ?? [])
+    .flatMap((f) => mod.listRuns(f.uri.fsPath).slice(0, 1).map((run) => ({ run, folder: f.uri.fsPath })))
+    .sort((a, b) => b.run.updated.localeCompare(a.run.updated))[0];
+  if (!latest) return [];
+  const { run, folder } = latest;
+  shown = { folder, runDir: run.runDir };
+  return restoreMessages(run, readHistory(run.runDir), folder, {
+    label: ACTIONS.find((a) => a.workflow === run.workflow)?.label ?? run.workflow,
+    engine: ENGINE_LABELS[run.engine ?? 'copilot'],
+  });
+}
+
+/** A file the panel may show or open: inside the shown project or run folder only. */
 function allowedFile(relativeOrAbsolute) {
-  const project = current?.run?.options?.project ?? (vscode.workspace.workspaceFolders ?? [])[0]?.uri.fsPath;
+  const project = shown?.folder ?? (vscode.workspace.workspaceFolders ?? [])[0]?.uri.fsPath;
   if (!project) return undefined;
   const target = path.resolve(project, relativeOrAbsolute);
-  const roots = [project, current?.run?.runDir].filter(Boolean);
+  const roots = [project, shown?.runDir].filter(Boolean);
   const inside = roots.some((root) => {
     const rel = path.relative(root, target);
     return rel && !rel.startsWith('..') && !path.isAbsolute(rel);
@@ -418,6 +446,7 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
     answer: () => new Promise((resolve) => { state.pendingAnswer = resolve; }),
   });
   current = Object.assign(state, { run });
+  shown = { folder, runDir: run.runDir };
   post({ type: 'reset', action: label, workflow, model, goldfishModel, language, askInChat, engine: ENGINE_LABELS[engine], project: path.basename(folder), resumed: !!resume });
   if (history?.length) post({ type: 'history', events: history.map((event) => relativize(event, folder)) });
   run.on('event', (event) => post({ type: 'event', event: relativize(event, folder) }));
@@ -444,14 +473,6 @@ function answerCurrent(text, shown) {
   post({ type: 'answered', text: shown ?? text });
   resolve(String(text ?? ''));
   return true;
-}
-
-function readHistory(runDir) {
-  try {
-    return fs.readFileSync(path.join(runDir, 'events.jsonl'), 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line));
-  } catch {
-    return [];
-  }
 }
 
 /** Lists the project's earlier runs and continues the chosen one on its own lead session. */
@@ -504,14 +525,6 @@ async function resumeRun(context, { askInChat = false, message: given } = {}) {
     history: readHistory(run.runDir),
     askInChat,
   });
-}
-
-/** Report paths are shown relative to the project when they are inside it. */
-function relativize(event, folder) {
-  const rel = (file) => path.relative(folder, file).split(path.sep).join('/');
-  if (event.type === 'goldfish.end') return { ...event, report: rel(event.report) };
-  if (event.type === 'deliverable') return { ...event, path: rel(event.path) };
-  return event;
 }
 
 /**

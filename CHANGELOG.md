@@ -34,6 +34,14 @@
 - **Encart Éléphant** : au-dessus de la liste Goldfish, les fichiers écrits par
   l'éléphant (plus récent en tête, avec son tour) ; un clic sur le nom les lit dans le
   bureau, « fichier » les ouvre dans l'éditeur. L'encart est caché tant qu'il n'y en a pas.
+- **Bureau rouvert après VS Code** : le bureau réaffiche la dernière action du projet,
+  relue dans ses fichiers (`run.json`, `events.jsonl`) : journal, encart Éléphant, liste
+  Goldfish et rapports précédents, consultables avant de reprendre. Auparavant ces listes
+  étaient vides. Une action mise en pause par la validation (« Mettre la revue en
+  pause »…) s'affiche « en pause » au lieu de « terminée », et une action coupée par la
+  fermeture de VS Code « interrompue (VS Code fermé) », sans question restée ouverte.
+- Le lecteur de rapports colore de nouveau les gravités (bloquant, majeur, mineur) :
+  un caractère de contrôle à la place de `\b` empêchait toute correspondance.
 - **Participant `@egm-office` retiré** : VS Code a déprécié les participants de chat et
   le signalait dans sa liste de migrations (« Replace Chat Participant »). Le skill
   `/egm-office` et ses outils le remplacent, y compris la reprise ; ils fonctionnent dans

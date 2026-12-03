@@ -17,6 +17,8 @@
   /** Documents the Elephant wrote, oldest first: { report, title, turn, deliverable: true }. */
   const deliverables = [];
   let running = false;
+  /** The last answer given to the Elephant: a run that ends right after a « pause » answer is paused. */
+  let lastAnswer = '';
   /** The action is driven from Copilot Chat: the chat asks the Elephant's questions, not this panel. */
   let askInChat = false;
   /** Question asked in the chat and not answered yet: { question, options, link }. */
@@ -248,6 +250,7 @@
     }
     switch (event.type) {
       case 'run.start':
+        lastAnswer = '';
         setRunning(true);
         setStatus('au travail', 'run');
         log('lead', event.resumed ? `Reprise sur la même session (${models(event.model, event.goldfishModel)}).` : `Action lancée (${models(event.model, event.goldfishModel)}).`);
@@ -300,14 +303,21 @@
         chatQuestion?.link.remove();
         chatQuestion = null;
         setRunning(false);
-        const labels = { done: ['terminée', 'done'], stopped: ['arrêtée', 'bad'], failed: ['en échec', 'bad'], 'max-turns': ['trop de tours', 'bad'] };
-        const [text, kind] = labels[event.status] || [event.status, 'bad'];
+        const labels = {
+          done: ['terminée', 'done'], stopped: ['arrêtée', 'bad'], failed: ['en échec', 'bad'], 'max-turns': ['trop de tours', 'bad'],
+          running: ['interrompue (VS Code fermé)', 'bad'],
+        };
+        const paused = event.status === 'done' && /\bpause\b/i.test(lastAnswer);
+        const [text, kind] = paused ? ['en pause', 'ask'] : labels[event.status] || [event.status, 'bad'];
         setStatus(text, kind);
-        log(kind === 'done' ? 'lead' : 'bad', `Action ${text} (${event.turns} tour${event.turns > 1 ? 's' : ''}).`);
+        log(kind === 'bad' ? 'bad' : 'lead', `Action ${text} (${event.turns} tour${event.turns > 1 ? 's' : ''})${paused || kind === 'bad' ? ' : Reprendre pour continuer' : ''}.`);
         break;
       }
       case 'deliverable':
         addDeliverable(event);
+        break;
+      case 'answer':
+        lastAnswer = String(event.answer ?? '');
         break;
       case 'stage':
         setStage(event);
@@ -395,9 +405,9 @@
       const node = tag ? document.createElement(tag) : document.createTextNode(span.v);
       if (tag) node.textContent = span.v;
       if (span.t === 'b') {
-        if (/(blocker|bloquant)|🔴/i.test(span.v)) node.className = 'sev-b';
-        else if (/(major|majeur)|🟡/i.test(span.v)) node.className = 'sev-m';
-        else if (/(nit|mineur)|🟢/i.test(span.v)) node.className = 'sev-n';
+        if (/\b(blocker|bloquant)|🔴/i.test(span.v)) node.className = 'sev-b';
+        else if (/\b(major|majeur)|🟡/i.test(span.v)) node.className = 'sev-m';
+        else if (/\b(nit|mineur)|🟢/i.test(span.v)) node.className = 'sev-n';
       }
       parent.append(node);
     }
