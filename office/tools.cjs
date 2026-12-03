@@ -135,15 +135,27 @@ class RunTracker {
     return `Action "${this.label}" is still running${working > 0 ? ` (${working} Goldfish at work)` : ''}. Call egmOffice_status to wait for the next step.`;
   }
 
-  /** The answer as the engine expects it: "option i: text" when it names one of the options. */
+  /** The pending question was just answered: the next wait is for what follows it. */
+  answered() {
+    this.pending = null;
+  }
+
+  /**
+   * The answer as the engine expects it: "option i: text" when it names one of the options, by
+   * its number ("3"), its text, or both as listed ("3. text").
+   */
   answerFor(text) {
     const answer = String(text ?? '').trim();
     if (this.pending?.type !== 'gate') return answer;
     const options = this.pending.gate.options;
-    const number = /^\d+$/.test(answer) ? Number(answer) - 1 : -1;
-    const index = number >= 0 && number < options.length
-      ? number
-      : options.findIndex((option) => option.trim().toLowerCase() === answer.toLowerCase());
+    const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+    const numbered = /^(\d+)\s*[.)\-:]?\s*(.*)$/s.exec(answer);
+    let index = -1;
+    if (numbered) {
+      const i = Number(numbered[1]) - 1;
+      if (i >= 0 && i < options.length && (!numbered[2] || same(numbered[2], options[i]))) index = i;
+    }
+    if (index < 0) index = options.findIndex((option) => same(option, answer));
     return index >= 0 ? `option ${index}: ${options[index]}` : answer;
   }
 }
@@ -199,6 +211,9 @@ function registerTools(context, api) {
       if (!t || t.status) throw new Error('No EGM Office action is running. Start one with egmOffice_start.');
       if (!t.pending) return result(`Nothing is waiting for an answer.\n\n${t.state()}`);
       if (!api.answer(t.answerFor(options.input?.answer))) throw new Error('The question was already answered (in the EGM Office panel?). Call egmOffice_status.');
+      // The engine reports the answer a moment later: without this the wait would return at once
+      // with the question just answered, and the agent would ask it again.
+      t.answered();
       return follow(token);
     },
   };

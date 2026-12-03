@@ -56,6 +56,9 @@ test('answers naming an option become "option i: text"; other answers are passed
   run.emit('event', { type: 'gate', gate: { question: 'Suite ?', options: ['Étape 8', 'Pause'] } });
   assert.equal(tracker.answerFor('2'), 'option 1: Pause');
   assert.equal(tracker.answerFor(' étape 8 '), 'option 0: Étape 8');
+  assert.equal(tracker.answerFor('2. Pause'), 'option 1: Pause', 'number and text, as listed');
+  assert.equal(tracker.answerFor('2) pause'), 'option 1: Pause');
+  assert.equal(tracker.answerFor('1. Pause'), '1. Pause', 'number and text that disagree are passed as given');
   assert.equal(tracker.answerFor('Autre chose'), 'Autre chose');
   run.emit('event', { type: 'answer', answer: 'option 1: Pause' });
   assert.equal(tracker.pending, null);
@@ -109,8 +112,9 @@ test('the tools start an action, hand back the gate, pass the answer on and foll
       },
       answer: (text: string) => {
         answers.push(text);
-        run.emit('event', { type: 'answer', answer: text });
-        setTimeout(() => finish('done'), 10);
+        // Like the engine: the answer event comes a moment after the answer is handed over.
+        setTimeout(() => run.emit('event', { type: 'answer', answer: text }), 20);
+        setTimeout(() => finish('done'), 40);
         return true;
       },
       stop: () => finish('stopped'),
@@ -122,6 +126,7 @@ test('the tools start an action, hand back the gate, pass the answer on and foll
     const answered = await registered.get('egmOffice_answer')!.invoke({ input: { answer: 'Pause' } });
     assert.deepEqual(answers, ['option 1: Pause']);
     assert.match(answered.parts[0].value, /Answer given: Pause[\s\S]*Action "Revue" finished\./);
+    assert.doesNotMatch(answered.parts[0].value, /WAITING FOR THE PERSON/, 'the question just answered is not handed back');
     await assert.rejects(registered.get('egmOffice_answer')!.invoke({ input: { answer: 'x' } }), /No EGM Office action is running/);
     await assert.rejects(registered.get('egmOffice_start')!.invoke({ input: { workflow: 'deploy' } }), /Unknown EGM workflow/);
   } finally {
