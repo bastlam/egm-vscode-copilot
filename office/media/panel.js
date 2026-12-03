@@ -331,12 +331,41 @@
   }
 
 
+  /** The Éléphant card: the documents it wrote, newest first, shown only when there is one. */
+  function renderLeadFiles() {
+    $('lead-files').replaceChildren(...[...deliverables].reverse().map((item) => {
+      const li = document.createElement('li');
+      const swatch = document.createElement('span');
+      swatch.className = 'swatch';
+      swatch.style.background = window.EGMSprites.P.gold;
+      const name = document.createElement('a');
+      name.className = 'name';
+      name.textContent = item.title;
+      name.title = `Lire le livrable : ${item.report}`;
+      name.addEventListener('click', () => showReport(item));
+      const state = document.createElement('span');
+      state.className = 'state';
+      state.textContent = item.turn ? `tour ${item.turn}` : '';
+      const open = document.createElement('span');
+      open.className = 'open';
+      const a = document.createElement('a');
+      a.textContent = 'fichier';
+      a.title = `Ouvrir dans l’éditeur : ${item.report}`;
+      a.addEventListener('click', () => send({ type: 'open', path: item.report }));
+      open.append(a);
+      li.append(swatch, name, state, open);
+      return li;
+    }));
+    $('lead-card').hidden = deliverables.length === 0;
+  }
+
   /** A document the Elephant wrote: listed, logged with a link to read it here, envelope on its desk. */
   function addDeliverable(event) {
     const known = deliverables.findIndex((item) => item.report === event.path);
     if (known >= 0) deliverables.splice(known, 1);
     const item = { report: event.path, title: event.path.split('/').pop(), turn: event.turn, deliverable: true };
     deliverables.push(item);
+    renderLeadFiles();
     const li = document.createElement('li');
     li.className = 'lead';
     const time = document.createElement('time');
@@ -547,6 +576,7 @@
       roster.clear();
       reports.clear();
       deliverables.length = 0;
+      renderLeadFiles();
       renderRoster();
       hideGate();
       $('log').replaceChildren();

@@ -233,7 +233,9 @@ mis en forme sur tout le panneau (« Fermer » ou Échap pour revenir), avec un 
 l'ouvrir dans l'éditeur ; le lien « fichier » de la liste l'ouvre directement. La liste
 Goldfish montre la dernière vague lancée ; les rapports des vagues précédentes de l'action
 restent consultables en dessous, dans « Rapports précédents » (numéro de vague, lien
-« fichier »).
+« fichier »). Les fichiers écrits par l'éléphant (synthèse, rapport critique…) apparaissent
+au-dessus, dans l'encart « Éléphant », dès qu'il en a écrit un : un clic sur le nom les lit
+dans le bureau, « fichier » les ouvre dans l'éditeur.
 
 Les questions de l'éléphant s'affichent à droite de l'animation (en dessous si le
 panneau est étroit). Le réglage `egmOffice.fontSize` (9 à 24 px) change la taille du
