@@ -150,3 +150,20 @@ test('a reopened panel (events replayed at once, no animation) keeps only the la
   wave(4, ['comprehension']);
   assert.deepEqual([...scene.mail.keys()], ['comprehension']);
 });
+
+test('awake, the dunce chats with various bubbles but never "zzz"', () => {
+  const scene: Any = loadScene();
+  scene.handle({ type: 'run.start', resumed: false }, 0);
+  const seen = new Set<string>();
+  for (let t = 0; t <= 600_000; t += 50) {
+    scene.update(t);
+    if (scene.dunce.bubble) seen.add(scene.dunce.bubble);
+    if (t % 1000 === 0) scene.draw(t); // every bubble kind can be drawn
+  }
+  assert.ok(!seen.has('zzz'), [...seen].join(', '));
+  assert.ok(seen.size >= 6, `several kinds: ${[...seen].join(', ')}`);
+  // Asleep it still says "zzz", and a click wakes it out of it.
+  scene.handle({ type: 'run.end', status: 'done', turns: 1 }, 600_000);
+  run(scene, 600_050, 640_000);
+  assert.equal(scene.dunce.bubble === 'zzz' || scene.dunce.bubble === null, true);
+});

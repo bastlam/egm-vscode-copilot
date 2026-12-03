@@ -196,6 +196,48 @@
     } else if (kind === 'sweat') {
       const c = '#74c7ec';
       rect(ctx, x, by + 1, 1, 1, c); rect(ctx, x - 1, by + 2, 2, 2, c); rect(ctx, x - 2, by + 4, 4, 2, c); rect(ctx, x - 1, by + 6, 2, 1, c);
+    } else if (kind === 'smile') {
+      const c = '#e0b45a';
+      rect(ctx, x - 3, by + 1, 6, 6, c); rect(ctx, x - 4, by + 2, 8, 4, c);
+      rect(ctx, x - 2, by + 3, 1, 1, P.ink); rect(ctx, x + 1, by + 3, 1, 1, P.ink);
+      rect(ctx, x - 2, by + 5, 4, 1, P.ink);
+    } else if (kind === 'laugh') {
+      // Laughing face: closed eyes, wide open mouth, a tear of joy.
+      const c = '#e0b45a';
+      rect(ctx, x - 3, by + 1, 6, 6, c); rect(ctx, x - 4, by + 2, 8, 4, c);
+      rect(ctx, x - 3, by + 3, 2, 1, P.ink); rect(ctx, x + 1, by + 3, 2, 1, P.ink);
+      rect(ctx, x - 2, by + 4, 4, 2, '#b0614f');
+      if (Math.floor(t / 250) % 2) rect(ctx, x + 4, by + 3, 1, 2, '#74c7ec');
+    } else if (kind === 'idea') {
+      // A light bulb that flickers on.
+      const on = Math.floor(t / 300) % 3 !== 0;
+      rect(ctx, x - 2, by + 1, 4, 4, on ? '#ffe066' : '#d8d3c6'); rect(ctx, x - 3, by + 2, 6, 2, on ? '#ffe066' : '#d8d3c6');
+      rect(ctx, x - 1, by + 5, 2, 1, '#9a93a6'); rect(ctx, x - 1, by + 6, 2, 1, '#6c6776');
+      if (on) { rect(ctx, x - 5, by + 1, 1, 1, P.gold); rect(ctx, x + 4, by + 1, 1, 1, P.gold); }
+    } else if (kind === 'coffee') {
+      rect(ctx, x - 3, by + 3, 5, 4, '#f4efe6'); rect(ctx, x + 2, by + 4, 1, 2, '#f4efe6');
+      rect(ctx, x - 2, by + 3, 3, 1, '#7a4a2a');
+      const s = Math.floor(t / 300) % 2;
+      rect(ctx, x - 2 + s, by + 1, 1, 1, '#9a93a6'); rect(ctx, x - s, by, 1, 1, '#9a93a6');
+    } else if (kind === 'music') {
+      const c = '#4f8fe8';
+      const b = Math.floor(t / 250) % 2;
+      rect(ctx, x - 2, by + b, 6, 1, c); rect(ctx, x - 2, by + b, 1, 5, c); rect(ctx, x + 3, by + b, 1, 5, c);
+      rect(ctx, x - 4, by + 4 + b, 3, 2, c); rect(ctx, x + 1, by + 4 + b, 3, 2, c);
+    } else if (kind === 'flower') {
+      const c = '#e86fa8';
+      rect(ctx, x - 1, by + 1, 2, 1, c); rect(ctx, x - 3, by + 2, 2, 2, c); rect(ctx, x + 1, by + 2, 2, 2, c); rect(ctx, x - 1, by + 4, 2, 1, c);
+      rect(ctx, x - 1, by + 2, 2, 2, P.gold);
+      rect(ctx, x, by + 5, 1, 2, '#5bb34a'); rect(ctx, x + 1, by + 6, 1, 1, '#5bb34a');
+    } else if (kind === 'pizza') {
+      rect(ctx, x - 4, by + 1, 8, 2, '#d99a4e'); rect(ctx, x - 3, by + 3, 6, 1, '#f3c969'); rect(ctx, x - 2, by + 4, 4, 1, '#f3c969');
+      rect(ctx, x - 1, by + 5, 2, 1, '#f3c969'); rect(ctx, x - 2, by + 3, 1, 1, P.bad); rect(ctx, x + 1, by + 4, 1, 1, P.bad);
+    } else if (kind === 'sun') {
+      const c = '#f5b83d';
+      rect(ctx, x - 2, by + 2, 4, 4, c);
+      const r = Math.floor(t / 400) % 2;
+      if (r) { rect(ctx, x - 1, by, 2, 1, c); rect(ctx, x - 1, by + 7, 2, 1, c); rect(ctx, x - 4, by + 3, 1, 2, c); rect(ctx, x + 3, by + 3, 1, 2, c); }
+      else { rect(ctx, x - 4, by + 1, 1, 1, c); rect(ctx, x + 3, by + 1, 1, 1, c); rect(ctx, x - 4, by + 6, 1, 1, c); rect(ctx, x + 3, by + 6, 1, 1, c); }
     } else if (kind === 'dizzy') {
       // Three little stars turning around: knocked out for a moment.
       for (let i = 0; i < 3; i += 1) {

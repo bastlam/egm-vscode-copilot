@@ -9,6 +9,9 @@
   const LEAD = { x: 160, y: 62 };
   const SPEED = 46; // pixels per second
   const DUNCE_SPEED = 26;
+  /** What the dunce says, at random, when awake (bubble kinds of sprites.js). */
+  const DUNCE_SEATED_TALK = ['note', 'heart', 'star', 'smile', 'idea', 'coffee', 'music', 'flower', 'pizza', 'laugh'];
+  const DUNCE_WALKING_TALK = ['note', 'star', 'heart', 'sweat', 'smile', 'music', 'sun', 'flower', 'laugh'];
   const AISLE = 160;
   const CORNER = { x: 26, y: 150 };
   const ORDER = ['zoom_out', 'inventive_catalyst', 'design_critic', 'structural', 'comprehension', 'style', 'implementation_readiness', 'codebase_details'];
@@ -187,7 +190,8 @@
       }
       if (d.bubble && t > d.bubbleUntil) d.bubble = null;
       if (t > d.nextBubble) {
-        const kinds = d.state === 'sit' ? ['zzz', 'zzz', 'note', 'heart', 'star'] : ['note', 'star', 'heart', 'sweat'];
+        // Awake, it chats (no "zzz": that one is only for its sleep).
+        const kinds = d.state === 'sit' ? DUNCE_SEATED_TALK : DUNCE_WALKING_TALK;
         d.bubble = kinds[Math.floor(Math.random() * kinds.length)];
         d.bubbleUntil = t + 2600;
         d.nextBubble = t + 7000 + Math.random() * 9000;
