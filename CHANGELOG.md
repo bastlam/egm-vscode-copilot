@@ -27,6 +27,10 @@
   reprend une action mise en pause, arrêtée ou interrompue. L'action se choisit dans
   VS Code, le message va à l'éléphant, et le chat suit l'action comme une action lancée
   depuis le chat.
+- **Liste Goldfish** : sous la vague en cours, « Rapports précédents » (repliable) liste
+  les rapports des vagues antérieures de l'action, avec leur numéro de vague ; un clic
+  sur le nom les lit dans le bureau, « fichier » les ouvre dans l'éditeur. Auparavant
+  ils n'étaient plus accessibles que par les enveloppes et le journal.
 - `@egm-office` reste disponible dans le harness Local, jusqu'à sa suppression.
 
 ## 0.7.0 — 2026-12-03

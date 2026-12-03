@@ -127,37 +127,48 @@
     setTimeout(() => note.remove(), 9000);
   }
 
-  function renderRoster() {
-    const list = $('roster');
-    list.replaceChildren();
-    for (const item of roster.values()) {
-      const li = document.createElement('li');
-      const swatch = document.createElement('span');
-      swatch.className = 'swatch';
-      swatch.style.background = window.EGMSprites.LENS_COLORS[item.key] || '#8a8f9c';
-      const label = `${LENS[item.key] || item.title || item.key}`;
-      const readable = item.report && item.kind === 'ok';
-      const name = document.createElement(readable ? 'a' : 'span');
-      name.className = 'name';
-      name.textContent = label;
-      name.title = readable ? `Lire le rapport : ${item.report}` : item.title || item.key;
-      if (readable) name.addEventListener('click', () => showReport(item));
-      const state = document.createElement('span');
-      state.className = `state ${item.kind || ''}`;
-      state.textContent = item.text;
-      const open = document.createElement('span');
-      open.className = 'open';
-      if (readable) {
-        const a = document.createElement('a');
-        a.textContent = 'fichier';
-        a.title = `Ouvrir dans l’éditeur : ${item.report}`;
-        a.addEventListener('click', () => send({ type: 'open', path: item.report }));
-        open.append(a);
-      }
-      li.append(swatch, name, state, open);
-      list.append(li);
+  /** One row of the Goldfish list: colour, name (opens the report), state, link to the file. */
+  function rosterRow(item, stateText = item.text) {
+    const li = document.createElement('li');
+    const swatch = document.createElement('span');
+    swatch.className = 'swatch';
+    swatch.style.background = window.EGMSprites.LENS_COLORS[item.key] || '#8a8f9c';
+    const label = `${LENS[item.key] || item.title || item.key}`;
+    const readable = item.report && item.kind === 'ok';
+    const name = document.createElement(readable ? 'a' : 'span');
+    name.className = 'name';
+    name.textContent = label;
+    name.title = readable ? `Lire le rapport : ${item.report}` : item.title || item.key;
+    if (readable) name.addEventListener('click', () => showReport(item));
+    const state = document.createElement('span');
+    state.className = `state ${item.kind || ''}`;
+    state.textContent = stateText;
+    const open = document.createElement('span');
+    open.className = 'open';
+    if (readable) {
+      const a = document.createElement('a');
+      a.textContent = 'fichier';
+      a.title = `Ouvrir dans l’éditeur : ${item.report}`;
+      a.addEventListener('click', () => send({ type: 'open', path: item.report }));
+      open.append(a);
     }
+    li.append(swatch, name, state, open);
+    return li;
+  }
+
+  function renderRoster() {
+    $('roster').replaceChildren(...[...roster.values()].map((item) => rosterRow(item)));
     $('roster-empty').hidden = roster.size > 0;
+    // Earlier waves leave the list but stay readable here, newest first.
+    const shown = new Set(roster.values());
+    const earlier = [...reports.values()].filter((item) => !shown.has(item)).reverse();
+    const wave = (item) => {
+      const n = Number(String(item.id ?? '').split('-')[0]);
+      return Number.isFinite(n) && n > 0 ? `vague ${n}` : 'vague précédente';
+    };
+    $('roster-earlier-list').replaceChildren(...earlier.map((item) => rosterRow(item, wave(item))));
+    $('roster-earlier-title').textContent = `Rapports précédents (${earlier.length})`;
+    $('roster-earlier').hidden = earlier.length === 0;
   }
 
   function hideGate() {
@@ -256,6 +267,7 @@
         break;
       case 'goldfish.end': {
         const item = roster.get(event.id) || { key: event.key };
+        item.id = event.id;
         const ok = event.status === 'completed';
         Object.assign(item, { kind: ok ? 'ok' : 'bad', text: ok ? `fini en ${seconds(event.ms)}` : 'échec', report: ok ? event.report : undefined, summary: event.summary });
         roster.set(event.id, item);

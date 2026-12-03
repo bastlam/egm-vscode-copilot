@@ -59,6 +59,9 @@ textarea { width: 100%; resize: vertical; font: inherit; color: var(--fg); backg
 .roster li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto auto; gap: 8px; align-items: center; }
 .roster .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .roster .open { font-size: 0.85rem; }
+/* Reports of the action's earlier waves, under the current wave's list. */
+.roster-earlier { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 8px; }
+.roster-earlier summary { cursor: pointer; color: var(--muted); font-size: 0.92rem; margin-bottom: 6px; }
 .swatch { width: 10px; height: 10px; border-radius: 2px; }
 .roster .state { font-size: 0.85rem; color: var(--muted); white-space: nowrap; }
 .roster .state.ok { color: var(--ok); }
