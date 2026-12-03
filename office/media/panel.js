@@ -10,7 +10,10 @@
     implementation_readiness: 'Prêt à implémenter', codebase_details: 'Détails du code',
   };
   const scene = new window.EGMScene($('scene'));
+  /** Goldfish of the current wave only (emptied when a new wave starts): id -> item. */
   const roster = new Map();
+  /** Every finished Goldfish report of the action, kept across waves: path -> item. */
+  const reports = new Map();
   /** Documents the Elephant wrote, oldest first: { report, title, turn, deliverable: true }. */
   const deliverables = [];
   let running = false;
@@ -126,21 +129,26 @@
       const swatch = document.createElement('span');
       swatch.className = 'swatch';
       swatch.style.background = window.EGMSprites.LENS_COLORS[item.key] || '#8a8f9c';
-      const name = document.createElement('span');
-      name.textContent = `${LENS[item.key] || item.title || item.key}`;
-      name.title = item.title || item.key;
+      const label = `${LENS[item.key] || item.title || item.key}`;
+      const readable = item.report && item.kind === 'ok';
+      const name = document.createElement(readable ? 'a' : 'span');
+      name.className = 'name';
+      name.textContent = label;
+      name.title = readable ? `Lire le rapport : ${item.report}` : item.title || item.key;
+      if (readable) name.addEventListener('click', () => showReport(item));
       const state = document.createElement('span');
       state.className = `state ${item.kind || ''}`;
-      if (item.report && item.kind === 'ok') {
+      state.textContent = item.text;
+      const open = document.createElement('span');
+      open.className = 'open';
+      if (readable) {
         const a = document.createElement('a');
-        a.textContent = item.text;
-        a.title = 'Afficher les constats';
-        a.addEventListener('click', () => showReport(item));
-        state.append(a);
-      } else {
-        state.textContent = item.text;
+        a.textContent = 'fichier';
+        a.title = `Ouvrir dans l’éditeur : ${item.report}`;
+        a.addEventListener('click', () => send({ type: 'open', path: item.report }));
+        open.append(a);
       }
-      li.append(swatch, name, state);
+      li.append(swatch, name, state, open);
       list.append(li);
     }
     $('roster-empty').hidden = roster.size > 0;
@@ -211,6 +219,9 @@
         log('lead', `Tour ${event.turn} terminé en ${seconds(event.ms)}`, event.output);
         break;
       case 'goldfish.start':
+        // A new wave (no Goldfish still at work, not a retry): the list shows only the new ones.
+        // Earlier reports stay readable from the desks' envelopes and the journal.
+        if (!(event.attempt > 1) && ![...roster.values()].some((item) => !item.kind)) roster.clear();
         roster.set(event.id, { key: event.key, title: event.title, text: event.attempt > 1 ? 'nouvel essai…' : 'au travail…' });
         renderRoster();
         break;
@@ -219,6 +230,7 @@
         const ok = event.status === 'completed';
         Object.assign(item, { kind: ok ? 'ok' : 'bad', text: ok ? `fini en ${seconds(event.ms)}` : 'échec', report: ok ? event.report : undefined, summary: event.summary });
         roster.set(event.id, item);
+        if (ok && event.report) reports.set(event.report, item);
         renderRoster();
         if (!ok) log('bad', `${LENS[event.key] || event.key} : échec (essai ${event.attempt})`);
         if (ok && !replay && !restoring) showNote(event);
@@ -391,19 +403,27 @@
     $('report-title').textContent = title;
     countChips($('report-counts'), item.summary);
     $('report-body').textContent = 'Chargement…';
+    if ($('report').hidden) reportReturn = document.activeElement;
     $('report').hidden = false;
-    $('report').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    $('report').scrollTop = 0;
+    $('report-close').focus();
     send({ type: 'read', path: item.report, title, summary: item.summary });
   }
 
+  /** Element focused before the viewer opened, focused again when it closes. */
+  let reportReturn = null;
+
   function closeReport() {
+    const open = !$('report').hidden;
     $('report').hidden = true;
     shownReport = null;
+    if (open && reportReturn && document.contains(reportReturn)) reportReturn.focus();
+    reportReturn = null;
   }
 
   /** The newest finished report of a lens (a lens can run in several waves). */
   function reportOf(key) {
-    return [...roster.values()].reverse().find((item) => item.key === key && item.report);
+    return [...reports.values()].reverse().find((item) => item.key === key);
   }
 
   $('report-close').addEventListener('click', closeReport);
@@ -452,7 +472,11 @@
   }
   $('help-open').addEventListener('click', () => toggleHelp());
   $('help-close').addEventListener('click', () => toggleHelp(false));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('help').hidden) toggleHelp(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (!$('report').hidden) closeReport();
+    else if (!$('help').hidden) toggleHelp(false);
+  });
 
   $('start').addEventListener('click', () => send({ type: 'start' }));
   $('resume').addEventListener('click', () => send({ type: 'resume' }));
@@ -470,6 +494,7 @@
   function receive(data, restoring = false) {
     if (data.type === 'reset') {
       roster.clear();
+      reports.clear();
       deliverables.length = 0;
       renderRoster();
       hideGate();
@@ -493,9 +518,13 @@
     } else if (data.type === 'seen' && typeof data.path === 'string') {
       // A report read before the panel was closed: its envelope is open again. Order matters:
       // a report that arrived after this reading comes later in the replay and seals it again.
-      const goldfish = [...roster.values()].find((item) => item.report === data.path);
+      const goldfish = reports.get(data.path);
       if (goldfish) scene.markRead(goldfish.key);
       else if (deliverables.some((item) => item.report === data.path)) scene.markLeadRead();
+    } else if (data.type === 'config') {
+      // egmOffice.fontSize: base text size of the panel, every other size follows it.
+      const size = Number(data.fontSize);
+      if (Number.isFinite(size) && size >= 8 && size <= 32) document.documentElement.style.setProperty('--fs', `${size}px`);
     } else if (data.type === 'answered') {
       // Answered from the Copilot Chat (@egm-office buttons): close the gate shown here too.
       if (!$('gate').hidden) {

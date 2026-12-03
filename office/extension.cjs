@@ -248,8 +248,15 @@ function html(context, webview) {
     .replaceAll('{{panel}}', String(media('panel.js')));
 }
 
+/** Display settings of the panel (egmOffice.fontSize: base text size, in pixels). */
+function panelConfig() {
+  const size = Number(vscode.workspace.getConfiguration('egmOffice').get('fontSize', 13));
+  return { type: 'config', fontSize: Number.isFinite(size) ? Math.min(24, Math.max(9, Math.round(size))) : 13 };
+}
+
 async function onMessage(context, message) {
   if (message?.type === 'ready') {
+    panel?.webview.postMessage(panelConfig());
     if (needsRestore && transcript.length) panel?.webview.postMessage({ type: 'restore', messages: transcript, running: !!current && !current.finished });
     needsRestore = false;
     return undefined;
@@ -541,7 +548,10 @@ function activate(context) {
   button.show();
   context.subscriptions.push(
     button,
-    vscode.workspace.onDidChangeConfiguration((e) => { if (e.affectsConfiguration('egmOffice.engine')) button.tooltip = tooltip(); }),
+    vscode.workspace.onDidChangeConfiguration((e) => {
+      if (e.affectsConfiguration('egmOffice.engine')) button.tooltip = tooltip();
+      if (e.affectsConfiguration('egmOffice.fontSize')) panel?.webview.postMessage(panelConfig());
+    }),
     vscode.commands.registerCommand('egmOffice.open', () => openPanel(context)),
     vscode.commands.registerCommand('egmOffice.start', () => start(context)),
     vscode.commands.registerCommand('egmOffice.resume', () => resumeRun(context)),

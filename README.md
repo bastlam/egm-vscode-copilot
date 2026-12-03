@@ -229,7 +229,13 @@ seule (écriture et shell refusés), leur réponse étant leur sortie standard.
 Quand un goldfish repart, il laisse une enveloppe sur son bureau, fermée tant que
 son rapport n'a pas été lu. Pour lire ses constats sans quitter le bureau, cliquez
 sur lui ou sur son poste (enveloppe), sur sa bulle ou sur son nom dans la liste : le rapport s'affiche
-mis en forme dans le panneau, avec un bouton pour l'ouvrir dans l'éditeur.
+mis en forme sur tout le panneau (« Fermer » ou Échap pour revenir), avec un bouton pour
+l'ouvrir dans l'éditeur ; le lien « fichier » de la liste l'ouvre directement. La liste
+Goldfish ne montre que la dernière vague lancée.
+
+Les questions de l'éléphant s'affichent à droite de l'animation (en dessous si le
+panneau est étroit). Le réglage `egmOffice.fontSize` (9 à 24 px) change la taille du
+texte du bureau ; l'animation garde la sienne.
 
 Les documents écrits par l'éléphant (rapport de compréhension, synthèse, brief…)
 sont signalés dans le journal et déposés en enveloppe sur son bureau : un clic sur

@@ -51,12 +51,17 @@
     }
 
     fit() {
-      const box = this.canvas.parentElement.getBoundingClientRect();
-      const scale = Math.max(1, Math.floor(Math.min(box.width / W, (window.innerHeight * 0.55) / H)));
+      // Same size as when the office filled the row: scale on the page width (less the stage's
+      // padding and border), not on the stage, which now shrinks to the canvas beside the question.
+      const page = typeof document !== 'undefined' && document.querySelector('main');
+      const width = page ? page.getBoundingClientRect().width - 18 : this.canvas.parentElement.getBoundingClientRect().width;
+      const scale = Math.max(1, Math.floor(Math.min(width / W, (window.innerHeight * 0.55) / H)));
       this.canvas.width = W;
       this.canvas.height = H;
       this.canvas.style.width = `${W * scale}px`;
       this.canvas.style.height = `${H * scale}px`;
+      // The question beside the office is no taller than it (it scrolls inside).
+      if (page) document.documentElement.style.setProperty('--stage-h', `${H * scale + 18}px`);
     }
 
     /**

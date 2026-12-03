@@ -1,5 +1,20 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office (extension 0.8.0)
+
+- **Nouvelle disposition** : l'animation garde sa taille, à gauche ; les questions de
+  l'éléphant s'affichent à sa droite (en dessous si le panneau est étroit).
+- **Lecteur plein panneau** : les rapports des goldfish et les livrables de l'éléphant
+  s'affichent sur tout le bureau ; « Fermer » ou Échap pour revenir.
+- **Liste Goldfish** : elle se vide quand une nouvelle vague de goldfish est lancée et
+  ne montre que celle-ci (les rapports précédents restent lisibles par les enveloppes
+  et le journal). Le nom d'un goldfish fini ouvre son rapport dans le bureau, le lien
+  « fichier » l'ouvre dans l'éditeur.
+- Réglage `egmOffice.fontSize` : taille du texte du bureau (9 à 24 px, 13 par défaut),
+  appliquée aussitôt.
+
 ## 0.6.0 — 2026-12-02
 
 ### EGM Office (extension 0.7.0)
