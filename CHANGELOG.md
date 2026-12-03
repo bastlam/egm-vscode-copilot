@@ -2,6 +2,14 @@
 
 ## Non publié
 
+### Installation
+
+- **`--goldfish-model`** : choisit le modèle des relecteurs (goldfish) lancés comme
+  sous-agents par l'agent `egm`, par le nom affiché dans le sélecteur de modèles du chat
+  (`--goldfish-model "GPT-5 mini (copilot)"`). Il est écrit dans le champ `model:` des
+  profils relecteurs ; sans l'option, ils prennent le modèle du chat, comme avant. Une
+  réinstallation sans l'option conserve le choix, `--goldfish-model ""` le retire.
+
 ### EGM Office (extension 0.9.0)
 
 - **Outils pour le harness Copilot** : le harness Copilot de VS Code n'exécute pas les

@@ -67,7 +67,7 @@ vérifie son empreinte SHA-256 (inscrite dans le script), l'extrait dans un
 dossier temporaire, lance l'installation avec vos options puis nettoie. EGM est
 inclus dans l'archive à la révision épinglée : ni `git` ni clone ne sont
 nécessaires. Mêmes options que ci-dessous (`--scope`, `--project`,
-`--with-office`, `--yes`, `--no-fix`).
+`--with-office`, `--goldfish-model`, `--yes`, `--no-fix`).
 
 Windows (PowerShell) :
 
@@ -192,6 +192,21 @@ Pour choisir un dossier de travail des livrables, ajouter au message :
 ```text
 EGM artifact directory: .dev/docs
 ```
+
+**Modèle des goldfish.** Les relecteurs (goldfish) sont des sous-agents de l'agent `egm`.
+Par défaut, ils utilisent le modèle choisi dans le chat, comme l'éléphant. Pour leur en
+donner un autre, par exemple moins coûteux, installer avec `--goldfish-model`, suivi du
+nom affiché dans le sélecteur de modèles du chat :
+
+```powershell
+.\install.ps1 --scope project --project "C:\Projets\mon-projet" --goldfish-model "GPT-5 mini (copilot)"
+```
+
+Le nom est écrit dans le champ `model:` des profils relecteurs (`egm-style.agent.md`…) ;
+l'agent `egm` garde le modèle du chat. Une réinstallation sans l'option conserve le choix
+(`status` l'affiche dans `goldfish_model`) ; `--goldfish-model ""` revient au modèle du
+chat. Avec EGM Office, les goldfish confiés à `#egmGoldfish` suivent plutôt le réglage
+`egmOffice.goldfishModel` ; ces profils ne servent alors qu'en secours.
 
 L'agent `egm` sert à la conception et à la revue, pas à exécuter des commandes
 terminal. Revenir à l'agent général pour implémenter la spécification approuvée.

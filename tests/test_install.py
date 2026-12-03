@@ -59,6 +59,27 @@ class InstallationTests(unittest.TestCase):
             self.assertIn("user-invocable: false", profile)
             self.assertNotIn("include-custom-instructions:", profile)
 
+    def test_goldfish_model_is_set_kept_on_reinstall_and_removed_on_request(self):
+        def models():
+            return {(self.agents / f"{name}.agent.md").read_text(encoding="utf-8").split("---")[1].count("model:")
+                    for name in REVIEWERS}
+        self.install()
+        self.assertEqual(models(), {0}, "by default the reviewers run on the chat's model")
+        install(self.source, self.root, self.skills, self.agents, "test-revision", goldfish_model="GPT-5 mini (copilot)")
+        style = (self.agents / "egm-style.agent.md").read_text(encoding="utf-8")
+        self.assertIn("user-invocable: false\nmodel: 'GPT-5 mini (copilot)'\n---", style)
+        self.assertNotIn("model:", (self.agents / "egm.agent.md").read_text(encoding="utf-8"), "the Elephant keeps the chat's model")
+        manifest = json.loads((self.root / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["goldfish_model"], "GPT-5 mini (copilot)")
+        self.install()
+        self.assertEqual(models(), {1}, "a reinstall without the option keeps the choice")
+        install(self.source, self.root, self.skills, self.agents, "test-revision", goldfish_model="Bob's model")
+        self.assertIn("model: 'Bob''s model'\n", (self.agents / "egm-style.agent.md").read_text(encoding="utf-8"))
+        install(self.source, self.root, self.skills, self.agents, "test-revision", goldfish_model="")
+        self.assertEqual(models(), {0}, "'' goes back to the chat's model")
+        with self.assertRaisesRegex(ValueError, "one line"):
+            install(self.source, self.root, self.skills, self.agents, "test-revision", goldfish_model="a\nmodel: b")
+
     def test_unmanaged_conflict_changes_nothing(self):
         self.agents.mkdir(parents=True)
         conflict = self.agents / "egm.agent.md"

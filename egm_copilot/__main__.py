@@ -203,7 +203,19 @@ This adapter does not validate model behavior.
 """ + LANGUAGE_POLICY
 
 
-def build_files(source, root, skills_dir, agents_dir, office=False):
+def goldfish_model_of(value):
+    """The VS Code model name for the reviewer profiles ('' = the chat's model), checked."""
+    name = (value or "").strip()
+    if any(ord(c) < 32 for c in name) or len(name) > 200:
+        raise ValueError("--goldfish-model must be one line, such as 'GPT-5 mini (copilot)'.")
+    return name
+
+
+def yaml_quoted(value):
+    return "'" + value.replace("'", "''") + "'"
+
+
+def build_files(source, root, skills_dir, agents_dir, office=False, goldfish_model=""):
     runtime = root / "runtime"
     required = [source / "skills" / name / "SKILL.md" for name in SKILLS]
     required.extend(source / "agents" / name for name in REVIEWERS.values())
@@ -256,7 +268,10 @@ def build_files(source, root, skills_dir, agents_dir, office=False):
         destination = agents_dir / f"{name}.agent.md"
         files[destination] = text(
             f"---\nname: {name}\ndescription: 'EGM {name} read-only Goldfish reviewer.'\n"
-            "tools: [read, search]\nuser-invocable: false\n---\n\n"
+            "tools: [read, search]\nuser-invocable: false\n"
+            # Without it a subagent runs on the model of the chat that calls it.
+            + (f"model: {yaml_quoted(goldfish_model)}\n" if goldfish_model else "")
+            + "---\n\n"
             f"Read the {reference('canonical persona', destination, runtime / 'agents' / persona, workspace)} first.\n"
             "Use only the assigned task and explicit reading list. The caller must\n"
             "supply absolute paths to the installed package, target and standards.\n"
@@ -324,13 +339,17 @@ def apply_files(files, removed):
         raise
 
 
-def install(source, root, skills_dir, agents_dir, revision, office=False):
+def install(source, root, skills_dir, agents_dir, revision, office=False, goldfish_model=None):
+    """`goldfish_model`: None keeps the installed choice, '' removes it (the chat's model)."""
     old = load_manifest(root)
-    files = build_files(source, root, skills_dir, agents_dir, office)
+    if goldfish_model is None:
+        goldfish_model = old.get("goldfish_model", "")
+    goldfish_model = goldfish_model_of(goldfish_model)
+    files = build_files(source, root, skills_dir, agents_dir, office, goldfish_model)
     check_managed(root, old, files)
     manifest = {
         "schema": 1, "package": "egm-copilot", "version": __version__,
-        "upstream": UPSTREAM, "revision": revision, "office": office,
+        "upstream": UPSTREAM, "revision": revision, "office": office, "goldfish_model": goldfish_model,
         "directories": [relative_path(path, root) for path in (root, skills_dir, agents_dir)],
         "files": {relative_path(path, root): digest(content) for path, content in files.items()},
     }
@@ -400,6 +419,9 @@ def main(argv=None):
     parser.add_argument("--revision", default=REVISION, help="Full upstream commit SHA for network installs.")
     parser.add_argument("--with-office", action="store_true",
                         help="Also install, check or remove the EGM Office VS Code extension (animated panel).")
+    parser.add_argument("--goldfish-model", metavar="MODEL",
+                        help="VS Code model of the Goldfish reviewer subagents, as in the chat's model picker "
+                             "(e.g. 'GPT-5 mini (copilot)'). Default: the chat's model. Kept on reinstall; '' removes it.")
     fixes = parser.add_mutually_exclusive_group()
     fixes.add_argument("--yes", action="store_true", help="Apply the proposed prerequisite fixes without asking.")
     fixes.add_argument("--no-fix", action="store_true", help="Only report missing prerequisites; never offer fixes.")
@@ -446,19 +468,21 @@ def main(argv=None):
         else:
             bundled = bundled_source(args.revision)
             if args.source:
-                install(args.source.expanduser().resolve(), root, skills_dir, agents_dir, "local-unverified", args.with_office)
+                install(args.source.expanduser().resolve(), root, skills_dir, agents_dir, "local-unverified", args.with_office, args.goldfish_model)
             elif bundled:
                 # Release archive: EGM at the pinned revision ships with it (archive checked by SHA-256).
                 print(f"Using EGM {args.revision} bundled with this release (no download).")
-                install(bundled, root, skills_dir, agents_dir, args.revision, args.with_office)
+                install(bundled, root, skills_dir, agents_dir, args.revision, args.with_office, args.goldfish_model)
             else:
                 if not shutil.which("git"):
                     raise ValueError("Git is required for downloading EGM. Install Git or use --source.")
                 with tempfile.TemporaryDirectory(prefix="egm-copilot-") as temporary:
                     source = Path(temporary) / "upstream"
                     fetch_source(source, args.revision)
-                    install(source, root, skills_dir, agents_dir, args.revision, args.with_office)
+                    install(source, root, skills_dir, agents_dir, args.revision, args.with_office, args.goldfish_model)
             print(f"EGM Copilot installed: {root}\nReload VS Code, select the egm agent, then use /egm-brainstorm.")
+            chosen = load_manifest(root).get("goldfish_model")
+            print(f"Goldfish reviewers' model: {chosen}." if chosen else "Goldfish reviewers' model: the chat's model.")
             if args.with_office:
                 identifier = office.install_office()
                 print(f"EGM Office installed: {identifier}\n"
