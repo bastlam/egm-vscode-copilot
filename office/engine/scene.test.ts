@@ -101,8 +101,8 @@ test('only the latest wave leaves envelopes on the desks', () => {
   assert.equal(scene.mail.size, 0, 'a new wave: the earlier envelopes leave');
   // History of a resumed run: nobody at work, each wave start clears the one before.
   const replay: Any = loadScene();
-  replay.waveStart({ attempt: 1 }); replay.addMail('style');
-  replay.waveStart({ attempt: 1 }); replay.addMail('comprehension');
+  replay.waveStart({ id: '01-style', attempt: 1 }); replay.waveEnd({ id: '01-style' }); replay.addMail('style');
+  replay.waveStart({ id: '02-comprehension', attempt: 1 }); replay.waveEnd({ id: '02-comprehension' }); replay.addMail('comprehension');
   assert.deepEqual([...replay.mail.keys()], ['comprehension']);
 });
 
@@ -127,8 +127,26 @@ test('the dunce: a click seated sends it to a chair, walking makes it fall, thre
   assert.equal(d.bubble, 'grumble');
   run(scene, 5450, 8000);
   assert.equal(d.state, 'walk', 'then it walks on');
-  run(scene, 8050, 30000);
+  // Awake for 25 s after the last click (it may still change chairs), then it sits and sleeps.
+  run(scene, 8050, 90000);
   assert.equal(d.state, 'sit', 'it ends up on a chair');
-  run(scene, 30050, 40000);
   assert.equal(d.sleeping, true, 'and dozes off again while the office sleeps');
+});
+
+test('a reopened panel (events replayed at once, no animation) keeps only the latest wave on the desks', () => {
+  const scene: Any = loadScene();
+  const wave = (n: number, keys: string[]) => {
+    for (const key of keys) scene.handle({ type: 'goldfish.start', id: `0${n}-${key}`, key, attempt: 1 }, 0);
+    for (const key of keys) scene.handle({ type: 'goldfish.end', id: `0${n}-${key}`, key, status: 'completed', attempt: 1 }, 0);
+  };
+  scene.handle({ type: 'run.start', resumed: false }, 0);
+  wave(1, ['zoom_out', 'inventive_catalyst', 'design_critic', 'structural', 'comprehension', 'style']);
+  wave(2, ['design_critic', 'structural', 'style']);
+  assert.deepEqual([...scene.mail.keys()].sort(), ['design_critic', 'structural', 'style']);
+  // A wave cut short by a stop does not keep the next one from clearing the desks.
+  scene.handle({ type: 'goldfish.start', id: '03-style', key: 'style', attempt: 1 }, 0);
+  scene.handle({ type: 'run.end', status: 'stopped', turns: 4 }, 0);
+  scene.handle({ type: 'run.start', resumed: true }, 0);
+  wave(4, ['comprehension']);
+  assert.deepEqual([...scene.mail.keys()], ['comprehension']);
 });

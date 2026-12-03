@@ -47,6 +47,7 @@
       this.light = { stage: null, color: null, waiting: false, done: false };
       this.mail = new Map(); // lens key -> { read }: reports waiting on the desks
       this.leadMail = null; // { read }: deliverables the Elephant wrote
+      this.atWork = new Set(); // ids of the Goldfish started and not ended yet (from the events)
     }
 
     /** Ambient light of the office: one color per EGM stage, amber pulse while the person is asked. */
@@ -302,6 +303,7 @@
           this.sleepAt = now + 6000;
           break;
         case 'run.end':
+          this.atWork.clear();
           Object.assign(this.light, { waiting: false, done: event.status === 'done' });
           if (event.status === 'done') Object.assign(lead, { mode: 'happy', bubble: 'ok', until: 0 });
           else if (event.status === 'stopped') Object.assign(lead, { mode: 'idle', bubble: 'stop', until: 0 });
@@ -329,6 +331,7 @@
           this.addLeadMail();
           break;
         case 'goldfish.end': {
+          this.waveEnd(event);
           if (event.status === 'completed') this.addMail(event.key);
           const fish = this.fish.get(event.id);
           if (!fish) break;
@@ -479,9 +482,15 @@
      * in the Goldfish list). Also called for the history of a resumed run, where nobody is at work.
      */
     waveStart(event) {
-      if (event.attempt > 1) return;
-      const busy = [...this.fish.values()].some((f) => f.state === 'walk-in' || f.state === 'working');
-      if (!busy) this.mail.clear();
+      // Counted from the events, not from the animation: a replayed history (reopened panel)
+      // runs no animation between its events.
+      if (!(event.attempt > 1) && this.atWork.size === 0) this.mail.clear();
+      this.atWork.add(event.id);
+    }
+
+    /** A Goldfish ended (reviewed, or not run): it no longer keeps its wave open. */
+    waveEnd(event) {
+      this.atWork.delete(event.id);
     }
 
     /** A finished report is left on the lens's desk as an envelope (closed until read). */

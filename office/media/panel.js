@@ -240,7 +240,10 @@
     replayTs = replay || restoring ? event.ts : undefined;
     if (!replay) scene.handle(event);
     else if (event.type === 'goldfish.start') scene.waveStart(event);
-    else if (event.type === 'goldfish.end' && event.status === 'completed') scene.addMail(event.key);
+    else if (event.type === 'goldfish.end') {
+      scene.waveEnd(event);
+      if (event.status === 'completed') scene.addMail(event.key);
+    } else if (event.type === 'run.end') scene.atWork.clear(); // Goldfish stopped with their run
     else if (event.type === 'deliverable') scene.addLeadMail();
     if (replay && (event.type === 'run.start' || event.type === 'run.end' || event.type === 'gate' || event.type === 'question')) {
       if (event.type === 'run.start') log('lead', event.resumed ? 'Reprise de l’action.' : `Action lancée (${models(event.model, event.goldfishModel)}).`);
