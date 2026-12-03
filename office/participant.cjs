@@ -160,7 +160,7 @@ function registerParticipant(context, api) {
     // The chat's model is a Copilot model: on Claude Code, the last Claude model chosen in the office.
     const model = api.engine?.() === 'claude' ? (api.claudeModel?.() ?? 'auto') : modelFor(request);
     if (command === 'resume') {
-      handle = await api.resumeRun(context);
+      handle = await api.resumeRun(context, { askInChat: true });
       if (!handle) {
         stream.markdown('Aucune action reprise.');
         return {};
@@ -176,7 +176,7 @@ function registerParticipant(context, api) {
     if (!language) return {};
     const action = api.ACTIONS.find((a) => a.workflow === workflow);
     handle = api.launch(context, mod, {
-      folder, runtime, workflow, label: action?.label ?? workflow, args: request.prompt.trim(), model, language,
+      folder, runtime, workflow, label: action?.label ?? workflow, args: request.prompt.trim(), model, language, askInChat: true,
     });
     if (!handle) {
       stream.markdown('Action non lancée : le moteur configuré (`egmOffice.engine`) est introuvable.');

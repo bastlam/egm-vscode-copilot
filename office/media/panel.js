@@ -17,6 +17,10 @@
   /** Documents the Elephant wrote, oldest first: { report, title, turn, deliverable: true }. */
   const deliverables = [];
   let running = false;
+  /** The action is driven from Copilot Chat: the chat asks the Elephant's questions, not this panel. */
+  let askInChat = false;
+  /** Question asked in the chat and not answered yet: { question, options, link }. */
+  let chatQuestion = null;
   /** Timestamp of the history event being replayed, so the journal shows its original time. */
   let replayTs;
 
@@ -169,7 +173,30 @@
     send({ type: 'answer', text });
   }
 
+  /**
+   * Chat-driven action: the question is asked in the chat; the journal notes it, with a link to
+   * answer here anyway (for instance when the chat was closed).
+   */
+  function noteChatQuestion(question, options) {
+    const li = document.createElement('li');
+    li.className = 'ask';
+    const time = document.createElement('time');
+    time.textContent = replayTs ? clock(replayTs) : clock();
+    li.append(time, 'Question de l’éléphant posée dans le chat Copilot.');
+    const link = document.createElement('a');
+    link.className = 'read-here';
+    link.textContent = 'répondre ici';
+    link.title = 'Afficher la question dans le bureau';
+    link.addEventListener('click', () => { link.remove(); showGate(question, options); });
+    li.append(link);
+    $('log').append(li);
+    li.scrollIntoView({ block: 'nearest' });
+    chatQuestion = { question, options, link };
+    setStatus('question posée dans le chat', 'ask');
+  }
+
   function showGate(question, options) {
+    chatQuestion = null;
     $('gate').hidden = false;
     renderMarkdown($('gate-question'), question);
     const box = $('gate-options');
@@ -239,12 +266,18 @@
         break;
       }
       case 'gate':
-        log('ask', event.gate.question);
-        showGate(event.gate.question, event.gate.options);
+        if (askInChat) noteChatQuestion(event.gate.question, event.gate.options);
+        else {
+          log('ask', event.gate.question);
+          showGate(event.gate.question, event.gate.options);
+        }
         break;
       case 'question':
-        log('ask', event.question);
-        showGate(event.question, null);
+        if (askInChat) noteChatQuestion(event.question, null);
+        else {
+          log('ask', event.question);
+          showGate(event.question, null);
+        }
         break;
       case 'lead.error':
         log('bad', 'Erreur du lead', event.detail || 'inconnue');
@@ -252,6 +285,8 @@
         break;
       case 'run.end': {
         hideGate();
+        chatQuestion?.link.remove();
+        chatQuestion = null;
         setRunning(false);
         const labels = { done: ['terminée', 'done'], stopped: ['arrêtée', 'bad'], failed: ['en échec', 'bad'], 'max-turns': ['trop de tours', 'bad'] };
         const [text, kind] = labels[event.status] || [event.status, 'bad'];
@@ -495,6 +530,8 @@
   /** Applies one message from the extension; `restoring` replays a panel closed and opened again. */
   function receive(data, restoring = false) {
     if (data.type === 'reset') {
+      askInChat = !!data.askInChat;
+      chatQuestion = null;
       roster.clear();
       reports.clear();
       deliverables.length = 0;
@@ -528,8 +565,10 @@
       const size = Number(data.fontSize);
       if (Number.isFinite(size) && size >= 8 && size <= 32) document.documentElement.style.setProperty('--fs', `${size}px`);
     } else if (data.type === 'answered') {
-      // Answered from the Copilot Chat (@egm-office buttons): close the gate shown here too.
-      if (!$('gate').hidden) {
+      // Answered from the Copilot Chat: close the gate shown here, or the pending chat question.
+      if (!$('gate').hidden || chatQuestion) {
+        chatQuestion?.link.remove();
+        chatQuestion = null;
         hideGate();
         setStatus('au travail', 'run');
         log('ask', `Votre réponse (chat) : ${String(data.text ?? '').replace(/^option \d+: /, '')}`);

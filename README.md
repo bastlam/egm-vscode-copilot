@@ -282,8 +282,9 @@ votre réponse), `egmOffice_status` (suivre l'action) et `egmOffice_stop` (l'arr
 Le modèle de l'éléphant, celui des goldfish et la langue se choisissent dans VS Code,
 comme depuis le bureau. Chaque appel d'outil rend la main à la question suivante de
 l'éléphant (au plus une dizaine de minutes) : l'agent vous la pose dans le chat, avec
-ses options telles quelles, et transmet votre réponse ; vous pouvez aussi répondre dans
-le bureau. Si les outils manquent, cochez le groupe **EGM Office** dans la liste des
+ses options telles quelles, et transmet votre réponse. Le bureau n'affiche alors pas la
+question : son journal indique qu'elle est posée dans le chat, avec un lien « répondre
+ici » en secours (chat fermé, par exemple). Si les outils manquent, cochez le groupe **EGM Office** dans la liste des
 outils du chat. `status` vérifie la présence du skill avec les autres fichiers
 installés. La reprise d'une action passe par le bouton **Reprendre** du bureau.
 
@@ -291,8 +292,8 @@ installés. La reprise d'une action passe par le bouton **Reprendre** du bureau.
 l'éléphant est alors le moteur d'EGM Office (comme avec le bouton du bureau), et le
 chat suit l'action en direct — étape en cours, constats de chaque goldfish avec un
 lien vers son rapport, texte de l'éléphant — et affiche chaque validation EGM en
-boutons (une question ouverte ouvre une zone de saisie). Le bureau reste synchronisé :
-on peut répondre d'un côté ou de l'autre. Le modèle est celui sélectionné dans le chat.
+boutons (une question ouverte ouvre une zone de saisie). Le bureau ne montre pas ces
+questions, seulement leur mention dans le journal avec un lien « répondre ici ». Le modèle est celui sélectionné dans le chat.
 
 | Dans le chat | Effet |
 | --- | --- |

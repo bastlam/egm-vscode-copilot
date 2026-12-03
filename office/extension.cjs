@@ -386,7 +386,11 @@ async function loadEngine(context) {
  * Starts a new run, or continues one when `resume` is set (same lead session, same folder, same
  * engine). Returns undefined when the engine's executable cannot be found.
  */
-function launch(context, mod, { folder, runtime, engine = configuredEngine(), workflow, label, args, model, goldfishModel = model, language, resume, history }) {
+/**
+ * `askInChat`: the action is driven from Copilot Chat (egmOffice tools, @egm-office), which asks the
+ * Elephant's questions; the panel then only notes them instead of showing them.
+ */
+function launch(context, mod, { folder, runtime, engine = configuredEngine(), workflow, label, args, model, goldfishModel = model, language, resume, history, askInChat = false }) {
   const settings = vscode.workspace.getConfiguration('egmOffice');
   const bin = engineBinary(engine);
   if (!bin) return undefined;
@@ -410,7 +414,7 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
     answer: () => new Promise((resolve) => { state.pendingAnswer = resolve; }),
   });
   current = Object.assign(state, { run });
-  post({ type: 'reset', action: label, workflow, model, goldfishModel, language, engine: ENGINE_LABELS[engine], project: path.basename(folder), resumed: !!resume });
+  post({ type: 'reset', action: label, workflow, model, goldfishModel, language, askInChat, engine: ENGINE_LABELS[engine], project: path.basename(folder), resumed: !!resume });
   if (history?.length) post({ type: 'history', events: history.map((event) => relativize(event, folder)) });
   run.on('event', (event) => post({ type: 'event', event: relativize(event, folder) }));
   const done = run.start().then((status) => {
@@ -447,7 +451,7 @@ function readHistory(runDir) {
 }
 
 /** Lists the project's earlier runs and continues the chosen one on its own lead session. */
-async function resumeRun(context) {
+async function resumeRun(context, { askInChat = false } = {}) {
   if (current && !current.finished) {
     vscode.window.showWarningMessage('EGM Office : une action est toujours en cours, le bureau l’affiche. Arrêtez-la avant d’en reprendre une autre.');
     openPanel(context);
@@ -490,6 +494,7 @@ async function resumeRun(context) {
     label: ACTIONS.find((a) => a.workflow === run.workflow)?.label ?? run.workflow,
     resume: { runDir: run.runDir, sessionId: run.sessionId, message },
     history: readHistory(run.runDir),
+    askInChat,
   });
 }
 
@@ -586,7 +591,7 @@ async function startTool(context, { workflow, args, language }) {
   const mod = await loadEngine(context);
   if (!mod) return 'The EGM Office engine could not be loaded (see the VS Code notification).';
   const label = ACTIONS.find((a) => a.workflow === workflow)?.label ?? workflow;
-  return launch(context, mod, { folder, runtime, engine, workflow, label, args, model, goldfishModel, language: chosen })
+  return launch(context, mod, { folder, runtime, engine, workflow, label, args, model, goldfishModel, language: chosen, askInChat: true })
     ?? 'Action not started: the configured engine was not found.';
 }
 

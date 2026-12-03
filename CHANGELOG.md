@@ -19,6 +19,10 @@
   chat chaque question de l'éléphant avec ses options telles quelles, transmet la
   réponse et résume les constats, sans jamais répondre à la place de la personne.
   `status` vérifie sa présence avec les autres fichiers installés.
+- Une action pilotée depuis le chat (outils, skill ou `@egm-office`) pose les questions de
+  l'éléphant dans le chat seulement : le bureau n'affiche plus le cadre de question, son
+  journal indique « Question de l'éléphant posée dans le chat Copilot » avec un lien
+  « répondre ici » en secours. Une action lancée depuis le bureau est inchangée.
 - `@egm-office` reste disponible dans le harness Local, jusqu'à sa suppression.
 
 ## 0.7.0 — 2026-12-03
