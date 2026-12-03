@@ -21,6 +21,8 @@
   let replayTs;
 
   const clock = (ts) => new Date(ts ?? Date.now()).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  /** "modèle X", or both models when the Goldfish do not use the Elephant's. */
+  const models = (lead, goldfish) => (!goldfish || goldfish === lead ? `modèle ${lead}` : `éléphant ${lead} · goldfish ${goldfish}`);
   const seconds = (ms) => (ms >= 60_000 ? `${Math.round(ms / 60_000)} min` : `${Math.max(1, Math.round(ms / 1000))} s`);
 
   function setStatus(text, kind) {
@@ -200,7 +202,7 @@
     else if (event.type === 'goldfish.end' && event.status === 'completed') scene.addMail(event.key);
     else if (event.type === 'deliverable') scene.addLeadMail();
     if (replay && (event.type === 'run.start' || event.type === 'run.end' || event.type === 'gate' || event.type === 'question')) {
-      if (event.type === 'run.start') log('lead', event.resumed ? 'Reprise de l’action.' : `Action lancée (modèle ${event.model}).`);
+      if (event.type === 'run.start') log('lead', event.resumed ? 'Reprise de l’action.' : `Action lancée (${models(event.model, event.goldfishModel)}).`);
       else if (event.type === 'run.end') log('bad', `Action interrompue (${event.status}).`);
       else log('ask', event.type === 'gate' ? event.gate.question : event.question);
       replayTs = undefined;
@@ -210,7 +212,7 @@
       case 'run.start':
         setRunning(true);
         setStatus('au travail', 'run');
-        log('lead', event.resumed ? `Reprise sur la même session (modèle ${event.model}).` : `Action lancée (modèle ${event.model}).`);
+        log('lead', event.resumed ? `Reprise sur la même session (${models(event.model, event.goldfishModel)}).` : `Action lancée (${models(event.model, event.goldfishModel)}).`);
         break;
       case 'lead.turn.start':
         log('lead', `L’éléphant réfléchit (tour ${event.turn})…`);
@@ -504,7 +506,7 @@
       setStage(null);
       scene.reset();
       $('action').textContent = `EGM Office — ${data.action}`;
-      $('meta').textContent = `${data.project} · ${data.workflow}${data.engine ? ` · ${data.engine}` : ''} · modèle ${data.model}${data.language ? ` · langue ${data.language}` : ''}`;
+      $('meta').textContent = `${data.project} · ${data.workflow}${data.engine ? ` · ${data.engine}` : ''} · ${models(data.model, data.goldfishModel)}${data.language ? ` · langue ${data.language}` : ''}`;
       setStatus('démarrage', 'run');
       setRunning(true);
     } else if (data.type === 'history' && Array.isArray(data.events)) {

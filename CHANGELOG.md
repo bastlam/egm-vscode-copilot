@@ -13,6 +13,10 @@
   ne montre que celle-ci (les rapports précédents restent lisibles par les enveloppes
   et le journal). Le nom d'un goldfish fini ouvre son rapport dans le bureau, le lien
   « fichier » l'ouvre dans l'éditeur.
+- **Modèle des goldfish** : au lancement d'une action, le bureau demande le modèle de
+  l'éléphant puis celui des goldfish (« Comme l'éléphant » ou un autre) ; derniers choix
+  présélectionnés. Une action reprise garde ses deux modèles (`run.json`), et le bureau
+  les affiche quand ils diffèrent. Ligne de commande : `--goldfish-model`.
 - Réglage `egmOffice.fontSize` : taille du texte du bureau (9 à 24 px, 13 par défaut),
   appliquée aussitôt.
 
