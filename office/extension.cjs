@@ -227,17 +227,21 @@ async function askArgs(action, folder) {
  * opened again, so a running (or finished) action is shown as it stands.
  */
 let transcript = [];
-/** Set when the panel is created while an action is shown: it gets the transcript once ready. */
-let needsRestore = false;
+/**
+ * True once the panel's page has loaded (its 'ready' message). Until then nothing is posted: the
+ * page gets the whole transcript on 'ready', so a message sent while it loads (the action's reset,
+ * which tells it whether the chat asks the questions) is never lost.
+ */
+let panelReady = false;
 const KEPT = new Set(['reset', 'history', 'event', 'answered']);
 
 function post(message) {
-  if (message.type === 'reset') { transcript = []; needsRestore = false; }
+  if (message.type === 'reset') transcript = [];
   if (KEPT.has(message.type)) {
     transcript.push(message.type === 'event' && message.event.ts === undefined
       ? { ...message, event: { ts: Date.now(), ...message.event } } : message);
   }
-  panel?.webview.postMessage(message);
+  if (panelReady) panel?.webview.postMessage(message);
 }
 
 function openPanel(context) {
@@ -250,10 +254,10 @@ function openPanel(context) {
     retainContextWhenHidden: true,
     localResourceRoots: [vscode.Uri.file(path.join(context.extensionPath, 'media'))],
   });
-  needsRestore = transcript.length > 0;
+  panelReady = false;
   panel.iconPath = vscode.Uri.file(path.join(context.extensionPath, 'media', 'icon.svg'));
   panel.webview.html = html(context, panel.webview);
-  panel.onDidDispose(() => { panel = undefined; }, null, context.subscriptions);
+  panel.onDidDispose(() => { panel = undefined; panelReady = false; }, null, context.subscriptions);
   panel.webview.onDidReceiveMessage((message) => onMessage(context, message), null, context.subscriptions);
   return panel;
 }
@@ -281,8 +285,8 @@ function panelConfig() {
 async function onMessage(context, message) {
   if (message?.type === 'ready') {
     panel?.webview.postMessage(panelConfig());
-    if (needsRestore && transcript.length) panel?.webview.postMessage({ type: 'restore', messages: transcript, running: !!current && !current.finished });
-    needsRestore = false;
+    panelReady = true;
+    if (transcript.length) panel?.webview.postMessage({ type: 'restore', messages: transcript, running: !!current && !current.finished });
     return undefined;
   }
   if (message?.type === 'start') return start(context);
