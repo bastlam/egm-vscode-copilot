@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync, appendFileSync, existsSync, readdirSync, read
 import { basename, join, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { runCopilot, leadFlagsFor, goldfishFlagsFor } from './copilot.ts';
+import { runCopilot, leadFlagsFor, goldfishFlagsFor, forgetCopilotSession } from './copilot.ts';
 import type { CopilotResult, Engine } from './copilot.ts';
 import {
   officeGuide, firstLeadPrompt, goldfishPrompt, resultsPrompt, answerPrompt, resumePrompt,
@@ -311,6 +311,8 @@ export interface WaveContext {
   engine?: Engine;
   /** Directories outside the project the reviewers may read (the EGM package); Claude only. */
   readDirs?: string[];
+  /** Copilot CLI's session folder, where each reviewer's session is deleted once done (tests override it). */
+  copilotSessions?: string;
   signal: AbortSignal;
   emit: (event: OfficeEvent) => void;
 }
@@ -356,10 +358,18 @@ async function runGoldfish(dispatch: Dispatch, ctx: WaveContext): Promise<Goldfi
   }
   for (let attempt = 1; attempt <= 2 && !ctx.signal.aborted; attempt += 1) {
     ctx.emit({ type: 'goldfish.start', id: dispatch.id, key: dispatch.key, title: dispatch.title, attempt });
-    const result = await runCopilot({
-      prompt: goldfishPrompt(dispatch.task, ctx.language), cwd: ctx.project, model: ctx.model, bin: ctx.bin, binArgs: ctx.binArgs,
-      engine: ctx.engine, flags: goldfishFlagsFor(ctx.engine, ctx.readDirs), timeoutMs: ctx.timeoutMs, signal: ctx.signal,
-    });
+    // Copilot CLI saves every session: a known id lets the reviewer's be deleted once it is done
+    // (Claude Code keeps none, --no-session-persistence).
+    const sessionId = ctx.engine === 'claude' ? undefined : randomUUID();
+    let result: CopilotResult;
+    try {
+      result = await runCopilot({
+        prompt: goldfishPrompt(dispatch.task, ctx.language), cwd: ctx.project, model: ctx.model, bin: ctx.bin, binArgs: ctx.binArgs,
+        engine: ctx.engine, flags: goldfishFlagsFor(ctx.engine, ctx.readDirs), timeoutMs: ctx.timeoutMs, signal: ctx.signal, sessionId,
+      });
+    } finally {
+      if (sessionId) forgetCopilotSession(sessionId, ctx.copilotSessions);
+    }
     if (result.code === 0 && !result.timedOut && result.stdout.length > 0) {
       writeFileSync(report, result.stdout + '\n');
       ctx.emit({

@@ -6,6 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { pathToFileURL } = require('node:url');
+const { readHistory, relativize, restoreMessages } = require('./restore.cjs');
 
 const ACTIONS = [
   { workflow: 'egm-brainstorm', label: 'Brainstorm', detail: 'Explorer une idée avec 7 goldfish', prompt: 'Idée ou concept à explorer' },
@@ -19,6 +20,8 @@ const ACTIONS = [
 
 let panel;
 let current; // { run, pendingAnswer }
+/** Follows the latest action for the chat tools (egmOffice_status and the others). */
+let tracker;
 let enginePromise;
 
 function engine(context) {
@@ -225,17 +228,23 @@ async function askArgs(action, folder) {
  * opened again, so a running (or finished) action is shown as it stands.
  */
 let transcript = [];
-/** Set when the panel is created while an action is shown: it gets the transcript once ready. */
-let needsRestore = false;
+/**
+ * True once the panel's page has loaded (its 'ready' message). Until then nothing is posted: the
+ * page gets the whole transcript on 'ready', so a message sent while it loads (the action's reset,
+ * which tells it whether the chat asks the questions) is never lost.
+ */
+let panelReady = false;
+/** The project and run folder of the action shown (running, or restored from its files). */
+let shown;
 const KEPT = new Set(['reset', 'history', 'event', 'answered']);
 
 function post(message) {
-  if (message.type === 'reset') { transcript = []; needsRestore = false; }
+  if (message.type === 'reset') transcript = [];
   if (KEPT.has(message.type)) {
     transcript.push(message.type === 'event' && message.event.ts === undefined
       ? { ...message, event: { ts: Date.now(), ...message.event } } : message);
   }
-  panel?.webview.postMessage(message);
+  if (panelReady) panel?.webview.postMessage(message);
 }
 
 function openPanel(context) {
@@ -248,10 +257,10 @@ function openPanel(context) {
     retainContextWhenHidden: true,
     localResourceRoots: [vscode.Uri.file(path.join(context.extensionPath, 'media'))],
   });
-  needsRestore = transcript.length > 0;
+  panelReady = false;
   panel.iconPath = vscode.Uri.file(path.join(context.extensionPath, 'media', 'icon.svg'));
   panel.webview.html = html(context, panel.webview);
-  panel.onDidDispose(() => { panel = undefined; }, null, context.subscriptions);
+  panel.onDidDispose(() => { panel = undefined; panelReady = false; }, null, context.subscriptions);
   panel.webview.onDidReceiveMessage((message) => onMessage(context, message), null, context.subscriptions);
   return panel;
 }
@@ -279,8 +288,9 @@ function panelConfig() {
 async function onMessage(context, message) {
   if (message?.type === 'ready') {
     panel?.webview.postMessage(panelConfig());
-    if (needsRestore && transcript.length) panel?.webview.postMessage({ type: 'restore', messages: transcript, running: !!current && !current.finished });
-    needsRestore = false;
+    panelReady = true;
+    if (!transcript.length && !current) transcript = await lastRun(context);
+    if (transcript.length) panel?.webview.postMessage({ type: 'restore', messages: transcript, running: !!current && !current.finished });
     return undefined;
   }
   if (message?.type === 'start') return start(context);
@@ -309,12 +319,36 @@ async function onMessage(context, message) {
   return undefined;
 }
 
-/** A file the panel may show or open: inside the current project or run folder only. */
+/**
+ * The panel messages of the most recent action of the open projects, read from its files: after
+ * VS Code is reopened the panel shows it as it was left (paused, stopped…), journal and files.
+ */
+async function lastRun(context) {
+  let mod;
+  try {
+    mod = await engine(context);
+  } catch {
+    enginePromise = undefined;
+    return [];
+  }
+  const latest = (vscode.workspace.workspaceFolders ?? [])
+    .flatMap((f) => mod.listRuns(f.uri.fsPath).slice(0, 1).map((run) => ({ run, folder: f.uri.fsPath })))
+    .sort((a, b) => b.run.updated.localeCompare(a.run.updated))[0];
+  if (!latest) return [];
+  const { run, folder } = latest;
+  shown = { folder, runDir: run.runDir };
+  return restoreMessages(run, readHistory(run.runDir), folder, {
+    label: ACTIONS.find((a) => a.workflow === run.workflow)?.label ?? run.workflow,
+    engine: ENGINE_LABELS[run.engine ?? 'copilot'],
+  });
+}
+
+/** A file the panel may show or open: inside the shown project or run folder only. */
 function allowedFile(relativeOrAbsolute) {
-  const project = current?.run?.options?.project ?? (vscode.workspace.workspaceFolders ?? [])[0]?.uri.fsPath;
+  const project = shown?.folder ?? (vscode.workspace.workspaceFolders ?? [])[0]?.uri.fsPath;
   if (!project) return undefined;
   const target = path.resolve(project, relativeOrAbsolute);
-  const roots = [project, current?.run?.runDir].filter(Boolean);
+  const roots = [project, shown?.runDir].filter(Boolean);
   const inside = roots.some((root) => {
     const rel = path.relative(root, target);
     return rel && !rel.startsWith('..') && !path.isAbsolute(rel);
@@ -384,7 +418,11 @@ async function loadEngine(context) {
  * Starts a new run, or continues one when `resume` is set (same lead session, same folder, same
  * engine). Returns undefined when the engine's executable cannot be found.
  */
-function launch(context, mod, { folder, runtime, engine = configuredEngine(), workflow, label, args, model, goldfishModel = model, language, resume, history }) {
+/**
+ * `askInChat`: the action is driven from Copilot Chat (egmOffice tools, @egm-office), which asks the
+ * Elephant's questions; the panel then only notes them instead of showing them.
+ */
+function launch(context, mod, { folder, runtime, engine = configuredEngine(), workflow, label, args, model, goldfishModel = model, language, resume, history, askInChat = false }) {
   const settings = vscode.workspace.getConfiguration('egmOffice');
   const bin = engineBinary(engine);
   if (!bin) return undefined;
@@ -408,7 +446,8 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
     answer: () => new Promise((resolve) => { state.pendingAnswer = resolve; }),
   });
   current = Object.assign(state, { run });
-  post({ type: 'reset', action: label, workflow, model, goldfishModel, language, engine: ENGINE_LABELS[engine], project: path.basename(folder), resumed: !!resume });
+  shown = { folder, runDir: run.runDir };
+  post({ type: 'reset', action: label, workflow, model, goldfishModel, language, askInChat, engine: ENGINE_LABELS[engine], project: path.basename(folder), resumed: !!resume });
   if (history?.length) post({ type: 'history', events: history.map((event) => relativize(event, folder)) });
   run.on('event', (event) => post({ type: 'event', event: relativize(event, folder) }));
   const done = run.start().then((status) => {
@@ -422,6 +461,7 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
     vscode.window.showErrorMessage(`EGM Office : ${error?.message ?? error}`);
     return 'failed';
   });
+  tracker = new (require('./tools.cjs').RunTracker)(run, done, { folder, label });
   return { run, state, done, folder, label };
 }
 
@@ -435,16 +475,12 @@ function answerCurrent(text, shown) {
   return true;
 }
 
-function readHistory(runDir) {
-  try {
-    return fs.readFileSync(path.join(runDir, 'events.jsonl'), 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line));
-  } catch {
-    return [];
-  }
-}
-
 /** Lists the project's earlier runs and continues the chosen one on its own lead session. */
-async function resumeRun(context) {
+/**
+ * `message`: the note for the Elephant when it is already known (egmOffice_resume); otherwise
+ * the person is asked for it.
+ */
+async function resumeRun(context, { askInChat = false, message: given } = {}) {
   if (current && !current.finished) {
     vscode.window.showWarningMessage('EGM Office : une action est toujours en cours, le bureau l’affiche. Arrêtez-la avant d’en reprendre une autre.');
     openPanel(context);
@@ -472,7 +508,7 @@ async function resumeRun(context) {
     run,
   })), { title: 'EGM Office : action à reprendre', placeHolder: 'La plus récente en premier', matchOnDetail: true });
   if (!picked) return;
-  const message = await vscode.window.showInputBox({
+  const message = typeof given === 'string' ? given : await vscode.window.showInputBox({
     title: 'EGM Office : message pour l’éléphant',
     prompt: 'Facultatif : ce qui a changé depuis la pause (le lead relit le document et reprend l’étape en cours).',
     placeHolder: 'Ex. : les modifications du document sont faites, reprends la revue.',
@@ -487,15 +523,8 @@ async function resumeRun(context) {
     label: ACTIONS.find((a) => a.workflow === run.workflow)?.label ?? run.workflow,
     resume: { runDir: run.runDir, sessionId: run.sessionId, message },
     history: readHistory(run.runDir),
+    askInChat,
   });
-}
-
-/** Report paths are shown relative to the project when they are inside it. */
-function relativize(event, folder) {
-  const rel = (file) => path.relative(folder, file).split(path.sep).join('/');
-  if (event.type === 'goldfish.end') return { ...event, report: rel(event.report) };
-  if (event.type === 'deliverable') return { ...event, path: rel(event.path) };
-  return event;
 }
 
 /**
@@ -562,14 +591,46 @@ function goldfishTool(context) {
   };
 }
 
+/**
+ * egmOffice_start: same checks and choices as « Lancer une action » (models, then language unless
+ * given), without the action and argument prompts. Returns the run, or a message for the agent.
+ */
+async function startTool(context, { workflow, args, language }) {
+  if (current && !current.finished) return 'EGM Office is busy with another action: wait for it (egmOffice_status) or stop it (egmOffice_stop).';
+  const folder = (vscode.workspace.workspaceFolders ?? [])[0]?.uri.fsPath;
+  if (!folder) return 'EGM Office needs an open workspace folder.';
+  const runtime = findRuntime(folder);
+  if (!runtime) return 'EGM is not installed for this project nor for the user: run the EGM installer with --with-office.';
+  const engine = configuredEngine();
+  if (!engineBinary(engine)) return `The ${ENGINE_LABELS[engine]} executable was not found (setting egmOffice.engine).`;
+  const model = await pickModel(context, engine, 'lead');
+  if (!model) return 'The person cancelled the choice of model: nothing was started.';
+  const goldfishModel = await pickModel(context, engine, 'goldfish', model);
+  if (!goldfishModel) return 'The person cancelled the choice of model: nothing was started.';
+  const chosen = typeof language === 'string' && language.trim() ? language.trim() : await pickLanguage(context);
+  if (!chosen) return 'The person cancelled the choice of language: nothing was started.';
+  const mod = await loadEngine(context);
+  if (!mod) return 'The EGM Office engine could not be loaded (see the VS Code notification).';
+  const label = ACTIONS.find((a) => a.workflow === workflow)?.label ?? workflow;
+  return launch(context, mod, { folder, runtime, engine, workflow, label, args, model, goldfishModel, language: chosen, askInChat: true })
+    ?? 'Action not started: the configured engine was not found.';
+}
+
+/** egmOffice_resume: the person picks the action to resume; the chat then asks its questions. */
+async function resumeTool(context, { message }) {
+  if (current && !current.finished) return 'EGM Office is busy with another action: wait for it (egmOffice_status) or stop it (egmOffice_stop).';
+  const handle = await resumeRun(context, { askInChat: true, message: typeof message === 'string' && message.trim() ? message.trim() : undefined });
+  return handle ?? 'No action was resumed: there was none to resume in this project, EGM is not installed, or the person cancelled.';
+}
+
 function activate(context) {
-  if (vscode.chat?.createChatParticipant) {
-    context.subscriptions.push(require('./participant.cjs').registerParticipant(context, {
-      ACTIONS, STATUS_WORDS, launch, loadEngine, findRuntime, pickLanguage, resumeRun, stop, answerCurrent,
-      getCurrent: () => current, engine: configuredEngine, claudeModel: () => lastClaudeModel(context),
+  if (vscode.lm?.registerTool) {
+    context.subscriptions.push(vscode.lm.registerTool('egmOffice_goldfish', goldfishTool(context)));
+    // Chat tools (used by the egm-office skill): they replaced the deprecated @egm-office participant.
+    context.subscriptions.push(...require('./tools.cjs').registerTools(context, {
+      startTool, resumeTool, stop, answer: (text) => answerCurrent(text), getTracker: () => tracker,
     }));
   }
-  if (vscode.lm?.registerTool) context.subscriptions.push(vscode.lm.registerTool('egmOffice_goldfish', goldfishTool(context)));
   // Visible entry point: the scene only exists in the EGM Office panel, not in Copilot Chat.
   const button = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 50);
   button.text = '$(organization) EGM Office';

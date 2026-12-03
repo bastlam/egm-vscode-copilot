@@ -1,5 +1,80 @@
 # Journal des modifications
 
+## Non publié
+
+### Installation
+
+- **`--goldfish-model`** : choisit le modèle des relecteurs (goldfish) lancés comme
+  sous-agents par l'agent `egm`, par le nom affiché dans le sélecteur de modèles du chat
+  (`--goldfish-model "GPT-5 mini (copilot)"`). Il est écrit dans le champ `model:` des
+  profils relecteurs ; sans l'option, ils prennent le modèle du chat, comme avant. Une
+  réinstallation sans l'option conserve le choix, `--goldfish-model ""` le retire.
+- **`--elephant-model`** : de même pour l'agent `egm` (l'éléphant), dans son propre champ
+  `model:`.
+- **Installation interactive** : `install.ps1` ou `install.sh` (et `install-egm.*` des
+  releases) lancé sans paramètre dans un terminal demande la portée, le dossier du
+  projet, EGM Office et les deux modèles, avec les choix de l'installation en place par
+  défaut, puis affiche un récapitulatif à confirmer.
+
+### EGM Office (extension 0.9.0)
+
+- **Moins de sessions Copilot CLI** : chaque goldfish lancé avec Copilot CLI laissait une
+  session enregistrée (`~/.copilot/session-state`), visible dans la liste des sessions
+  du chat de VS Code. Le moteur lui donne désormais un identifiant de session et la
+  supprime une fois le rapport écrit ; seule celle de l'éléphant reste, pour reprendre
+  l'action. Les sessions laissées par les versions précédentes ne sont pas supprimées :
+  elles se reconnaissent à leur nom « You are an EGM Goldfish reviewer… ».
+- **Outils pour le harness Copilot** : le harness Copilot de VS Code n'exécute pas les
+  participants de chat (`@egm-office` y est absent, et le harness Local disparaîtra en
+  février 2027). L'extension fournit des outils : `egmOffice_start` (lancer une
+  action), `egmOffice_answer` (transmettre la réponse de la personne),
+  `egmOffice_status` (suivre l'action) et `egmOffice_stop` (l'arrêter). Chaque appel
+  rend la main à la question suivante de l'éléphant, à la fin de l'action ou au bout de
+  dix minutes, avec l'étape, les constats de chaque goldfish (chemin du rapport), les
+  livrables et le texte de l'éléphant ; une validation désignée par son texte ou son
+  numéro est transmise comme un clic sur le bouton correspondant. Annuler l'appel
+  arrête l'action, comme dans le bureau.
+- **Skill `egm-office`**, installé avec `--with-office` : `/egm-office review
+  <document>` (ou `brainstorm`, `draft`…) lance l'action dans le bureau, pose dans le
+  chat chaque question de l'éléphant avec ses options telles quelles, transmet la
+  réponse et résume les constats, sans jamais répondre à la place de la personne.
+  `status` vérifie sa présence avec les autres fichiers installés.
+- Une action pilotée depuis le chat (skill et outils) pose les questions de
+  l'éléphant dans le chat seulement : le bureau n'affiche plus le cadre de question, son
+  journal indique « Question de l'éléphant posée dans le chat Copilot » avec un lien
+  « répondre ici » en secours. Une action lancée depuis le bureau est inchangée.
+- **Reprise depuis le chat** : `/egm-office resume [message]` (outil `egmOffice_resume`)
+  reprend une action mise en pause, arrêtée ou interrompue. L'action se choisit dans
+  VS Code, le message va à l'éléphant, et le chat suit l'action comme une action lancée
+  depuis le chat.
+- **Liste Goldfish** : sous la vague en cours, « Rapports précédents » (repliable) liste
+  les rapports des vagues antérieures de l'action, avec leur numéro de vague ; un clic
+  sur le nom les lit dans le bureau, « fichier » les ouvre dans l'éditeur. Auparavant
+  ils n'étaient plus accessibles que par les enveloppes et le journal.
+- **Encart Éléphant** : au-dessus de la liste Goldfish, les fichiers écrits par
+  l'éléphant (plus récent en tête, avec son tour) ; un clic sur le nom les lit dans le
+  bureau, « fichier » les ouvre dans l'éditeur. L'encart reste affiché, vide, tant qu'il n'y en a pas.
+- **Bureau rouvert après VS Code** : le bureau réaffiche la dernière action du projet,
+  relue dans ses fichiers (`run.json`, `events.jsonl`) : journal, encart Éléphant, liste
+  Goldfish et rapports précédents, consultables avant de reprendre. Auparavant ces listes
+  étaient vides. Une action mise en pause par la validation (« Mettre la revue en
+  pause »…) s'affiche « en pause » au lieu de « terminée », et une action coupée par la
+  fermeture de VS Code « interrompue (VS Code fermé) », sans question restée ouverte.
+- Le lecteur de rapports colore de nouveau les gravités (bloquant, majeur, mineur) :
+  un caractère de contrôle à la place de `\b` empêchait toute correspondance.
+- **Bonnet d'âne cliquable** : assis, il se lève et part vers une chaise libre (parfois
+  la même) ; en marche, il tombe ; après trois chutes de suite il râle, puis repart.
+  Endormi, un clic le réveille un moment et il réagit de même, le bureau restant éteint.
+  Éveillé, il « parle » avec plus de bulles au hasard (sourire, fou rire, ampoule, café,
+  musique, fleur, pizza, soleil…) et ne fait plus « zzz », réservé à son sommeil.
+- **Enveloppes** : seules celles de la dernière vague de goldfish restent sur les
+  bureaux ; une nouvelle vague retire les précédentes (leurs rapports restent dans
+  « Rapports précédents »). Un clic sur un bureau sans enveloppe n'ouvre plus de rapport.
+- **Participant `@egm-office` retiré** : VS Code a déprécié les participants de chat et
+  le signalait dans sa liste de migrations (« Replace Chat Participant »). Le skill
+  `/egm-office` et ses outils le remplacent, y compris la reprise ; ils fonctionnent dans
+  les harness Copilot et Local.
+
 ## 0.7.0 — 2026-12-03
 
 ### EGM Office (extension 0.8.0)

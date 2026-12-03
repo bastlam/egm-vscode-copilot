@@ -80,3 +80,111 @@ test('the Elephant and the dunce sleep with no action, wake when one starts and 
   scene.update(7000);
   assert.equal(scene.asleep, true);
 });
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Any = any;
+const run = (scene: Any, from: number, to: number) => { for (let t = from; t <= to; t += 50) scene.update(t); };
+
+test('only the latest wave leaves envelopes on the desks', () => {
+  const scene: Any = loadScene();
+  scene.handle({ type: 'run.start', resumed: false });
+  scene.handle({ type: 'goldfish.start', id: '01-style', key: 'style', attempt: 1 });
+  scene.handle({ type: 'goldfish.start', id: '01-zoom_out', key: 'zoom_out', attempt: 1 });
+  run(scene, 0, 8000);
+  scene.handle({ type: 'goldfish.end', id: '01-style', key: 'style', status: 'completed', attempt: 1 }, 8000);
+  scene.handle({ type: 'goldfish.start', id: '01-zoom_out', key: 'zoom_out', attempt: 2 }, 8000);
+  assert.deepEqual([...scene.mail.keys()], ['style'], 'a retry or a Goldfish still at work keeps the wave going');
+  scene.handle({ type: 'goldfish.end', id: '01-zoom_out', key: 'zoom_out', status: 'completed', attempt: 2 }, 8000);
+  assert.deepEqual([...scene.mail.keys()], ['style', 'zoom_out']);
+  run(scene, 8050, 20000);
+  scene.handle({ type: 'goldfish.start', id: '02-design_critic', key: 'design_critic', attempt: 1 });
+  assert.equal(scene.mail.size, 0, 'a new wave: the earlier envelopes leave');
+  // History of a resumed run: nobody at work, each wave start clears the one before.
+  const replay: Any = loadScene();
+  replay.waveStart({ id: '01-style', attempt: 1 }); replay.waveEnd({ id: '01-style' }); replay.addMail('style');
+  replay.waveStart({ id: '02-comprehension', attempt: 1 }); replay.waveEnd({ id: '02-comprehension' }); replay.addMail('comprehension');
+  assert.deepEqual([...replay.mail.keys()], ['comprehension']);
+});
+
+test('the dunce: a click seated sends it to a chair, walking makes it fall, three falls and it grumbles', () => {
+  const scene: Any = loadScene();
+  const d = scene.dunce;
+  scene.update(100);
+  assert.equal(d.sleeping, true, 'asleep with the office');
+  assert.ok(scene.dunceAtPoint(d.x, d.y - 5));
+  assert.equal(scene.pokeDunce(200), true);
+  assert.equal(d.state, 'walk', 'woken up, it walks to a chair');
+  assert.equal(scene.asleep, true, 'the office itself stays asleep');
+  run(scene, 250, 600);
+  assert.equal(scene.pokeDunce(650), true);
+  assert.equal(d.state, 'fall');
+  assert.equal(scene.pokeDunce(700), false, 'no click while on the floor');
+  run(scene, 750, 2200);
+  assert.equal(d.state, 'walk', 'back on its feet, walking on');
+  scene.pokeDunce(2300); run(scene, 2350, 3800);
+  scene.pokeDunce(3900); run(scene, 3950, 5400);
+  assert.equal(d.state, 'grumble', 'the third fall in a row');
+  assert.equal(d.bubble, 'grumble');
+  run(scene, 5450, 8000);
+  assert.equal(d.state, 'walk', 'then it walks on');
+  // Awake for 25 s after the last click (it may still change chairs), then it sits and sleeps.
+  run(scene, 8050, 90000);
+  assert.equal(d.state, 'sit', 'it ends up on a chair');
+  assert.equal(d.sleeping, true, 'and dozes off again while the office sleeps');
+});
+
+test('a reopened panel (events replayed at once, no animation) keeps only the latest wave on the desks', () => {
+  const scene: Any = loadScene();
+  const wave = (n: number, keys: string[]) => {
+    for (const key of keys) scene.handle({ type: 'goldfish.start', id: `0${n}-${key}`, key, attempt: 1 }, 0);
+    for (const key of keys) scene.handle({ type: 'goldfish.end', id: `0${n}-${key}`, key, status: 'completed', attempt: 1 }, 0);
+  };
+  scene.handle({ type: 'run.start', resumed: false }, 0);
+  wave(1, ['zoom_out', 'inventive_catalyst', 'design_critic', 'structural', 'comprehension', 'style']);
+  wave(2, ['design_critic', 'structural', 'style']);
+  assert.deepEqual([...scene.mail.keys()].sort(), ['design_critic', 'structural', 'style']);
+  // A wave cut short by a stop does not keep the next one from clearing the desks.
+  scene.handle({ type: 'goldfish.start', id: '03-style', key: 'style', attempt: 1 }, 0);
+  scene.handle({ type: 'run.end', status: 'stopped', turns: 4 }, 0);
+  scene.handle({ type: 'run.start', resumed: true }, 0);
+  wave(4, ['comprehension']);
+  assert.deepEqual([...scene.mail.keys()], ['comprehension']);
+});
+
+test('awake, the dunce chats with various bubbles but never "zzz"', () => {
+  const scene: Any = loadScene();
+  scene.handle({ type: 'run.start', resumed: false }, 0);
+  const seen = new Set<string>();
+  for (let t = 0; t <= 600_000; t += 50) {
+    scene.update(t);
+    if (scene.dunce.bubble) seen.add(scene.dunce.bubble);
+    if (t % 1000 === 0) scene.draw(t); // every bubble kind can be drawn
+  }
+  assert.ok(!seen.has('zzz'), [...seen].join(', '));
+  assert.ok(seen.size >= 6, `several kinds: ${[...seen].join(', ')}`);
+  // Asleep it still says "zzz", and a click wakes it out of it.
+  scene.handle({ type: 'run.end', status: 'done', turns: 1 }, 600_000);
+  run(scene, 600_050, 640_000);
+  assert.equal(scene.dunce.bubble === 'zzz' || scene.dunce.bubble === null, true);
+});
+
+test('the dunce does not keep showing the same bubble: varied reactions, never twice in a row', () => {
+  const scene: Any = loadScene();
+  scene.handle({ type: 'run.start', resumed: false }, 0);
+  const shown: string[] = [];
+  let last: string | null = null;
+  for (let t = 0; t <= 1_200_000; t += 50) {
+    // Goldfish come and go, taking its chair now and then.
+    if (t % 40_000 === 0) scene.handle({ type: 'goldfish.start', id: `w${t}-structural`, key: 'structural', attempt: 1 }, t);
+    if (t % 40_000 === 20_000) scene.handle({ type: 'goldfish.end', id: `w${t - 20_000}-structural`, key: 'structural', status: 'completed', attempt: 1 }, t);
+    if (t % 30_000 === 0 && scene.dunce.state === 'sit') scene.pokeDunce(t);
+    scene.update(t);
+    const b = scene.dunce.bubble;
+    if (b && b !== last) shown.push(b);
+    last = b;
+  }
+  const sweat = shown.filter((b) => b === 'sweat').length;
+  assert.ok(shown.length > 40, `enough bubbles: ${shown.length}`);
+  assert.ok(sweat / shown.length < 0.2, `sweat ${sweat} of ${shown.length}`);
+  assert.ok(new Set(shown).size >= 8, [...new Set(shown)].join(', '));
+});

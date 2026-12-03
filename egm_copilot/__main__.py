@@ -120,6 +120,45 @@ for it; never review inline.
 """
 
 
+OFFICE_SKILL = """---
+name: egm-office
+description: 'Run an EGM action in the EGM Office panel and relay its questions in the chat.'
+argument-hint: '<review|brainstorm|draft|review-loop|resolve|lite|drift-report|resume> <arguments>'
+disable-model-invocation: true
+---
+
+Run an Elephant-Goldfish Model action in the EGM Office panel of VS Code with
+the EGM Office tools (extension `egm-vscode-copilot.egm-office`, enable its
+tools in the chat's tool list if they are missing). The Elephant and its
+Goldfish reviewers run in the panel, not in this chat: never review, write the
+deliverables or play the Elephant yourself.
+
+1. The first word of the person's request is the workflow: review, brainstorm,
+   draft, review-loop, resolve, lite or drift-report. The rest, unchanged, is its
+   arguments. If no workflow is given, ask which one to run.
+2. Call `egmOffice_start` with `workflow` and `args`. The person chooses the
+   models (and the language) in VS Code.
+   If the first word is resume (or the person asks to resume, continue or restart
+   a paused, stopped or interrupted action), call `egmOffice_resume` instead, with
+   the rest of the request, unchanged, as `message` (omit it when empty). The
+   person picks the action in VS Code; then go on as below.
+3. Each tool result says what happened (stage, findings of each Goldfish with its
+   report, deliverables, the Elephant's text) and what comes next:
+   - WAITING FOR THE PERSON: summarize the new findings in a few lines, then ask
+     the question exactly as given, with its options word for word. Wait for the
+     person's answer, then call `egmOffice_answer` with it (the chosen option,
+     or their own words). Never choose or answer for them; the person may also
+     answer in the panel, then call `egmOffice_status`.
+   - Still running: call `egmOffice_status` again.
+   - Finished or ended: give a short summary with the report and deliverable
+     paths. An ended action can be resumed with `/egm-office resume`.
+4. Call `egmOffice_stop` only when the person asks to stop.
+
+Only one EGM Office action runs at a time. A Goldfish marked "did not review"
+did not review: never count it as zero findings.
+"""
+
+
 def adapter_guide(office=False):
     return """# EGM for VS Code (experimental)
 
@@ -164,7 +203,19 @@ This adapter does not validate model behavior.
 """ + LANGUAGE_POLICY
 
 
-def build_files(source, root, skills_dir, agents_dir, office=False):
+def model_of(value, option="--goldfish-model"):
+    """A VS Code model name for an agent profile ('' = the chat's model), checked."""
+    name = (value or "").strip()
+    if any(ord(c) < 32 for c in name) or len(name) > 200:
+        raise ValueError(f"{option} must be one line, such as 'GPT-5 mini (copilot)'.")
+    return name
+
+
+def yaml_quoted(value):
+    return "'" + value.replace("'", "''") + "'"
+
+
+def build_files(source, root, skills_dir, agents_dir, office=False, goldfish_model="", elephant_model=""):
     runtime = root / "runtime"
     required = [source / "skills" / name / "SKILL.md" for name in SKILLS]
     required.extend(source / "agents" / name for name in REVIEWERS.values())
@@ -197,10 +248,16 @@ def build_files(source, root, skills_dir, agents_dir, office=False):
             "Preserve the user's arguments and follow all human approval gates.\n"
             "\n" + LANGUAGE_POLICY
         )
+    if office:
+        # Replaces the former @egm-office participant (chat participants are deprecated).
+        files[skills_dir / "egm-office" / "SKILL.md"] = text(OFFICE_SKILL)
     destination = agents_dir / "egm.agent.md"
     files[destination] = text(
         "---\nname: egm\ndescription: 'Design and review with EGM in VS Code.'\n"
-        f"tools: [read, search, edit, agent{', ' + OFFICE_TOOL if office else ''}]\n---\n\n"
+        f"tools: [read, search, edit, agent{', ' + OFFICE_TOOL if office else ''}]\n"
+        # Without it the agent runs on the model chosen in the chat.
+        + (f"model: {yaml_quoted(elephant_model)}\n" if elephant_model else "")
+        + "---\n\n"
         f"Read the {reference('VS Code adapter guide', destination, guide, workspace)} before work.\n"
         "Ask which EGM workflow to run if none was requested. Read that workflow's\n"
         "canonical SKILL.md from the installed package. Follow its human gates.\n"
@@ -214,7 +271,10 @@ def build_files(source, root, skills_dir, agents_dir, office=False):
         destination = agents_dir / f"{name}.agent.md"
         files[destination] = text(
             f"---\nname: {name}\ndescription: 'EGM {name} read-only Goldfish reviewer.'\n"
-            "tools: [read, search]\nuser-invocable: false\n---\n\n"
+            "tools: [read, search]\nuser-invocable: false\n"
+            # Without it a subagent runs on the model of the chat that calls it.
+            + (f"model: {yaml_quoted(goldfish_model)}\n" if goldfish_model else "")
+            + "---\n\n"
             f"Read the {reference('canonical persona', destination, runtime / 'agents' / persona, workspace)} first.\n"
             "Use only the assigned task and explicit reading list. The caller must\n"
             "supply absolute paths to the installed package, target and standards.\n"
@@ -282,13 +342,21 @@ def apply_files(files, removed):
         raise
 
 
-def install(source, root, skills_dir, agents_dir, revision, office=False):
+def install(source, root, skills_dir, agents_dir, revision, office=False, goldfish_model=None, elephant_model=None):
+    """Models: None keeps the installed choice, '' removes it (the chat's model)."""
     old = load_manifest(root)
-    files = build_files(source, root, skills_dir, agents_dir, office)
+    if goldfish_model is None:
+        goldfish_model = old.get("goldfish_model", "")
+    if elephant_model is None:
+        elephant_model = old.get("elephant_model", "")
+    goldfish_model = model_of(goldfish_model, "--goldfish-model")
+    elephant_model = model_of(elephant_model, "--elephant-model")
+    files = build_files(source, root, skills_dir, agents_dir, office, goldfish_model, elephant_model)
     check_managed(root, old, files)
     manifest = {
         "schema": 1, "package": "egm-copilot", "version": __version__,
         "upstream": UPSTREAM, "revision": revision, "office": office,
+        "elephant_model": elephant_model, "goldfish_model": goldfish_model,
         "directories": [relative_path(path, root) for path in (root, skills_dir, agents_dir)],
         "files": {relative_path(path, root): digest(content) for path, content in files.items()},
     }
@@ -347,6 +415,73 @@ def fetch_source(destination, revision):
         raise ValueError("Downloaded EGM revision does not match the requested commit.")
 
 
+CHAT_MODEL = "the model chosen in the chat"
+
+
+def interactive(args, ask=input, out=print):
+    """
+    Asks the scope, the project, EGM Office and the models (install without parameters, in a
+    terminal), then fills `args`. The current installation's choices are the defaults. Returns
+    False when the person does not confirm.
+    """
+    def choose(question, default):
+        answer = ask(f"{question} [{'Y/n' if default else 'y/N'}] ").strip().lower()
+        return default if not answer else answer in ("y", "yes", "o", "oui")
+
+    out("EGM for GitHub Copilot: interactive installation (Enter keeps the value in brackets).")
+    out("Where to install EGM?")
+    out("  1. In one project (its .github folder)")
+    out("  2. For your user (all projects, ~/.copilot)")
+    while True:
+        answer = ask("Choice [1]: ").strip() or "1"
+        if answer in ("1", "2"):
+            args.scope = "project" if answer == "1" else "user"
+            break
+        out("Type 1 or 2.")
+    if args.scope == "project":
+        while True:
+            answer = ask(f"Project folder [{args.project}]: ").strip().strip('"')
+            folder = Path(answer).expanduser() if answer else args.project
+            if folder.is_dir():
+                args.project = folder.resolve()
+                break
+            out(f"No such folder: {folder}")
+    current = load_manifest(locations(args)[0])
+    args.with_office = choose("Also install EGM Office (animated office panel in VS Code)?", bool(current.get("office")))
+    for role, attribute in (("Elephant (egm agent)", "elephant_model"), ("Goldfish reviewers", "goldfish_model")):
+        installed = current.get(attribute, "")
+        out(f"{role} model:")
+        out("  1. No model set: the one chosen in the chat's model picker")
+        out(f"  2. A specific model{f' (now: {installed})' if installed else ''}")
+        while True:
+            answer = ask(f"Choice [{'2' if installed else '1'}]: ").strip() or ("2" if installed else "1")
+            if answer in ("1", "2"):
+                break
+            out("Type 1 or 2.")
+        if answer == "1":
+            setattr(args, attribute, "")
+            continue
+        while True:
+            name = ask(f"Model name, as in the chat's model picker (e.g. GPT-5 mini (copilot))"
+                       f"{f' [{installed}]' if installed else ''}: ").strip() or installed
+            try:
+                value = model_of(name, "--" + attribute.replace("_", "-"))
+            except ValueError as error:
+                out(error)
+                continue
+            if not value:
+                out("No name given: the model chosen in the chat.")
+            setattr(args, attribute, value)
+            break
+    where = args.project if args.scope == "project" else "your user (~/.copilot)"
+    office_text = ", with EGM Office" if args.with_office else ""
+    out("")
+    out(f"Install EGM for {where}{office_text}.")
+    out(f"  Elephant model: {args.elephant_model or CHAT_MODEL}")
+    out(f"  Goldfish model: {args.goldfish_model or CHAT_MODEL}")
+    return choose("Install now?", True)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Install EGM for GitHub Copilot in VS Code.")
     parser.add_argument("--version", action="version", version=__version__)
@@ -358,10 +493,27 @@ def main(argv=None):
     parser.add_argument("--revision", default=REVISION, help="Full upstream commit SHA for network installs.")
     parser.add_argument("--with-office", action="store_true",
                         help="Also install, check or remove the EGM Office VS Code extension (animated panel).")
+    parser.add_argument("--goldfish-model", metavar="MODEL",
+                        help="VS Code model of the Goldfish reviewer subagents, as in the chat's model picker "
+                             "(e.g. 'GPT-5 mini (copilot)'). Default: the chat's model. Kept on reinstall; '' removes it.")
+    parser.add_argument("--elephant-model", metavar="MODEL",
+                        help="VS Code model of the egm agent (the Elephant), as in the chat's model picker. "
+                             "Default: the model chosen in the chat. Kept on reinstall; '' removes it.")
     fixes = parser.add_mutually_exclusive_group()
     fixes.add_argument("--yes", action="store_true", help="Apply the proposed prerequisite fixes without asking.")
     fixes.add_argument("--no-fix", action="store_true", help="Only report missing prerequisites; never offer fixes.")
-    args = parser.parse_args(argv)
+    raw = list(sys.argv[1:] if argv is None else argv)
+    args = parser.parse_args(raw)
+    # `install` alone in a terminal (install.ps1 or install.sh without parameters): ask.
+    if raw == ["install"] and sys.stdin is not None and sys.stdin.isatty():
+        try:
+            if not interactive(args):
+                print("Nothing was installed.")
+                return 1
+        except (EOFError, KeyboardInterrupt):
+            print()
+            print("Nothing was installed.")
+            return 1
     root, skills_dir, agents_dir = locations(args)
     assume = True if args.yes else False if args.no_fix else None
     try:
@@ -404,19 +556,22 @@ def main(argv=None):
         else:
             bundled = bundled_source(args.revision)
             if args.source:
-                install(args.source.expanduser().resolve(), root, skills_dir, agents_dir, "local-unverified", args.with_office)
+                install(args.source.expanduser().resolve(), root, skills_dir, agents_dir, "local-unverified", args.with_office, args.goldfish_model, args.elephant_model)
             elif bundled:
                 # Release archive: EGM at the pinned revision ships with it (archive checked by SHA-256).
                 print(f"Using EGM {args.revision} bundled with this release (no download).")
-                install(bundled, root, skills_dir, agents_dir, args.revision, args.with_office)
+                install(bundled, root, skills_dir, agents_dir, args.revision, args.with_office, args.goldfish_model, args.elephant_model)
             else:
                 if not shutil.which("git"):
                     raise ValueError("Git is required for downloading EGM. Install Git or use --source.")
                 with tempfile.TemporaryDirectory(prefix="egm-copilot-") as temporary:
                     source = Path(temporary) / "upstream"
                     fetch_source(source, args.revision)
-                    install(source, root, skills_dir, agents_dir, args.revision, args.with_office)
+                    install(source, root, skills_dir, agents_dir, args.revision, args.with_office, args.goldfish_model, args.elephant_model)
             print(f"EGM Copilot installed: {root}\nReload VS Code, select the egm agent, then use /egm-brainstorm.")
+            installed = load_manifest(root)
+            for role, key in (("Elephant (egm agent)", "elephant_model"), ("Goldfish reviewers", "goldfish_model")):
+                print(f"{role} model: {installed.get(key) or 'the model chosen in the chat'}.")
             if args.with_office:
                 identifier = office.install_office()
                 print(f"EGM Office installed: {identifier}\n"

@@ -1,6 +1,11 @@
 # EGM Office : remplacer le participant `@egm-office`
 
-Statut : **à faire**, reporté (décision du 2026-12-02).
+Statut : **en cours** (branche `feat/office-tools`, 2026-12-03). Faits : les quatre outils
+(`office/tools.cjs`, déclarés dans `office/package.json`), le skill `egm-office` installé
+avec `--with-office`, l'aide et la documentation. Le participant est retiré (2026-12-03) : sa seule
+déclaration dans `package.json` gardait l'avertissement de migration de VS Code, et le
+skill couvre tout ce qu'il faisait. Reste : l'essai réel dans le harness Copilot (critère
+de fin ci-dessous). Reporté au 2026-12-02, repris le 2026-12-03.
 
 ## Contexte
 
@@ -64,8 +69,9 @@ L'extension EGM Office reste nécessaire (bureau animé, API VS Code) : on garde
    décrit la boucle : appeler `egmOffice_start`, poser chaque question à la personne
    avec les options telles quelles, appeler `egmOffice_answer`, résumer les constats,
    ne jamais répondre à sa place.
-3. **Participant conservé** pour le harness Local jusqu'à sa suppression, puis
-   retiré (avec ses tests `participant.test.ts`).
+3. **Participant retiré** (avec ses tests `participant.test.ts`) : prévu d'abord pour
+   la suppression du harness Local, avancé parce que sa déclaration suffisait à
+   garder l'avertissement de migration de VS Code.
 4. **Aide et documentation** : aide du bureau, README (section `@egm-office`),
    CHANGELOG, `doctor` qui vérifie la présence du skill.
 

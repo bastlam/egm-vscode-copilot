@@ -17,6 +17,12 @@
   /** Documents the Elephant wrote, oldest first: { report, title, turn, deliverable: true }. */
   const deliverables = [];
   let running = false;
+  /** The last answer given to the Elephant: a run that ends right after a « pause » answer is paused. */
+  let lastAnswer = '';
+  /** The action is driven from Copilot Chat: the chat asks the Elephant's questions, not this panel. */
+  let askInChat = false;
+  /** Question asked in the chat and not answered yet: { question, options, link }. */
+  let chatQuestion = null;
   /** Timestamp of the history event being replayed, so the journal shows its original time. */
   let replayTs;
 
@@ -123,37 +129,48 @@
     setTimeout(() => note.remove(), 9000);
   }
 
-  function renderRoster() {
-    const list = $('roster');
-    list.replaceChildren();
-    for (const item of roster.values()) {
-      const li = document.createElement('li');
-      const swatch = document.createElement('span');
-      swatch.className = 'swatch';
-      swatch.style.background = window.EGMSprites.LENS_COLORS[item.key] || '#8a8f9c';
-      const label = `${LENS[item.key] || item.title || item.key}`;
-      const readable = item.report && item.kind === 'ok';
-      const name = document.createElement(readable ? 'a' : 'span');
-      name.className = 'name';
-      name.textContent = label;
-      name.title = readable ? `Lire le rapport : ${item.report}` : item.title || item.key;
-      if (readable) name.addEventListener('click', () => showReport(item));
-      const state = document.createElement('span');
-      state.className = `state ${item.kind || ''}`;
-      state.textContent = item.text;
-      const open = document.createElement('span');
-      open.className = 'open';
-      if (readable) {
-        const a = document.createElement('a');
-        a.textContent = 'fichier';
-        a.title = `Ouvrir dans l’éditeur : ${item.report}`;
-        a.addEventListener('click', () => send({ type: 'open', path: item.report }));
-        open.append(a);
-      }
-      li.append(swatch, name, state, open);
-      list.append(li);
+  /** One row of the Goldfish list: colour, name (opens the report), state, link to the file. */
+  function rosterRow(item, stateText = item.text) {
+    const li = document.createElement('li');
+    const swatch = document.createElement('span');
+    swatch.className = 'swatch';
+    swatch.style.background = window.EGMSprites.LENS_COLORS[item.key] || '#8a8f9c';
+    const label = `${LENS[item.key] || item.title || item.key}`;
+    const readable = item.report && item.kind === 'ok';
+    const name = document.createElement(readable ? 'a' : 'span');
+    name.className = 'name';
+    name.textContent = label;
+    name.title = readable ? `Lire le rapport : ${item.report}` : item.title || item.key;
+    if (readable) name.addEventListener('click', () => showReport(item));
+    const state = document.createElement('span');
+    state.className = `state ${item.kind || ''}`;
+    state.textContent = stateText;
+    const open = document.createElement('span');
+    open.className = 'open';
+    if (readable) {
+      const a = document.createElement('a');
+      a.textContent = 'fichier';
+      a.title = `Ouvrir dans l’éditeur : ${item.report}`;
+      a.addEventListener('click', () => send({ type: 'open', path: item.report }));
+      open.append(a);
     }
+    li.append(swatch, name, state, open);
+    return li;
+  }
+
+  function renderRoster() {
+    $('roster').replaceChildren(...[...roster.values()].map((item) => rosterRow(item)));
     $('roster-empty').hidden = roster.size > 0;
+    // Earlier waves leave the list but stay readable here, newest first.
+    const shown = new Set(roster.values());
+    const earlier = [...reports.values()].filter((item) => !shown.has(item)).reverse();
+    const wave = (item) => {
+      const n = Number(String(item.id ?? '').split('-')[0]);
+      return Number.isFinite(n) && n > 0 ? `vague ${n}` : 'vague précédente';
+    };
+    $('roster-earlier-list').replaceChildren(...earlier.map((item) => rosterRow(item, wave(item))));
+    $('roster-earlier-title').textContent = `Rapports précédents (${earlier.length})`;
+    $('roster-earlier').hidden = earlier.length === 0;
   }
 
   function hideGate() {
@@ -169,7 +186,30 @@
     send({ type: 'answer', text });
   }
 
+  /**
+   * Chat-driven action: the question is asked in the chat; the journal notes it, with a link to
+   * answer here anyway (for instance when the chat was closed).
+   */
+  function noteChatQuestion(question, options) {
+    const li = document.createElement('li');
+    li.className = 'ask';
+    const time = document.createElement('time');
+    time.textContent = replayTs ? clock(replayTs) : clock();
+    li.append(time, 'Question de l’éléphant posée dans le chat Copilot.');
+    const link = document.createElement('a');
+    link.className = 'read-here';
+    link.textContent = 'répondre ici';
+    link.title = 'Afficher la question dans le bureau';
+    link.addEventListener('click', () => { link.remove(); showGate(question, options); });
+    li.append(link);
+    $('log').append(li);
+    li.scrollIntoView({ block: 'nearest' });
+    chatQuestion = { question, options, link };
+    setStatus('question posée dans le chat', 'ask');
+  }
+
   function showGate(question, options) {
+    chatQuestion = null;
     $('gate').hidden = false;
     renderMarkdown($('gate-question'), question);
     const box = $('gate-options');
@@ -199,7 +239,11 @@
   function onEvent(event, replay = false, restoring = false) {
     replayTs = replay || restoring ? event.ts : undefined;
     if (!replay) scene.handle(event);
-    else if (event.type === 'goldfish.end' && event.status === 'completed') scene.addMail(event.key);
+    else if (event.type === 'goldfish.start') scene.waveStart(event);
+    else if (event.type === 'goldfish.end') {
+      scene.waveEnd(event);
+      if (event.status === 'completed') scene.addMail(event.key);
+    } else if (event.type === 'run.end') scene.atWork.clear(); // Goldfish stopped with their run
     else if (event.type === 'deliverable') scene.addLeadMail();
     if (replay && (event.type === 'run.start' || event.type === 'run.end' || event.type === 'gate' || event.type === 'question')) {
       if (event.type === 'run.start') log('lead', event.resumed ? 'Reprise de l’action.' : `Action lancée (${models(event.model, event.goldfishModel)}).`);
@@ -210,6 +254,7 @@
     }
     switch (event.type) {
       case 'run.start':
+        lastAnswer = '';
         setRunning(true);
         setStatus('au travail', 'run');
         log('lead', event.resumed ? `Reprise sur la même session (${models(event.model, event.goldfishModel)}).` : `Action lancée (${models(event.model, event.goldfishModel)}).`);
@@ -229,6 +274,7 @@
         break;
       case 'goldfish.end': {
         const item = roster.get(event.id) || { key: event.key };
+        item.id = event.id;
         const ok = event.status === 'completed';
         Object.assign(item, { kind: ok ? 'ok' : 'bad', text: ok ? `fini en ${seconds(event.ms)}` : 'échec', report: ok ? event.report : undefined, summary: event.summary });
         roster.set(event.id, item);
@@ -239,12 +285,18 @@
         break;
       }
       case 'gate':
-        log('ask', event.gate.question);
-        showGate(event.gate.question, event.gate.options);
+        if (askInChat) noteChatQuestion(event.gate.question, event.gate.options);
+        else {
+          log('ask', event.gate.question);
+          showGate(event.gate.question, event.gate.options);
+        }
         break;
       case 'question':
-        log('ask', event.question);
-        showGate(event.question, null);
+        if (askInChat) noteChatQuestion(event.question, null);
+        else {
+          log('ask', event.question);
+          showGate(event.question, null);
+        }
         break;
       case 'lead.error':
         log('bad', 'Erreur du lead', event.detail || 'inconnue');
@@ -252,15 +304,24 @@
         break;
       case 'run.end': {
         hideGate();
+        chatQuestion?.link.remove();
+        chatQuestion = null;
         setRunning(false);
-        const labels = { done: ['terminée', 'done'], stopped: ['arrêtée', 'bad'], failed: ['en échec', 'bad'], 'max-turns': ['trop de tours', 'bad'] };
-        const [text, kind] = labels[event.status] || [event.status, 'bad'];
+        const labels = {
+          done: ['terminée', 'done'], stopped: ['arrêtée', 'bad'], failed: ['en échec', 'bad'], 'max-turns': ['trop de tours', 'bad'],
+          running: ['interrompue (VS Code fermé)', 'bad'],
+        };
+        const paused = event.status === 'done' && /\bpause\b/i.test(lastAnswer);
+        const [text, kind] = paused ? ['en pause', 'ask'] : labels[event.status] || [event.status, 'bad'];
         setStatus(text, kind);
-        log(kind === 'done' ? 'lead' : 'bad', `Action ${text} (${event.turns} tour${event.turns > 1 ? 's' : ''}).`);
+        log(kind === 'bad' ? 'bad' : 'lead', `Action ${text} (${event.turns} tour${event.turns > 1 ? 's' : ''})${paused || kind === 'bad' ? ' : Reprendre pour continuer' : ''}.`);
         break;
       }
       case 'deliverable':
         addDeliverable(event);
+        break;
+      case 'answer':
+        lastAnswer = String(event.answer ?? '');
         break;
       case 'stage':
         setStage(event);
@@ -284,12 +345,41 @@
   }
 
 
+  /** The Éléphant card: the documents it wrote, newest first, shown only when there is one. */
+  function renderLeadFiles() {
+    $('lead-files').replaceChildren(...[...deliverables].reverse().map((item) => {
+      const li = document.createElement('li');
+      const swatch = document.createElement('span');
+      swatch.className = 'swatch';
+      swatch.style.background = window.EGMSprites.P.gold;
+      const name = document.createElement('a');
+      name.className = 'name';
+      name.textContent = item.title;
+      name.title = `Lire le livrable : ${item.report}`;
+      name.addEventListener('click', () => showReport(item));
+      const state = document.createElement('span');
+      state.className = 'state';
+      state.textContent = item.turn ? `tour ${item.turn}` : '';
+      const open = document.createElement('span');
+      open.className = 'open';
+      const a = document.createElement('a');
+      a.textContent = 'fichier';
+      a.title = `Ouvrir dans l’éditeur : ${item.report}`;
+      a.addEventListener('click', () => send({ type: 'open', path: item.report }));
+      open.append(a);
+      li.append(swatch, name, state, open);
+      return li;
+    }));
+    $('lead-empty').hidden = deliverables.length > 0;
+  }
+
   /** A document the Elephant wrote: listed, logged with a link to read it here, envelope on its desk. */
   function addDeliverable(event) {
     const known = deliverables.findIndex((item) => item.report === event.path);
     if (known >= 0) deliverables.splice(known, 1);
     const item = { report: event.path, title: event.path.split('/').pop(), turn: event.turn, deliverable: true };
     deliverables.push(item);
+    renderLeadFiles();
     const li = document.createElement('li');
     li.className = 'lead';
     const time = document.createElement('time');
@@ -319,9 +409,9 @@
       const node = tag ? document.createElement(tag) : document.createTextNode(span.v);
       if (tag) node.textContent = span.v;
       if (span.t === 'b') {
-        if (/(blocker|bloquant)|🔴/i.test(span.v)) node.className = 'sev-b';
-        else if (/(major|majeur)|🟡/i.test(span.v)) node.className = 'sev-m';
-        else if (/(nit|mineur)|🟢/i.test(span.v)) node.className = 'sev-n';
+        if (/\b(blocker|bloquant)|🔴/i.test(span.v)) node.className = 'sev-b';
+        else if (/\b(major|majeur)|🟡/i.test(span.v)) node.className = 'sev-m';
+        else if (/\b(nit|mineur)|🟢/i.test(span.v)) node.className = 'sev-n';
       }
       parent.append(node);
     }
@@ -431,24 +521,37 @@
   $('report-close').addEventListener('click', closeReport);
   $('report-editor').addEventListener('click', () => shownReport && send({ type: 'open', path: shownReport.report }));
   /** What a click at this page point would open: a Goldfish report or the Elephant's newest document. */
-  function itemAt(e) {
+  function pointOf(e) {
     const canvas = $('scene');
     const rect = canvas.getBoundingClientRect();
-    const x = (e.clientX - rect.left) * canvas.width / rect.width;
-    const y = (e.clientY - rect.top) * canvas.height / rect.height;
+    return { x: (e.clientX - rect.left) * canvas.width / rect.width, y: (e.clientY - rect.top) * canvas.height / rect.height };
+  }
+  function itemAt(e) {
+    const { x, y } = pointOf(e);
     if (scene.leadAtPoint(x, y)) return deliverables.at(-1);
     const key = scene.stationAtPoint(x, y);
-    return key ? reportOf(key) : undefined;
+    // Only a desk with an envelope (latest wave) opens its report.
+    return key && scene.mail.has(key) ? reportOf(key) : undefined;
+  }
+  /** The dunce is drawn over the desks: a click on it pokes it instead of opening a report. */
+  function onDunce(e) {
+    const { x, y } = pointOf(e);
+    return scene.dunceAtPoint(x, y);
   }
   $('scene').addEventListener('click', (e) => {
+    if (onDunce(e)) {
+      scene.pokeDunce();
+      return;
+    }
     const item = itemAt(e);
     if (item) showReport(item);
   });
   $('scene').addEventListener('mousemove', (e) => {
     const canvas = $('scene');
-    const item = itemAt(e);
-    canvas.classList.toggle('clickable', !!item);
-    canvas.title = !item ? '' : item.deliverable ? `Lire le livrable : ${item.title}` : `Lire le rapport : ${LENS[item.key] || item.key}`;
+    const dunce = onDunce(e);
+    const item = dunce ? undefined : itemAt(e);
+    canvas.classList.toggle('clickable', dunce || !!item);
+    canvas.title = dunce ? 'Le bonnet d’âne' : !item ? '' : item.deliverable ? `Lire le livrable : ${item.title}` : `Lire le rapport : ${LENS[item.key] || item.key}`;
   });
 
   /** Help page: commands, characters, lights and settings. */
@@ -495,9 +598,12 @@
   /** Applies one message from the extension; `restoring` replays a panel closed and opened again. */
   function receive(data, restoring = false) {
     if (data.type === 'reset') {
+      askInChat = !!data.askInChat;
+      chatQuestion = null;
       roster.clear();
       reports.clear();
       deliverables.length = 0;
+      renderLeadFiles();
       renderRoster();
       hideGate();
       $('log').replaceChildren();
@@ -528,8 +634,10 @@
       const size = Number(data.fontSize);
       if (Number.isFinite(size) && size >= 8 && size <= 32) document.documentElement.style.setProperty('--fs', `${size}px`);
     } else if (data.type === 'answered') {
-      // Answered from the Copilot Chat (@egm-office buttons): close the gate shown here too.
-      if (!$('gate').hidden) {
+      // Answered from the Copilot Chat: close the gate shown here, or the pending chat question.
+      if (!$('gate').hidden || chatQuestion) {
+        chatQuestion?.link.remove();
+        chatQuestion = null;
         hideGate();
         setStatus('au travail', 'run');
         log('ask', `Votre réponse (chat) : ${String(data.text ?? '').replace(/^option \d+: /, '')}`);
