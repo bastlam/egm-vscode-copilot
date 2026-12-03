@@ -4,8 +4,9 @@
 
 ### EGM Office (extension 0.8.0)
 
-- **Nouvelle disposition** : l'animation garde sa taille, à gauche ; les questions de
-  l'éléphant s'affichent à sa droite (en dessous si le panneau est étroit).
+- **Nouvelle disposition** : l'animation garde sa taille, centrée ; quand l'éléphant pose une
+  question, elle se décale à gauche et la question s'affiche à sa droite (en dessous si
+  le panneau est étroit).
 - **Lecteur plein panneau** : les rapports des goldfish et les livrables de l'éléphant
   s'affichent sur tout le bureau ; « Fermer » ou Échap pour revenir.
 - **Liste Goldfish** : elle se vide quand une nouvelle vague de goldfish est lancée et
