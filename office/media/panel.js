@@ -366,7 +366,7 @@
       li.append(swatch, name, state, open);
       return li;
     }));
-    $('lead-card').hidden = deliverables.length === 0;
+    $('lead-empty').hidden = deliverables.length > 0;
   }
 
   /** A document the Elephant wrote: listed, logged with a link to read it here, envelope on its desk. */

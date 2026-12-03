@@ -33,7 +33,7 @@
   ils n'étaient plus accessibles que par les enveloppes et le journal.
 - **Encart Éléphant** : au-dessus de la liste Goldfish, les fichiers écrits par
   l'éléphant (plus récent en tête, avec son tour) ; un clic sur le nom les lit dans le
-  bureau, « fichier » les ouvre dans l'éditeur. L'encart est caché tant qu'il n'y en a pas.
+  bureau, « fichier » les ouvre dans l'éditeur. L'encart reste affiché, vide, tant qu'il n'y en a pas.
 - **Bureau rouvert après VS Code** : le bureau réaffiche la dernière action du projet,
   relue dans ses fichiers (`run.json`, `events.jsonl`) : journal, encart Éléphant, liste
   Goldfish et rapports précédents, consultables avant de reprendre. Auparavant ces listes

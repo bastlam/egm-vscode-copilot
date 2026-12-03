@@ -255,7 +255,7 @@
         "egmOffice.goldfishModel": {
           "type": "string",
           "default": "auto",
-          "markdownDescription": "Modèle des goldfish lancés depuis le chat Copilot (outil `#egmGoldfish`), pour le moteur choisi : par exemple `auto` ou `mai-code-2` (Copilot CLI), `auto`, `sonnet` ou `haiku` (Claude Code ; `auto` = modèle par défaut de Claude Code). Les actions lancées depuis le bureau demandent le modèle au lancement."
+          "markdownDescription": "Sert seulement en mode classique : quand l'agent `egm` du chat Copilot (`/egm-review`, `/egm-brainstorm`…) est l'éléphant et confie ses goldfish au bureau par l'outil `#egmGoldfish`, qu'il appelle lui-même. Modèle de ces goldfish, pour le moteur choisi : par exemple `auto` ou `mai-code-2` (Copilot CLI), `auto`, `sonnet` ou `haiku` (Claude Code ; `auto` = modèle par défaut de Claude Code). Sans effet sur les actions lancées depuis le bureau ou par `/egm-office` : leur modèle est demandé au lancement."
         },
         "egmOffice.fontSize": {
           "type": "integer",
