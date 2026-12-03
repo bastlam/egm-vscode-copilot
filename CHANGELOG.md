@@ -1,5 +1,29 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office (extension 0.8.0)
+
+- **Nouvelle disposition** : l'animation garde sa taille, centrée ; quand l'éléphant pose une
+  question, elle se décale à gauche et la question s'affiche à sa droite (en dessous si
+  le panneau est étroit).
+- **Lecteur plein panneau** : les rapports des goldfish et les livrables de l'éléphant
+  s'affichent sur tout le bureau ; « Fermer » ou Échap pour revenir.
+- **Liste Goldfish** : elle se vide quand une nouvelle vague de goldfish est lancée et
+  ne montre que celle-ci (les rapports précédents restent lisibles par les enveloppes
+  et le journal). Le nom d'un goldfish fini ouvre son rapport dans le bureau, le lien
+  « fichier » l'ouvre dans l'éditeur.
+- **Modèle des goldfish** : au lancement d'une action, le bureau demande le modèle de
+  l'éléphant puis celui des goldfish (« Comme l'éléphant » ou un autre) ; derniers choix
+  présélectionnés. Une action reprise garde ses deux modèles (`run.json`), et le bureau
+  les affiche quand ils diffèrent. Ligne de commande : `--goldfish-model`.
+- **Bureau endormi** : sans action en cours, ou quelques secondes après la fin ou l'arrêt
+  d'une action, l'éléphant et le personnage au bonnet d'âne dorment (yeux fermés,
+  « zzz ») et la nuit tombe en fondu (pièce assombrie, lampes éteintes, ciel étoilé et
+  lune aux fenêtres) ; le jour revient quand une action démarre.
+- Réglage `egmOffice.fontSize` : taille du texte du bureau (9 à 24 px, 13 par défaut),
+  appliquée aussitôt.
+
 ## 0.6.0 — 2026-12-02
 
 ### EGM Office (extension 0.7.0)

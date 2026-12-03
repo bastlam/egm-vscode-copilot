@@ -28,14 +28,31 @@
     }
   }
 
-  function wall(ctx, w, height) {
+  /** Color between a and b (#rrggbb), k from 0 (a) to 1 (b). */
+  function mix(a, b, k) {
+    const n = (hex, i) => parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16);
+    return `rgb(${[0, 1, 2].map((i) => Math.round(n(a, i) + (n(b, i) - n(a, i)) * k)).join(',')})`;
+  }
+
+  /** Back wall and its windows; night (0..1) turns the sky dark, with stars and a moon. */
+  function wall(ctx, w, height, night = 0) {
     rect(ctx, 0, 0, w, height, P.wall);
     rect(ctx, 0, 0, w, 6, P.wallTop);
     rect(ctx, 0, height - 3, w, 3, P.wallTrim);
     for (const wx of [24, 76, 228, 280]) {
       rect(ctx, wx - 1, 9, 30, 20, P.wallTrim);
-      rect(ctx, wx, 10, 28, 18, P.window);
-      rect(ctx, wx + 2, 12, 8, 5, P.windowLight);
+      rect(ctx, wx, 10, 28, 18, night ? mix(P.window, '#141a3a', night) : P.window);
+      if (night < 1) {
+        ctx.globalAlpha = 1 - night;
+        rect(ctx, wx + 2, 12, 8, 5, P.windowLight);
+        ctx.globalAlpha = 1;
+      }
+      if (night > 0.5) {
+        ctx.globalAlpha = (night - 0.5) * 2;
+        for (const [sx, sy] of [[4, 3], [20, 5], [9, 13], [24, 14], [17, 2]]) rect(ctx, wx + sx, 10 + sy, 1, 1, '#e8ecff');
+        if (wx === 228) { rect(ctx, wx + 4, 12, 4, 4, '#f4f1d0'); rect(ctx, wx + 6, 12, 2, 2, '#141a3a'); }
+        ctx.globalAlpha = 1;
+      }
       rect(ctx, wx + 13, 10, 2, 18, P.wallTrim);
       rect(ctx, wx, 18, 28, 1, P.wallTrim);
     }
@@ -95,12 +112,15 @@
   /** The Elephant (lead). mode: idle | typing | waiting | happy | upset. */
   function elephant(ctx, x, y, mode, t) {
     const bob = mode === 'typing' ? Math.floor(t / 180) % 2 : 0;
+    // Asleep: the head sinks by one pixel on each slow breath, eyes closed.
+    if (mode === 'sleep') y += Math.floor(t / 1400) % 2;
     rect(ctx, x - 9, y - 4, 4, 9, P.elephantEar); rect(ctx, x + 5, y - 4, 4, 9, P.elephantEar);
     rect(ctx, x - 10, y - 5, 5, 11, P.elephantShade); rect(ctx, x + 5, y - 5, 5, 11, P.elephantShade);
     rect(ctx, x - 9, y - 4, 3, 9, P.elephantEar); rect(ctx, x + 6, y - 4, 3, 9, P.elephantEar);
     rect(ctx, x - 5, y - 7, 10, 10, P.elephant);
     rect(ctx, x - 5, y - 7, 10, 2, '#b2bac9');
-    rect(ctx, x - 3, y - 3, 1, 2, P.eye); rect(ctx, x + 2, y - 3, 1, 2, P.eye);
+    if (mode === 'sleep') { rect(ctx, x - 4, y - 2, 2, 1, P.eye); rect(ctx, x + 2, y - 2, 2, 1, P.eye); }
+    else { rect(ctx, x - 3, y - 3, 1, 2, P.eye); rect(ctx, x + 2, y - 3, 1, 2, P.eye); }
     rect(ctx, x - 4, y, 2, 1, P.cheek); rect(ctx, x + 2, y, 2, 1, P.cheek);
     rect(ctx, x - 1, y + 1, 2, 5 + bob, P.elephantShade);
     rect(ctx, x - 3, y + 2, 1, 2, P.tusk); rect(ctx, x + 2, y + 2, 1, 2, P.tusk);
@@ -212,7 +232,8 @@
    * The office dunce: a purely decorative character with a tall paper cone cap, who naps and
    * hums on free chairs. dir: down | up | left | right.
    */
-  function dunce(ctx, x, y, dir, walking, seated, t) {
+  function dunce(ctx, x, y, dir, walking, seated, t, asleep = false) {
+    if (asleep) y += Math.floor(t / 1600) % 2; // nodding off
     const step = walking ? Math.floor(t / 180) % 2 : 0;
     const shirt = '#8fa3bf';
     if (!seated) {
@@ -228,12 +249,13 @@
     rect(ctx, x - 4, y - 7, 8, 1, '#d9a982');
     if (dir !== 'up') {
       const ex = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
-      rect(ctx, x - 2 + ex, y - 4, 1, 1, P.eye); rect(ctx, x + 1 + ex, y - 4, 1, 1, P.eye);
+      if (asleep) { rect(ctx, x - 3, y - 4, 2, 1, P.eye); rect(ctx, x + 1, y - 4, 2, 1, P.eye); }
+      else { rect(ctx, x - 2 + ex, y - 4, 1, 1, P.eye); rect(ctx, x + 1 + ex, y - 4, 1, 1, P.eye); }
       rect(ctx, x - 1 + ex, y - 2, 2, 1, '#b0614f');
       rect(ctx, x - 3 + ex, y - 3, 1, 1, P.cheek); rect(ctx, x + 2 + ex, y - 3, 1, 1, P.cheek);
     }
     // Paper cone cap, slightly wobbling.
-    const tilt = Math.round(Math.sin(t / 500));
+    const tilt = asleep ? 1 : Math.round(Math.sin(t / 500));
     rect(ctx, x - 4, y - 10, 8, 2, P.outline);
     rect(ctx, x - 3, y - 10, 6, 2, P.paper);
     rect(ctx, x - 2 + tilt, y - 13, 4, 3, P.paper);

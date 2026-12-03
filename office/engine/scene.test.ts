@@ -21,6 +21,7 @@ function loadScene() {
     reset(): void; addMail(k: string): void; markRead(k: string): void;
     handle(e: Record<string, unknown>): void; mail: Map<string, { read: boolean }>;
     leadMail: { read: boolean } | null; markLeadRead(): void; leadAtPoint(x: number, y: number): boolean;
+    asleep: boolean; update(t: number): void; dunce: { state: string; bubble: string | null };
   };
   return new Scene(canvas);
 }
@@ -64,4 +65,18 @@ test('a document the Elephant writes leaves an envelope on the lead desk', () =>
   assert.ok(scene.leadMail, 'kept on resume');
   scene.handle({ type: 'run.start', resumed: false });
   assert.equal(scene.leadMail, null);
+});
+
+test('the Elephant and the dunce sleep with no action, wake when one starts and doze off once it ends', () => {
+  const scene = loadScene();
+  assert.equal(scene.asleep, true, 'asleep before any action');
+  scene.update(100);
+  assert.equal(scene.dunce.state, 'sit');
+  scene.handle({ type: 'run.start', model: 'auto', workflow: 'egm-review', resumed: false });
+  assert.equal(scene.asleep, false);
+  scene.handle({ type: 'run.end', status: 'stopped', turns: 1 }, 1000);
+  scene.update(3000);
+  assert.equal(scene.asleep, false, 'the outcome shows a moment first');
+  scene.update(7000);
+  assert.equal(scene.asleep, true);
 });

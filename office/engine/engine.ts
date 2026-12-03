@@ -20,7 +20,10 @@ export interface RunOptions {
   engine?: Engine;
   workflow: string;
   args: string;
+  /** Model of the lead (the Elephant). */
   model: string;
+  /** Model of the Goldfish reviewers; the lead's model when absent. */
+  goldfishModel?: string;
   language: string;
   maxParallel: number;
   leadTimeoutMs: number;
@@ -46,6 +49,8 @@ export interface RunRecord {
   workflow: string;
   args: string;
   model: string;
+  /** Absent in runs from versions before 0.8.0: their Goldfish used the lead's model. */
+  goldfishModel?: string;
   language: string;
   status: RunStatus | 'running';
   turns: number;
@@ -68,7 +73,7 @@ export function listRuns(project: string): RunRecord[] {
 }
 
 export type OfficeEvent =
-  | { type: 'run.start'; runId: string; runDir: string; workflow: string; model: string; resumed: boolean }
+  | { type: 'run.start'; runId: string; runDir: string; workflow: string; model: string; goldfishModel: string; resumed: boolean }
   | { type: 'lead.turn.start'; turn: number }
   | { type: 'lead.turn.end'; turn: number; ms: number; output: string; end: string }
   | { type: 'lead.error'; turn: number; detail: string }
@@ -164,7 +169,7 @@ export class OfficeRun extends EventEmitter {
     const o = this.options;
     const record: RunRecord = {
       runId: this.runId, runDir: this.runDir, sessionId: this.sessionId, engine: o.engine ?? 'copilot', workflow: o.workflow, args: o.args,
-      model: o.model, language: o.language, status, turns, created: this.created, updated: new Date().toISOString(),
+      model: o.model, goldfishModel: o.goldfishModel ?? o.model, language: o.language, status, turns, created: this.created, updated: new Date().toISOString(),
     };
     writeFileSync(join(this.runDir, 'run.json'), JSON.stringify(record, null, 2) + '\n');
   }
@@ -193,7 +198,7 @@ export class OfficeRun extends EventEmitter {
     const o = this.options;
     mkdirSync(join(this.runDir, 'dispatch'), { recursive: true });
     mkdirSync(join(this.runDir, 'results'), { recursive: true });
-    this.emitEvent({ type: 'run.start', runId: this.runId, runDir: this.runDir, workflow: o.workflow, model: o.model, resumed: !!o.resume });
+    this.emitEvent({ type: 'run.start', runId: this.runId, runDir: this.runDir, workflow: o.workflow, model: o.model, goldfishModel: o.goldfishModel ?? o.model, resumed: !!o.resume });
     this.record('running', this.turnOffset);
     if (o.workflow === 'egm-brainstorm') this.emitEvent({ type: 'stage', stage: 'brainstorm', label: 'Brainstorm' });
     let prompt = o.resume
@@ -284,7 +289,7 @@ export class OfficeRun extends EventEmitter {
     for (const dispatch of dispatches) this.handled.add(dispatch.task ? dispatch.id : `${dispatch.id}@${dispatch.mtime ?? 0}`);
     const o = this.options;
     const outcomes = await runGoldfishWave(dispatches, {
-      project: o.project, resultsDir: join(this.runDir, 'results'), model: o.model, language: o.language,
+      project: o.project, resultsDir: join(this.runDir, 'results'), model: o.goldfishModel ?? o.model, language: o.language,
       maxParallel: o.maxParallel, timeoutMs: o.goldfishTimeoutMs, bin: o.bin, binArgs: o.binArgs,
       engine: o.engine, readDirs: [o.runtime], signal: this.abort.signal, emit: (event) => this.emitEvent(event),
     });

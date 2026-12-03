@@ -78,6 +78,20 @@ test('stop while waiting for the person ends the run as stopped', () =>
     release('trop tard');
   }));
 
+test('the Goldfish run on their own model when one is given, and the run records it', () =>
+  withProject(async (project) => {
+    const events: OfficeEvent[] = [];
+    const run = new OfficeRun(options(project, { goldfishModel: 'fish-model' }));
+    run.on('event', (event: OfficeEvent) => events.push(event));
+    assert.equal(await run.start(), 'done');
+    assert.match(readFileSync(join(run.runDir, 'results', '01-style.md'), 'utf8'), /constat du relecteur \(fish-model\)/);
+    const start = events.find((e) => e.type === 'run.start');
+    assert.ok(start && start.type === 'run.start');
+    assert.deepEqual([start.model, start.goldfishModel], ['test-model', 'fish-model']);
+    const [record] = listRuns(project);
+    assert.deepEqual([record.model, record.goldfishModel], ['test-model', 'fish-model']);
+  }));
+
 test('a finished run is listed and resumes on the same lead session without re-running its reviewers', () =>
   withProject(async (project) => {
     const first = new OfficeRun(options(project, {}));

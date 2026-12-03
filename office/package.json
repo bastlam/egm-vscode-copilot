@@ -2,7 +2,7 @@
   "name": "egm-office",
   "displayName": "EGM Office",
   "description": "Bureau animé pour piloter EGM (Elephant-Goldfish Model) avec GitHub Copilot CLI ou Claude Code.",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "publisher": "egm-vscode-copilot",
   "icon": "media/icon.png",
   "private": true,
@@ -153,6 +153,13 @@
           "type": "string",
           "default": "auto",
           "markdownDescription": "Modèle des goldfish lancés depuis le chat Copilot (outil `#egmGoldfish`), pour le moteur choisi : par exemple `auto` ou `mai-code-2` (Copilot CLI), `auto`, `sonnet` ou `haiku` (Claude Code ; `auto` = modèle par défaut de Claude Code). Les actions lancées depuis le bureau demandent le modèle au lancement."
+        },
+        "egmOffice.fontSize": {
+          "type": "integer",
+          "default": 13,
+          "minimum": 9,
+          "maximum": 24,
+          "markdownDescription": "Taille du texte du bureau EGM Office, en pixels (de 9 à 24). Les titres, la liste des goldfish, le journal, les questions et le lecteur de rapports suivent ; l'animation garde sa taille. Appliquée aussitôt au bureau ouvert."
         }
       }
     },

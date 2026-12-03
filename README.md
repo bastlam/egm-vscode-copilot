@@ -218,9 +218,9 @@ ci-dessous). L'extension est construite localement depuis
 
 Utilisation : recharger VS Code, puis lancer **EGM Office: Lancer une action EGM**
 depuis la palette de commandes ou le bouton **EGM Office** de la barre d'état.
-Choisir l'action (brainstorm, revue…), le modèle Copilot (`auto` ou un modèle
-précis, utilisé par le lead et tous les goldfish de l'action), la langue, puis les
-arguments. La langue vaut pour les échanges, les validations, les livrables et les
+Choisir l'action (brainstorm, revue…), le modèle Copilot de l'éléphant (`auto` ou un
+modèle précis), celui des goldfish (« Comme l'éléphant » ou un autre, par exemple un
+modèle plus rapide), la langue, puis les arguments. Les derniers choix sont présélectionnés. La langue vaut pour les échanges, les validations, les livrables et les
 consignes des goldfish ; le réglage `egmOffice.language` la fixe une fois pour toutes
 (par défaut, elle est demandée à chaque action, dernier choix présélectionné). Le lead et les goldfish tournent avec
 `copilot -p` : le lead sans terminal ni sous-agent caché, les goldfish en lecture
@@ -229,7 +229,13 @@ seule (écriture et shell refusés), leur réponse étant leur sortie standard.
 Quand un goldfish repart, il laisse une enveloppe sur son bureau, fermée tant que
 son rapport n'a pas été lu. Pour lire ses constats sans quitter le bureau, cliquez
 sur lui ou sur son poste (enveloppe), sur sa bulle ou sur son nom dans la liste : le rapport s'affiche
-mis en forme dans le panneau, avec un bouton pour l'ouvrir dans l'éditeur.
+mis en forme sur tout le panneau (« Fermer » ou Échap pour revenir), avec un bouton pour
+l'ouvrir dans l'éditeur ; le lien « fichier » de la liste l'ouvre directement. La liste
+Goldfish ne montre que la dernière vague lancée.
+
+Les questions de l'éléphant s'affichent à droite de l'animation (en dessous si le
+panneau est étroit). Le réglage `egmOffice.fontSize` (9 à 24 px) change la taille du
+texte du bureau ; l'animation garde la sienne.
 
 Les documents écrits par l'éléphant (rapport de compréhension, synthèse, brief…)
 sont signalés dans le journal et déposés en enveloppe sur son bureau : un clic sur
@@ -248,7 +254,7 @@ Une action mise en pause (« Pause Review », « je modifie le document moi-mêm
 arrêtée ou interrompue par la fermeture de VS Code se reprend avec le bouton
 **Reprendre** ou la commande **EGM Office: Reprendre une action EGM** : choisir
 l'action, ajouter si besoin un message (« les modifications sont faites »). Le lead
-repart sur la même session Copilot, avec le même modèle et la même langue, relit
+repart sur la même session Copilot, avec les mêmes modèles et la même langue, relit
 le document et poursuit l'étape en cours ; le journal précédent est réaffiché et
 les goldfish déjà passés ne sont pas relancés.
 
@@ -298,8 +304,9 @@ pour changer, régler `egmOffice.engine` sur **Claude Code** (`"egmOffice.engine
   absence ne fait pas échouer la commande). Les fichiers EGM restent ceux installés
   par ce dépôt (`runtime/`, voir « Fichiers installés ») : l'éléphant reçoit leur chemin
   absolu et ignore les plugins ou skills EGM installés dans Claude Code.
-- **Modèle** : au lancement, `auto` (modèle par défaut de Claude Code, sans `--model`),
-  `opus`, `sonnet`, `haiku` ou un autre nom saisi ; le dernier choix est présélectionné.
+- **Modèle** : au lancement, pour l'éléphant puis pour les goldfish (« Comme l'éléphant »
+  ou un autre), `auto` (modèle par défaut de Claude Code, sans `--model`),
+  `opus`, `sonnet`, `haiku` ou un autre nom saisi ; les derniers choix sont présélectionnés.
   `@egm-office` utilise ce dernier choix (le modèle du chat est un modèle Copilot), et
   `egmOffice.goldfishModel` règle les goldfish de `#egmGoldfish` (`auto` conseillé).
 - **Garanties** : l'éléphant tourne avec `claude -p` sans terminal (Bash et PowerShell

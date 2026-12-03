@@ -116,31 +116,47 @@ function lastClaudeModel(context) {
   return context.globalState.get('egmOffice.lastModel.claude', 'auto');
 }
 
-async function pickClaudeModel(context) {
-  const last = lastClaudeModel(context);
+/** Who the model is for: the Elephant (lead) or its Goldfish reviewers. */
+const ROLE_WORDS = { lead: 'l’éléphant', goldfish: 'les goldfish' };
+/** Stored for the Goldfish when they take the Elephant's model. */
+const SAME_AS_LEAD = '=lead';
+
+async function pickClaudeModel(context, role = 'lead', leadModel) {
+  const key = role === 'lead' ? 'egmOffice.lastModel.claude' : 'egmOffice.lastModel.claude.goldfish';
+  const last = role === 'lead' ? lastClaudeModel(context) : context.globalState.get(key, SAME_AS_LEAD);
   const items = [
+    ...(role === 'goldfish' ? [{ label: 'Comme l’éléphant', description: `même modèle (${leadModel})`, model: SAME_AS_LEAD }] : []),
     ...CLAUDE_MODELS,
-    ...(CLAUDE_MODELS.some((m) => m.model === last) ? [] : [{ label: last, description: 'Modèle saisi précédemment', model: last }]),
+    ...(last === SAME_AS_LEAD || CLAUDE_MODELS.some((m) => m.model === last) ? [] : [{ label: last, description: 'Modèle saisi précédemment', model: last }]),
   ].map((item) => ({ ...item, description: item.model === last ? `${item.description} · dernier choix` : item.description }))
     .sort((a, b) => (b.model === last) - (a.model === last));
   items.push({ label: 'Autre…', description: 'Saisir un alias ou un nom complet de modèle Claude', model: '' });
   const picked = await vscode.window.showQuickPick(items, {
-    title: 'EGM Office : modèle Claude Code pour cette action', placeHolder: 'auto ou un modèle précis', matchOnDescription: true,
+    title: `EGM Office : modèle Claude Code pour ${ROLE_WORDS[role]}`, placeHolder: 'auto ou un modèle précis', matchOnDescription: true,
   });
   if (!picked) return undefined;
   let model = picked.model;
   if (!model) {
     model = (await vscode.window.showInputBox({
-      title: 'Modèle Claude Code (--model)', placeHolder: 'alias (opus, sonnet, haiku) ou nom complet du modèle',
+      title: `Modèle Claude Code (--model) pour ${ROLE_WORDS[role]}`, placeHolder: 'alias (opus, sonnet, haiku) ou nom complet du modèle',
     }))?.trim();
   }
-  if (model) await context.globalState.update('egmOffice.lastModel.claude', model);
-  return model || undefined;
+  if (model) await context.globalState.update(key, model);
+  return model === SAME_AS_LEAD ? leadModel : model || undefined;
 }
 
-async function pickModel(context, engine = 'copilot') {
-  if (engine === 'claude') return pickClaudeModel(context);
-  const items = [{ label: 'auto', description: 'Copilot choisit le modèle', model: 'auto' }];
+/**
+ * Asks the model of the Elephant (`role` lead) or of its Goldfish (`role` goldfish, offered the
+ * Elephant's model first). Returns undefined when the person cancels.
+ */
+async function pickModel(context, engine = 'copilot', role = 'lead', leadModel) {
+  if (engine === 'claude') return pickClaudeModel(context, role, leadModel);
+  const key = `egmOffice.lastModel.copilot.${role}`;
+  const last = context.globalState.get(key, role === 'lead' ? 'auto' : SAME_AS_LEAD);
+  const items = [
+    ...(role === 'goldfish' ? [{ label: 'Comme l’éléphant', description: `même modèle (${leadModel})`, model: SAME_AS_LEAD }] : []),
+    { label: 'auto', description: 'Copilot choisit le modèle', model: 'auto' },
+  ];
   try {
     const models = await vscode.lm.selectChatModels({ vendor: 'copilot' });
     const seen = new Set(['auto']);
@@ -150,14 +166,20 @@ async function pickModel(context, engine = 'copilot') {
       items.push({ label: m.name || m.id, description: m.id, model: m.id });
     }
   } catch { /* no language model access: auto and free entry remain */ }
-  items.push({ label: 'Autre…', description: 'Saisir un identifiant de modèle Copilot CLI', model: '' });
-  const picked = await vscode.window.showQuickPick(items, {
-    title: 'EGM Office : modèle Copilot pour cette action', placeHolder: 'auto ou un modèle précis', matchOnDescription: true,
+  if (last !== SAME_AS_LEAD && !items.some((item) => item.model === last)) items.push({ label: last, description: 'Modèle saisi précédemment', model: last });
+  const ordered = items.map((item) => ({ ...item, description: item.model === last ? `${item.description} · dernier choix` : item.description }))
+    .sort((a, b) => (b.model === last) - (a.model === last));
+  ordered.push({ label: 'Autre…', description: 'Saisir un identifiant de modèle Copilot CLI', model: '' });
+  const picked = await vscode.window.showQuickPick(ordered, {
+    title: `EGM Office : modèle Copilot pour ${ROLE_WORDS[role]}`, placeHolder: 'auto ou un modèle précis', matchOnDescription: true,
   });
   if (!picked) return undefined;
-  if (picked.model) return picked.model;
-  const typed = await vscode.window.showInputBox({ title: 'Identifiant du modèle Copilot CLI', placeHolder: 'ex. claude-sonnet-5.5' });
-  return typed?.trim() || undefined;
+  const model = picked.model || (await vscode.window.showInputBox({
+    title: `Identifiant du modèle Copilot CLI pour ${ROLE_WORDS[role]}`, placeHolder: 'ex. claude-sonnet-5.5',
+  }))?.trim();
+  if (!model) return undefined;
+  await context.globalState.update(key, model);
+  return model === SAME_AS_LEAD ? leadModel : model;
 }
 
 const LANGUAGES = [
@@ -248,8 +270,15 @@ function html(context, webview) {
     .replaceAll('{{panel}}', String(media('panel.js')));
 }
 
+/** Display settings of the panel (egmOffice.fontSize: base text size, in pixels). */
+function panelConfig() {
+  const size = Number(vscode.workspace.getConfiguration('egmOffice').get('fontSize', 13));
+  return { type: 'config', fontSize: Number.isFinite(size) ? Math.min(24, Math.max(9, Math.round(size))) : 13 };
+}
+
 async function onMessage(context, message) {
   if (message?.type === 'ready') {
+    panel?.webview.postMessage(panelConfig());
     if (needsRestore && transcript.length) panel?.webview.postMessage({ type: 'restore', messages: transcript, running: !!current && !current.finished });
     needsRestore = false;
     return undefined;
@@ -318,15 +347,22 @@ async function start(context) {
     title: 'EGM Office : action à lancer', placeHolder: 'Brainstorm, revue…',
   });
   if (!action) return;
-  const model = await pickModel(context, engine);
+  const model = await pickModel(context, engine, 'lead');
   if (!model) return;
+  const goldfishModel = await pickModel(context, engine, 'goldfish', model);
+  if (!goldfishModel) return;
   const language = await pickLanguage(context);
   if (!language) return;
   const args = await askArgs(action, folder);
   if (args === undefined) return;
   const mod = await loadEngine(context);
   if (!mod) return;
-  launch(context, mod, { folder, runtime, engine, workflow: action.workflow, label: action.label, args, model, language });
+  launch(context, mod, { folder, runtime, engine, workflow: action.workflow, label: action.label, args, model, goldfishModel, language });
+}
+
+/** "modèle X", or "éléphant X · goldfish Y" when they differ. */
+function models(lead, goldfish) {
+  return lead === goldfish ? `modèle ${lead}` : `éléphant ${lead} · goldfish ${goldfish}`;
 }
 
 const STATUS_WORDS = {
@@ -348,7 +384,7 @@ async function loadEngine(context) {
  * Starts a new run, or continues one when `resume` is set (same lead session, same folder, same
  * engine). Returns undefined when the engine's executable cannot be found.
  */
-function launch(context, mod, { folder, runtime, engine = configuredEngine(), workflow, label, args, model, language, resume, history }) {
+function launch(context, mod, { folder, runtime, engine = configuredEngine(), workflow, label, args, model, goldfishModel = model, language, resume, history }) {
   const settings = vscode.workspace.getConfiguration('egmOffice');
   const bin = engineBinary(engine);
   if (!bin) return undefined;
@@ -361,6 +397,7 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
     workflow,
     args,
     model,
+    goldfishModel,
     language,
     resume,
     maxParallel: settings.get('maxParallel', 8),
@@ -371,7 +408,7 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
     answer: () => new Promise((resolve) => { state.pendingAnswer = resolve; }),
   });
   current = Object.assign(state, { run });
-  post({ type: 'reset', action: label, workflow, model, language, engine: ENGINE_LABELS[engine], project: path.basename(folder), resumed: !!resume });
+  post({ type: 'reset', action: label, workflow, model, goldfishModel, language, engine: ENGINE_LABELS[engine], project: path.basename(folder), resumed: !!resume });
   if (history?.length) post({ type: 'history', events: history.map((event) => relativize(event, folder)) });
   run.on('event', (event) => post({ type: 'event', event: relativize(event, folder) }));
   const done = run.start().then((status) => {
@@ -430,7 +467,7 @@ async function resumeRun(context) {
   const date = (iso) => new Date(iso).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
   const picked = await vscode.window.showQuickPick(runs.map((run) => ({
     label: `${ACTIONS.find((a) => a.workflow === run.workflow)?.label ?? run.workflow} — ${date(run.updated)}`,
-    description: `${STATUS_WORDS[run.status] ?? run.status} · ${run.turns} tour${run.turns > 1 ? 's' : ''} · ${ENGINE_LABELS[run.engine ?? 'copilot']} · modèle ${run.model} · ${run.language}`,
+    description: `${STATUS_WORDS[run.status] ?? run.status} · ${run.turns} tour${run.turns > 1 ? 's' : ''} · ${ENGINE_LABELS[run.engine ?? 'copilot']} · ${models(run.model, run.goldfishModel ?? run.model)} · ${run.language}`,
     detail: run.args || undefined,
     run,
   })), { title: 'EGM Office : action à reprendre', placeHolder: 'La plus récente en premier', matchOnDetail: true });
@@ -445,7 +482,8 @@ async function resumeRun(context) {
   const { run } = picked;
   return launch(context, mod, {
     // Same engine as the earlier part: its lead session only exists in that CLI.
-    folder, runtime, engine: run.engine ?? 'copilot', workflow: run.workflow, args: run.args, model: run.model, language: run.language,
+    folder, runtime, engine: run.engine ?? 'copilot', workflow: run.workflow, args: run.args, model: run.model,
+    goldfishModel: run.goldfishModel ?? run.model, language: run.language,
     label: ACTIONS.find((a) => a.workflow === run.workflow)?.label ?? run.workflow,
     resume: { runDir: run.runDir, sessionId: run.sessionId, message },
     history: readHistory(run.runDir),
@@ -541,7 +579,10 @@ function activate(context) {
   button.show();
   context.subscriptions.push(
     button,
-    vscode.workspace.onDidChangeConfiguration((e) => { if (e.affectsConfiguration('egmOffice.engine')) button.tooltip = tooltip(); }),
+    vscode.workspace.onDidChangeConfiguration((e) => {
+      if (e.affectsConfiguration('egmOffice.engine')) button.tooltip = tooltip();
+      if (e.affectsConfiguration('egmOffice.fontSize')) panel?.webview.postMessage(panelConfig());
+    }),
     vscode.commands.registerCommand('egmOffice.open', () => openPanel(context)),
     vscode.commands.registerCommand('egmOffice.start', () => start(context)),
     vscode.commands.registerCommand('egmOffice.resume', () => resumeRun(context)),

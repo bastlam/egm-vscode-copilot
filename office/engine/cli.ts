@@ -1,5 +1,5 @@
 // Phase 1 command line for the EGM Office engine (no UI).
-// node office/engine/cli.ts --project <dir> --workflow egm-review --args "<text>" [--model auto]
+// node office/engine/cli.ts --project <dir> --workflow egm-review --args "<text>" [--model auto] [--goldfish-model auto]
 //   [--language French] [--answers "0|texte|1"] [--max-parallel 8] [--engine copilot|claude] [--bin <path>]
 // node office/engine/cli.ts --project <dir> --resume <runId> [--message "<text>"] [--answers ...]
 import { resolve, join } from 'node:path';
@@ -40,6 +40,8 @@ const run = new OfficeRun({
   workflow: previous?.workflow ?? option('workflow'),
   args: previous?.args ?? option('args', ''),
   model: previous?.model ?? option('model', 'auto'),
+  // --goldfish-model: the Goldfish reviewers' model (the lead's by default); a resumed run keeps its own.
+  goldfishModel: previous ? previous.goldfishModel ?? previous.model : option('goldfish-model', '') || option('model', 'auto'),
   language: previous?.language ?? option('language', 'French'),
   resume: previous ? { runDir: previous.runDir, sessionId: previous.sessionId, message: option('message', '') } : undefined,
   maxParallel: Number(option('max-parallel', '8')),

@@ -28,6 +28,10 @@
       this.ctx = canvas.getContext('2d');
       this.reset();
       this.dunce = this.makeDunce();
+      // No action yet: the Elephant and the dunce sleep until one starts.
+      this.asleep = true;
+      this.sleepAt = 0;
+      this.night = 1; // 0 = day, 1 = night: follows asleep over about two seconds
       this.fit();
       window.addEventListener('resize', () => this.fit());
       this.offset = 0; // added by advance(): the scene clock may run ahead of the page clock
@@ -51,12 +55,17 @@
     }
 
     fit() {
-      const box = this.canvas.parentElement.getBoundingClientRect();
-      const scale = Math.max(1, Math.floor(Math.min(box.width / W, (window.innerHeight * 0.55) / H)));
+      // Same size as when the office filled the row: scale on the page width (less the stage's
+      // padding and border), not on the stage, which now shrinks to the canvas beside the question.
+      const page = typeof document !== 'undefined' && document.querySelector('main');
+      const width = page ? page.getBoundingClientRect().width - 18 : this.canvas.parentElement.getBoundingClientRect().width;
+      const scale = Math.max(1, Math.floor(Math.min(width / W, (window.innerHeight * 0.55) / H)));
       this.canvas.width = W;
       this.canvas.height = H;
       this.canvas.style.width = `${W * scale}px`;
       this.canvas.style.height = `${H * scale}px`;
+      // The question beside the office is no taller than it (it scrolls inside).
+      if (page) document.documentElement.style.setProperty('--stage-h', `${H * scale + 18}px`);
     }
 
     /**
@@ -82,8 +91,29 @@
       return path;
     }
 
+    /** Nothing running: the Elephant and the dunce sleep (the dunce once seated). */
+    sleep() {
+      this.asleep = true;
+      this.sleepAt = 0;
+      Object.assign(this.lead, { mode: 'sleep', bubble: null, until: 0 });
+    }
+
+    wake() {
+      this.asleep = false;
+      this.sleepAt = 0;
+      if (this.lead.mode === 'sleep') Object.assign(this.lead, { mode: 'idle', bubble: null, until: 0 });
+      this.dunce.bubble = null;
+      this.dunce.until = 0;
+    }
+
     updateDunce(t, dt) {
       const d = this.dunce;
+      if (this.asleep && d.state === 'sit') {
+        // Fast asleep on its chair: no wandering, a slow "zzz" coming and going.
+        d.bubble = Math.floor(t / 1500) % 3 === 2 ? null : 'zzz';
+        d.until = t + 4000;
+        return;
+      }
       if (d.bubble && t > d.bubbleUntil) d.bubble = null;
       if (t > d.nextBubble) {
         const kinds = d.state === 'sit' ? ['zzz', 'zzz', 'note', 'heart', 'star'] : ['note', 'star', 'heart', 'sweat'];
@@ -176,6 +206,7 @@
       const lead = this.lead;
       switch (event.type) {
         case 'run.start':
+          this.wake();
           // A resumed run keeps the envelopes (and lights) the replayed history just put back.
           if (event.resumed) Object.assign(lead, { mode: 'idle', bubble: null, until: 0 });
           else this.reset();
@@ -204,6 +235,7 @@
           Object.assign(this.light, { stage: event.stage, color: this.lightFor(event.stage), done: false });
           break;
         case 'chat.start':
+          this.wake();
           // The Elephant is the Copilot Chat agent: it hands the work over and waits.
           this.reset();
           Object.assign(this.lead, { mode: 'idle', bubble: 'paper', until: now + 1800 });
@@ -211,6 +243,7 @@
         case 'chat.end':
           Object.assign(lead, { mode: 'typing', bubble: 'thinking', until: now + 2500 });
           for (const fish of this.fish.values()) if (fish.state !== 'gone' && fish.state !== 'leave') this.leave(fish, now + 1800);
+          this.sleepAt = now + 6000;
           break;
         case 'run.end':
           Object.assign(this.light, { waiting: false, done: event.status === 'done' });
@@ -218,6 +251,8 @@
           else if (event.status === 'stopped') Object.assign(lead, { mode: 'idle', bubble: 'stop', until: 0 });
           else Object.assign(lead, { mode: 'upset', bubble: 'bad', until: 0 });
           for (const fish of this.fish.values()) if (fish.state !== 'gone' && fish.state !== 'leave') this.leave(fish, now + 400);
+          // Stopped, finished or failed: the outcome shows a moment, then the office dozes off.
+          this.sleepAt = now + 5000;
           break;
         case 'goldfish.start': {
           const st = this.station(event.key);
@@ -262,6 +297,11 @@
     update(t) {
       const dt = Math.max(0, Math.min(0.1, this.last ? (t - this.last) / 1000 : 0));
       this.last = t;
+      if (this.sleepAt && t > this.sleepAt) this.sleep();
+      // Dusk or dawn over two seconds of scene time (not frames: a hidden panel draws few).
+      const dusk = this.asleep ? 1 : 0;
+      if (this.fade?.to !== dusk) this.fade = { to: dusk, from: this.night, at: t };
+      this.night = this.fade.from + (dusk - this.fade.from) * Math.min(1, Math.max(0, t - this.fade.at) / 2000);
       if (this.lead.until && t > this.lead.until) Object.assign(this.lead, { bubble: null, until: 0 });
       this.updateDunce(t, dt);
       for (const fish of this.fish.values()) {
@@ -298,7 +338,7 @@
       const ctx = this.ctx;
       ctx.imageSmoothingEnabled = false;
       S.floor(ctx, W, H, WALL);
-      S.wall(ctx, W, WALL);
+      S.wall(ctx, W, WALL, this.night);
       S.aquarium(ctx, 140, 10, t);
       this.drawLamps(ctx, t);
       S.rect(ctx, 136, 52, 48, 26, S.P.rug); S.rect(ctx, 136, 52, 48, 1, S.P.rugEdge); S.rect(ctx, 136, 77, 48, 1, S.P.rugEdge);
@@ -306,7 +346,7 @@
       S.door(ctx, DOOR.x - 12, H - 10);
       // Elephant behind the lead desk.
       S.chair(ctx, LEAD.x, LEAD.y + 2);
-      S.elephant(ctx, LEAD.x - 3, LEAD.y - 13, this.lead.mode, t);
+      S.elephant(ctx, LEAD.x - 3, LEAD.y - 13, this.asleep ? 'sleep' : this.lead.mode, t);
       S.desk(ctx, LEAD.x, LEAD.y, S.P.gold, this.lead.mode === 'typing', t);
       if (this.leadMail) S.envelope(ctx, LEAD.x - 13, LEAD.y + 1, this.leadMail.read, t);
       const seated = [...this.fish.values()].filter((f) => f.state === 'working' || f.state === 'resting');
@@ -314,7 +354,7 @@
         const who = seated.find((f) => f.st === st);
         S.chair(ctx, st.x, st.desk);
         if (who) S.goldfish(ctx, st.x, st.seat, this.color(who.key), 'down', false, true, t, 1);
-        else if (this.dunce.state === 'sit' && this.dunce.st === st) S.dunce(ctx, st.x, st.seat, 'down', false, true, t);
+        else if (this.dunce.state === 'sit' && this.dunce.st === st) S.dunce(ctx, st.x, st.seat, 'down', false, true, t, this.asleep);
         S.desk(ctx, st.x, st.desk, this.color(st.key), !!who && who.state === 'working', t);
         const mail = this.mail.get(st.key);
         if (mail) S.envelope(ctx, st.x - 13, st.desk + 1, mail.read, t);
@@ -323,8 +363,19 @@
       for (const f of walkers) S.goldfish(ctx, f.x, f.y, this.color(f.key), f.dir || 'up', true, false, t, f.alpha);
       const d = this.dunce;
       if (d.state !== 'sit') S.dunce(ctx, d.x, d.y, d.dir, d.state === 'walk', false, t);
+      // Night: the room darkens (bubbles drawn after it stay readable).
+      if (this.night > 0) {
+        ctx.save();
+        ctx.globalAlpha = 0.5 * this.night;
+        ctx.fillStyle = '#0b0f2a';
+        ctx.fillRect(0, WALL, W, H - WALL);
+        ctx.globalAlpha = 0.35 * this.night;
+        ctx.fillRect(0, 0, W, WALL);
+        ctx.restore();
+      }
       if (d.bubble) S.bubble(ctx, d.x, d.y - (d.state === 'sit' ? 18 : 18), d.bubble, t);
-      if (this.lead.bubble) S.bubble(ctx, LEAD.x - 3, LEAD.y - 22, this.lead.bubble, t);
+      const leadBubble = this.asleep ? (Math.floor(t / 1800) % 3 === 2 ? null : 'zzz') : this.lead.bubble;
+      if (leadBubble) S.bubble(ctx, LEAD.x - 3, LEAD.y - 22, leadBubble, t);
       for (const f of seated) if (f.bubble) S.bubble(ctx, f.x, f.y - 12, f.bubble, t);
       this.drawAmbient(ctx, t);
     }
@@ -332,6 +383,7 @@
     /** Current light color and strength (0..1), or null for the plain office. */
     ambient(t) {
       const l = this.light;
+      if (this.night > 0.5) return null; // lights out while the office sleeps
       if (l.waiting) return { color: '#f5b83d', strength: 0.55 + 0.45 * Math.sin(t / 260) };
       if (l.done) return { color: '#ffe8a3', strength: 0.6 };
       return l.color ? { color: l.color, strength: 1 } : null;
