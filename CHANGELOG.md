@@ -9,6 +9,12 @@
   (`--goldfish-model "GPT-5 mini (copilot)"`). Il est écrit dans le champ `model:` des
   profils relecteurs ; sans l'option, ils prennent le modèle du chat, comme avant. Une
   réinstallation sans l'option conserve le choix, `--goldfish-model ""` le retire.
+- **`--elephant-model`** : de même pour l'agent `egm` (l'éléphant), dans son propre champ
+  `model:`.
+- **Installation interactive** : `install.ps1` ou `install.sh` (et `install-egm.*` des
+  releases) lancé sans paramètre dans un terminal demande la portée, le dossier du
+  projet, EGM Office et les deux modèles, avec les choix de l'installation en place par
+  défaut, puis affiche un récapitulatif à confirmer.
 
 ### EGM Office (extension 0.9.0)
 

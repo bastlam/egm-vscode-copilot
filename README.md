@@ -99,6 +99,15 @@ L'action GitHub `Release` construit ces fichiers à chaque tag `v*`
 
 ## Installation Rapide
 
+**Sans paramètre, l'installation est interactive** : `.\install.ps1` ou
+`bash ./install.sh` (de même `install-egm.ps1` et `install-egm.sh` des releases),
+lancé seul dans un terminal, demande la portée (un projet ou votre utilisateur),
+le dossier du projet, s'il faut ajouter EGM Office, puis le modèle de l'éléphant et
+celui des goldfish : aucun modèle fixé (celui choisi dans le chat, par défaut) ou un
+modèle précis (voir « Modèles » ci-dessous). Les choix de l'installation en place
+sont proposés par défaut, et un récapitulatif est affiché avant d'installer. Avec au
+moins un paramètre, rien n'est demandé (hormis les correctifs de prérequis).
+
 Depuis une copie locale de ce dépôt, choisir **une** des deux portées.
 Les chemins entre guillemets peuvent contenir des espaces.
 
@@ -193,19 +202,20 @@ Pour choisir un dossier de travail des livrables, ajouter au message :
 EGM artifact directory: .dev/docs
 ```
 
-**Modèle des goldfish.** Les relecteurs (goldfish) sont des sous-agents de l'agent `egm`.
-Par défaut, ils utilisent le modèle choisi dans le chat, comme l'éléphant. Pour leur en
-donner un autre, par exemple moins coûteux, installer avec `--goldfish-model`, suivi du
-nom affiché dans le sélecteur de modèles du chat :
+**Modèles.** L'agent `egm` (l'éléphant) et ses relecteurs (goldfish, des sous-agents)
+utilisent par défaut le modèle choisi dans le chat. Pour fixer l'un ou l'autre, par
+exemple un modèle moins coûteux pour les goldfish, installer avec `--elephant-model`
+ou `--goldfish-model`, suivi du nom affiché dans le sélecteur de modèles du chat (ou
+répondre aux questions de l'installation interactive) :
 
 ```powershell
 .\install.ps1 --scope project --project "C:\Projets\mon-projet" --goldfish-model "GPT-5 mini (copilot)"
 ```
 
-Le nom est écrit dans le champ `model:` des profils relecteurs (`egm-style.agent.md`…) ;
-l'agent `egm` garde le modèle du chat. Une réinstallation sans l'option conserve le choix
-(`status` l'affiche dans `goldfish_model`) ; `--goldfish-model ""` revient au modèle du
-chat. Avec EGM Office, les goldfish confiés à `#egmGoldfish` suivent plutôt le réglage
+Le nom est écrit dans le champ `model:` de l'agent `egm` (`--elephant-model`) ou des
+profils relecteurs (`egm-style.agent.md`…, `--goldfish-model`). Une réinstallation sans
+l'option conserve le choix (`status` l'affiche dans `elephant_model` et
+`goldfish_model`) ; `--goldfish-model ""` revient au modèle du chat. Avec EGM Office, les goldfish confiés à `#egmGoldfish` suivent plutôt le réglage
 `egmOffice.goldfishModel` ; ces profils ne servent alors qu'en secours.
 
 L'agent `egm` sert à la conception et à la revue, pas à exécuter des commandes

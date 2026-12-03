@@ -9,9 +9,10 @@ import sys
 import tempfile
 import unittest
 from unittest.mock import patch
+from argparse import Namespace
 
 from egm_copilot.__main__ import (
-    LANGUAGE_POLICY, REVIEWERS, RUNTIME_DIRS, RUNTIME_FILES, SKILLS, install, main, uninstall,
+    LANGUAGE_POLICY, REVIEWERS, RUNTIME_DIRS, RUNTIME_FILES, SKILLS, install, interactive, main, uninstall,
 )
 
 
@@ -244,6 +245,61 @@ class InstallationTests(unittest.TestCase):
             self.assertEqual(main(["status", "--project", str(self.root.parent.parent)]), 1)
         self.install()
         self.assertTrue(missing.is_file())
+
+    def test_elephant_model_goes_to_the_egm_agent_only(self):
+        install(self.source, self.root, self.skills, self.agents, "test-revision", elephant_model="Claude Sonnet 4.5 (copilot)")
+        self.assertIn("model: 'Claude Sonnet 4.5 (copilot)'\n---", (self.agents / "egm.agent.md").read_text(encoding="utf-8"))
+        self.assertNotIn("model:", (self.agents / "egm-style.agent.md").read_text(encoding="utf-8"))
+        self.install()
+        self.assertIn("model:", (self.agents / "egm.agent.md").read_text(encoding="utf-8"), "kept on reinstall")
+
+    def interactive_run(self, answers, **values):
+        args = Namespace(scope="project", project=self.base, with_office=False, goldfish_model=None, elephant_model=None,
+                         vscode_prompts_dir=None, **values)
+        replies = iter(answers)
+        shown = []
+        confirmed = interactive(args, ask=lambda question: (shown.append(question), next(replies))[1], out=shown.append)
+        return args, confirmed, shown
+
+    def test_interactive_install_asks_scope_project_office_and_models(self):
+        project = self.base / "projet interactif"
+        project.mkdir()
+        # Scope (3 is refused), project (a missing folder is refused), EGM Office, then for each
+        # model: 1 = the chat's model (default), 2 = a model name.
+        args, confirmed, shown = self.interactive_run(
+            ["3", "1", str(self.base / "absent"), str(project), "o", "", "2", "GPT-5 mini (copilot)", ""])
+        self.assertTrue(confirmed)
+        self.assertEqual((args.scope, args.project, args.with_office), ("project", project.resolve(), True))
+        self.assertEqual((args.elephant_model, args.goldfish_model), ("", "GPT-5 mini (copilot)"))
+        self.assertIn("Type 1 or 2.", shown)
+        self.assertTrue(any(str(line).startswith("No such folder") for line in shown))
+        self.assertIn("  1. No model set: the one chosen in the chat's model picker", shown)
+        # User scope: no project question; a declined confirmation installs nothing.
+        with patch("pathlib.Path.home", return_value=self.base / "home"):
+            args, confirmed, _ = self.interactive_run(["2", "", "", "", "n"])
+        self.assertEqual((args.scope, args.elephant_model, args.goldfish_model), ("user", "", ""))
+        self.assertFalse(confirmed)
+
+    def test_interactive_defaults_are_the_current_installation(self):
+        install(self.source, self.root, self.skills, self.agents, "test-revision", goldfish_model="GPT-5 mini (copilot)",
+                elephant_model="Claude Sonnet 4.5 (copilot)")
+        project = self.root.parent.parent
+        # Elephant: Enter keeps "a specific model" and its name; Goldfish: 1, back to the chat's model.
+        args, _, shown = self.interactive_run(["1", str(project), "", "", "", "1", ""])
+        self.assertTrue(any("(now: Claude Sonnet 4.5 (copilot))" in str(line) for line in shown))
+        self.assertEqual((args.elephant_model, args.goldfish_model), ("Claude Sonnet 4.5 (copilot)", ""))
+
+    def test_install_alone_in_a_terminal_is_interactive(self):
+        with patch("sys.stdin") as stdin, patch("egm_copilot.__main__.interactive", return_value=False) as asked:
+            stdin.isatty.return_value = True
+            with redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(main(["install"]), 1)
+            asked.assert_called_once()
+            self.assertIn("Nothing was installed.", out.getvalue())
+            stdin.isatty.return_value = False
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                main(["install", "--project", str(self.base / "cli"), "--source", str(self.source), "--no-fix"])
+            asked.assert_called_once()
 
     def test_project_cli(self):
         self.assertEqual(main([
