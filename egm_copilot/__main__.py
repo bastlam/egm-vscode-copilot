@@ -120,6 +120,41 @@ for it; never review inline.
 """
 
 
+OFFICE_SKILL = """---
+name: egm-office
+description: 'Run an EGM action in the EGM Office panel and relay its questions in the chat.'
+argument-hint: '<review|brainstorm|draft|review-loop|resolve|lite|drift-report> <arguments>'
+disable-model-invocation: true
+---
+
+Run an Elephant-Goldfish Model action in the EGM Office panel of VS Code with
+the EGM Office tools (extension `egm-vscode-copilot.egm-office`, enable its
+tools in the chat's tool list if they are missing). The Elephant and its
+Goldfish reviewers run in the panel, not in this chat: never review, write the
+deliverables or play the Elephant yourself.
+
+1. The first word of the person's request is the workflow: review, brainstorm,
+   draft, review-loop, resolve, lite or drift-report. The rest, unchanged, is its
+   arguments. If no workflow is given, ask which one to run.
+2. Call `egmOffice_start` with `workflow` and `args`. The person chooses the
+   models (and the language) in VS Code.
+3. Each tool result says what happened (stage, findings of each Goldfish with its
+   report, deliverables, the Elephant's text) and what comes next:
+   - WAITING FOR THE PERSON: summarize the new findings in a few lines, then ask
+     the question exactly as given, with its options word for word. Wait for the
+     person's answer, then call `egmOffice_answer` with it (the chosen option,
+     or their own words). Never choose or answer for them; the person may also
+     answer in the panel, then call `egmOffice_status`.
+   - Still running: call `egmOffice_status` again.
+   - Finished or ended: give a short summary with the report and deliverable
+     paths. An ended action can be resumed from the panel (Reprendre).
+4. Call `egmOffice_stop` only when the person asks to stop.
+
+Only one EGM Office action runs at a time. A Goldfish marked "did not review"
+did not review: never count it as zero findings.
+"""
+
+
 def adapter_guide(office=False):
     return """# EGM for VS Code (experimental)
 
@@ -197,6 +232,9 @@ def build_files(source, root, skills_dir, agents_dir, office=False):
             "Preserve the user's arguments and follow all human approval gates.\n"
             "\n" + LANGUAGE_POLICY
         )
+    if office:
+        # Replaces the @egm-office participant, which the Copilot harness does not run.
+        files[skills_dir / "egm-office" / "SKILL.md"] = text(OFFICE_SKILL)
     destination = agents_dir / "egm.agent.md"
     files[destination] = text(
         "---\nname: egm\ndescription: 'Design and review with EGM in VS Code.'\n"

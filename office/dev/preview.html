@@ -64,7 +64,16 @@
         <li><strong>Depuis le chat Copilot, avec l’agent <code>egm</code></strong> (mode classique, installé avec <code>--with-office</code>) : l’agent reste l’éléphant dans le chat et confie ses goldfish à ce bureau par l’outil <code>#egmGoldfish</code>.</li>
       </ul>
 
-      <h3>Commandes de <code>@egm-office</code></h3>
+      <h3>Le skill <code>/egm-office</code> (harness Copilot)</h3>
+      <p class="muted">Le harness Copilot de VS Code n’exécute pas <code>@egm-office</code>. Avec <code>--with-office</code>, le skill <code>egm-office</code> pilote ce bureau par les outils <code>egmOffice_start</code>, <code>egmOffice_answer</code>, <code>egmOffice_status</code> et <code>egmOffice_stop</code> : l’agent vous pose les questions de l’éléphant dans le chat et transmet vos réponses (vous pouvez aussi répondre ici).</p>
+      <table>
+        <tr><td><code>/egm-office review &lt;document.md&gt;</code></td><td>Revue Goldfish d’un document (étapes 5 à 9)</td></tr>
+        <tr><td><code>/egm-office brainstorm &lt;idée&gt;</code></td><td>Explorer une idée avec 7 goldfish</td></tr>
+        <tr><td><code>/egm-office draft</code>, <code>review-loop</code>, <code>resolve</code>, <code>lite</code>, <code>drift-report</code></td><td>Autres workflows EGM, avec leurs arguments</td></tr>
+      </table>
+      <p class="muted">Si les outils manquent, cochez le groupe EGM Office dans la liste des outils du chat. Pour reprendre une action : « Reprendre » ici.</p>
+
+      <h3>Commandes de <code>@egm-office</code> (harness Local)</h3>
       <table>
         <tr><td><code>/review &lt;document.md&gt;</code></td><td>Revue Goldfish d’un document (étapes 5 à 9)</td></tr>
         <tr><td><code>/brainstorm &lt;idée&gt;</code></td><td>Explorer une idée avec 7 goldfish</td></tr>

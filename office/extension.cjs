@@ -19,6 +19,8 @@ const ACTIONS = [
 
 let panel;
 let current; // { run, pendingAnswer }
+/** Follows the latest action for the chat tools (egmOffice_status and the others). */
+let tracker;
 let enginePromise;
 
 function engine(context) {
@@ -422,6 +424,7 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
     vscode.window.showErrorMessage(`EGM Office : ${error?.message ?? error}`);
     return 'failed';
   });
+  tracker = new (require('./tools.cjs').RunTracker)(run, done, { folder, label });
   return { run, state, done, folder, label };
 }
 
@@ -562,6 +565,31 @@ function goldfishTool(context) {
   };
 }
 
+/**
+ * egmOffice_start: same checks and choices as « Lancer une action » (models, then language unless
+ * given), without the action and argument prompts. Returns the run, or a message for the agent.
+ */
+async function startTool(context, { workflow, args, language }) {
+  if (current && !current.finished) return 'EGM Office is busy with another action: wait for it (egmOffice_status) or stop it (egmOffice_stop).';
+  const folder = (vscode.workspace.workspaceFolders ?? [])[0]?.uri.fsPath;
+  if (!folder) return 'EGM Office needs an open workspace folder.';
+  const runtime = findRuntime(folder);
+  if (!runtime) return 'EGM is not installed for this project nor for the user: run the EGM installer with --with-office.';
+  const engine = configuredEngine();
+  if (!engineBinary(engine)) return `The ${ENGINE_LABELS[engine]} executable was not found (setting egmOffice.engine).`;
+  const model = await pickModel(context, engine, 'lead');
+  if (!model) return 'The person cancelled the choice of model: nothing was started.';
+  const goldfishModel = await pickModel(context, engine, 'goldfish', model);
+  if (!goldfishModel) return 'The person cancelled the choice of model: nothing was started.';
+  const chosen = typeof language === 'string' && language.trim() ? language.trim() : await pickLanguage(context);
+  if (!chosen) return 'The person cancelled the choice of language: nothing was started.';
+  const mod = await loadEngine(context);
+  if (!mod) return 'The EGM Office engine could not be loaded (see the VS Code notification).';
+  const label = ACTIONS.find((a) => a.workflow === workflow)?.label ?? workflow;
+  return launch(context, mod, { folder, runtime, engine, workflow, label, args, model, goldfishModel, language: chosen })
+    ?? 'Action not started: the configured engine was not found.';
+}
+
 function activate(context) {
   if (vscode.chat?.createChatParticipant) {
     context.subscriptions.push(require('./participant.cjs').registerParticipant(context, {
@@ -569,7 +597,13 @@ function activate(context) {
       getCurrent: () => current, engine: configuredEngine, claudeModel: () => lastClaudeModel(context),
     }));
   }
-  if (vscode.lm?.registerTool) context.subscriptions.push(vscode.lm.registerTool('egmOffice_goldfish', goldfishTool(context)));
+  if (vscode.lm?.registerTool) {
+    context.subscriptions.push(vscode.lm.registerTool('egmOffice_goldfish', goldfishTool(context)));
+    // The Copilot harness runs extension tools but not chat participants: these replace @egm-office there.
+    context.subscriptions.push(...require('./tools.cjs').registerTools(context, {
+      startTool, stop, answer: (text) => answerCurrent(text), getTracker: () => tracker,
+    }));
+  }
   // Visible entry point: the scene only exists in the EGM Office panel, not in Copilot Chat.
   const button = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 50);
   button.text = '$(organization) EGM Office';

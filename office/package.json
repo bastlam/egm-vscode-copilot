@@ -2,7 +2,7 @@
   "name": "egm-office",
   "displayName": "EGM Office",
   "description": "Bureau animé pour piloter EGM (Elephant-Goldfish Model) avec GitHub Copilot CLI ou Claude Code.",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "publisher": "egm-vscode-copilot",
   "icon": "media/icon.png",
   "private": true,
@@ -86,6 +86,91 @@
               "description": "Output language for the reviewers, for example French."
             }
           }
+        }
+      },
+      {
+        "name": "egmOffice_start",
+        "toolReferenceName": "egmOfficeStart",
+        "displayName": "EGM Office : lancer une action",
+        "userDescription": "Lance une action EGM (revue, brainstorm…) dans le bureau EGM Office et la suit jusqu'à la prochaine question de l'éléphant ou à la fin.",
+        "modelDescription": "Starts an Elephant-Goldfish Model (EGM) workflow in the EGM Office panel: the Elephant (lead) and its read-only Goldfish reviewers run as separate GitHub Copilot CLI or Claude Code processes, shown in an animated office. Use it when the person asks to run an EGM action through EGM Office (for example the /egm-office skill). The person is asked for the models (and the language unless given) in VS Code. The call returns when the Elephant waits for the person (a gate with options or an open question), when the action ends, or after about ten minutes. The result lists the stage, each Goldfish's findings with its report path, the deliverables written and the Elephant's text, then what to do next: ask the person the question exactly as given and call egmOffice_answer with their answer, or call egmOffice_status while it is still running. Never answer a question for the person. Only one action runs at a time.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(play)",
+        "inputSchema": {
+          "type": "object",
+          "required": [
+            "workflow"
+          ],
+          "properties": {
+            "workflow": {
+              "type": "string",
+              "enum": [
+                "brainstorm",
+                "draft",
+                "review",
+                "review-loop",
+                "resolve",
+                "lite",
+                "drift-report"
+              ],
+              "description": "EGM workflow: brainstorm, draft, review, review-loop, resolve, lite or drift-report."
+            },
+            "args": {
+              "type": "string",
+              "description": "The person's arguments, unchanged: the document path to review, the idea to explore, the report and document to resolve…"
+            },
+            "language": {
+              "type": "string",
+              "description": "Working language, in English (for example French). Omit to use the EGM Office setting or ask the person."
+            }
+          }
+        }
+      },
+      {
+        "name": "egmOffice_answer",
+        "toolReferenceName": "egmOfficeAnswer",
+        "displayName": "EGM Office : répondre à l'éléphant",
+        "userDescription": "Transmet votre réponse à la question en attente de l'éléphant et suit l'action jusqu'à l'étape suivante.",
+        "modelDescription": "Gives the person's answer to the question the EGM Office Elephant is waiting on, then follows the action like egmOffice_start until the next question, the end, or about ten minutes. For a gate, pass the option the person chose (its exact text or its number in the list); for an open question, pass the person's own words. Only call it with an answer the person actually gave.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(reply)",
+        "inputSchema": {
+          "type": "object",
+          "required": [
+            "answer"
+          ],
+          "properties": {
+            "answer": {
+              "type": "string",
+              "description": "The person's answer: the chosen option (exact text or number) or their own words."
+            }
+          }
+        }
+      },
+      {
+        "name": "egmOffice_status",
+        "toolReferenceName": "egmOfficeStatus",
+        "displayName": "EGM Office : suivre l'action",
+        "userDescription": "Suit l'action EGM Office en cours jusqu'à la prochaine question de l'éléphant ou à la fin.",
+        "modelDescription": "Follows the current EGM Office action: waits until the Elephant asks the person something, the action ends, or about ten minutes pass, and returns what happened since the previous EGM Office tool call (stage, Goldfish findings with report paths, deliverables, the Elephant's text) and what to do next. Call it again while the action is still running.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(eye)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "egmOffice_stop",
+        "toolReferenceName": "egmOfficeStop",
+        "displayName": "EGM Office : arrêter l'action",
+        "userDescription": "Arrête l'action EGM Office en cours (les rapports déjà écrits restent).",
+        "modelDescription": "Stops the current EGM Office action (the Elephant and every running Goldfish). Use it only when the person asks to stop. Reports already written stay on disk; the person can resume the action from the EGM Office panel.",
+        "canBeReferencedInPrompt": true,
+        "icon": "$(debug-stop)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
         }
       }
     ],

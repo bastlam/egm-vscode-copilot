@@ -1,5 +1,26 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office (extension 0.9.0)
+
+- **Outils pour le harness Copilot** : le harness Copilot de VS Code n'exécute pas les
+  participants de chat (`@egm-office` y est absent, et le harness Local disparaîtra en
+  février 2027). L'extension fournit quatre outils : `egmOffice_start` (lancer une
+  action), `egmOffice_answer` (transmettre la réponse de la personne),
+  `egmOffice_status` (suivre l'action) et `egmOffice_stop` (l'arrêter). Chaque appel
+  rend la main à la question suivante de l'éléphant, à la fin de l'action ou au bout de
+  dix minutes, avec l'étape, les constats de chaque goldfish (chemin du rapport), les
+  livrables et le texte de l'éléphant ; une validation désignée par son texte ou son
+  numéro est transmise comme un clic sur le bouton correspondant. Annuler l'appel
+  arrête l'action, comme dans le bureau.
+- **Skill `egm-office`**, installé avec `--with-office` : `/egm-office review
+  <document>` (ou `brainstorm`, `draft`…) lance l'action dans le bureau, pose dans le
+  chat chaque question de l'éléphant avec ses options telles quelles, transmet la
+  réponse et résume les constats, sans jamais répondre à la place de la personne.
+  `status` vérifie sa présence avec les autres fichiers installés.
+- `@egm-office` reste disponible dans le harness Local, jusqu'à sa suppression.
+
 ## 0.7.0 — 2026-12-03
 
 ### EGM Office (extension 0.8.0)

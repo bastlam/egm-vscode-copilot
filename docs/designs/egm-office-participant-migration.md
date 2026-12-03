@@ -1,6 +1,10 @@
 # EGM Office : remplacer le participant `@egm-office`
 
-Statut : **à faire**, reporté (décision du 2026-12-02).
+Statut : **en cours** (branche `feat/office-tools`, 2026-12-03). Faits : les quatre outils
+(`office/tools.cjs`, déclarés dans `office/package.json`), le skill `egm-office` installé
+avec `--with-office`, l'aide et la documentation. Restent : l'essai réel dans le harness
+Copilot (critère de fin ci-dessous) et les points à vérifier ; le participant est gardé
+pour le harness Local. Reporté au 2026-12-02, repris le 2026-12-03.
 
 ## Contexte
 

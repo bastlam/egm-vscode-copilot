@@ -203,9 +203,17 @@ class InstallationTests(unittest.TestCase):
         self.assertIn("#egmGoldfish", agent_text)
         manifest = json.loads((self.root / "manifest.json").read_text(encoding="utf-8"))
         self.assertTrue(manifest["office"])
-        # Reinstalling without the flag restores the classic files.
+        skill = self.skills / "egm-office" / "SKILL.md"
+        skill_text = skill.read_text(encoding="utf-8")
+        self.assertIn("name: egm-office\n", skill_text)
+        self.assertIn("disable-model-invocation: true", skill_text)
+        for tool in ("egmOffice_start", "egmOffice_answer", "egmOffice_status", "egmOffice_stop"):
+            self.assertIn(tool, skill_text)
+        self.assertIn("skills/egm-office/SKILL.md", "\n".join(manifest["files"]).replace("\\", "/"))
+        # Reinstalling without the flag restores the classic files and removes the office skill.
         self.install()
         self.assertNotIn("egmGoldfish", agent.read_text(encoding="utf-8"))
+        self.assertFalse(skill.exists())
 
     def test_status_detects_missing_files_and_install_repairs_them(self):
         self.install()
