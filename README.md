@@ -361,8 +361,18 @@ installé ; en ligne de commande, `--office-engine copilot|claude|codex` (qui im
 `--with-office`). Le réglage est écrit dans `.vscode/settings.json` du projet (portée
 `project`) ou dans vos réglages utilisateur de VS Code (portée `user`), sans toucher aux
 autres réglages ni aux commentaires ; le manifeste garde le choix pour les
-réinstallations. L'installeur vérifie le moteur choisi (Claude Code ou Codex CLI) et
-prévient s'il manque. Sans `--office-engine`, une réinstallation ne touche pas au réglage.
+réinstallations. L'installeur vérifie la ligne de commande du moteur choisi, et celle-là
+seule, et propose de l'installer si elle manque. Sans `--office-engine`, une
+réinstallation ne touche pas au réglage.
+
+Le moteur se change ensuite dans les paramètres de VS Code (**EGM Office › Engine**) ; il
+vaut pour la prochaine action (une action reprise garde le sien). Une installation pour un
+projet écrit le réglage dans `.vscode/settings.json`, qui l'emporte sur vos réglages
+utilisateur : changez-le alors dans l'onglet **Espace de travail**. Quand la ligne de
+commande du nouveau moteur est introuvable, EGM Office le signale aussitôt et propose de
+l'installer (la commande s'exécute dans un terminal de VS Code, sous vos yeux), d'ouvrir sa
+documentation ou de revenir à Copilot CLI. La connexion reste à faire ensuite
+(`copilot` puis `/login`, `claude`, ou `codex login`).
 
 ```powershell
 .\install.ps1 --scope project --project "C:\Projets\mon-projet" --office-engine claude

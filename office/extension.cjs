@@ -71,7 +71,7 @@ async function pickFolder() {
   return picked?.uri.fsPath;
 }
 
-const ENGINE_LABELS = { copilot: 'Copilot CLI', claude: 'Claude Code', codex: 'Codex CLI' };
+const { ENGINE_LABELS, setupOf, findEngineBinary } = require('./engines.cjs');
 
 /** The agent CLI chosen in the settings: GitHub Copilot CLI (default), Claude Code or Codex CLI. */
 function configuredEngine() {
@@ -79,43 +79,28 @@ function configuredEngine() {
   return engine === 'claude' || engine === 'codex' ? engine : 'copilot';
 }
 
-/** An executable reachable through PATH, as `spawn` (no shell) can start it. */
-function onPath(name) {
-  const extensions = process.platform === 'win32' ? ['.exe', '.com'] : [''];
-  for (const dir of (process.env.PATH || '').split(path.delimiter)) {
-    if (!dir) continue;
-    for (const extension of extensions) {
-      const candidate = path.join(dir, name + extension);
-      try {
-        if (fs.statSync(candidate).isFile()) return candidate;
-      } catch { /* not there */ }
-    }
-  }
-  return undefined;
+/** The egmOffice.<engine>Path setting. */
+const enginePath = (engine) => vscode.workspace.getConfiguration('egmOffice').get(`${engine}Path`, engine);
+
+/** Claude Code's binary bundled with the Claude Code for VS Code extension (anthropic.claude-code). */
+function bundledClaude() {
+  const extension = vscode.extensions?.getExtension?.('anthropic.claude-code');
+  return extension ? [path.join(extension.extensionPath, 'resources', 'native-binary', process.platform === 'win32' ? 'claude.exe' : 'claude')] : [];
+}
+
+/** Where the engine's CLI is, or undefined (see engines.cjs). */
+function detectEngine(engine) {
+  return findEngineBinary(engine, enginePath(engine), { extra: engine === 'claude' ? bundledClaude() : [] });
 }
 
 /**
  * Claude Code executable: `egmOffice.claudePath` when set to something else than `claude`; else
  * `claude` on PATH, the native installer's ~/.local/bin, then the binary bundled with the
- * Claude Code for VS Code extension (anthropic.claude-code).
+ * Claude Code for VS Code extension.
  */
 function claudeBinary() {
-  const configured = String(vscode.workspace.getConfiguration('egmOffice').get('claudePath', 'claude') || '').trim() || 'claude';
-  if (configured !== 'claude') return configured;
-  const exe = process.platform === 'win32' ? 'claude.exe' : 'claude';
-  const extension = vscode.extensions?.getExtension?.('anthropic.claude-code');
-  const candidates = [
-    onPath('claude'),
-    path.join(os.homedir(), '.local', 'bin', exe),
-    extension && path.join(extension.extensionPath, 'resources', 'native-binary', exe),
-  ];
-  return candidates.find((candidate) => {
-    try {
-      return candidate && fs.statSync(candidate).isFile();
-    } catch {
-      return false;
-    }
-  });
+  const configured = String(enginePath('claude') || '').trim() || 'claude';
+  return configured !== 'claude' ? configured : detectEngine('claude');
 }
 
 /**
@@ -124,30 +109,8 @@ function claudeBinary() {
  * npm only puts `codex.cmd` on PATH, which `spawn` (no shell) cannot start: the binary is used.
  */
 function codexBinary() {
-  const configured = String(vscode.workspace.getConfiguration('egmOffice').get('codexPath', 'codex') || '').trim() || 'codex';
-  if (configured !== 'codex') return configured;
-  const found = onPath('codex');
-  if (found) return found;
-  const roots = process.platform === 'win32'
-    ? [process.env.APPDATA && path.join(process.env.APPDATA, 'npm', 'node_modules')]
-    : ['/usr/local/lib/node_modules', '/opt/homebrew/lib/node_modules', path.join(os.homedir(), '.npm-global', 'lib', 'node_modules')];
-  const target = { win32: 'x86_64-pc-windows-msvc', darwin: process.arch === 'arm64' ? 'aarch64-apple-darwin' : 'x86_64-apple-darwin' }[process.platform]
-    ?? (process.arch === 'arm64' ? 'aarch64-unknown-linux-musl' : 'x86_64-unknown-linux-musl');
-  const exe = process.platform === 'win32' ? 'codex.exe' : 'codex';
-  for (const root of roots.filter(Boolean)) {
-    const scope = path.join(root, '@openai', 'codex', 'node_modules', '@openai');
-    let platforms = [];
-    try {
-      platforms = fs.readdirSync(scope).filter((name) => name.startsWith('codex-'));
-    } catch { /* not installed there */ }
-    for (const name of platforms) {
-      const candidate = path.join(scope, name, 'vendor', target, 'bin', exe);
-      try {
-        if (fs.statSync(candidate).isFile()) return candidate;
-      } catch { /* other platform */ }
-    }
-  }
-  return undefined;
+  const configured = String(enginePath('codex') || '').trim() || 'codex';
+  return configured !== 'codex' ? configured : detectEngine('codex');
 }
 
 /** Executable of the engine, or undefined (with an error shown) when Claude Code or Codex cannot be found. */
@@ -158,6 +121,39 @@ function engineBinary(engine) {
     vscode.window.showErrorMessage(tr()(engine === 'codex' ? 'ext.codexMissing' : 'ext.claudeMissing'));
   }
   return bin;
+}
+
+/**
+ * After egmOffice.engine changed: when the new engine's CLI cannot be found, offers to install it
+ * in a VS Code terminal (the person sees the command and its output), to read its docs, or to go
+ * back to Copilot CLI. Signing in stays the person's step: the message after install says how.
+ */
+async function checkEngineAfterChange() {
+  const engine = configuredEngine();
+  if (detectEngine(engine)) return;
+  const t = tr();
+  const setup = setupOf(engine);
+  const install = t('ext.engineInstall');
+  const docs = t('ext.engineDocs');
+  const back = t('ext.engineBack');
+  const choice = await vscode.window.showWarningMessage(
+    t('ext.engineMissing', { engine: ENGINE_LABELS[engine], command: setup.command }),
+    install, docs, ...(engine === 'copilot' ? [] : [back]),
+  );
+  if (choice === install) {
+    const terminal = vscode.window.createTerminal({ name: `EGM Office: ${ENGINE_LABELS[engine]}` });
+    terminal.show();
+    terminal.sendText(setup.command);
+    vscode.window.showInformationMessage(t('ext.engineSignIn', { engine: ENGINE_LABELS[engine], signIn: setup.signIn }));
+  } else if (choice === docs) {
+    vscode.env.openExternal(vscode.Uri.parse(setup.docs));
+  } else if (choice === back) {
+    // Where it was set: the workspace's setting wins over the user's.
+    const inspected = vscode.workspace.getConfiguration('egmOffice').inspect('engine');
+    const target = inspected?.workspaceFolderValue !== undefined ? vscode.ConfigurationTarget.WorkspaceFolder
+      : inspected?.workspaceValue !== undefined ? vscode.ConfigurationTarget.Workspace : vscode.ConfigurationTarget.Global;
+    await vscode.workspace.getConfiguration('egmOffice').update('engine', 'copilot', target);
+  }
 }
 
 /** Claude Code model aliases, with their description key. */
@@ -852,6 +848,7 @@ function activate(context) {
     button,
     vscode.workspace.onDidChangeConfiguration((e) => {
       if (e.affectsConfiguration('egmOffice.engine') || e.affectsConfiguration('egmOffice.uiLanguage')) button.tooltip = tooltip();
+      if (e.affectsConfiguration('egmOffice.engine')) checkEngineAfterChange();
       if (['fontSize', 'uiLanguage', 'theme'].some((key) => e.affectsConfiguration(`egmOffice.${key}`))) panel?.webview.postMessage(panelConfig());
     }),
     vscode.commands.registerCommand('egmOffice.open', () => openPanel(context)),

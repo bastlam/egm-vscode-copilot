@@ -28,6 +28,11 @@
   des fichiers par `cmd /c type` ou `rg` pour garder les accents. Essayé de bout en bout
   avec `openai/gpt-oss-20b` dans LM Studio (`egm-review` : 5 goldfish, rapports en
   français), un modèle qui suit EGM de façon inégale.
+- **Changement de moteur vérifié** : quand `egmOffice.engine` change et que la ligne de
+  commande du nouveau moteur est introuvable, EGM Office propose de l'installer dans un
+  terminal de VS Code (`winget install GitHub.Copilot` ou `npm install -g @github/copilot`,
+  installeur officiel de Claude Code, `npm install -g @openai/codex`), d'ouvrir sa
+  documentation ou de revenir à Copilot CLI, puis rappelle comment se connecter.
 - **Marqueurs de fin de tour plus tolérants** : `EGM‑OFFICE : WAIT` (trait d'union
   typographique, espace avant les deux-points) est reconnu, une question à choix suivie de
   `WAIT` reste une question, et une tâche de goldfish écrite comme un objet JSON est
