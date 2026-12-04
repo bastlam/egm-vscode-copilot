@@ -98,7 +98,9 @@ try {
     }
     # EGM_COMMAND lets the release bootstrap run uninstall, status or doctor through the same Python lookup.
     $egmCommand = if ($env:EGM_COMMAND) { $env:EGM_COMMAND } else { 'install' }
-    if ($egmCommand -eq 'install') { Write-Host '[EGM] Installing EGM...' } else { Write-Host "[EGM] Running: $egmCommand" }
+    # --help, -h and --version only print: no "Installing" nor "completed" around them.
+    $infoOnly = @($args | Where-Object { $_ -in '--help', '-h', '--version' }).Count -gt 0
+    if ($infoOnly) { } elseif ($egmCommand -eq 'install') { Write-Host '[EGM] Installing EGM...' } else { Write-Host "[EGM] Running: $egmCommand" }
     & $python @prefix @moduleArguments $egmCommand @args
     $installerExit = $LASTEXITCODE
 } finally {
@@ -110,7 +112,9 @@ try {
     }
 }
 $label = if ($env:EGM_COMMAND -and $env:EGM_COMMAND -ne 'install') { $env:EGM_COMMAND } else { 'Installation' }
-if ($installerExit -eq 0) {
+if ($infoOnly -and $installerExit -eq 0) {
+    # Nothing was run.
+} elseif ($installerExit -eq 0) {
     Write-Host "[EGM] $label completed."
 } else {
     Write-Host "[EGM] $label failed (exit code $installerExit)."

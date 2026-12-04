@@ -54,6 +54,8 @@ jobs:
           ```
 
           Linux / macOS : `bash install-egm.sh --scope user --with-office`. Le script vérifie l'empreinte SHA-256 de l'archive avant toute installation ; EGM est inclus dans l'archive (ni `git` ni clone nécessaires).
+
+          **Extension seule** : installer `egm-office-<version>.vsix` dans VS Code (Extensions › … › Installer à partir du VSIX), puis lancer **EGM Office: Initialiser un projet** : elle propose d'ouvrir le dossier et d'installer EGM. Les versions suivantes de l'extension sont proposées au démarrage de VS Code.
           EOF
       - name: Publish the assets
         run: |

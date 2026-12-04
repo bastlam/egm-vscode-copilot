@@ -342,9 +342,12 @@ def apply_files(files, removed):
         raise
 
 
-def install(source, root, skills_dir, agents_dir, revision, office=False, goldfish_model=None, elephant_model=None):
-    """Models: None keeps the installed choice, '' removes it (the chat's model)."""
+def install(source, root, skills_dir, agents_dir, revision, office=False, goldfish_model=None, elephant_model=None,
+            office_engine=None):
+    """Models: None keeps the installed choice, '' removes it (the chat's model). Same for the engine."""
     old = load_manifest(root)
+    if office_engine is None:
+        office_engine = old.get("office_engine", "")
     if goldfish_model is None:
         goldfish_model = old.get("goldfish_model", "")
     if elephant_model is None:
@@ -357,6 +360,7 @@ def install(source, root, skills_dir, agents_dir, revision, office=False, goldfi
         "schema": 1, "package": "egm-copilot", "version": __version__,
         "upstream": UPSTREAM, "revision": revision, "office": office,
         "elephant_model": elephant_model, "goldfish_model": goldfish_model,
+        **({"office_engine": office_engine} if office and office_engine else {}),
         "directories": [relative_path(path, root) for path in (root, skills_dir, agents_dir)],
         "files": {relative_path(path, root): digest(content) for path, content in files.items()},
     }
@@ -448,6 +452,19 @@ def interactive(args, ask=input, out=print):
             out(f"No such folder: {folder}")
     current = load_manifest(locations(args)[0])
     args.with_office = choose("Also install EGM Office (animated office panel in VS Code)?", bool(current.get("office")))
+    if args.with_office:
+        engines = list(office.ENGINES)
+        installed = current.get("office_engine") or "copilot"
+        out("EGM Office engine (the CLI that runs the Elephant and the Goldfish):")
+        for number, engine in enumerate(engines, 1):
+            out(f"  {number}. {office.ENGINES[engine]}")
+        default = str(engines.index(installed) + 1)
+        while True:
+            answer = ask(f"Choice [{default}]: ").strip() or default
+            if answer.isdigit() and 1 <= int(answer) <= len(engines):
+                args.office_engine = engines[int(answer) - 1]
+                break
+            out(f"Type a number from 1 to {len(engines)}.")
     for role, attribute in (("Elephant (egm agent)", "elephant_model"), ("Goldfish reviewers", "goldfish_model")):
         installed = current.get(attribute, "")
         out(f"{role} model:")
@@ -474,7 +491,8 @@ def interactive(args, ask=input, out=print):
             setattr(args, attribute, value)
             break
     where = args.project if args.scope == "project" else "your user (~/.copilot)"
-    office_text = ", with EGM Office" if args.with_office else ""
+    engine = getattr(args, "office_engine", None)
+    office_text = f", with EGM Office ({office.ENGINES[engine or 'copilot']})" if args.with_office else ""
     out("")
     out(f"Install EGM for {where}{office_text}.")
     out(f"  Elephant model: {args.elephant_model or CHAT_MODEL}")
@@ -483,11 +501,25 @@ def interactive(args, ask=input, out=print):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Install EGM for GitHub Copilot in VS Code.")
-    parser.add_argument("--version", action="version", version=__version__)
-    parser.add_argument("command", choices=("install", "uninstall", "status", "doctor"))
-    parser.add_argument("--scope", choices=("project", "user"), default="project")
-    parser.add_argument("--project", type=Path, default=Path.cwd())
+    parser = argparse.ArgumentParser(
+        description="Install EGM for GitHub Copilot in VS Code.",
+        epilog="Without any parameter (install.ps1 or install.sh alone, in a terminal), the installation is "
+               "interactive: it asks for the scope, the project folder, EGM Office and its engine, and the "
+               "models, then shows a summary before installing. With at least one parameter, nothing is asked "
+               "(except prerequisite fixes). Examples: --scope user --with-office; "
+               "--scope project --project PATH --office-engine claude; uninstall --scope user --with-office.",
+    )
+    parser.add_argument("--version", action="version", version=__version__,
+                        help="Show the installer's version and exit.")
+    parser.add_argument("command", choices=("install", "uninstall", "status", "doctor"),
+                        help="install: install or update EGM (the default of install.ps1 and install.sh); "
+                             "uninstall: remove what was installed; status: show what is installed (its manifest); "
+                             "doctor: check the prerequisites.")
+    parser.add_argument("--scope", choices=("project", "user"), default="project",
+                        help="project (default): only the folder given by --project, in its .github folder; "
+                             "user: all your projects, in ~/.copilot.")
+    parser.add_argument("--project", type=Path, default=Path.cwd(), metavar="PATH",
+                        help="Project folder for --scope project. Default: the current directory (not the script's).")
     parser.add_argument("--vscode-prompts-dir", type=Path, help="Override the user agent directory (legacy VS Code profiles).")
     parser.add_argument("--source", type=Path, help="Use a trusted local complete EGM checkout (offline).")
     parser.add_argument("--revision", default=REVISION, help="Full upstream commit SHA for network installs.")
@@ -499,11 +531,17 @@ def main(argv=None):
     parser.add_argument("--elephant-model", metavar="MODEL",
                         help="VS Code model of the egm agent (the Elephant), as in the chat's model picker. "
                              "Default: the model chosen in the chat. Kept on reinstall; '' removes it.")
+    parser.add_argument("--office-engine", choices=tuple(office.ENGINES),
+                        help="Engine of EGM Office (implies --with-office): copilot (GitHub Copilot CLI, default), "
+                             "claude (Claude Code) or codex (Codex CLI). Written to the VS Code setting egmOffice.engine, in the project's "
+                             ".vscode/settings.json or in your user settings.")
     fixes = parser.add_mutually_exclusive_group()
     fixes.add_argument("--yes", action="store_true", help="Apply the proposed prerequisite fixes without asking.")
     fixes.add_argument("--no-fix", action="store_true", help="Only report missing prerequisites; never offer fixes.")
     raw = list(sys.argv[1:] if argv is None else argv)
     args = parser.parse_args(raw)
+    if args.office_engine and args.command == "install":
+        args.with_office = True
     # `install` alone in a terminal (install.ps1 or install.sh without parameters): ask.
     if raw == ["install"] and sys.stdin is not None and sys.stdin.isatty():
         try:
@@ -522,21 +560,26 @@ def main(argv=None):
             checks = prereqs.resolve(prereqs.check_all(), assume)
             missing = [c.name for c in checks if not c.ok]
             print("All prerequisites are available." if not missing else f"Still missing: {', '.join(missing)}.")
-            # Optional, reported only: the Claude Code engine of EGM Office (setting egmOffice.engine).
-            claude = prereqs.check_claude()
-            print(f"[{'ok' if claude.ok else 'optional'}] {claude.detail}")
-            if claude.help:
-                print(f"      {claude.help}")
+            # Optional, reported only: the other engines of EGM Office (setting egmOffice.engine).
+            for check in prereqs.ENGINE_CHECKS.values():
+                engine = check()
+                print(f"[{'ok' if engine.ok else 'optional'}] {engine.detail}")
+                if engine.help:
+                    print(f"      {engine.help}")
             return 1 if missing else 0
         if args.command == "install":
-            print("Checking prerequisites (VS Code command line, GitHub Copilot CLI)...")
-            checks = {c.name: c for c in prereqs.resolve(prereqs.check_all(), assume)}
+            # Only the agent CLI of the EGM Office engine is checked (chosen now, or kept from the
+            # installation); without EGM Office, none: the Copilot Chat workflows need no CLI.
+            engine = (args.office_engine or load_manifest(root).get("office_engine") or "copilot") if args.with_office else None
+            name = office.ENGINES.get(engine, "")
+            print(f"Checking prerequisites (VS Code command line{f', {name}' if engine else ''})...")
+            checks = {c.name: c for c in prereqs.resolve(prereqs.check_all(engine=engine), assume)}
             if args.with_office and not prereqs.find_code()[0]:
                 raise ValueError("EGM Office needs the VS Code command line (`code`); nothing was installed. "
                                  "Fix it (see above), then rerun the installation.")
-            if not checks["copilot"].ok:
-                print("Warning: EGM Office actions and #egmGoldfish need GitHub Copilot CLI; "
-                      "the classic Copilot Chat workflows work without it.")
+            if engine and not checks[engine].ok:
+                print(f"Warning: EGM Office actions and #egmGoldfish need {name} "
+                      f"(engine {engine}); install it before launching one.")
         if args.command == "status":
             manifest = load_manifest(root)
             if not manifest:
@@ -556,26 +599,34 @@ def main(argv=None):
         else:
             bundled = bundled_source(args.revision)
             if args.source:
-                install(args.source.expanduser().resolve(), root, skills_dir, agents_dir, "local-unverified", args.with_office, args.goldfish_model, args.elephant_model)
+                install(args.source.expanduser().resolve(), root, skills_dir, agents_dir, "local-unverified", args.with_office, args.goldfish_model, args.elephant_model,
+                        args.office_engine)
             elif bundled:
                 # Release archive: EGM at the pinned revision ships with it (archive checked by SHA-256).
                 print(f"Using EGM {args.revision} bundled with this release (no download).")
-                install(bundled, root, skills_dir, agents_dir, args.revision, args.with_office, args.goldfish_model, args.elephant_model)
+                install(bundled, root, skills_dir, agents_dir, args.revision, args.with_office, args.goldfish_model, args.elephant_model,
+                        args.office_engine)
             else:
                 if not shutil.which("git"):
                     raise ValueError("Git is required for downloading EGM. Install Git or use --source.")
                 with tempfile.TemporaryDirectory(prefix="egm-copilot-") as temporary:
                     source = Path(temporary) / "upstream"
                     fetch_source(source, args.revision)
-                    install(source, root, skills_dir, agents_dir, args.revision, args.with_office, args.goldfish_model, args.elephant_model)
+                    install(source, root, skills_dir, agents_dir, args.revision, args.with_office, args.goldfish_model, args.elephant_model,
+                        args.office_engine)
             print(f"EGM Copilot installed: {root}\nReload VS Code, select the egm agent, then use /egm-brainstorm.")
             installed = load_manifest(root)
             for role, key in (("Elephant (egm agent)", "elephant_model"), ("Goldfish reviewers", "goldfish_model")):
                 print(f"{role} model: {installed.get(key) or 'the model chosen in the chat'}.")
             if args.with_office:
-                identifier = office.install_office()
+                identifier = office.install_office(engine=args.office_engine or installed.get("office_engine") or "copilot")
                 print(f"EGM Office installed: {identifier}\n"
                       "Reload VS Code, then run 'EGM Office: Lancer une action EGM' from the Command Palette.")
+                if args.office_engine:
+                    settings = (args.project.expanduser().resolve() / ".vscode" / "settings.json" if args.scope == "project"
+                                else office.user_settings_path(args.vscode_prompts_dir))
+                    office.set_setting(settings, office.ENGINE_SETTING, args.office_engine)
+                    print(f"EGM Office engine: {office.ENGINES[args.office_engine]} ({office.ENGINE_SETTING} in {settings}).")
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
         print(f"egm-copilot: {error}", file=sys.stderr)
         return 1

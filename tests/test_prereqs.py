@@ -1,4 +1,5 @@
 import io
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -61,13 +62,46 @@ class PrerequisiteTests(unittest.TestCase):
         self.assertFalse(missing.ok)
         self.assertIn("optional", missing.detail)
 
-    def test_doctor_does_not_require_claude(self):
+    def test_doctor_does_not_require_claude_or_codex(self):
+        engines = {"claude": lambda: prereqs.Check("claude", False, "no claude"),
+                   "codex": lambda: prereqs.Check("codex", False, "no codex")}
         with patch("egm_copilot.prereqs.check_all", return_value=[prereqs.Check("code", True, "ok")]), \
                 patch("egm_copilot.prereqs.resolve", side_effect=lambda checks, assume: checks), \
-                patch("egm_copilot.prereqs.check_claude", return_value=prereqs.Check("claude", False, "no claude")), \
+                patch.dict("egm_copilot.prereqs.ENGINE_CHECKS", engines), \
                 patch("sys.stdout", io.StringIO()) as out:
             self.assertEqual(main(["doctor"]), 0)
         self.assertIn("[optional] no claude", out.getvalue())
+        self.assertIn("[optional] no codex", out.getvalue())
+
+    def test_codex_is_found_in_a_global_npm_install(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            binary = (Path(temporary) / "npm/node_modules/@openai/codex/node_modules/@openai/codex-win32-x64"
+                      / "vendor/x86_64-pc-windows-msvc/bin/codex.exe")
+            binary.parent.mkdir(parents=True)
+            binary.write_text("", encoding="utf-8")
+            with patch("egm_copilot.prereqs._windows", return_value=True), patch.dict(os.environ, {"APPDATA": temporary}):
+                self.assertEqual(prereqs.find_codex(lambda name: None), (str(binary), False))
+                self.assertEqual(prereqs.find_codex(lambda name: "/bin/codex"), ("/bin/codex", True))
+        with patch("egm_copilot.prereqs.codex_candidates", return_value=[]):
+            missing = prereqs.check_codex(lambda name: None)
+        self.assertFalse(missing.ok)
+        self.assertIn("npm install -g @openai/codex", missing.help)
+
+    def test_only_the_chosen_engine_cli_is_checked(self):
+        which = which_from({"code": "/bin/code", "copilot": "/bin/copilot", "claude": "/bin/claude", "codex": "/bin/codex"})
+        version = lambda *args, **kwargs: subprocess.CompletedProcess(args, 0, "1.0\n", "")  # noqa: E731
+        names = lambda engine: [c.name for c in prereqs.check_all(which, version, engine=engine)]  # noqa: E731
+        self.assertEqual(names("copilot"), ["code", "copilot"])
+        self.assertEqual(names("claude"), ["code", "claude"])
+        self.assertEqual(names("codex"), ["code", "codex"])
+        self.assertEqual(names(None), ["code"], "without EGM Office no agent CLI is needed")
+
+    def test_install_without_office_does_not_check_copilot_cli(self):
+        with tempfile.TemporaryDirectory() as temporary, \
+                patch("egm_copilot.prereqs.check_all", return_value=[prereqs.Check("code", True, "ok")]) as check_all, \
+                patch("egm_copilot.__main__.install"), patch("sys.stdout", io.StringIO()):
+            main(["install", "--project", temporary, "--source", temporary, "--no-fix"])
+        check_all.assert_called_once_with(engine=None)
 
     def test_fixes_run_only_with_consent(self):
         check = prereqs.Check("copilot", False, "missing", [prereqs.Fix("Install", ["npm", "install", "-g", "@github/copilot"])])

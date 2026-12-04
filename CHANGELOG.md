@@ -1,5 +1,67 @@
 # Journal des modifications
 
+## Non publié
+
+### Installation
+
+- **Choix du moteur d'EGM Office** : l'installeur interactif demande le moteur (GitHub
+  Copilot CLI, Claude Code ou Codex CLI) quand EGM Office est installé ; en ligne de
+  commande, `--office-engine copilot|claude|codex` (implique `--with-office`). Le réglage
+  `egmOffice.engine` est écrit dans `.vscode/settings.json` du projet ou dans les réglages
+  utilisateur de VS Code, sans toucher aux autres réglages ni aux commentaires, et le
+  manifeste garde le choix. Le moteur choisi est vérifié (avertissement s'il manque) ;
+  `doctor` signale aussi Codex CLI comme prérequis facultatif.
+- **`--help` explique chaque paramètre** (commande, portée, projet…) et rappelle que, sans paramètre,
+  l'installation est interactive ; le README résume les paramètres dans un tableau.
+- **Seule la ligne de commande du moteur choisi est vérifiée**, et seulement avec EGM
+  Office : sans EGM Office (Copilot Chat seul), l'installeur ne vérifie plus Copilot CLI
+  ni ne propose de l'installer ; avec le moteur `claude` ou `codex`, il vérifie celui-là
+  au lieu de Copilot CLI.
+
+### EGM Office
+
+- **Commentaires dans les documents affichés** : sélectionner des lignes d'un rapport fait
+  apparaître une bulle « Commenter », qui ajoute dessous un commentaire `<!-- -->` dans le
+  fichier ; les commentaires sont affichés en vert, modifiables et supprimables. Le fichier
+  n'est modifié que s'il n'a pas changé depuis son affichage ; les fins de ligne sont gardées.
+- **Texte libre à chaque question de l'éléphant**, même quand il propose des choix : la
+  précision part avec l'option cliquée ; le lien « Ma réponse est en commentaires » renvoie
+  l'éléphant aux commentaires du dernier fichier lu.
+- **Démo sans jeton** : en bas du menu « Lancer une action » et par la commande « EGM
+  Office: Démo » ; un brainstorm ou une revue simulés sont joués dans le panneau
+  (goldfish, rapports fictifs, question de validation), sans moteur ni modèle, sans
+  dossier ni EGM installé. Les captures du README sont refaites à partir de cette démo.
+- **L'éléphant se promène** pendant que les goldfish travaillent : il se lève, passe derrière
+  eux pour regarder par-dessus leur épaule, et regagne son bureau dès qu'il a un tour, une
+  question ou la fin de l'action.
+- **Mises à jour de l'extension** : une fois par jour, EGM Office regarde la dernière release
+  et propose d'installer son VSIX s'il est plus récent (vérifié avec `SHA256SUMS`), puis de
+  recharger la fenêtre ; commande « Rechercher une mise à jour », réglage
+  `egmOffice.checkUpdates`. Le VSIX seul suffit donc pour commencer : il initialise le projet.
+- **Initialiser un projet depuis l'extension** : sans dossier ouvert, une action (ou la
+  commande « EGM Office: Initialiser un projet ») propose d'en ouvrir un ; si EGM n'est
+  pas installé, elle propose de l'installer pour ce projet ou pour tous les projets, avec
+  le script de la dernière release dans un terminal de VS Code, puis de lancer une action.
+- **Moteur Codex CLI (expérimental)** : `"egmOffice.engine": "codex"` fait tourner
+  l'éléphant et les goldfish avec `codex exec` (compte ChatGPT, clé d'API OpenAI ou
+  modèle local via LM Studio ou Ollama). Goldfish en bac à sable `read-only` et
+  éphémères ; éléphant en `workspace-write`, avec la consigne de n'utiliser le terminal
+  que pour lire ; sous-agents, plugins et hooks désactivés. La session choisie par Codex
+  est gardée pour les tours suivants et la reprise. Nouveau réglage `egmOffice.codexPath`.
+  Sous Windows : bac à sable `unelevated`, PowerShell du Microsoft Store écarté, lecture
+  des fichiers par `cmd /c type` ou `rg` pour garder les accents. Essayé de bout en bout
+  avec `openai/gpt-oss-20b` dans LM Studio (`egm-review` : 5 goldfish, rapports en
+  français), un modèle qui suit EGM de façon inégale.
+- **Changement de moteur vérifié** : quand `egmOffice.engine` change et que la ligne de
+  commande du nouveau moteur est introuvable, EGM Office propose de l'installer dans un
+  terminal de VS Code (`winget install GitHub.Copilot` ou `npm install -g @github/copilot`,
+  installeur officiel de Claude Code, `npm install -g @openai/codex`), d'ouvrir sa
+  documentation ou de revenir à Copilot CLI, puis rappelle comment se connecter.
+- **Marqueurs de fin de tour plus tolérants** : `EGM‑OFFICE : WAIT` (trait d'union
+  typographique, espace avant les deux-points) est reconnu, une question à choix suivie de
+  `WAIT` reste une question, et une tâche de goldfish écrite comme un objet JSON est
+  transmise au relecteur au lieu d'être refusée.
+
 ## 0.9.0 — 2026-12-04
 
 ### Installation

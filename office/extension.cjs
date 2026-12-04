@@ -52,18 +52,144 @@ function engine(context) {
   return enginePromise;
 }
 
-function findRuntime(folder) {
-  const candidates = [
-    path.join(folder, '.github', 'egm-copilot', 'runtime'),
-    path.join(os.homedir(), '.copilot', 'egm-copilot', 'runtime'),
-  ];
-  return candidates.find((dir) => fs.existsSync(path.join(dir, 'skills')));
+const { findRuntime, runtimeFor, installTerminal } = require('./project.cjs');
+const EGMMarkdown = require('./media/markdown.js');
+const { findUpdate, downloadVerified } = require('./update.cjs');
+
+const LAST_UPDATE_CHECK = 'egmOffice.lastUpdateCheck';
+const SKIPPED_VERSION = 'egmOffice.skippedVersion';
+
+/**
+ * Looks for a newer EGM Office in the latest GitHub release and offers to install it: the VSIX
+ * is checked against the release's SHA256SUMS, installed with VS Code's own command, then the
+ * window can be reloaded. At startup (`manual` false) it stays silent when up to date or offline,
+ * and does not offer again a version the person chose to skip.
+ */
+async function checkForUpdate(context, { manual = false } = {}) {
+  const t = tr();
+  const installed = context.extension.packageJSON.version;
+  let update;
+  try {
+    update = await findUpdate(installed);
+  } catch (error) {
+    if (manual) vscode.window.showErrorMessage(t('ext.updateFailed', { error: error.message }));
+    return;
+  }
+  if (!update) {
+    if (manual) vscode.window.showInformationMessage(t('ext.upToDate', { version: installed }));
+    return;
+  }
+  if (!manual && context.globalState.get(SKIPPED_VERSION) === update.version) return;
+  const install = t('ext.updateInstall');
+  const notes = t('ext.updateNotes');
+  const skip = t('ext.updateSkip');
+  const choice = await vscode.window.showInformationMessage(
+    t('ext.updateAvailable', { version: update.version, current: installed }), install, notes, ...(manual ? [] : [skip]),
+  );
+  if (choice === notes) vscode.env.openExternal(vscode.Uri.parse(update.notes));
+  if (choice === skip) await context.globalState.update(SKIPPED_VERSION, update.version);
+  if (choice !== install) return;
+  const file = path.join(os.tmpdir(), update.name);
+  try {
+    await vscode.window.withProgress(
+      { location: vscode.ProgressLocation.Notification, title: t('ext.updateDownloading', { version: update.version }) },
+      async () => {
+        fs.writeFileSync(file, await downloadVerified(update));
+        await vscode.commands.executeCommand('workbench.extensions.installExtension', vscode.Uri.file(file));
+      },
+    );
+  } catch (error) {
+    vscode.window.showErrorMessage(t('ext.updateFailed', { error: error.message }));
+    return;
+  } finally {
+    fs.rmSync(file, { force: true });
+  }
+  const reload = t('ext.updateReload');
+  const busy = current && !current.finished;
+  if (await vscode.window.showInformationMessage(t(busy ? 'ext.updatedBusy' : 'ext.updated', { version: update.version }), reload) === reload) {
+    vscode.commands.executeCommand('workbench.action.reloadWindow');
+  }
 }
 
-async function pickFolder() {
+/** Folder whose EGM install is offered after the window reopens on it (see openProjectFolder). */
+const PENDING_INIT = 'egmOffice.pendingInit';
+
+/**
+ * No folder open: offers to open one. Opening a folder reloads the window, so the folder is kept
+ * and the next step (installing EGM there if needed) is offered once it has reopened.
+ */
+async function openProjectFolder(context) {
+  const t = tr();
+  const open = t('ext.openFolder');
+  if (await vscode.window.showWarningMessage(t('ext.noFolder'), open) !== open) return;
+  const picked = await vscode.window.showOpenDialog({ canSelectFolders: true, canSelectFiles: false, canSelectMany: false, openLabel: t('ext.openFolderLabel') });
+  if (!picked?.[0]) return;
+  await context.globalState.update(PENDING_INIT, picked[0].fsPath);
+  await vscode.commands.executeCommand('vscode.openFolder', picked[0]);
+}
+
+/** Running installs, by runtime folder: one terminal and one wait each. */
+const installing = new Set();
+
+/**
+ * EGM is installed neither for this project nor for the user: offers to install it, for this
+ * project or for all the person's projects, with the release's script in a VS Code terminal (the
+ * person sees what runs and answers its questions). Once the runtime appears, offers to start an
+ * action. Returns without waiting for the install.
+ */
+async function offerEgmInstall(context, folder) {
+  const t = tr();
+  const project = t('ext.installProject');
+  const user = t('ext.installUser');
+  const choice = await vscode.window.showWarningMessage(t('ext.notInstalledOffer', { folder: path.basename(folder) }), project, user);
+  if (!choice) return;
+  const scope = choice === user ? 'user' : 'project';
+  const target = runtimeFor(scope, folder);
+  if (installing.has(target)) return;
+  installing.add(target);
+  const { shellPath, shellArgs } = installTerminal(scope, folder);
+  const terminal = vscode.window.createTerminal({ name: t('ext.installTerminal'), shellPath, shellArgs, cwd: folder });
+  terminal.show();
+  // Wait for the runtime (at most 15 minutes), then offer to start an action.
+  const started = Date.now();
+  const timer = setInterval(async () => {
+    const done = fs.existsSync(path.join(target, 'skills'));
+    if (!done && Date.now() - started < 15 * 60 * 1000) return;
+    clearInterval(timer);
+    installing.delete(target);
+    if (!done) return;
+    const go = t('ext.installedStart');
+    if (await vscode.window.showInformationMessage(t('ext.installed'), go) === go) start(context);
+  }, 3000);
+  context.subscriptions.push({ dispose: () => clearInterval(timer) });
+}
+
+/** The project folder with EGM installed, or undefined after offering what is missing. */
+async function projectWithEgm(context) {
+  const folder = await pickFolder(context);
+  if (!folder) return undefined;
+  const runtime = findRuntime(folder);
+  if (runtime) return { folder, runtime };
+  offerEgmInstall(context, folder);
+  return undefined;
+}
+
+/** « Initialize a project »: open a folder if none, then install EGM there if missing. */
+async function initProject(context) {
+  const folder = await pickFolder(context);
+  if (!folder) return;
+  if (findRuntime(folder)) {
+    const go = tr()('ext.installedStart');
+    if (await vscode.window.showInformationMessage(tr()('ext.alreadyInstalled'), go) === go) start(context);
+    return;
+  }
+  offerEgmInstall(context, folder);
+}
+
+async function pickFolder(context) {
   const folders = vscode.workspace.workspaceFolders ?? [];
   if (folders.length === 0) {
-    vscode.window.showErrorMessage(tr()('ext.noFolder'));
+    await openProjectFolder(context);
     return undefined;
   }
   if (folders.length === 1) return folders[0].uri.fsPath;
@@ -71,60 +197,89 @@ async function pickFolder() {
   return picked?.uri.fsPath;
 }
 
-const ENGINE_LABELS = { copilot: 'Copilot CLI', claude: 'Claude Code' };
+const { ENGINE_LABELS, setupOf, findEngineBinary } = require('./engines.cjs');
 
-/** The agent CLI chosen in the settings: GitHub Copilot CLI (default) or Claude Code. */
+/** The agent CLI chosen in the settings: GitHub Copilot CLI (default), Claude Code or Codex CLI. */
 function configuredEngine() {
-  return vscode.workspace.getConfiguration('egmOffice').get('engine', 'copilot') === 'claude' ? 'claude' : 'copilot';
+  const engine = vscode.workspace.getConfiguration('egmOffice').get('engine', 'copilot');
+  return engine === 'claude' || engine === 'codex' ? engine : 'copilot';
 }
 
-/** An executable reachable through PATH, as `spawn` (no shell) can start it. */
-function onPath(name) {
-  const extensions = process.platform === 'win32' ? ['.exe', '.com'] : [''];
-  for (const dir of (process.env.PATH || '').split(path.delimiter)) {
-    if (!dir) continue;
-    for (const extension of extensions) {
-      const candidate = path.join(dir, name + extension);
-      try {
-        if (fs.statSync(candidate).isFile()) return candidate;
-      } catch { /* not there */ }
-    }
-  }
-  return undefined;
+/** The egmOffice.<engine>Path setting. */
+const enginePath = (engine) => vscode.workspace.getConfiguration('egmOffice').get(`${engine}Path`, engine);
+
+/** Claude Code's binary bundled with the Claude Code for VS Code extension (anthropic.claude-code). */
+function bundledClaude() {
+  const extension = vscode.extensions?.getExtension?.('anthropic.claude-code');
+  return extension ? [path.join(extension.extensionPath, 'resources', 'native-binary', process.platform === 'win32' ? 'claude.exe' : 'claude')] : [];
+}
+
+/** Where the engine's CLI is, or undefined (see engines.cjs). */
+function detectEngine(engine) {
+  return findEngineBinary(engine, enginePath(engine), { extra: engine === 'claude' ? bundledClaude() : [] });
 }
 
 /**
  * Claude Code executable: `egmOffice.claudePath` when set to something else than `claude`; else
  * `claude` on PATH, the native installer's ~/.local/bin, then the binary bundled with the
- * Claude Code for VS Code extension (anthropic.claude-code).
+ * Claude Code for VS Code extension.
  */
 function claudeBinary() {
-  const configured = String(vscode.workspace.getConfiguration('egmOffice').get('claudePath', 'claude') || '').trim() || 'claude';
-  if (configured !== 'claude') return configured;
-  const exe = process.platform === 'win32' ? 'claude.exe' : 'claude';
-  const extension = vscode.extensions?.getExtension?.('anthropic.claude-code');
-  const candidates = [
-    onPath('claude'),
-    path.join(os.homedir(), '.local', 'bin', exe),
-    extension && path.join(extension.extensionPath, 'resources', 'native-binary', exe),
-  ];
-  return candidates.find((candidate) => {
-    try {
-      return candidate && fs.statSync(candidate).isFile();
-    } catch {
-      return false;
-    }
-  });
+  const configured = String(enginePath('claude') || '').trim() || 'claude';
+  return configured !== 'claude' ? configured : detectEngine('claude');
 }
 
-/** Executable of the engine, or undefined (with an error shown) when Claude Code cannot be found. */
+/**
+ * Codex CLI executable: `egmOffice.codexPath` when set to something else than `codex`; else
+ * `codex` on PATH, then the native binary of a global npm install of @openai/codex. On Windows
+ * npm only puts `codex.cmd` on PATH, which `spawn` (no shell) cannot start: the binary is used.
+ */
+function codexBinary() {
+  const configured = String(enginePath('codex') || '').trim() || 'codex';
+  return configured !== 'codex' ? configured : detectEngine('codex');
+}
+
+/** Executable of the engine, or undefined (with an error shown) when Claude Code or Codex cannot be found. */
 function engineBinary(engine) {
-  if (engine !== 'claude') return vscode.workspace.getConfiguration('egmOffice').get('copilotPath', 'copilot');
-  const bin = claudeBinary();
+  if (engine === 'copilot') return vscode.workspace.getConfiguration('egmOffice').get('copilotPath', 'copilot');
+  const bin = engine === 'codex' ? codexBinary() : claudeBinary();
   if (!bin) {
-    vscode.window.showErrorMessage(tr()('ext.claudeMissing'));
+    vscode.window.showErrorMessage(tr()(engine === 'codex' ? 'ext.codexMissing' : 'ext.claudeMissing'));
   }
   return bin;
+}
+
+/**
+ * After egmOffice.engine changed: when the new engine's CLI cannot be found, offers to install it
+ * in a VS Code terminal (the person sees the command and its output), to read its docs, or to go
+ * back to Copilot CLI. Signing in stays the person's step: the message after install says how.
+ */
+async function checkEngineAfterChange() {
+  const engine = configuredEngine();
+  if (detectEngine(engine)) return;
+  const t = tr();
+  const setup = setupOf(engine);
+  const install = t('ext.engineInstall');
+  const docs = t('ext.engineDocs');
+  const back = t('ext.engineBack');
+  const choice = await vscode.window.showWarningMessage(
+    t('ext.engineMissing', { engine: ENGINE_LABELS[engine], command: setup.command }),
+    install, docs, ...(engine === 'copilot' ? [] : [back]),
+  );
+  if (choice === install) {
+    const terminal = vscode.window.createTerminal({ name: `EGM Office: ${ENGINE_LABELS[engine]}` });
+    terminal.show();
+    terminal.sendText(setup.command);
+    vscode.window.showInformationMessage(t('ext.engineSignIn', { engine: ENGINE_LABELS[engine], signIn: setup.signIn }));
+  } else if (choice === docs) {
+    vscode.env.openExternal(vscode.Uri.parse(setup.docs));
+  } else if (choice === back) {
+    // Where it was set: the workspace's setting wins over the user's.
+    const inspected = vscode.workspace.getConfiguration('egmOffice').inspect('engine');
+    const target = inspected?.workspaceFolderValue !== undefined ? vscode.ConfigurationTarget.WorkspaceFolder
+      : inspected?.workspaceValue !== undefined ? vscode.ConfigurationTarget.Workspace : vscode.ConfigurationTarget.Global;
+    await vscode.workspace.getConfiguration('egmOffice').update('engine', 'copilot', target);
+  }
 }
 
 /** Claude Code model aliases, with their description key. */
@@ -170,11 +325,40 @@ async function pickClaudeModel(context, role = 'lead', leadModel) {
 }
 
 /**
+ * Codex model: `auto` (the person's Codex configuration, which also names the provider, OpenAI
+ * or a local one) or a name typed once and offered again.
+ */
+async function pickCodexModel(context, role = 'lead', leadModel) {
+  const t = tr();
+  const forRole = { role: t(`role.${role}`) };
+  const key = `egmOffice.lastModel.codex.${role}`;
+  const last = context.globalState.get(key, role === 'lead' ? 'auto' : SAME_AS_LEAD);
+  const items = [
+    ...(role === 'goldfish' ? [{ label: t('model.sameAsLead'), description: t('model.sameAsLeadDesc', { model: leadModel }), model: SAME_AS_LEAD }] : []),
+    { label: 'auto', description: t('model.codexAuto'), model: 'auto' },
+    ...(last === SAME_AS_LEAD || last === 'auto' ? [] : [{ label: last, description: t('model.typedBefore'), model: last }]),
+  ].map((item) => ({ ...item, description: item.model === last ? `${item.description} · ${t('model.lastChoice')}` : item.description }))
+    .sort((a, b) => (b.model === last) - (a.model === last));
+  items.push({ label: t('model.other'), description: t('model.codexOtherDesc'), model: '' });
+  const picked = await vscode.window.showQuickPick(items, {
+    title: t('model.codexTitle', forRole), placeHolder: t('model.placeholder'), matchOnDescription: true,
+  });
+  if (!picked) return undefined;
+  const model = picked.model || (await vscode.window.showInputBox({
+    title: t('model.codexInputTitle', forRole), placeHolder: t('model.codexInputPlaceholder'),
+  }))?.trim();
+  if (!model) return undefined;
+  await context.globalState.update(key, model);
+  return model === SAME_AS_LEAD ? leadModel : model;
+}
+
+/**
  * Asks the model of the Elephant (`role` lead) or of its Goldfish (`role` goldfish, offered the
  * Elephant's model first). Returns undefined when the person cancels.
  */
 async function pickModel(context, engine = 'copilot', role = 'lead', leadModel) {
   if (engine === 'claude') return pickClaudeModel(context, role, leadModel);
+  if (engine === 'codex') return pickCodexModel(context, role, leadModel);
   const t = tr();
   const forRole = { role: t(`role.${role}`) };
   const key = `egmOffice.lastModel.copilot.${role}`;
@@ -389,6 +573,39 @@ function post(message) {
   if (panelReady) panel?.webview.postMessage(message);
 }
 
+/** Demo asked before the panel's page was ready: played once it is. */
+let pendingDemo;
+
+/**
+ * « Demo »: the person picks a brainstorm or a review, played by the panel itself (made-up
+ * events and reports). No engine, no model, no token; no folder nor EGM install needed.
+ */
+async function pickDemo(context) {
+  const t = tr();
+  if (current && !current.finished) {
+    vscode.window.showWarningMessage(t('ext.busyDemo'));
+    openPanel(context);
+    return;
+  }
+  const picked = await vscode.window.showQuickPick(demoItems(t), { title: t('demo.title'), placeHolder: t('demo.placeholder') });
+  if (picked) playDemo(context, picked.demo);
+}
+
+/** The demos as menu items (« Start an action » and the « Demo » command). */
+function demoItems(t = tr()) {
+  return [
+    { label: `$(play) ${t('demo.brainstorm')}`, description: t('demo.noToken'), detail: t('demo.brainstormDetail'), demo: 'brainstorm' },
+    { label: `$(play) ${t('demo.review')}`, description: t('demo.noToken'), detail: t('demo.reviewDetail'), demo: 'review' },
+  ];
+}
+
+/** Plays a demo in the panel (opened if needed; played once its page is ready). */
+function playDemo(context, name) {
+  openPanel(context);
+  if (panelReady) panel?.webview.postMessage({ type: 'demo', name });
+  else pendingDemo = name;
+}
+
 function openPanel(context) {
   if (panel) {
     panel.reveal(vscode.ViewColumn.Beside, true);
@@ -420,6 +637,7 @@ function html(context, webview) {
     .replaceAll('{{themes}}', String(media('themes.js')))
     .replaceAll('{{scene}}', String(media('scene.js')))
     .replaceAll('{{markdown}}', String(media('markdown.js')))
+    .replaceAll('{{demo}}', String(media('demo.js')))
     .replaceAll('{{panel}}', String(media('panel.js')));
 }
 
@@ -435,6 +653,8 @@ async function onMessage(context, message) {
     panelReady = true;
     if (!transcript.length && !current) transcript = await lastRun(context);
     if (transcript.length) panel?.webview.postMessage({ type: 'restore', messages: transcript, running: !!current && !current.finished });
+    if (pendingDemo) panel?.webview.postMessage({ type: 'demo', name: pendingDemo });
+    pendingDemo = undefined;
     return undefined;
   }
   if (message?.type === 'start') return start(context);
@@ -448,20 +668,38 @@ async function onMessage(context, message) {
   if (message?.type === 'read' && typeof message.path === 'string') {
     // Remembered for a reopened panel: this envelope stays open until a newer report arrives.
     if (transcript.length) transcript.push({ type: 'seen', path: message.path });
+    await sendFile(context, message);
+  }
+  if (message?.type === 'comment' && typeof message.path === 'string') {
+    // A comment for the Elephant (<!-- -->) added, changed or removed in the viewer.
     const target = allowedFile(message.path);
-    let text = '';
+    let notice;
     try {
-      text = target ? fs.readFileSync(target, 'utf8') : '';
-    } catch { /* unreadable: shown as missing */ }
-    const mod = text ? await engine(context).catch(() => undefined) : undefined;
-    post({
-      type: 'report', path: message.path, title: message.title, summary: mod && text ? mod.summarizeReport(text) : message.summary,
-      text: text.length > 300_000 ? `${text.slice(0, 300_000)}
-
-${tr()('ext.truncated')}` : text, found: !!target,
-    });
+      const done = EGMMarkdown.editComment(fs.readFileSync(target, 'utf8'), message);
+      if (done.error) notice = done.error;
+      else fs.writeFileSync(target, done.text, 'utf8');
+    } catch {
+      notice = 'missing';
+    }
+    await sendFile(context, message, notice);
   }
   return undefined;
+}
+
+/** The file asked by the viewer, read again (with `notice` when a comment could not be saved). */
+async function sendFile(context, message, notice) {
+  const target = allowedFile(message.path);
+  let text = '';
+  try {
+    text = target ? fs.readFileSync(target, 'utf8') : '';
+  } catch { /* unreadable: shown as missing */ }
+  const mod = text ? await engine(context).catch(() => undefined) : undefined;
+  post({
+    type: 'report', path: message.path, title: message.title, summary: mod && text ? mod.summarizeReport(text) : message.summary,
+    text: text.length > 300_000 ? `${text.slice(0, 300_000)}
+
+${tr()('ext.truncated')}` : text, found: !!target, notice,
+  });
 }
 
 /**
@@ -513,20 +751,20 @@ async function start(context) {
     openPanel(context);
     return;
   }
-  const folder = await pickFolder();
-  if (!folder) return;
-  const runtime = findRuntime(folder);
-  if (!runtime) {
-    vscode.window.showErrorMessage(tr()('ext.notInstalledStart'));
-    return;
-  }
+  const t = tr();
+  // The action first: the demo, at the bottom, needs no folder, EGM install nor engine.
+  const action = await vscode.window.showQuickPick([
+    ...ACTIONS.map((a) => ({ ...actionText(a, t), description: a.workflow })),
+    { label: t('demo.separator'), kind: vscode.QuickPickItemKind.Separator },
+    ...demoItems(t),
+  ], { title: t('start.title'), placeHolder: t('start.placeholder') });
+  if (!action) return;
+  if (action.demo) return playDemo(context, action.demo);
+  const project = await projectWithEgm(context);
+  if (!project) return;
+  const { folder, runtime } = project;
   const engine = configuredEngine();
   if (!engineBinary(engine)) return;
-  const t = tr();
-  const action = await vscode.window.showQuickPick(ACTIONS.map((a) => ({ ...actionText(a, t), description: a.workflow })), {
-    title: t('start.title'), placeHolder: t('start.placeholder'),
-  });
-  if (!action) return;
   const model = await pickModel(context, engine, 'lead');
   if (!model) return;
   const goldfishModel = await pickModel(context, engine, 'goldfish', model);
@@ -636,13 +874,9 @@ async function resumeRun(context, { askInChat = false, message: given } = {}) {
     openPanel(context);
     return;
   }
-  const folder = await pickFolder();
-  if (!folder) return;
-  const runtime = findRuntime(folder);
-  if (!runtime) {
-    vscode.window.showErrorMessage(t('ext.notInstalled'));
-    return;
-  }
+  const project = await projectWithEgm(context);
+  if (!project) return;
+  const { folder, runtime } = project;
   const mod = await loadEngine(context);
   if (!mod) return;
   const runs = mod.listRuns(folder);
@@ -689,7 +923,7 @@ function goldfishTool(context) {
       const model = vscode.workspace.getConfiguration('egmOffice').get('goldfishModel', 'auto');
       const engine = configuredEngine();
       const t = tr();
-      const cost = t(engine === 'claude' ? 'tool.costClaude' : 'tool.costCopilot');
+      const cost = t({ claude: 'tool.costClaude', codex: 'tool.costCodex' }[engine] ?? 'tool.costCopilot');
       return {
         invocationMessage: t('tool.goldfishAtWork', { count }),
         confirmationMessages: {
@@ -711,8 +945,8 @@ function goldfishTool(context) {
       const language = input.language || (configuredLanguage !== 'ask' ? configuredLanguage : context.globalState.get('egmOffice.lastLanguage', 'French'));
       const model = settings.get('goldfishModel', 'auto');
       const engine = configuredEngine();
-      const bin = engine === 'claude' ? claudeBinary() : settings.get('copilotPath', 'copilot');
-      if (!bin) throw new Error('EGM Office: Claude Code was not found (setting egmOffice.claudePath); no reviewer was run.');
+      const bin = engine === 'claude' ? claudeBinary() : engine === 'codex' ? codexBinary() : settings.get('copilotPath', 'copilot');
+      if (!bin) throw new Error(`EGM Office: ${ENGINE_LABELS[engine]} was not found (setting egmOffice.${engine}Path); no reviewer was run.`);
       const runtime = findRuntime(folder);
       const abort = new AbortController();
       const cancel = token.onCancellationRequested(() => abort.abort());
@@ -746,9 +980,9 @@ function goldfishTool(context) {
 async function startTool(context, { workflow, args, language }) {
   if (current && !current.finished) return 'EGM Office is busy with another action: wait for it (egmOffice_status) or stop it (egmOffice_stop).';
   const folder = (vscode.workspace.workspaceFolders ?? [])[0]?.uri.fsPath;
-  if (!folder) return 'EGM Office needs an open workspace folder.';
+  if (!folder) return 'EGM Office needs an open workspace folder: ask the person to run the command « EGM Office: Initialize a project ».';
   const runtime = findRuntime(folder);
-  if (!runtime) return 'EGM is not installed for this project nor for the user: run the EGM installer with --with-office.';
+  if (!runtime) return 'EGM is not installed for this project nor for the user: ask the person to run the command « EGM Office: Initialize a project ».';
   const engine = configuredEngine();
   if (!engineBinary(engine)) return `The ${ENGINE_LABELS[engine]} executable was not found (setting egmOffice.engine).`;
   const model = await pickModel(context, engine, 'lead');
@@ -786,14 +1020,34 @@ function activate(context) {
   button.tooltip = tooltip();
   button.command = 'egmOffice.open';
   button.show();
+  // At most once a day, a little after startup.
+  const lastCheck = context.globalState.get(LAST_UPDATE_CHECK, 0);
+  if (vscode.workspace.getConfiguration('egmOffice').get('checkUpdates', true) && Date.now() - lastCheck > 24 * 60 * 60 * 1000) {
+    const timer = setTimeout(() => {
+      context.globalState.update(LAST_UPDATE_CHECK, Date.now());
+      checkForUpdate(context);
+    }, 10000);
+    context.subscriptions.push({ dispose: () => clearTimeout(timer) });
+  }
+  // The window reopened on the folder chosen by openProjectFolder: go on with the EGM install.
+  const pending = context.globalState.get(PENDING_INIT);
+  if (pending) {
+    context.globalState.update(PENDING_INIT, undefined);
+    const opened = (vscode.workspace.workspaceFolders ?? []).some((f) => path.relative(f.uri.fsPath, pending) === '');
+    if (opened && !findRuntime(pending)) offerEgmInstall(context, pending);
+  }
   context.subscriptions.push(
     button,
     vscode.workspace.onDidChangeConfiguration((e) => {
       if (e.affectsConfiguration('egmOffice.engine') || e.affectsConfiguration('egmOffice.uiLanguage')) button.tooltip = tooltip();
+      if (e.affectsConfiguration('egmOffice.engine')) checkEngineAfterChange();
       if (['fontSize', 'uiLanguage', 'theme'].some((key) => e.affectsConfiguration(`egmOffice.${key}`))) panel?.webview.postMessage(panelConfig());
     }),
     vscode.commands.registerCommand('egmOffice.open', () => openPanel(context)),
     vscode.commands.registerCommand('egmOffice.start', () => start(context)),
+    vscode.commands.registerCommand('egmOffice.init', () => initProject(context)),
+    vscode.commands.registerCommand('egmOffice.demo', () => pickDemo(context)),
+    vscode.commands.registerCommand('egmOffice.checkUpdate', () => checkForUpdate(context, { manual: true })),
     vscode.commands.registerCommand('egmOffice.resume', () => resumeRun(context)),
     vscode.commands.registerCommand('egmOffice.stop', () => stop()),
     vscode.commands.registerCommand('egmOffice.answer', (text, shown) => {

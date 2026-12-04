@@ -12,6 +12,8 @@
   --ok: #3fbf6f;
   --bad: #e5484d;
   --wait: #f5b83d;
+  /* Comments left in the Markdown files (<!-- -->): green, like comments in an editor. */
+  --comment: var(--vscode-terminal-ansiGreen, #6a9955);
   --font: var(--vscode-font-family, system-ui, sans-serif);
 }
 
@@ -138,3 +140,19 @@ textarea { width: 100%; resize: vertical; font: inherit; color: var(--fg); backg
 .report-files button { font-size: 0.85rem; padding: 2px 8px; }
 .report-files button[aria-current="true"] { background: var(--accent); color: var(--accent-fg); font-weight: 600; }
 #log a.read-here { margin-left: 6px; font-weight: 600; }
+
+/* Comments for the Elephant (<!-- -->) in the viewer: green, with Edit / Delete; the « Comment » bubble beside a selection. */
+.md-comment { display: flex; align-items: flex-start; gap: 8px; margin: 6px 0; padding: 4px 8px; color: var(--comment); border-left: 3px solid var(--comment); background: color-mix(in srgb, var(--comment) 10%, transparent); border-radius: 0 3px 3px 0; }
+.md-comment-text { flex: 1; white-space: pre-wrap; }
+.md-comment-text::before { content: "💬 "; }
+.md-comment-inline { color: var(--comment); font-style: italic; }
+.md-comment-tools { display: flex; gap: 4px; flex: 0 0 auto; }
+.md-comment-tools button { font-size: 0.8rem; padding: 1px 6px; }
+.md-comment-tools button.danger { background: var(--bad); color: #fff; }
+li > .md-comment { margin-left: 0; }
+.comment-editor { margin: 6px 0; padding: 6px; border: 1px solid var(--comment); border-radius: 3px; display: flex; flex-direction: column; gap: 6px; }
+.comment-editor-buttons, .gate-form-buttons { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.comment-add { position: fixed; z-index: 30; padding: 3px 10px; border-radius: 12px; background: var(--comment); color: #fff; font-weight: 600; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); }
+.comment-add::before { content: "💬 "; }
+.report-notice { margin: 0 0 8px; padding: 4px 8px; border-left: 3px solid var(--wait); color: var(--wait); }
+.link-button { background: none; color: var(--link); padding: 2px 4px; text-decoration: underline; }

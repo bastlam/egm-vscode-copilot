@@ -31,6 +31,7 @@ class OfficePackagingTests(unittest.TestCase):
         self.assertFalse([n for n in names if n.startswith("extension/dev/") or n.endswith(".test.ts")])
         self.assertNotIn("extension/engine/fake-copilot.mjs", names)
         self.assertNotIn("extension/engine/fake-claude.mjs", names)
+        self.assertNotIn("extension/engine/fake-codex.mjs", names)
         self.assertIn(f'Version="{package["version"]}"', manifest)
         self.assertIn('Path="extension/package.json"', manifest)
         self.assertIn(f"<Icon>extension/{package['icon']}</Icon>", manifest)
@@ -47,10 +48,10 @@ class OfficePackagingTests(unittest.TestCase):
     def test_engine_and_media_references_resolve_inside_the_package(self):
         files = office.office_files()
         html = files["media/office.html"].decode("utf-8")
-        for placeholder in ("{{style}}", "{{i18n}}", "{{sprites}}", "{{themes}}", "{{scene}}", "{{panel}}", "{{markdown}}", "{{csp}}", "{{nonce}}"):
+        for placeholder in ("{{style}}", "{{i18n}}", "{{sprites}}", "{{themes}}", "{{scene}}", "{{panel}}", "{{markdown}}", "{{demo}}", "{{csp}}", "{{nonce}}"):
             self.assertIn(placeholder, html)
         extension = files["extension.cjs"].decode("utf-8")
-        for name in ("office.css", "i18n.js", "sprites.js", "themes.js", "scene.js", "panel.js", "markdown.js", "office.html", "icon.svg"):
+        for name in ("office.css", "i18n.js", "sprites.js", "themes.js", "scene.js", "panel.js", "markdown.js", "demo.js", "office.html", "icon.svg"):
             self.assertIn(f"media/{name}", files)
             self.assertIn(name, extension)
         self.assertIn("'engine', 'engine.ts'", extension)
@@ -70,6 +71,33 @@ class OfficePackagingTests(unittest.TestCase):
         self.assertEqual(calls[0][1], "--install-extension")
         self.assertEqual(calls[0][3], "--force")
         self.assertTrue(identifier.endswith(".egm-office"))
+
+    def test_set_setting_changes_one_entry_and_keeps_comments(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "Code/User/settings.json"
+            office.set_setting(path, "egmOffice.engine", "claude")
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8")), {"egmOffice.engine": "claude"})
+            for before, after in (
+                ("{}", '{\n  "egmOffice.engine": "claude"\n}'),
+                ('{\n  // "egmOffice.engine": "x"\n  "a": 1\n}\n',
+                 '{\n  "egmOffice.engine": "claude",\n  // "egmOffice.engine": "x"\n  "a": 1\n}\n'),
+                ('{"egmOffice.engine": "copilot", "b": "//"}', '{"egmOffice.engine": "claude", "b": "//"}'),
+                ('// c\n{ /* { */ "z": [1, 2] }', '// c\n{\n  "egmOffice.engine": "claude", /* { */ "z": [1, 2] }'),
+            ):
+                path.write_text(before, encoding="utf-8")
+                office.set_setting(path, "egmOffice.engine", "claude")
+                self.assertEqual(path.read_text(encoding="utf-8"), after)
+            path.write_text("[1]", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                office.set_setting(path, "egmOffice.engine", "claude")
+
+    def test_user_settings_path_follows_the_platform_and_the_profile(self):
+        self.assertEqual(office.user_settings_path(environ={"APPDATA": "C:/AD"}, platform="win32"),
+                         Path("C:/AD/Code/User/settings.json"))
+        self.assertEqual(office.user_settings_path(environ={"XDG_CONFIG_HOME": "/cfg"}, platform="linux"),
+                         Path("/cfg/Code/User/settings.json"))
+        self.assertEqual(office.user_settings_path(Path("/p/User/prompts")).name, "settings.json")
+        self.assertEqual(office.user_settings_path(Path("/p/User/prompts")).parent.name, "User")
 
     def test_status_reports_installed_and_available_versions(self):
         identifier, package = office.extension_id()

@@ -131,23 +131,42 @@
     rect(ctx, x - 13, y + 1, 4, 1, accent);
   }
 
-  /** The Elephant (lead). mode: idle | typing | waiting | happy | upset. */
-  function elephant(ctx, x, y, mode, t) {
+  /**
+   * The Elephant (lead). mode: idle | typing | waiting | happy | upset | sleep. Seated by default
+   * (legs hidden by the desk); `walk` = { dir: down | up | left | right, moving } draws it on its
+   * legs, walking or standing, facing `dir`.
+   */
+  function elephant(ctx, x, y, mode, t, walk = null) {
     const bob = mode === 'typing' ? Math.floor(t / 180) % 2 : 0;
+    const step = walk?.moving ? Math.floor(t / 200) % 2 : 0;
+    const dir = walk?.dir ?? 'down';
     // Asleep: the head sinks by one pixel on each slow breath, eyes closed.
     if (mode === 'sleep') y += Math.floor(t / 1400) % 2;
+    if (walk) {
+      // Stubby legs under the body, one lifted at each step.
+      rect(ctx, x - 5, y + 10, 4, 4 - step, P.elephantShade); rect(ctx, x + 1, y + 10, 4, 3 + step, P.elephantShade);
+      rect(ctx, x - 5, y + 13 - step, 4, 1, '#5d6577'); rect(ctx, x + 1, y + 12 + step, 4, 1, '#5d6577');
+    }
     rect(ctx, x - 9, y - 4, 4, 9, P.elephantEar); rect(ctx, x + 5, y - 4, 4, 9, P.elephantEar);
     rect(ctx, x - 10, y - 5, 5, 11, P.elephantShade); rect(ctx, x + 5, y - 5, 5, 11, P.elephantShade);
     rect(ctx, x - 9, y - 4, 3, 9, P.elephantEar); rect(ctx, x + 6, y - 4, 3, 9, P.elephantEar);
     rect(ctx, x - 5, y - 7, 10, 10, P.elephant);
     rect(ctx, x - 5, y - 7, 10, 2, '#b2bac9');
-    if (mode === 'sleep') { rect(ctx, x - 4, y - 2, 2, 1, P.eye); rect(ctx, x + 2, y - 2, 2, 1, P.eye); }
-    else { rect(ctx, x - 3, y - 3, 1, 2, P.eye); rect(ctx, x + 2, y - 3, 1, 2, P.eye); }
-    rect(ctx, x - 4, y, 2, 1, P.cheek); rect(ctx, x + 2, y, 2, 1, P.cheek);
-    rect(ctx, x - 1, y + 1, 2, 5 + bob, P.elephantShade);
-    rect(ctx, x - 3, y + 2, 1, 2, P.tusk); rect(ctx, x + 2, y + 2, 1, 2, P.tusk);
+    // Seen from behind (walking away): no face, no trunk.
+    const ex = dir === 'left' ? -2 : dir === 'right' ? 2 : 0;
+    if (dir !== 'up') {
+      if (mode === 'sleep') { rect(ctx, x - 4, y - 2, 2, 1, P.eye); rect(ctx, x + 2, y - 2, 2, 1, P.eye); }
+      else { rect(ctx, x - 3 + ex, y - 3, 1, 2, P.eye); rect(ctx, x + 2 + ex, y - 3, 1, 2, P.eye); }
+      rect(ctx, x - 4 + ex, y, 2, 1, P.cheek); rect(ctx, x + 2 + ex, y, 2, 1, P.cheek);
+    }
     rect(ctx, x - 6, y + 3, 12, 8, P.elephant);
-    rect(ctx, x - 7, y + 6 - bob, 3, 3, P.elephantShade); rect(ctx, x + 4, y + 6 - (1 - bob), 3, 3, P.elephantShade);
+    if (dir !== 'up') {
+      rect(ctx, x - 1 + ex, y + 1, 2, 5 + bob, P.elephantShade);
+      rect(ctx, x - 3 + ex, y + 2, 1, 2, P.tusk); rect(ctx, x + 2 + ex, y + 2, 1, 2, P.tusk);
+    }
+    // Arms: on the desk when seated, swinging when walking.
+    if (walk) { rect(ctx, x - 7, y + 5 + step, 2, 4, P.elephantShade); rect(ctx, x + 5, y + 6 - step, 2, 4, P.elephantShade); }
+    else { rect(ctx, x - 7, y + 6 - bob, 3, 3, P.elephantShade); rect(ctx, x + 4, y + 6 - (1 - bob), 3, 3, P.elephantShade); }
     if (mode === 'happy') { rect(ctx, x - 8, y - 10, 2, 2, P.gold); rect(ctx, x + 7, y - 11, 2, 2, P.gold); }
   }
 

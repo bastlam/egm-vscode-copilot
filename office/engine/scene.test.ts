@@ -188,3 +188,51 @@ test('the dunce does not keep showing the same bubble: varied reactions, never t
   assert.ok(sweat / shown.length < 0.2, `sweat ${sweat} of ${shown.length}`);
   assert.ok(new Set(shown).size >= 8, [...new Set(shown)].join(', '));
 });
+
+test('the Elephant strolls while the Goldfish work and hurries back to its desk when it has a turn', () => {
+  const scene = loadScene() as unknown as {
+    handle(e: Record<string, unknown>, now?: number): void; update(t: number): void; leadAtPoint(x: number, y: number): boolean;
+    el: { state: string; x: number; y: number };
+  };
+  const seat = { x: scene.el.x, y: scene.el.y };
+  const run = (from: number, to: number) => { for (let t = from; t <= to; t += 50) scene.update(t); };
+  scene.handle({ type: 'run.start' }, 0);
+  scene.handle({ type: 'lead.turn.start' }, 0);
+  scene.handle({ type: 'goldfish.start', id: '01-style', key: 'style', attempt: 1 }, 0);
+  run(0, 10_000);
+  assert.equal(scene.el.state, 'seated', 'busy with its turn: it stays at the desk');
+  scene.handle({ type: 'lead.turn.end', end: 'wait' }, 10_000);
+  run(10_050, 13_000);
+  assert.equal(scene.el.state, 'seated', 'it waits a little before getting up');
+  run(13_050, 30_000);
+  assert.notEqual(scene.el.state, 'seated', 'with the Goldfish at work, it gets up');
+  assert.ok(scene.el.y > seat.y, 'it left the desk');
+  assert.ok(scene.leadAtPoint(scene.el.x, scene.el.y), 'it can be clicked where it is');
+  scene.handle({ type: 'lead.turn.start' }, 30_000);
+  run(30_050, 45_000);
+  assert.equal(scene.el.state, 'seated');
+  assert.deepEqual({ x: scene.el.x, y: scene.el.y }, seat);
+});
+
+test('a question or the end of the action also brings the Elephant back; the night seats it at once', () => {
+  const scene = loadScene() as unknown as {
+    handle(e: Record<string, unknown>, now?: number): void; update(t: number): void; el: { state: string };
+  };
+  const run = (from: number, to: number) => { for (let t = from; t <= to; t += 50) scene.update(t); };
+  scene.handle({ type: 'run.start' }, 0);
+  scene.handle({ type: 'goldfish.start', id: '01-zoom_out', key: 'zoom_out', attempt: 1 }, 0);
+  run(0, 20_000);
+  assert.notEqual(scene.el.state, 'seated');
+  scene.handle({ type: 'question', text: '?' }, 20_000);
+  run(20_050, 35_000);
+  assert.equal(scene.el.state, 'seated', 'a question: back to the desk');
+  scene.handle({ type: 'answer' }, 35_000);
+  scene.handle({ type: 'lead.turn.end', end: 'wait' }, 35_000);
+  run(35_050, 55_000);
+  assert.notEqual(scene.el.state, 'seated');
+  scene.handle({ type: 'run.end', status: 'done' }, 55_000);
+  run(55_050, 56_000);
+  assert.notEqual(scene.el.state, 'seated', 'on its way back');
+  run(56_050, 70_000);
+  assert.equal(scene.el.state, 'seated');
+});

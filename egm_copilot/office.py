@@ -3,7 +3,9 @@ import json
 from pathlib import Path
 import shutil
 import os
+import re
 import subprocess
+import sys
 import tempfile
 import zipfile
 
@@ -11,7 +13,7 @@ from egm_copilot import prereqs
 from xml.sax.saxutils import escape
 
 OFFICE_DIR = Path(__file__).resolve().parents[1] / "office"
-EXCLUDED = ("dev/", "engine/cli.ts", "engine/fake-copilot.mjs", "engine/fake-claude.mjs")
+EXCLUDED = ("dev/", "engine/cli.ts", "engine/fake-copilot.mjs", "engine/fake-claude.mjs", "engine/fake-codex.mjs")
 CONTENT_TYPES = {
     ".json": "application/json", ".cjs": "application/javascript", ".js": "application/javascript",
     ".ts": "text/plain", ".html": "text/html", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png",
@@ -115,9 +117,90 @@ def code_env(environ=None):
     return env
 
 
-def install_office(office_dir=OFFICE_DIR, run=subprocess.run):
+ENGINES = {"copilot": "GitHub Copilot CLI", "claude": "Claude Code", "codex": "Codex CLI"}
+ENGINE_SETTING = "egmOffice.engine"
+
+
+def user_settings_path(prompts_dir=None, environ=None, platform=None):
+    """VS Code user settings.json: next to the profile's prompts folder when given, else the default profile."""
+    if prompts_dir:
+        return Path(prompts_dir).expanduser().resolve().parent / "settings.json"
+    env = os.environ if environ is None else environ
+    platform = sys.platform if platform is None else platform
+    if platform.startswith("win"):
+        base = Path(env["APPDATA"]) if env.get("APPDATA") else Path.home() / "AppData" / "Roaming"
+    elif platform == "darwin":
+        base = Path.home() / "Library" / "Application Support"
+    else:
+        base = Path(env["XDG_CONFIG_HOME"]) if env.get("XDG_CONFIG_HOME") else Path.home() / ".config"
+    return base / "Code" / "User" / "settings.json"
+
+
+def _code_spans(text):
+    """Spans of `text` outside comments (strings included), so a key is never matched in a comment."""
+    spans, start, i = [], 0, 0
+    while i < len(text):
+        if text.startswith("//", i) or text.startswith("/*", i):
+            spans.append((start, i))
+            line = text[i + 1] == "/"
+            end = text.find("\n" if line else "*/", i + 2)
+            i = len(text) if end < 0 else end + (1 if line else 2)
+            start = i
+        elif text[i] == '"':
+            i += 1
+            while i < len(text) and text[i] != '"':
+                i += 2 if text[i] == "\\" else 1
+            i += 1
+        else:
+            i += 1
+    spans.append((start, len(text)))
+    return spans
+
+
+def set_setting(path, key, value):
+    """
+    Sets one top-level VS Code setting in a settings.json (JSON with comments), changing only that
+    entry: comments, order and the other settings stay as they are.
+    """
+    path = Path(path)
+    text = path.read_text(encoding="utf-8-sig") if path.is_file() else ""
+    entry = f"{json.dumps(key)}: {json.dumps(value, ensure_ascii=False)}"
+    spans = _code_spans(text)
+
+    def outside(at):
+        return any(a <= at < b for a, b in spans)
+
+    pattern = re.compile(re.escape(json.dumps(key)) + r'\s*:\s*("(?:[^"\\]|\\.)*"|[^,\s}/]+)')
+    found = next((m for m in pattern.finditer(text) if outside(m.start())), None)
+    if found:
+        text = text[:found.start()] + entry + text[found.end():]
+    elif not text.strip():
+        text = "{\n  " + entry + "\n}\n"
+    else:
+        brace = next((i for i, c in enumerate(text) if c == "{" and outside(i)), -1)
+        if brace < 0:
+            raise ValueError(f"Not a VS Code settings file (no top-level object): {path}")
+        rest = text[brace + 1:]
+        if re.match(r"\s*}", rest):
+            rest = "\n" + rest.lstrip()
+        else:
+            entry += ","
+        text = text[:brace + 1] + "\n  " + entry + rest
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def install_office(office_dir=OFFICE_DIR, run=subprocess.run, engine="copilot"):
     code = code_cli()
-    if not prereqs.find_copilot()[0]:
+    if engine == "claude":
+        if not prereqs.find_claude()[0]:
+            print("EGM Office: Claude Code (`claude`) was not found; install it and sign in before launching an action.")
+    elif engine == "codex":
+        if not prereqs.find_codex()[0]:
+            print("EGM Office: Codex CLI (`codex`) was not found; install it and sign in (or set up a local model) "
+                  "before launching an action.")
+    elif not prereqs.find_copilot()[0]:
         print("EGM Office: GitHub Copilot CLI (`copilot`) was not found; install it and sign in before launching an action.")
     with tempfile.TemporaryDirectory(prefix="egm-office-") as temporary:
         vsix = Path(temporary) / "egm-office.vsix"

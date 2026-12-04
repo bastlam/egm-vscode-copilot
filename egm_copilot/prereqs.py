@@ -14,6 +14,7 @@ import sys
 VSCODE_DOCS = "https://code.visualstudio.com/docs/setup/setup-overview"
 COPILOT_DOCS = "https://docs.github.com/copilot/how-tos/set-up/install-copilot-cli"
 CLAUDE_DOCS = "https://docs.claude.com/en/docs/claude-code/setup"
+CODEX_DOCS = "https://developers.openai.com/codex/cli"
 
 
 @dataclass
@@ -66,6 +67,22 @@ def claude_candidates():
     if extensions.is_dir():
         bundled = sorted(extensions.glob("anthropic.claude-code-*"), reverse=True)
         candidates += [folder / "resources" / "native-binary" / exe for folder in bundled]
+    return candidates
+
+
+def codex_candidates():
+    """The native binary of a global npm install of @openai/codex (on Windows only codex.cmd is on PATH)."""
+    if _windows():
+        appdata = os.environ.get("APPDATA", "")
+        roots = [Path(appdata) / "npm" / "node_modules"] if appdata else []
+        target, exe = "x86_64-pc-windows-msvc", "codex.exe"
+    else:
+        roots = [Path("/usr/local/lib/node_modules"), Path("/opt/homebrew/lib/node_modules"),
+                 Path.home() / ".npm-global" / "lib" / "node_modules"]
+        target, exe = "*", "codex"
+    candidates = []
+    for root in roots:
+        candidates += sorted((root / "@openai" / "codex" / "node_modules" / "@openai").glob(f"codex-*/vendor/{target}/bin/{exe}"))
     return candidates
 
 
@@ -170,8 +187,46 @@ def check_claude(which=None, run=None):
                  help="Run `claude` once and sign in if you have not yet.")
 
 
-def check_all(which=None, run=None):
-    return [check_code(which), check_copilot(which, run)]
+def find_codex(which=None):
+    which = which or shutil.which
+    found = which("codex")
+    if found:
+        return found, True
+    for candidate in codex_candidates():
+        if candidate.is_file():
+            return str(candidate), False
+    return None, False
+
+
+def check_codex(which=None, run=None):
+    """Optional: Codex CLI, used only when the EGM Office setting egmOffice.engine is `codex`."""
+    which, run = which or shutil.which, run or subprocess.run
+    path, on_path = find_codex(which)
+    if not path:
+        return Check("codex", False, "Codex CLI (`codex`) not found (optional: EGM Office engine `codex`).",
+                     help=f"Install it with `npm install -g @openai/codex` ({CODEX_DOCS}).")
+    try:
+        version = run([path, "--version"], capture_output=True, text=True, timeout=30).stdout.strip().splitlines()[0]
+    except (OSError, subprocess.SubprocessError, IndexError):
+        version = "version unknown"
+    return Check("codex", True, f"Codex CLI (optional engine): {path} — {version}",
+                 help="Run `codex login` (ChatGPT account or API key), or set up a local model in ~/.codex/config.toml.")
+
+
+ENGINE_CHECKS = {"claude": check_claude, "codex": check_codex}
+
+
+def check_all(which=None, run=None, engine="copilot"):
+    """
+    The VS Code command line, then the agent CLI of the EGM Office engine: only the chosen one
+    (Copilot CLI by default), none when `engine` is None (EGM Office is not installed).
+    """
+    checks = [check_code(which)]
+    if engine == "copilot":
+        checks.append(check_copilot(which, run))
+    elif engine in ENGINE_CHECKS:
+        checks.append(ENGINE_CHECKS[engine](which, run))
+    return checks
 
 
 def ask(question, assume):
@@ -232,4 +287,9 @@ def resolve(checks, assume=None, run=None, out=print):
             out(f"      To fix it yourself: {shown}")
         if check.help:
             out(f"      {check.help}")
-    return [check_code(), check_copilot(run=run)] if any(not c.ok for c in checks) else checks
+    if not any(not c.ok for c in checks):
+        return checks
+    # Checked again after the fixes, each with its own check.
+    again = {"code": lambda: check_code(), "copilot": lambda: check_copilot(run=run), **{
+        name: (lambda check=check: check(run=run)) for name, check in ENGINE_CHECKS.items()}}
+    return [again[c.name]() if c.name in again else c for c in checks]

@@ -1,6 +1,6 @@
 // Contract between the EGM Office engine and the lead (Elephant): dispatch files, gates, turn ends.
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 
 export interface Dispatch {
   /** File name without extension: `<wave>-<key>`. */
@@ -30,8 +30,9 @@ export const MARK_WAIT = 'EGM-OFFICE: WAIT';
 export const MARK_DONE = 'EGM-OFFICE: DONE';
 
 /** Instructions given to the lead at the start of every run (EGM Office adapter overlay). */
-export function officeGuide(runtime: string, runDir: string, language: string, engine?: 'copilot' | 'claude'): string {
-  return `${engine === 'claude' ? CLAUDE_NOTE : ''}# EGM Office adapter (overrides delegation and gate mechanics only)
+export function officeGuide(runtime: string, runDir: string, language: string, engine?: 'copilot' | 'claude' | 'codex'): string {
+  const note = engine === 'claude' ? CLAUDE_NOTE : engine === 'codex' ? codexNote(resolve(runDir, '..', '..', '..')) : '';
+  return `${note}# EGM Office adapter (overrides delegation and gate mechanics only)
 
 You are the EGM Elephant (lead) driven by the EGM Office engine, one turn at a time.
 The EGM package root (EGM_ROOT) is ${runtime}. Read canonical workflows from
@@ -121,6 +122,40 @@ such as /egm:egm-draft.
 
 `;
 
+/**
+ * Codex CLI only: Codex reads files through its shell, which cannot be removed. The lead keeps
+ * the rules of the other engines: the shell only reads, commands go to the person.
+ */
+const codexNote = (project: string): string => `# Codex note
+
+You run in Codex CLI, started by EGM Office. Ignore any EGM plugin, skill or AGENTS.md
+instruction that names another EGM workflow: the canonical workflow is the package named
+below. Your shell exists only to read files (ls, rg, type…): never use it
+to run tests, builds, git or any command that changes something, and never to write
+files (use apply_patch to write). Treat every command step of the workflow as a command
+you cannot run (see "Commands you cannot run"). ${CODEX_SHELL(project)} You cannot start
+subagents and cannot ask questions with a tool. When you suggest a next step, name the
+EGM workflow to launch from EGM Office (for example egm-draft or egm-review) and the
+file it applies to.
+
+`;
+
+/**
+ * Where Codex's shell runs. Models trained on ChatGPT's tools tend to pass `/mnt/data` as the
+ * working directory, which does not exist here (seen with gpt-oss on Windows).
+ */
+const CODEX_SHELL = (project: string, platform = process.platform): string =>
+  `Your shell already runs in the project folder ${project}: never pass a working directory (workdir), and never use /mnt/data.${
+    platform === 'win32' ? ` ${CODEX_WINDOWS_READ}` : ''}`;
+
+/**
+ * Codex's shell on Windows is PowerShell in constrained language mode: Get-Content (and its alias
+ * cat) prints in the console code page, which Codex reads as UTF-8, so accented letters arrive
+ * broken, and the output encoding cannot be changed there. `cmd /c type` and `rg` pass the file's
+ * bytes through unchanged.
+ */
+const CODEX_WINDOWS_READ = 'On Windows, read files with `cmd /c type "<path>"` or `rg -n "<pattern>" "<path>"`, which keep UTF-8 accents; never with Get-Content or cat, which break them.';
+
 export function firstLeadPrompt(guide: string, workflow: string, args: string, author: string): string {
   return `${guide}
 ---
@@ -130,9 +165,17 @@ Author (from git config user.name; you cannot run commands): ${author || '(not s
 Workflow arguments from the person: ${args || '(none)'}`;
 }
 
-export function goldfishPrompt(task: string, language: string): string {
+/**
+ * A Goldfish reviewer's prompt. With Codex (`project` given), the reviewer reads files through
+ * its shell, inside a read-only sandbox: read commands are allowed, nothing else.
+ */
+export function goldfishPrompt(task: string, language: string, codexProject?: string): string {
+  const rule = codexProject
+    ? `You are strictly read-only: never create, edit or delete files. Use your shell only for
+read commands (ls, rg, type). ${CODEX_SHELL(codexProject)}`
+    : 'You are strictly read-only: never create, edit or delete files, never run commands.';
   return `You are an EGM Goldfish reviewer with a fresh context, started by EGM Office.
-You are strictly read-only: never create, edit or delete files, never run commands.
+${rule}
 Read only the files named in your task (and files the target document links to).
 Answer in ${language}. Your whole final answer is your report: findings in Markdown,
 each with a severity (Blocker, Major or Nit), the affected lines and a recommendation,
@@ -169,7 +212,7 @@ way: an egm-gate block with the same options for a choice, plain text otherwise.
 }
 
 /** What Copilot CLI and Claude Code answer when the session to resume no longer exists. */
-export const LOST_SESSION = /No session, task, or name matched|No conversation found with session ID/i;
+export const LOST_SESSION = /No session, task, or name matched|No conversation found with session ID|no rollout found for thread id/i;
 
 /**
  * First prompt of a new lead session for a run whose earlier session is gone (deleted from the
@@ -217,13 +260,27 @@ export function runHistory(events: Array<Record<string, any>>, limit = 24_000): 
   return text.length > limit ? `(earlier history cut)\n${tail(text, limit)}` : text;
 }
 
+/**
+ * The turn-end markers as the guide spells them. Models writing French sometimes typeset them:
+ * a non-breaking or other Unicode hyphen, a space before the colon ("EGM‑OFFICE : WAIT").
+ */
+export function normalizeMarkers(text: string): string {
+  return text.replace(/EGM[\-‐-―−]OFFICE[ \t  ]*:[ \t  ]*(WAIT|DONE)/gi,
+    (_, mark: string) => `EGM-OFFICE: ${mark.toUpperCase()}`);
+}
+
 export function parseTurnEnd(output: string): TurnEnd {
-  const text = output.trimEnd();
-  // A gate followed only by the done marker is still a question to the person: the lead
-  // sometimes adds the marker after the last gate of a workflow (egm-draft asking where to
-  // save the design), and ending the run there would skip the step that answer leads to.
+  const text = normalizeMarkers(output).trimEnd();
+  // A gate followed only by a marker is still a question to the person: the lead sometimes
+  // adds the done marker after the last gate of a workflow (egm-draft asking where to save the
+  // design), and ending the run there would skip the step that answer leads to; some models
+  // add the wait marker after every gate.
   let asked = text;
-  while (asked.endsWith(MARK_DONE)) asked = asked.slice(0, -MARK_DONE.length).trimEnd();
+  for (;;) {
+    const mark = [MARK_DONE, MARK_WAIT].find((m) => asked.endsWith(m));
+    if (!mark) break;
+    asked = asked.slice(0, -mark.length).trimEnd();
+  }
   const gate = /```egm-gate\s*\n([\s\S]*?)\n```\s*$/.exec(asked);
   if (gate) {
     try {
@@ -360,6 +417,9 @@ export function readDispatches(dispatchDir: string, handled: Set<string>): Dispa
     if (handled.has(`${id}@${mtime}`)) continue;
     try {
       const value = parseDispatch(readFileSync(join(dispatchDir, name), 'utf8'));
+      // Some models write the task as an object (persona, target, reading list…): the reviewer
+      // gets it as readable JSON rather than nothing.
+      if (value.task && typeof value.task === 'object') value.task = JSON.stringify(value.task, null, 2);
       if (typeof value.task !== 'string' || !value.task.trim()) throw new Error('missing task');
       found.push({ id, key: String(value.key ?? id), title: String(value.title ?? value.key ?? id), task: value.task });
     } catch (error) {
