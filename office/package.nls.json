@@ -34,12 +34,13 @@
   "config.checkUpdates": "Once a day, look for a newer EGM Office in the latest [release](https://github.com/bastlam/egm-vscode-copilot/releases) and offer to install it (its VSIX is checked against the release's `SHA256SUMS`). The command « Check for updates » works even when this is off.",
   "config.goldfishModel": "Only used in classic mode: when the `egm` agent of Copilot Chat (`/egm-review`, `/egm-brainstorm`…) is the elephant and hands its goldfish to the office through the `#egmGoldfish` tool, which it calls itself. Model of these goldfish, for the chosen engine: for example `auto` or `mai-code-2` (Copilot CLI), `auto`, `sonnet` or `haiku` (Claude Code; `auto` = Claude Code’s default model). No effect on actions started from the office or by `/egm-office`: their model is asked at launch.",
   "config.fontSize": "Text size of the EGM Office, in pixels (9 to 24). Headings, the goldfish list, the journal, the questions and the report viewer follow; the animation keeps its size. Applied at once to the open office.",
-  "config.theme": "Look of the EGM Office room. **Classic** is the office; **Forest** sets the desks in a clearing; **Spaceship** turns it into the deck of a ship; **Medieval fantasy** makes it the hall of a school of magic; **Funfair** sets the desks as game booths under a big top and a Ferris wheel; **Under the sea** takes the Goldfish home, among reefs. Characters wear costumes to match (except in the classic office); their moves are the same in every theme. **No theme** removes the animated room: the Elephant and Goldfish lists at the top left, an icon of what is going on, the questions on its right, the journal over the bottom half. Applied at once to the open office.",
+  "config.theme": "Look of the EGM Office room. **Classic** is the office; **Forest** sets the desks in a clearing; **Spaceship** turns it into the deck of a ship; **Medieval fantasy** makes it the hall of a school of magic; **Funfair** sets the desks as game booths under a big top and a Ferris wheel; **Under the sea** takes the Goldfish home, among reefs; **Pirate ship** puts them on deck, with a captain, sailors and the ship's parrot. Characters wear costumes to match (except in the classic office); their moves are the same in every theme. **No theme** removes the animated room: the Elephant and Goldfish lists at the top left, an icon of what is going on, the questions on its right, the journal over the bottom half. Applied at once to the open office.",
   "config.theme.classic": "Classic office",
   "config.theme.forest": "Forest",
   "config.theme.space": "Spaceship",
   "config.theme.fantasy": "Medieval fantasy",
   "config.theme.fair": "Funfair",
   "config.theme.ocean": "Under the sea",
+  "config.theme.pirate": "Pirate ship",
   "config.theme.none": "No theme (no animation)"
 }

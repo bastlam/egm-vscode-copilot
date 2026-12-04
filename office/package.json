@@ -322,6 +322,7 @@
             "fantasy",
             "fair",
             "ocean",
+            "pirate",
             "none"
           ],
           "enumItemLabels": [
@@ -331,6 +332,7 @@
             "%config.theme.fantasy%",
             "%config.theme.fair%",
             "%config.theme.ocean%",
+            "%config.theme.pirate%",
             "%config.theme.none%"
           ],
           "markdownDescription": "%config.theme%"

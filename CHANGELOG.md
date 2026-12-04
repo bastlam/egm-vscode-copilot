@@ -9,11 +9,13 @@
   casque de commandant, spationautes au casque de verre et petit robot de maintenance ; au
   Moyen Âge, couronne, chevaliers en armure et vagabond en haillons. Les goldfish gardent
   la couleur de leur angle de revue ; le bureau classique ne change pas.
-- **Deux nouveaux thèmes** : `fair` (fête foraine : chapiteau, grande roue, stands de jeux ;
+- **Trois nouveaux thèmes** : `fair` (fête foraine : chapiteau, grande roue, stands de jeux ;
   l'éléphant en clown, les goldfish avec un ballon, le bonnet d'âne une glace renversée sur
-  la tête) et `ocean` (fond marin : récifs, bénitier, lanternes-méduses ; l'éléphant en
+  la tête), `ocean` (fond marin : récifs, bénitier, lanternes-méduses ; l'éléphant en
   masque et tuba, les goldfish avec leur queue de poisson, le bonnet d'âne en
-  bernard-l'ermite).
+  bernard-l'ermite) et `pirate` (pont d'un navire : la mer derrière le bastingage, coffres
+  à carte au trésor, tonneaux ; l'éléphant en capitaine à tricorne, les goldfish en
+  matelots, le bonnet d'âne en perroquet au chapeau de papier).
 - **Aucun thème** (`egmOffice.theme` : `none`) : sans la pièce animée, les listes de
   l'éléphant et des goldfish sont en haut à gauche, une icône dit ce qui se passe
   (l'éléphant réfléchit ou pose une question, les goldfish travaillent, terminé) dans un

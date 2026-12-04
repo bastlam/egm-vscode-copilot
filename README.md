@@ -369,9 +369,11 @@ l'espace, cuve lumineuse, sas et néons) ou `fantasy` (la salle d'une école de 
 vitraux et bannières, pupitres où une chandelle brûle pendant le travail, grimoires,
 bougies flottantes, bassin enchanté), `fair` (une fête foraine : chapiteau et grande roue
 derrière une palissade, stands de jeux à guirlandes d'ampoules, piste de cirque, bocal à
-gagner pour les goldfish) ou `ocean` (un fond marin : rayons de lumière, récifs et algues,
+gagner pour les goldfish), `ocean` (un fond marin : rayons de lumière, récifs et algues,
 tables de roche à lanterne-méduse, éponges pour chaises, bénitier géant pour les
-goldfish). Les personnages s'habillent selon le décor :
+goldfish) ou `pirate` (le pont d'un navire : la mer, une île et la voile derrière le
+bastingage, coffres de marin où une carte au trésor s'allume pendant le travail,
+tonneaux pour chaises, lanternes de bord, tonneau d'eau pour les goldfish). Les personnages s'habillent selon le décor :
 en forêt, l'éléphant porte un chapeau à plume de hors-la-loi, les goldfish sont des
 archers en capuche (carquois au dos) et le personnage au bonnet d'âne devient un
 écureuil ; dans le vaisseau, l'éléphant porte un casque de commandant à visière, les
@@ -381,7 +383,9 @@ les goldfish sont des chevaliers en armure et le bonnet d'âne un vagabond en ha
 à la fête foraine, l'éléphant est un clown, les goldfish tiennent un ballon et le bonnet
 d'âne s'est renversé une glace sur la tête ; au fond marin, l'éléphant porte masque et
 tuba, les goldfish retrouvent leur queue de poisson et le bonnet d'âne est un
-bernard-l'ermite dans un coquillage conique.
+bernard-l'ermite dans un coquillage conique ; sur le navire, l'éléphant est le capitaine
+(tricorne et bandeau sur l'œil), les goldfish sont des matelots en bandana et le bonnet
+d'âne le perroquet du bord, coiffé d'un chapeau de papier plié.
 Les goldfish gardent la couleur de leur angle de revue (tabard, tunique, plastron). Le
 bureau classique ne change pas. Les déplacements et les lumières d'étape sont les mêmes
 dans chaque thème, qui s'applique aussitôt au bureau ouvert.
