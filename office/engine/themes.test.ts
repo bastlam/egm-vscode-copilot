@@ -66,7 +66,7 @@ test('each theme dresses the characters; the classic office keeps them as they a
     return colours;
   };
   const classic = drawn('classic');
-  for (const name of ['fantasy', 'forest', 'space']) {
+  for (const name of ['fantasy', 'forest', 'space', 'fair', 'ocean']) {
     const colours = drawn(name);
     assert.ok([...colours].some((c) => !classic.has(c)), `${name} draws a costume`);
     assert.ok(colours.has('#4f8fe8'), `${name}: the Goldfish keep their lens colour`);

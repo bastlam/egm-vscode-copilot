@@ -367,13 +367,21 @@ lucioles allumés pendant le travail, source à la place de l'aquarium, lanterne
 branches), `space` (le pont d'un vaisseau : consoles à hologramme, hublots sur
 l'espace, cuve lumineuse, sas et néons) ou `fantasy` (la salle d'une école de magie :
 vitraux et bannières, pupitres où une chandelle brûle pendant le travail, grimoires,
-bougies flottantes, bassin enchanté). Les personnages s'habillent selon le décor :
+bougies flottantes, bassin enchanté), `fair` (une fête foraine : chapiteau et grande roue
+derrière une palissade, stands de jeux à guirlandes d'ampoules, piste de cirque, bocal à
+gagner pour les goldfish) ou `ocean` (un fond marin : rayons de lumière, récifs et algues,
+tables de roche à lanterne-méduse, éponges pour chaises, bénitier géant pour les
+goldfish). Les personnages s'habillent selon le décor :
 en forêt, l'éléphant porte un chapeau à plume de hors-la-loi, les goldfish sont des
 archers en capuche (carquois au dos) et le personnage au bonnet d'âne devient un
 écureuil ; dans le vaisseau, l'éléphant porte un casque de commandant à visière, les
 goldfish une combinaison et un casque de verre (un bocal), et le bonnet d'âne devient un
 petit robot de maintenance à antenne conique ; au Moyen Âge, l'éléphant est couronné,
-les goldfish sont des chevaliers en armure et le bonnet d'âne un vagabond en haillons.
+les goldfish sont des chevaliers en armure et le bonnet d'âne un vagabond en haillons ;
+à la fête foraine, l'éléphant est un clown, les goldfish tiennent un ballon et le bonnet
+d'âne s'est renversé une glace sur la tête ; au fond marin, l'éléphant porte masque et
+tuba, les goldfish retrouvent leur queue de poisson et le bonnet d'âne est un
+bernard-l'ermite dans un coquillage conique.
 Les goldfish gardent la couleur de leur angle de revue (tabard, tunique, plastron). Le
 bureau classique ne change pas. Les déplacements et les lumières d'étape sont les mêmes
 dans chaque thème, qui s'applique aussitôt au bureau ouvert.

@@ -320,6 +320,8 @@
             "forest",
             "space",
             "fantasy",
+            "fair",
+            "ocean",
             "none"
           ],
           "enumItemLabels": [
@@ -327,6 +329,8 @@
             "%config.theme.forest%",
             "%config.theme.space%",
             "%config.theme.fantasy%",
+            "%config.theme.fair%",
+            "%config.theme.ocean%",
             "%config.theme.none%"
           ],
           "markdownDescription": "%config.theme%"
