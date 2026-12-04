@@ -17,7 +17,7 @@ EXCLUDED = ("dev/", "engine/cli.ts", "engine/fake-copilot.mjs", "engine/fake-cla
 CONTENT_TYPES = {
     ".json": "application/json", ".cjs": "application/javascript", ".js": "application/javascript",
     ".ts": "text/plain", ".html": "text/html", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png",
-    ".vsixmanifest": "text/xml", ".md": "text/markdown",
+    ".vsixmanifest": "text/xml", ".md": "text/markdown", ".txt": "text/plain",
 }
 
 
@@ -56,13 +56,23 @@ def build_vsix(destination, office_dir=OFFICE_DIR):
         f"Path=\"extension/{escape(icon)}\" Addressable=\"true\" />"
         if icon else ""
     )
-    manifest = f"""<?xml version="1.0" encoding="utf-8"?>
+    # The repository's license (Apache-2.0) goes with the extension, as VS Code shows it.
+    license_file = office_dir.parent / "LICENSE"
+    license_tag = license_asset = ""
+    if license_file.is_file():
+        files["LICENSE.txt"] = license_file.read_bytes()
+        license_tag = "\n    <License>extension/LICENSE.txt</License>"
+        license_asset = (
+            "\n    <Asset Type=\"Microsoft.VisualStudio.Services.Content.License\" "
+            "Path=\"extension/LICENSE.txt\" Addressable=\"true\" />"
+        )
+    manifest =f"""<?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
   <Metadata>
     <Identity Language="en-US" Id="{escape(package['name'])}" Version="{escape(package['version'])}" Publisher="{escape(package['publisher'])}" />
     <DisplayName>{escape(package['displayName'])}</DisplayName>
     <Description xml:space="preserve">{escape(package['description'])}</Description>
-    <Categories>Other</Categories>{icon_tag}
+    <Categories>Other</Categories>{icon_tag}{license_tag}
     <Properties>
       <Property Id="Microsoft.VisualStudio.Code.Engine" Value="{escape(package['engines']['vscode'])}" />
       <Property Id="Microsoft.VisualStudio.Code.ExtensionDependencies" Value="" />
@@ -75,7 +85,7 @@ def build_vsix(destination, office_dir=OFFICE_DIR):
   </Installation>
   <Dependencies />
   <Assets>
-    <Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true" />{icon_asset}
+    <Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true" />{icon_asset}{license_asset}
   </Assets>
 </PackageManifest>
 """

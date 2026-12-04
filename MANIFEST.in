@@ -1,2 +1,2 @@
-include README.md CHANGELOG.md install.sh install.ps1 .editorconfig .gitattributes
+include README.md CHANGELOG.md LICENSE NOTICE install.sh install.ps1 .editorconfig .gitattributes
 recursive-include tests *.pygraft office

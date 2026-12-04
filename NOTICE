@@ -1,0 +1,8 @@
+egm-vscode-copilot (egm-copilot installer and EGM Office extension)
+Copyright 2026 Bastien Lamugniere
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The release archive also contains the Elephant-Goldfish Model
+(https://github.com/google/elephant-goldfish-model), distributed under the
+Apache License, Version 2.0, with its own LICENSE file in egm-upstream/.
