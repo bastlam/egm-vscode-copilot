@@ -47,7 +47,11 @@ h2 { font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; colo
 .gate { flex: 1 1 260px; min-width: 240px; margin: 0; padding: 12px; border: 1px solid var(--wait); border-radius: 4px; background: var(--card); display: flex; flex-direction: column; max-height: var(--stage-h, 60vh); overflow-y: auto; }
 /* The text an action needs (a brainstorm's idea, a draft's instructions), typed here on several
    lines: shown like the Elephant's questions, framed in the accent colour. */
-.ask { border-color: var(--accent); }
+/* As tall as the room (--stage-h, set by the scene), the text area taking the room left. */
+.ask { border-color: var(--accent); height: var(--stage-h, auto); }
+.ask .gate-form { flex: 1 1 auto; min-height: 0; }
+.ask textarea { flex: 1 1 auto; min-height: 5rem; resize: none; }
+body.no-scene .ask { height: auto; }
 .ask .gate-label { color: var(--link); }
 .ask-prompt { margin: 6px 0 2px; }
 .ask-hint { margin: 0; font-size: 0.85rem; }
