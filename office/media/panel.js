@@ -762,6 +762,14 @@
   let stage = null;
   const metaText = (data) => `${data.project} · ${data.workflow}${data.engine ? ` · ${data.engine}` : ''} · ${models(data.model, data.goldfishModel)}${data.language ? ` · ${t('p.language', { language: data.language })}` : ''}`;
 
+  /** The room drawn for « random »: picked the first time, then kept while the panel stays open. */
+  let randomRoom = null;
+  function randomTheme() {
+    const rooms = Object.keys(window.EGMSprites.THEMES);
+    randomRoom ??= rooms[Math.floor(Math.random() * rooms.length)];
+    return randomRoom;
+  }
+
   /** Static text of the page (data-i18n attributes) and the help, in the interface language. */
   function applyLanguage() {
     document.documentElement.lang = t.lang;
@@ -927,10 +935,11 @@
       if (Number.isFinite(size) && size >= 8 && size <= 32) document.documentElement.style.setProperty('--fs', `${size}px`);
       // egmOffice.theme: decor of the room (unknown names keep the classic office); « none »
       // removes the room: lists and question at the top, journal over the bottom half.
+      // « random » draws one of the rooms (never « none ») once per opening of the panel.
       if (data.theme) {
         const none = data.theme === 'none';
         document.body.classList.toggle('no-scene', none);
-        window.EGMSprites.setTheme(none ? 'classic' : data.theme);
+        window.EGMSprites.setTheme(none ? 'classic' : data.theme === 'random' ? randomTheme() : data.theme);
         fitLog();
       }
       if (data.lang && data.lang !== t.lang) {
