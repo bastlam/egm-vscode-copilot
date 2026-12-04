@@ -949,6 +949,32 @@
     return receive(data);
   });
 
+  // The journal goes down to the bottom of the panel (or of the column beside it, when that one
+  // is taller) instead of a fixed height: it scrolls only once it has filled the room it has.
+  function fitLog() {
+    const list = $('log');
+    const card = list?.closest('.card');
+    if (!card) return;
+    const top = list.getBoundingClientRect().top + window.scrollY;
+    const below = card.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom;
+    const padding = Number.parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
+    const stack = document.querySelector('.columns .stack');
+    const stackBottom = stack ? stack.getBoundingClientRect().bottom + window.scrollY - below : 0;
+    // In page coordinates: the bottom of the panel as it opens, or the bottom of the column beside.
+    const room = Math.max(window.innerHeight - padding - below, stackBottom) - top;
+    // On one column (narrow panel) the journal comes last and the page scrolls anyway: keep at
+    // least the former height there.
+    const oneColumn = stack && card.getBoundingClientRect().top >= stack.getBoundingClientRect().bottom;
+    list.style.setProperty('--log-max', `${Math.max(oneColumn ? 360 : 160, Math.floor(room))}px`);
+  }
+  // What sits above or beside the journal can change size (gate shown, wider panel, font size).
+  const fitObserver = new ResizeObserver(() => fitLog());
+  for (const node of [document.querySelector('header.bar'), document.querySelector('main .top'), document.querySelector('.columns .stack')]) {
+    if (node) fitObserver.observe(node);
+  }
+  window.addEventListener('resize', fitLog);
+  fitLog();
+
   applyLanguage();
   send({ type: 'ready' });
   window.EGMPanel = { onEvent, scene };

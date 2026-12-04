@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Le journal prend toute la hauteur disponible** : il descend jusqu'au bas du panneau (ou de
+  la colonne voisine si elle est plus haute) au lieu de s'arrêter à 360 px, et ne défile
+  qu'une fois cette place remplie ; sur une seule colonne, il garde au moins 360 px.
+
 ## 0.10.1 — 2026-12-04
 
 - **Licence Apache 2.0** : fichiers `LICENSE` et `NOTICE` à la racine (la licence d'EGM, en
