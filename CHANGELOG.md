@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## Non publié
+
+- **Licence Apache 2.0** : fichiers `LICENSE` et `NOTICE` à la racine (la licence d'EGM, en
+  amont) ; déclarée dans `pyproject.toml` et `office/package.json`, jointe au paquet Python,
+  à l'archive des releases et au VSIX d'EGM Office (affichée par VS Code).
+
 ## 0.10.0 — 2026-12-04
 
 ### Installation

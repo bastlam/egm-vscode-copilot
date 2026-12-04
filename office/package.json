@@ -4,6 +4,7 @@
   "description": "%description%",
   "version": "0.10.0",
   "publisher": "egm-vscode-copilot",
+  "license": "Apache-2.0",
   "icon": "media/icon.png",
   "private": true,
   "engines": {

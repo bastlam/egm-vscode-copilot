@@ -42,8 +42,14 @@ class OfficePackagingTests(unittest.TestCase):
             icon = archive.read(f"extension/{package['icon']}")
         self.assertEqual(icon[:8], bytes.fromhex("89504e470d0a1a0a"))
         self.assertEqual(int.from_bytes(icon[16:20], "big"), 128)
-        for suffix in (".ts", ".cjs", ".svg", ".png", ".vsixmanifest"):
+        for suffix in (".ts", ".cjs", ".svg", ".png", ".txt", ".vsixmanifest"):
             self.assertIn(f'Extension="{suffix}"', types)
+        # The repository's Apache-2.0 license goes with the extension.
+        self.assertIn("<License>extension/LICENSE.txt</License>", manifest)
+        self.assertIn('Type="Microsoft.VisualStudio.Services.Content.License"', manifest)
+        with zipfile.ZipFile(vsix) as archive:
+            self.assertIn(b"Apache License", archive.read("extension/LICENSE.txt"))
+        self.assertEqual(package["license"], "Apache-2.0")
 
     def test_engine_and_media_references_resolve_inside_the_package(self):
         files = office.office_files()

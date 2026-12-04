@@ -683,3 +683,10 @@ runtime installé. Ce projet d'intégration n'est pas un produit officiel Google
 GitHub ou Microsoft. Voir les [instructions VS Code](https://code.visualstudio.com/docs/copilot/customization/custom-agents),
 les [skills](https://code.visualstudio.com/docs/copilot/customization/agent-skills)
 et les [limites de l'adaptateur amont](https://github.com/google/elephant-goldfish-model/blob/7d57f8a1a64677669c3c56fe70155f3ecd9e2cd8/docs/copilot.md).
+
+## Licence
+
+Ce projet (installeur `egm-copilot` et extension EGM Office) est distribué sous la
+[licence Apache 2.0](LICENSE) ; voir aussi [NOTICE](NOTICE). EGM, inclus dans
+l'archive des releases, est distribué en amont sous la même licence, avec son propre
+fichier `LICENSE`.
