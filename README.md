@@ -290,7 +290,7 @@ consignes des goldfish ; le réglage `egmOffice.language` la fixe une fois pour 
 seule (écriture et shell refusés), leur réponse étant leur sortie standard.
 
 **Démo** : en bas du menu **Lancer une action** (ou par la commande **EGM Office: Démo
-(aucun modèle, aucun jeton)**), **Brainstorm** et **Revue** jouent un brainstorm ou une revue simulés : goldfish, constats, rapports
+(aucun modèle, aucun jeton)**), **Démo brainstorm** et **Démo revue** jouent un brainstorm ou une revue simulés : goldfish, constats, rapports
 à lire, question de validation à laquelle répondre. Rien n'est envoyé à un modèle, aucun
 jeton n'est consommé, et il ne faut ni dossier ouvert ni EGM installé. Une vraie action
 lancée ensuite remplace la démo.
