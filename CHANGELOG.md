@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.11.1 — 2026-12-04
 
-### EGM Office
+### EGM Office (extension 0.11.1)
 
 - **Codex dans les descriptions** : la description de l'extension, de l'outil
   `#egmGoldfish`, du réglage `egmOffice.engine` et de `egmOffice.goldfishModel` (et celles
