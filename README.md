@@ -317,8 +317,19 @@ restent consultables en dessous, dans « Rapports précédents » (numéro de va
 au-dessus, dans l'encart « Éléphant » (vide tant qu'il n'en a écrit aucun) : un clic sur le nom les lit
 dans le bureau, « fichier » les ouvre dans l'éditeur.
 
+**Commentaires pour l'éléphant** : dans un rapport ou un document affiché dans le
+bureau, sélectionnez une ou plusieurs lignes ; une bulle « 💬 Commenter » apparaît.
+Elle ouvre une zone de saisie (Ctrl+Entrée pour enregistrer, Échap pour annuler) et
+ajoute dans le fichier, sous la dernière ligne sélectionnée, un commentaire
+`<!-- … -->` que l'éléphant lira. Les commentaires s'affichent en vert, avec
+« Modifier » et « Supprimer » (un second clic confirme). Si le fichier a changé
+entre-temps, rien n'est écrit et le bureau l'affiche à nouveau.
+
 Les questions de l'éléphant s'affichent à droite de l'animation (en dessous si le
-panneau est étroit). Le réglage `egmOffice.fontSize` (9 à 24 px) change la taille du
+panneau est étroit). Une zone de texte libre accompagne toujours les choix
+proposés : remplie, elle part avec l'option cliquée comme précision, ou seule avec
+« Répondre ». Le lien « Ma réponse est en commentaires » y écrit une phrase qui
+renvoie l'éléphant aux commentaires laissés dans le dernier fichier lu. Le réglage `egmOffice.fontSize` (9 à 24 px) change la taille du
 texte du bureau ; l'animation garde la sienne.
 
 L'interface d'EGM Office (bureau, journal, aide, choix et notifications) existe en

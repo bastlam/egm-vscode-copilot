@@ -20,6 +20,13 @@
 
 ### EGM Office
 
+- **Commentaires dans les documents affichés** : sélectionner des lignes d'un rapport fait
+  apparaître une bulle « Commenter », qui ajoute dessous un commentaire `<!-- -->` dans le
+  fichier ; les commentaires sont affichés en vert, modifiables et supprimables. Le fichier
+  n'est modifié que s'il n'a pas changé depuis son affichage ; les fins de ligne sont gardées.
+- **Texte libre à chaque question de l'éléphant**, même quand il propose des choix : la
+  précision part avec l'option cliquée ; le lien « Ma réponse est en commentaires » renvoie
+  l'éléphant aux commentaires du dernier fichier lu.
 - **Démo sans jeton** : en bas du menu « Lancer une action » et par la commande « EGM
   Office: Démo » ; un brainstorm ou une revue simulés sont joués dans le panneau
   (goldfish, rapports fictifs, question de validation), sans moteur ni modèle, sans

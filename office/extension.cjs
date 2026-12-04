@@ -53,6 +53,7 @@ function engine(context) {
 }
 
 const { findRuntime, runtimeFor, installTerminal } = require('./project.cjs');
+const EGMMarkdown = require('./media/markdown.js');
 const { findUpdate, downloadVerified } = require('./update.cjs');
 
 const LAST_UPDATE_CHECK = 'egmOffice.lastUpdateCheck';
@@ -667,20 +668,38 @@ async function onMessage(context, message) {
   if (message?.type === 'read' && typeof message.path === 'string') {
     // Remembered for a reopened panel: this envelope stays open until a newer report arrives.
     if (transcript.length) transcript.push({ type: 'seen', path: message.path });
+    await sendFile(context, message);
+  }
+  if (message?.type === 'comment' && typeof message.path === 'string') {
+    // A comment for the Elephant (<!-- -->) added, changed or removed in the viewer.
     const target = allowedFile(message.path);
-    let text = '';
+    let notice;
     try {
-      text = target ? fs.readFileSync(target, 'utf8') : '';
-    } catch { /* unreadable: shown as missing */ }
-    const mod = text ? await engine(context).catch(() => undefined) : undefined;
-    post({
-      type: 'report', path: message.path, title: message.title, summary: mod && text ? mod.summarizeReport(text) : message.summary,
-      text: text.length > 300_000 ? `${text.slice(0, 300_000)}
-
-${tr()('ext.truncated')}` : text, found: !!target,
-    });
+      const done = EGMMarkdown.editComment(fs.readFileSync(target, 'utf8'), message);
+      if (done.error) notice = done.error;
+      else fs.writeFileSync(target, done.text, 'utf8');
+    } catch {
+      notice = 'missing';
+    }
+    await sendFile(context, message, notice);
   }
   return undefined;
+}
+
+/** The file asked by the viewer, read again (with `notice` when a comment could not be saved). */
+async function sendFile(context, message, notice) {
+  const target = allowedFile(message.path);
+  let text = '';
+  try {
+    text = target ? fs.readFileSync(target, 'utf8') : '';
+  } catch { /* unreadable: shown as missing */ }
+  const mod = text ? await engine(context).catch(() => undefined) : undefined;
+  post({
+    type: 'report', path: message.path, title: message.title, summary: mod && text ? mod.summarizeReport(text) : message.summary,
+    text: text.length > 300_000 ? `${text.slice(0, 300_000)}
+
+${tr()('ext.truncated')}` : text, found: !!target, notice,
+  });
 }
 
 /**

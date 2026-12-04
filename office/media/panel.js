@@ -218,25 +218,34 @@
     setStatus('p.state.chatQuestion', 'ask');
   }
 
+  /**
+   * The Elephant's question. With options, each is a button; the text box below stays for a free
+   * answer (EGM's « write-in »), or for a precision sent along with the option clicked.
+   */
   function showGate(question, options) {
     chatQuestion = null;
     $('gate').hidden = false;
     renderMarkdown($('gate-question'), question);
     const box = $('gate-options');
     box.replaceChildren();
+    $('gate-form').hidden = false;
+    $('gate-text').value = '';
+    $('gate-text').placeholder = t(options ? 'html.freeAnswer' : 'html.yourAnswer');
     if (options) {
       options.forEach((option, index) => {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = index === 0 ? 'primary' : '';
         button.textContent = option;
-        button.addEventListener('click', () => answer(`option ${index}: ${option}`, option));
+        button.addEventListener('click', () => {
+          const extra = $('gate-text').value.trim();
+          if (extra) answer(`option ${index}: ${option}\n${extra}`, `${option} — ${extra}`);
+          else answer(`option ${index}: ${option}`, option);
+        });
         box.append(button);
       });
       box.querySelector('button')?.focus();
     } else {
-      $('gate-form').hidden = false;
-      $('gate-text').value = '';
       $('gate-text').focus();
     }
     setStatus('p.state.waiting', 'ask');
@@ -423,9 +432,10 @@
         parent.append(document.createElement('br'));
         continue;
       }
-      const tag = { b: 'strong', i: 'em', code: 'code' }[span.t];
+      const tag = { b: 'strong', i: 'em', code: 'code', comment: 'span' }[span.t];
       const node = tag ? document.createElement(tag) : document.createTextNode(span.v);
       if (tag) node.textContent = span.v;
+      if (span.t === 'comment') node.className = 'md-comment-inline';
       if (span.t === 'b') {
         if (/\b(blocker|bloquant)|🔴/i.test(span.v)) node.className = 'sev-b';
         else if (/\b(major|majeur)|🟡/i.test(span.v)) node.className = 'sev-m';
@@ -435,20 +445,36 @@
     }
   }
 
-  function renderMarkdown(container, text) {
+  /**
+   * Markdown into `container`. With `editable` (the viewer), every block and list item keeps its
+   * source lines (data-start, data-end) so a comment can be added under it, and the comments left
+   * in the file get Edit and Delete buttons.
+   */
+  function renderMarkdown(container, text, editable = false) {
     container.replaceChildren();
+    if (editable) container.egmLines = String(text ?? '').replace(/\r\n?/g, '\n').split('\n');
     for (const block of window.EGMMarkdown.parse(text)) {
       let node;
-      if (block.type === 'h') {
+      if (block.type === 'comment') {
+        node = document.createElement('div');
+        node.className = 'md-comment';
+        const body = document.createElement('span');
+        body.className = 'md-comment-text';
+        body.textContent = block.text;
+        node.append(body);
+        if (editable) node.append(commentTools(container, block));
+      } else if (block.type === 'h') {
         node = document.createElement(`h${Math.min(5, block.level + 2)}`);
         spans(node, block.spans);
       } else if (block.type === 'ul' || block.type === 'ol') {
         node = document.createElement(block.type);
-        for (const item of block.items) {
+        if (block.type === 'ol' && block.first > 1) node.start = block.first;
+        block.items.forEach((item, index) => {
           const li = document.createElement('li');
           spans(li, item);
+          if (editable) Object.assign(li.dataset, { start: block.lines[index].start, end: block.lines[index].end });
           node.append(li);
-        }
+        });
       } else if (block.type === 'code') {
         node = document.createElement('pre');
         node.textContent = block.text;
@@ -470,8 +496,129 @@
         node = document.createElement('p');
         spans(node, block.spans);
       }
+      if (editable) Object.assign(node.dataset, { start: block.start, end: block.end });
       container.append(node);
     }
+  }
+
+  /** Edit and Delete for a comment shown in the viewer (Delete asks once more before acting). */
+  function commentTools(container, block) {
+    const tools = document.createElement('span');
+    tools.className = 'md-comment-tools';
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.textContent = t('p.commentEdit');
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = t('p.commentDelete');
+    const expect = () => container.egmLines.slice(block.start, block.end + 1).join('\n');
+    edit.addEventListener('click', () => {
+      const node = tools.parentElement;
+      openCommentEditor(node, block.text, (text) => sendComment({ action: 'edit', start: block.start, end: block.end, expect: expect(), text }), true);
+    });
+    remove.addEventListener('click', () => {
+      if (remove.dataset.confirm !== '1') {
+        remove.dataset.confirm = '1';
+        remove.textContent = t('p.commentDeleteConfirm');
+        remove.classList.add('danger');
+        setTimeout(() => { remove.dataset.confirm = ''; remove.textContent = t('p.commentDelete'); remove.classList.remove('danger'); }, 4000);
+        return;
+      }
+      sendComment({ action: 'delete', start: block.start, end: block.end, expect: expect() });
+    });
+    tools.append(edit, remove);
+    return tools;
+  }
+
+  /**
+   * A small form to write a comment: under `anchor` (a new comment), or in place of the comment
+   * `anchor` (`replace`). Ctrl+Enter saves, Esc cancels.
+   */
+  function openCommentEditor(anchor, initial, save, replace = false) {
+    closeCommentEditor();
+    hideCommentBubble();
+    const form = document.createElement('form');
+    form.className = 'comment-editor';
+    const area = document.createElement('textarea');
+    area.rows = 3;
+    area.placeholder = t('p.commentPlaceholder');
+    area.value = initial || '';
+    const row = document.createElement('div');
+    row.className = 'comment-editor-buttons';
+    const ok = document.createElement('button');
+    ok.type = 'submit';
+    ok.className = 'primary';
+    ok.textContent = t('p.commentSave');
+    const cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.textContent = t('p.commentCancel');
+    row.append(ok, cancel);
+    form.append(area, row);
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!area.value.trim()) return;
+      ok.disabled = true;
+      ok.textContent = t('p.commentSaving');
+      save(area.value);
+    });
+    cancel.addEventListener('click', closeCommentEditor);
+    area.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.stopPropagation(); closeCommentEditor(); }
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) form.requestSubmit();
+    });
+    if (replace) {
+      anchor.hidden = true;
+      form.egmReplaced = anchor;
+    }
+    if (anchor.tagName === 'LI') anchor.append(form);
+    else anchor.after(form);
+    area.focus();
+  }
+
+  function closeCommentEditor() {
+    const form = $('report-body').querySelector('.comment-editor');
+    if (!form) return;
+    if (form.egmReplaced) form.egmReplaced.hidden = false;
+    form.remove();
+  }
+
+  /** Sends a comment change for the file shown; the extension writes it and sends the file back. */
+  function sendComment(op) {
+    if (!shownReport) return;
+    send({ type: 'comment', path: shownReport.report, title: $('report-title').textContent, summary: shownReport.summary, ...op });
+  }
+
+  /** The block (or list item) of the viewer where the selection ends: the comment goes under it. */
+  function selectedBlock() {
+    const selection = window.getSelection();
+    if (!selection || selection.isCollapsed || !selection.rangeCount) return null;
+    const range = selection.getRangeAt(0);
+    const body = $('report-body');
+    if (!body.contains(range.commonAncestorContainer)) return null;
+    let node = range.endContainer.nodeType === 1 ? range.endContainer : range.endContainer.parentElement;
+    // A selection ending at the very start of a block really ends in the block before it.
+    if (range.endOffset === 0 && node !== body && node.closest('[data-end]') && range.startContainer !== range.endContainer) {
+      const block = node.closest('[data-end]');
+      node = block.previousElementSibling || block;
+    }
+    const block = node?.closest?.('li[data-end], [data-end]');
+    return block && body.contains(block) ? { block, rect: range.getBoundingClientRect() } : null;
+  }
+
+  function hideCommentBubble() {
+    $('comment-add').hidden = true;
+  }
+
+  /** The « Comment » bubble beside a selection in the viewer. */
+  function placeCommentBubble() {
+    const bubble = $('comment-add');
+    const found = !$('report').hidden && !$('report-body').querySelector('.comment-editor') && selectedBlock();
+    if (!found) { hideCommentBubble(); return; }
+    bubble.hidden = false;
+    const { rect } = found;
+    const width = bubble.offsetWidth;
+    bubble.style.left = `${Math.max(8, Math.min(window.innerWidth - width - 8, rect.right - width / 2))}px`;
+    bubble.style.top = `${Math.min(window.innerHeight - 36, rect.bottom + 6)}px`;
   }
 
   function countChips(parent, s) {
@@ -513,6 +660,8 @@
     $('report-title').textContent = title;
     countChips($('report-counts'), item.summary);
     $('report-body').textContent = t('p.loading');
+    delete $('report-body').dataset.path;
+    $('report-notice').hidden = true;
     if ($('report').hidden) reportReturn = document.activeElement;
     $('report').hidden = false;
     $('report').scrollTop = 0;
@@ -524,6 +673,7 @@
   let reportReturn = null;
 
   function closeReport() {
+    hideCommentBubble();
     const open = !$('report').hidden;
     $('report').hidden = true;
     shownReport = null;
@@ -537,6 +687,18 @@
   }
 
   $('report-close').addEventListener('click', closeReport);
+  document.addEventListener('selectionchange', () => requestAnimationFrame(placeCommentBubble));
+  $('report').addEventListener('scroll', hideCommentBubble);
+  // mousedown would clear the selection before the click reads it.
+  $('comment-add').addEventListener('mousedown', (e) => e.preventDefault());
+  $('comment-add').addEventListener('click', () => {
+    const found = selectedBlock();
+    if (!found) return hideCommentBubble();
+    const end = Number(found.block.dataset.end);
+    const lines = $('report-body').egmLines;
+    window.getSelection().removeAllRanges();
+    openCommentEditor(found.block, '', (text) => sendComment({ action: 'add', after: end, expect: lines[end], text }));
+  });
   $('report-editor').addEventListener('click', () => shownReport && send({ type: 'open', path: shownReport.report }));
   /** What a click at this page point would open: a Goldfish report or the Elephant's newest document. */
   function pointOf(e) {
@@ -630,6 +792,14 @@
     const text = $('gate-text').value.trim();
     if (text) answer(text, text);
   });
+  // « My answer is in comments »: says so to the Elephant, naming the latest document it wrote.
+  $('gate-comments').addEventListener('click', () => {
+    const file = deliverables.at(-1)?.report;
+    const text = t('p.answerInComments', { file: file || t('p.theDocument') });
+    const area = $('gate-text');
+    area.value = area.value.trim() ? `${area.value.trim()}\n${text}` : text;
+    area.focus();
+  });
   $('gate-text').addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('gate-form').requestSubmit();
   });
@@ -678,6 +848,12 @@
       return true;
     }
     if (message.type === 'open' && own) return true; // made-up file: nothing to open in the editor
+    if (message.type === 'comment' && own) {
+      const done = window.EGMMarkdown.editComment(demoFiles[message.path], message);
+      if (done.text !== undefined) demoFiles[message.path] = done.text;
+      setTimeout(() => receive({ type: 'report', path: message.path, found: true, text: demoFiles[message.path], summary: message.summary, notice: done.error }), 50);
+      return true;
+    }
     if (!demoRun) return false;
     if (message.type === 'answer') {
       receive({ type: 'event', event: { type: 'answer', answer: message.text } });
@@ -720,8 +896,15 @@
       if (shownReport && shownReport.report === data.path) {
         // Counted again from the file: a report from an older version may have been miscounted.
         if (data.summary && !shownReport.deliverable) countChips($('report-counts'), data.summary);
-        if (data.found && data.text) renderMarkdown($('report-body'), data.text);
+        // The same file again (a comment was added): stay where the person was.
+        const again = $('report-body').dataset.path === data.path;
+        const scroll = $('report').scrollTop;
+        if (data.found && data.text) renderMarkdown($('report-body'), data.text, true);
         else $('report-body').textContent = t('p.notFound');
+        $('report-body').dataset.path = data.path;
+        if (again) $('report').scrollTop = scroll;
+        $('report-notice').hidden = !data.notice;
+        $('report-notice').textContent = data.notice ? t(`p.comment.${data.notice}`) : '';
       }
     } else if (data.type === 'seen' && typeof data.path === 'string') {
       // A report read before the panel was closed: its envelope is open again. Order matters:
