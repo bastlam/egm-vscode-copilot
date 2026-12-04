@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import shutil
+import os
 import subprocess
 import tempfile
 import zipfile
@@ -101,6 +102,19 @@ def code_cli():
     return code
 
 
+def code_env(environ=None):
+    """
+    Environment for the VS Code command line without Node's warnings: `code` runs on Node, whose
+    deprecation warnings (DEP0169 `url.parse()`, from VS Code itself) would show in the installer.
+    """
+    env = dict(os.environ if environ is None else environ)
+    options = env.get("NODE_OPTIONS", "")
+    if "--no-deprecation" not in options.split():
+        env["NODE_OPTIONS"] = f"{options} --no-deprecation".strip()
+    env["NODE_NO_WARNINGS"] = "1"
+    return env
+
+
 def install_office(office_dir=OFFICE_DIR, run=subprocess.run):
     code = code_cli()
     if not prereqs.find_copilot()[0]:
@@ -108,18 +122,19 @@ def install_office(office_dir=OFFICE_DIR, run=subprocess.run):
     with tempfile.TemporaryDirectory(prefix="egm-office-") as temporary:
         vsix = Path(temporary) / "egm-office.vsix"
         identifier = build_vsix(vsix, office_dir)
-        run([code, "--install-extension", str(vsix), "--force"], check=True)
+        run([code, "--install-extension", str(vsix), "--force"], check=True, env=code_env())
     return identifier
 
 
 def uninstall_office(office_dir=OFFICE_DIR, run=subprocess.run):
     identifier, _ = extension_id(office_dir)
-    run([code_cli(), "--uninstall-extension", identifier], check=True)
+    run([code_cli(), "--uninstall-extension", identifier], check=True, env=code_env())
     return identifier
 
 
 def office_status(office_dir=OFFICE_DIR, run=subprocess.run):
     identifier, package = extension_id(office_dir)
-    listed = run([code_cli(), "--list-extensions", "--show-versions"], check=True, capture_output=True, text=True).stdout
+    listed = run([code_cli(), "--list-extensions", "--show-versions"], check=True, capture_output=True, text=True,
+                 env=code_env()).stdout
     installed = next((line.split("@", 1)[1] for line in listed.splitlines() if line.lower().startswith(identifier.lower() + "@")), None)
     return {"extension": identifier, "installed": installed, "available": package["version"]}

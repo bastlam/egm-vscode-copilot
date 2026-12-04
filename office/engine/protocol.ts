@@ -214,13 +214,25 @@ function plain(line: string): string {
     .replace(/[🔴🟡🟢]/gu, '').replace(/\s+/g, ' ').trim();
 }
 
+/** "Aucun constat Blocker", "no major issue", "0 nit": a severity named to say there is none. */
+const NONE = /(\b(aucune?|no|none|zero|zéro|sans|pas\s+de)|(^|\s)0)\s+[*_`"«\s]*((constats?|findings?|issues?|problèmes?|points?)\s+[*_`"«\s]*)?(blocker|bloquante?|major|majeure?|nit|mineure?)\b/i;
+
+/** Whether a line is a finding of some severity, not a sentence about the severities. */
+function severityOf(line: string): keyof Omit<ReportSummary, 'excerpt'> | undefined {
+  const named = SEVERITIES.filter(([, pattern]) => pattern.test(line));
+  // A line naming several severities ("Blocker, Major ou Nit", "0 blocker, 2 major") sums up, it is no finding.
+  if (named.length !== 1 || NONE.test(plain(line))) return undefined;
+  return named[0][0];
+}
+
 /** Counts findings by severity (one per line) and picks a short excerpt of the most severe one. */
 export function summarizeReport(text: string): ReportSummary {
   const lines = text.split('\n').map((line) => line.trim()).filter(Boolean);
   const summary: ReportSummary = { blocker: 0, major: 0, nit: 0, excerpt: '' };
   const first: Partial<Record<keyof Omit<ReportSummary, 'excerpt'>, string>> = {};
   for (const line of lines) {
-    const hit = SEVERITIES.find(([, pattern]) => pattern.test(line));
+    const severity = severityOf(line);
+    const hit = severity && [severity];
     if (!hit) continue;
     summary[hit[0]] += 1;
     first[hit[0]] ??= line;

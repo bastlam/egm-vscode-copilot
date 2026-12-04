@@ -53,7 +53,8 @@ test('Claude lead has no shell or subagent; Claude Goldfish cannot write either;
   assert.ok(goldfish.includes('--no-session-persistence'));
   assert.ok(!claudeLeadFlags().includes('--add-dir'));
   assert.deepEqual(leadFlagsFor(undefined, ['/egm']), leadFlags());
-  assert.deepEqual(goldfishFlagsFor('copilot', ['/egm']), goldfishFlags());
+  // The Copilot Goldfish runs in its own Copilot home: the EGM package (in ~/.copilot for a user install) is added.
+  assert.deepEqual(goldfishFlagsFor('copilot', ['/egm']), [...goldfishFlags(), '--add-dir', '/egm']);
 });
 
 test('only the Claude lead gets the Claude Code note; the Copilot guide is unchanged', () => {

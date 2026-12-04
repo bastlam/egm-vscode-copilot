@@ -4,13 +4,15 @@ import { mkdirSync, writeFileSync, appendFileSync, existsSync, readdirSync, read
 import { basename, join, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { runCopilot, leadFlagsFor, goldfishFlagsFor, forgetCopilotSession } from './copilot.ts';
+import { runCopilot, leadFlagsFor, goldfishFlagsFor, forgetCopilotSession, copilotSessionsDir, goldfishCopilotHome } from './copilot.ts';
 import type { CopilotResult, Engine } from './copilot.ts';
 import {
   officeGuide, firstLeadPrompt, goldfishPrompt, resultsPrompt, answerPrompt, resumePrompt,
   parseTurnEnd, readDispatches, summarizeReport, detectStage, STAGES,
 } from './protocol.ts';
 import type { Dispatch, Gate, ReportSummary } from './protocol.ts';
+
+export { summarizeReport };
 
 export interface RunOptions {
   project: string;
@@ -78,7 +80,7 @@ export type OfficeEvent =
   | { type: 'lead.turn.end'; turn: number; ms: number; output: string; end: string }
   | { type: 'lead.error'; turn: number; detail: string }
   | { type: 'goldfish.start'; id: string; key: string; title: string; attempt: number }
-  | { type: 'goldfish.end'; id: string; key: string; status: 'completed' | 'not run'; ms: number; report: string; attempt: number; summary?: ReportSummary }
+  | { type: 'goldfish.end'; id: string; key: string; status: 'completed' | 'not run'; ms: number; report: string; attempt: number; summary?: ReportSummary; detail?: string }
   | { type: 'stage'; stage: string; label: string }
   | { type: 'gate'; gate: Gate }
   | { type: 'question'; question: string }
@@ -309,10 +311,10 @@ export interface WaveContext {
   binArgs?: string[];
   /** Agent CLI of the reviewers; defaults to `copilot`. */
   engine?: Engine;
-  /** Directories outside the project the reviewers may read (the EGM package); Claude only. */
+  /** Directories outside the project the reviewers may read (the EGM package). */
   readDirs?: string[];
-  /** Copilot CLI's session folder, where each reviewer's session is deleted once done (tests override it). */
-  copilotSessions?: string;
+  /** Copilot CLI home of the reviewers, kept apart from the person's (tests override it). */
+  copilotHome?: string;
   signal: AbortSignal;
   emit: (event: OfficeEvent) => void;
 }
@@ -349,6 +351,15 @@ export async function runGoldfishWave(dispatches: Dispatch[], ctx: WaveContext):
   return outcomes;
 }
 
+/** One short line on why a reviewer failed, for the office log ("Last error: 503 …" from Copilot CLI). */
+export function failureDetail(result: Pick<CopilotResult, 'timedOut' | 'stderr' | 'stdout' | 'code'>): string {
+  if (result.timedOut) return 'timeout';
+  const text = result.stderr.trim();
+  const line = (text.match(/Last error:\s*(.+)/)?.[1] ?? text.split('\n').filter(Boolean).pop() ?? '').trim();
+  if (!line) return result.stdout.trim() ? `exit code ${result.code}` : 'empty answer';
+  return line.length > 160 ? `${line.slice(0, 157)}…` : line;
+}
+
 async function runGoldfish(dispatch: Dispatch, ctx: WaveContext): Promise<GoldfishOutcome> {
   const report = join(ctx.resultsDir, `${dispatch.id}.md`);
   const base = { id: dispatch.id, key: dispatch.key, title: dispatch.title, report };
@@ -358,17 +369,19 @@ async function runGoldfish(dispatch: Dispatch, ctx: WaveContext): Promise<Goldfi
   }
   for (let attempt = 1; attempt <= 2 && !ctx.signal.aborted; attempt += 1) {
     ctx.emit({ type: 'goldfish.start', id: dispatch.id, key: dispatch.key, title: dispatch.title, attempt });
-    // Copilot CLI saves every session: a known id lets the reviewer's be deleted once it is done
-    // (Claude Code keeps none, --no-session-persistence).
-    const sessionId = ctx.engine === 'claude' ? undefined : randomUUID();
+    // Copilot CLI saves every session: the reviewer's goes to a home of its own, out of the person's
+    // session lists, and a known id lets it be deleted once done (Claude Code keeps none).
+    const copilot = ctx.engine !== 'claude';
+    const sessionId = copilot ? randomUUID() : undefined;
+    const home = copilot ? ctx.copilotHome ?? goldfishCopilotHome() : undefined;
     let result: CopilotResult;
     try {
       result = await runCopilot({
         prompt: goldfishPrompt(dispatch.task, ctx.language), cwd: ctx.project, model: ctx.model, bin: ctx.bin, binArgs: ctx.binArgs,
-        engine: ctx.engine, flags: goldfishFlagsFor(ctx.engine, ctx.readDirs), timeoutMs: ctx.timeoutMs, signal: ctx.signal, sessionId,
+        engine: ctx.engine, flags: goldfishFlagsFor(ctx.engine, ctx.readDirs), timeoutMs: ctx.timeoutMs, signal: ctx.signal, sessionId, home,
       });
     } finally {
-      if (sessionId) forgetCopilotSession(sessionId, ctx.copilotSessions);
+      if (sessionId && home) forgetCopilotSession(sessionId, copilotSessionsDir(home));
     }
     if (result.code === 0 && !result.timedOut && result.stdout.length > 0) {
       writeFileSync(report, result.stdout + '\n');
@@ -379,7 +392,7 @@ async function runGoldfish(dispatch: Dispatch, ctx: WaveContext): Promise<Goldfi
       return { ...base, status: 'completed' };
     }
     writeFileSync(report.replace(/\.md$/, `.attempt${attempt}.err.txt`), `${result.timedOut ? 'timeout\n' : ''}${result.stderr}`);
-    ctx.emit({ type: 'goldfish.end', id: dispatch.id, key: dispatch.key, status: 'not run', ms: result.ms, report, attempt });
+    ctx.emit({ type: 'goldfish.end', id: dispatch.id, key: dispatch.key, status: 'not run', ms: result.ms, report, attempt, detail: failureDetail(result) });
   }
   return { ...base, status: 'not run', reason: ctx.signal.aborted ? 'stopped' : 'failed twice' };
 }
