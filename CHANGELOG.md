@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.11.0 — 2026-12-04
 
-### EGM Office
+### EGM Office (extension 0.11.0)
 
 - **Saisie sur plusieurs lignes** : l'idée d'un brainstorm, les consignes d'une rédaction ou
   le changement d'EGM Lite se tapent dans la fenêtre EGM Office (ouverte au besoin), dans
