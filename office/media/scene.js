@@ -412,25 +412,28 @@
     draw(t) {
       const ctx = this.ctx;
       ctx.imageSmoothingEnabled = false;
-      S.floor(ctx, W, H, WALL);
-      S.wall(ctx, W, WALL, this.night);
-      S.aquarium(ctx, 140, 10, t);
-      this.drawLamps(ctx, t);
-      S.rect(ctx, 136, 52, 48, 26, S.P.rug); S.rect(ctx, 136, 52, 48, 1, S.P.rugEdge); S.rect(ctx, 136, 77, 48, 1, S.P.rugEdge);
-      S.plant(ctx, 4, WALL + 2); S.plant(ctx, W - 16, WALL + 2); S.plant(ctx, 4, H - 22); S.plant(ctx, W - 16, H - 22);
-      S.door(ctx, DOOR.x - 12, H - 10);
+      // Decor of the room theme (egmOffice.theme); characters are the same in every theme.
+      const D = S.decor();
+      D.floor(ctx, W, H, WALL);
+      D.wall(ctx, W, WALL, this.night);
+      D.aquarium(ctx, 140, 10, t);
+      const light = this.ambient(t);
+      for (const x of [60, 120, 200, 262]) D.lamp(ctx, x, light, t);
+      D.rug(ctx, 136, 52, 48, 26);
+      D.plant(ctx, 4, WALL + 2); D.plant(ctx, W - 16, WALL + 2); D.plant(ctx, 4, H - 22); D.plant(ctx, W - 16, H - 22);
+      D.door(ctx, DOOR.x - 12, H - 10);
       // Elephant behind the lead desk.
-      S.chair(ctx, LEAD.x, LEAD.y + 2);
+      D.chair(ctx, LEAD.x, LEAD.y + 2);
       S.elephant(ctx, LEAD.x - 3, LEAD.y - 13, this.asleep ? 'sleep' : this.lead.mode, t);
-      S.desk(ctx, LEAD.x, LEAD.y, S.P.gold, this.lead.mode === 'typing', t);
+      D.desk(ctx, LEAD.x, LEAD.y, S.P.gold, this.lead.mode === 'typing', t);
       if (this.leadMail) S.envelope(ctx, LEAD.x - 13, LEAD.y + 1, this.leadMail.read, t);
       const seated = [...this.fish.values()].filter((f) => f.state === 'working' || f.state === 'resting');
       for (const st of [...STATIONS, ...this.extra.filter((e) => !STATIONS.includes(e))]) {
         const who = seated.find((f) => f.st === st);
-        S.chair(ctx, st.x, st.desk);
+        D.chair(ctx, st.x, st.desk);
         if (who) S.goldfish(ctx, st.x, st.seat, this.color(who.key), 'down', false, true, t, 1);
         else if (this.dunce.state === 'sit' && this.dunce.st === st) S.dunce(ctx, st.x, st.seat, 'down', false, true, t, this.dunce.sleeping);
-        S.desk(ctx, st.x, st.desk, this.color(st.key), !!who && who.state === 'working', t);
+        D.desk(ctx, st.x, st.desk, this.color(st.key), !!who && who.state === 'working', t);
         const mail = this.mail.get(st.key);
         if (mail) S.envelope(ctx, st.x - 13, st.desk + 1, mail.read, t);
       }
@@ -444,7 +447,7 @@
       if (this.night > 0) {
         ctx.save();
         ctx.globalAlpha = 0.5 * this.night;
-        ctx.fillStyle = '#0b0f2a';
+        ctx.fillStyle = D.night;
         ctx.fillRect(0, WALL, W, H - WALL);
         ctx.globalAlpha = 0.35 * this.night;
         ctx.fillRect(0, 0, W, WALL);
@@ -464,20 +467,6 @@
       if (l.waiting) return { color: '#f5b83d', strength: 0.55 + 0.45 * Math.sin(t / 260) };
       if (l.done) return { color: '#ffe8a3', strength: 0.6 };
       return l.color ? { color: l.color, strength: 1 } : null;
-    }
-
-    drawLamps(ctx, t) {
-      const a = this.ambient(t);
-      for (const x of [60, 120, 200, 262]) {
-        S.rect(ctx, x - 3, 30, 6, 2, S.P.wallTrim);
-        S.rect(ctx, x - 2, 32, 4, 3, a ? a.color : '#c9c4b0');
-        if (!a) continue;
-        ctx.globalAlpha = 0.25 * a.strength;
-        S.rect(ctx, x - 6, 35, 12, 3, a.color);
-        ctx.globalAlpha = 0.12 * a.strength;
-        S.rect(ctx, x - 10, 38, 20, 4, a.color);
-        ctx.globalAlpha = 1;
-      }
     }
 
     drawAmbient(ctx, t) {

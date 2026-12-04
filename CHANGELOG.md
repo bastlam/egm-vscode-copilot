@@ -9,6 +9,19 @@
 
 ### EGM Office
 
+- **Thèmes de la pièce** : nouveau réglage `egmOffice.theme`, `classic` (le bureau actuel,
+  par défaut), `forest` (clairière, tables en planches, bocaux de lucioles, source,
+  lanternes dans les branches), `space` (pont de vaisseau, consoles à hologramme,
+  hublots, cuve lumineuse, sas, néons) ou `fantasy` (salle d'une école de magie, vitraux,
+  pupitres à chandelle, grimoires, bougies flottantes, bassin enchanté), appliqué aussitôt au bureau ouvert. Les décors passent par
+  un registre de thèmes (`media/themes.js`) qui garde les emplacements : d'autres thèmes
+  pourront s'ajouter sans toucher à la scène.
+- **Interface multilingue** : anglais, français, espagnol et allemand pour le bureau, le
+  journal, l'aide, les choix (action, modèles, fichiers, reprise) et les notifications.
+  Nouveau réglage `egmOffice.uiLanguage` (par défaut la langue de VS Code, l'anglais
+  sinon), appliqué aussitôt au bureau ouvert ; indépendant de `egmOffice.language`
+  (langue des échanges et des livrables). Les titres des commandes et la description des
+  réglages suivent la langue d'affichage de VS Code (`package.nls.*.json`).
 - **Dernière question d'un workflow plus perdue** : quand l'éléphant posait une question
   (bloc `egm-gate`) puis ajoutait la ligne de fin `EGM-OFFICE: DONE`, le bureau terminait
   l'action sans l'afficher. Ainsi `egm-draft` s'arrêtait sur « Où faut-il enregistrer le

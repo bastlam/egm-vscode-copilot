@@ -162,6 +162,8 @@ class RunTracker {
 
 /** Registers egmOffice_start, egmOffice_resume, egmOffice_answer, egmOffice_status and egmOffice_stop. */
 function registerTools(context, api) {
+  /** Text of the interface language (English when the extension gives no translator, as in tests). */
+  const text = (key, vars) => (api.tr ? api.tr() : require('./media/i18n.js').translator('en'))(key, vars);
   const vscode = require('vscode');
   const result = (text) => new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(text)]);
   const tracker = () => api.getTracker();
@@ -182,13 +184,12 @@ function registerTools(context, api) {
     prepareInvocation(options) {
       const workflow = workflowOf(options.input?.workflow) ?? options.input?.workflow;
       return {
-        invocationMessage: `EGM Office : ${workflow} en cours…`,
+        invocationMessage: text('tool.startRunning', { workflow }),
         confirmationMessages: {
-          title: 'EGM Office : lancer une action',
-          message: new vscode.MarkdownString(
-            `Lancer \`${workflow}\` dans le bureau EGM Office${options.input?.args ? ` sur \`${options.input.args}\`` : ''}. ` +
-            'Le modèle de l’éléphant et celui des goldfish sont demandés ensuite ; chaque goldfish consomme une requête.',
-          ),
+          title: text('tool.startTitle'),
+          message: new vscode.MarkdownString(text('tool.startMessage', {
+            workflow, target: options.input?.args ? text('tool.startTarget', { args: options.input.args }) : '',
+          })),
         },
       };
     },
@@ -205,10 +206,10 @@ function registerTools(context, api) {
   const resume = {
     prepareInvocation() {
       return {
-        invocationMessage: 'EGM Office : reprise d’une action…',
+        invocationMessage: text('tool.resumeRunning'),
         confirmationMessages: {
-          title: 'EGM Office : reprendre une action',
-          message: new vscode.MarkdownString('Choisir l’action mise en pause, arrêtée ou interrompue à reprendre ; l’éléphant repart sur la même session.'),
+          title: text('tool.resumeTitle'),
+          message: new vscode.MarkdownString(text('tool.resumeMessage')),
         },
       };
     },
@@ -221,7 +222,7 @@ function registerTools(context, api) {
 
   const answer = {
     prepareInvocation(options) {
-      return { invocationMessage: `EGM Office : réponse transmise à l’éléphant (${String(options.input?.answer ?? '').slice(0, 60)})…` };
+      return { invocationMessage: text('tool.answerRunning', { answer: String(options.input?.answer ?? '').slice(0, 60) }) };
     },
     async invoke(options, token) {
       const t = tracker();
@@ -237,7 +238,7 @@ function registerTools(context, api) {
 
   const status = {
     prepareInvocation() {
-      return { invocationMessage: 'EGM Office : suivi de l’action…' };
+      return { invocationMessage: text('tool.statusRunning') };
     },
     async invoke(options, token) {
       if (!tracker()) return result('No EGM Office action has run in this window yet. Start one with egmOffice_start.');
@@ -248,8 +249,8 @@ function registerTools(context, api) {
   const stopTool = {
     prepareInvocation() {
       return {
-        invocationMessage: 'EGM Office : arrêt de l’action…',
-        confirmationMessages: { title: 'EGM Office : arrêter l’action', message: 'L’éléphant et les goldfish au travail sont arrêtés ; les rapports déjà écrits restent.' },
+        invocationMessage: text('tool.stopRunning'),
+        confirmationMessages: { title: text('tool.stopTitle'), message: text('tool.stopMessage') },
       };
     },
     async invoke() {

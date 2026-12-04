@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="{{csp}}">
@@ -11,40 +11,40 @@
   <header class="bar">
     <div class="title">
       <strong id="action">EGM Office</strong>
-      <span id="meta" class="muted">Aucune action en cours : cliquez sur « Lancer une action », ou demandez une revue à l’agent egm du chat Copilot (outil #egmGoldfish).</span>
+      <span id="meta" class="muted" data-i18n="html.noAction"></span>
     </div>
     <span id="stage" class="pill stage-pill" hidden></span>
-    <span id="status" class="pill idle">au repos</span>
-    <button id="start" class="primary" type="button">Lancer une action</button>
-    <button id="resume" type="button" title="Reprendre une action mise en pause, arrêtée ou interrompue">Reprendre</button>
-    <button id="stop" type="button" disabled>Arrêter</button>
-    <button id="help-open" type="button" aria-controls="help" aria-expanded="false" title="Commandes, personnages, lumières et réglages">Aide</button>
+    <span id="status" class="pill idle"></span>
+    <button id="start" class="primary" type="button" data-i18n="html.start"></button>
+    <button id="resume" type="button" data-i18n="html.resume" data-i18n-title="html.resumeTitle"></button>
+    <button id="stop" type="button" disabled data-i18n="html.stop"></button>
+    <button id="help-open" type="button" aria-controls="help" aria-expanded="false" data-i18n="html.help" data-i18n-title="html.helpTitle"></button>
   </header>
 
   <main>
     <div class="top">
-      <section class="stage" aria-label="Le bureau">
-        <canvas id="scene" width="320" height="184" role="img" aria-label="Bureau animé : l'éléphant et les goldfish"></canvas>
+      <section class="stage" data-i18n-aria-label="html.office">
+        <canvas id="scene" width="320" height="184" role="img" data-i18n-aria-label="html.sceneLabel"></canvas>
         <div id="notes" class="notes" aria-live="polite"></div>
       </section>
       <section id="gate" class="gate" hidden aria-live="polite">
-        <p class="gate-label">L'éléphant vous demande</p>
+        <p class="gate-label" data-i18n="html.elephantAsks"></p>
         <div id="gate-question" class="gate-question"></div>
         <div id="gate-options" class="gate-options"></div>
         <form id="gate-form" class="gate-form" hidden>
-          <textarea id="gate-text" rows="3" placeholder="Votre réponse"></textarea>
-          <button class="primary" type="submit">Répondre</button>
+          <textarea id="gate-text" rows="3" data-i18n-placeholder="html.yourAnswer"></textarea>
+          <button class="primary" type="submit" data-i18n="html.answer"></button>
         </form>
       </section>
     </div>
 
     <section id="report" class="report card" hidden role="dialog" aria-modal="true" aria-labelledby="report-title">
       <div class="report-head">
-        <h2 id="report-title">Constats</h2>
+        <h2 id="report-title" data-i18n="html.findings"></h2>
         <span id="report-counts" class="report-counts"></span>
         <span class="spacer"></span>
-        <button id="report-editor" type="button">Ouvrir dans l’éditeur</button>
-        <button id="report-close" type="button" aria-label="Fermer les constats">Fermer</button>
+        <button id="report-editor" type="button" data-i18n="p.openInEditor"></button>
+        <button id="report-close" type="button" data-i18n="html.close" data-i18n-aria-label="html.closeFindings"></button>
       </div>
       <div id="report-files" class="report-files" hidden></div>
       <div id="report-body" class="report-body"></div>
@@ -52,100 +52,40 @@
 
     <section id="help" class="help card" hidden aria-labelledby="help-title">
       <div class="help-head">
-        <h2 id="help-title">Aide</h2>
-        <button id="help-close" type="button" aria-label="Fermer l’aide">Fermer</button>
+        <h2 id="help-title" data-i18n="html.help"></h2>
+        <button id="help-close" type="button" data-i18n="html.close" data-i18n-aria-label="html.closeHelp"></button>
       </div>
 
-      <h3>Lancer une action</h3>
-      <ul>
-        <li><strong>Depuis ce bureau</strong> : « Lancer une action », puis l’action, le modèle de l’éléphant, celui des goldfish (Copilot ou Claude, selon le moteur), la langue et les arguments.</li>
-        <li><strong>Depuis la palette</strong> (<kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>P</kbd>) : <code>EGM Office: Lancer une action EGM</code>, <code>Reprendre une action EGM</code>, <code>Arrêter l’action en cours</code>, <code>Ouvrir le bureau</code>. Bouton « EGM Office » dans la barre d’état.</li>
-        <li><strong>Depuis le chat Copilot, avec le skill <code>/egm-office</code></strong> : l’action tourne ici et le chat la suit (étapes, constats, questions de l’éléphant).</li>
-        <li><strong>Depuis le chat Copilot, avec l’agent <code>egm</code></strong> (mode classique, installé avec <code>--with-office</code>) : l’agent reste l’éléphant dans le chat et confie ses goldfish à ce bureau par l’outil <code>#egmGoldfish</code>.</li>
-      </ul>
-
-      <h3>Le skill <code>/egm-office</code></h3>
-      <p class="muted">Avec <code>--with-office</code>, le skill <code>egm-office</code> (qui remplace l’ancien participant <code>@egm-office</code>) pilote ce bureau par les outils <code>egmOffice_start</code>, <code>egmOffice_resume</code>, <code>egmOffice_answer</code>, <code>egmOffice_status</code> et <code>egmOffice_stop</code> : l’agent vous pose les questions de l’éléphant dans le chat et transmet vos réponses. Ces questions ne s’affichent pas dans le bureau : le journal indique « Question de l’éléphant posée dans le chat Copilot », avec un lien « répondre ici » en secours.</p>
-      <table>
-        <tr><td><code>/egm-office review &lt;document.md&gt;</code></td><td>Revue Goldfish d’un document (étapes 5 à 9)</td></tr>
-        <tr><td><code>/egm-office brainstorm &lt;idée&gt;</code></td><td>Explorer une idée avec 7 goldfish</td></tr>
-        <tr><td><code>/egm-office draft</code>, <code>review-loop</code>, <code>resolve</code>, <code>lite</code>, <code>drift-report</code></td><td>Autres workflows EGM, avec leurs arguments</td></tr>
-        <tr><td><code>/egm-office resume [message]</code></td><td>Reprendre une action mise en pause, arrêtée ou interrompue (choix de l’action dans VS Code ; le message va à l’éléphant)</td></tr>
-      </table>
-      <p class="muted">Si les outils manquent, cochez le groupe EGM Office dans la liste des outils du chat.</p>
-
-      <h3>Commandes du chat avec l’agent <code>egm</code> (mode classique)</h3>
-      <p class="muted">Dans le chat Copilot, choisissez l’agent <strong>egm</strong> puis tapez une commande suivie de ses arguments. L’agent reste l’éléphant dans le chat ; ses goldfish passent par ce bureau si EGM a été installé avec <code>--with-office</code>.</p>
-      <table>
-        <tr><td><code>/egm-brainstorm &lt;idée&gt;</code></td><td>Explorer une idée, puis revue par 7 goldfish ; produit <code>concepts_brief.md</code></td></tr>
-        <tr><td><code>/egm-draft [consignes]</code></td><td>Rédiger la spécification à partir du brief</td></tr>
-        <tr><td><code>/egm-review &lt;document.md&gt;</code></td><td>Revue Goldfish étape par étape (5 à 9)</td></tr>
-        <tr><td><code>/egm-review-loop &lt;document.md&gt;</code></td><td>Revue et corrections en boucle</td></tr>
-        <tr><td><code>/egm-resolve &lt;rapport&gt;</code></td><td>Classer et traiter les constats d’un rapport</td></tr>
-        <tr><td><code>/egm-lite &lt;changement&gt;</code></td><td>Protocole rapide en cinq étapes</td></tr>
-        <tr><td><code>/egm-drift-report &lt;spécification&gt;</code></td><td>Écarts entre la spécification et le code</td></tr>
-        <tr><td><code>/egm-bootstrap</code></td><td>Documenter les dossiers du dépôt (README par dossier)</td></tr>
-        <tr><td><code>#egmGoldfish</code></td><td>Outil qui lance des goldfish dans ce bureau (l’agent l’utilise seul ; on peut aussi le citer dans un message)</td></tr>
-      </table>
-      <p class="muted">Pour choisir le dossier des livrables, ajoutez au message : <code>EGM artifact directory: docs/designs</code>.</p>
-
-      <h3>Qui fait quoi</h3>
-      <ul>
-        <li><strong>L’éléphant</strong> (bureau du haut) : le lead. Il suit le workflow EGM officiel, écrit les livrables, synthétise les rapports et vous pose les questions (bulle « ? »).</li>
-        <li><strong>Les goldfish</strong> : les relecteurs, un poste et une couleur par lentille. Chacun arrive avec un contexte neuf, en lecture seule, relit, affiche ses constats en bulle puis repart en laissant une enveloppe sur son bureau (fermée tant que le rapport n’est pas lu). Seules les enveloppes de la dernière vague restent sur les bureaux ; les rapports précédents sont dans la liste Goldfish. Cliquez sur un goldfish ou son poste, sa bulle ou son nom dans la liste pour lire ses constats sur tout le bureau (« Fermer » ou <kbd>Échap</kbd> pour revenir) ; « fichier » dans la liste, ou « Ouvrir dans l’éditeur », ouvre le rapport. La liste montre la dernière vague de goldfish ; les rapports des vagues précédentes de l’action sont en dessous, dans « Rapports précédents », avec leur numéro de vague. Après la réouverture de VS Code, la dernière action est réaffichée telle qu’elle a été laissée (en pause, arrêtée…). Les fichiers écrits par l’éléphant (synthèses, rapports) sont dans l’encart « Éléphant », au-dessus.</li>
-        <li><strong>Les livrables de l’éléphant</strong> : quand l’éléphant écrit un document (synthèse, rapport, brief…), une enveloppe apparaît sur son bureau. Cliquez sur son bureau, ou sur « lire » dans le journal, pour le lire ici ; s’il y en a plusieurs, la liste en haut du lecteur permet de passer de l’un à l’autre.</li>
-        <li><strong>Le personnage au bonnet d’âne</strong> : décoratif. Il occupe les chaises libres (7 goldfish au plus travaillent en même temps, pour 8 postes). Cliquez dessus : assis, il se lève et part vers une chaise libre (parfois la même) ; en marche, il trébuche et tombe ; trois chutes de suite et il râle avant de repartir. Endormi, un clic le réveille un moment, même bureau éteint.</li>
-        <li><strong>Au repos</strong> : sans action en cours, ou quelques secondes après la fin ou l’arrêt d’une action, l’éléphant et le personnage au bonnet d’âne s’endorment (« zzz ») et la nuit tombe sur le bureau (pièce assombrie, lampes éteintes, ciel étoilé aux fenêtres) ; le jour revient au lancement suivant.</li>
-      </ul>
-      <ul class="lenses" id="help-lenses"></ul>
-
-      <h3>Lumières et étapes</h3>
-      <ul>
-        <li>Revue : <span class="dot blue"></span> étape 5 et 8 (vue d’ensemble), <span class="dot teal"></span> étape 6 (compréhension), <span class="dot red"></span> étape 7 (revue critique), <span class="dot green"></span> étape 9 (prêt à implémenter).</li>
-        <li>Brainstorm : <span class="dot violet"></span> violet. Pulsation <span class="dot amber"></span> ambre : l’éléphant attend votre réponse. Lumière chaude : action terminée.</li>
-      </ul>
-
-      <h3>Validations, pause et reprise</h3>
-      <ul>
-        <li>Les questions de l’éléphant s’affichent à droite du bureau (en dessous si le panneau est étroit). Les validations EGM s’affichent en boutons (option par défaut en bleu) ; une question ouverte, en zone de texte (<kbd>Ctrl</kbd>+<kbd>Entrée</kbd> pour répondre).</li>
-        <li>« Arrêter » coupe l’éléphant et les goldfish ; les rapports déjà écrits restent.</li>
-        <li>« Reprendre » relance une action mise en pause, arrêtée ou interrompue sur la même session de l’éléphant, avec un message facultatif (« les modifications sont faites ») ; le journal précédent est réaffiché.</li>
-      </ul>
-
-      <h3>Réglages et fichiers</h3>
-      <ul>
-        <li><code>egmOffice.engine</code> : moteur de l’éléphant et des goldfish, GitHub Copilot CLI (par défaut) ou Claude Code (<code>egmOffice.claudePath</code> ; à défaut de <code>claude</code> dans le PATH, le binaire de l’extension Claude Code for VS Code). Une action reprise garde son moteur.</li>
-        <li><code>egmOffice.language</code> (langue ou « Demander à chaque action »), <code>egmOffice.maxParallel</code>, <code>egmOffice.goldfishModel</code> (goldfish lancés par <code>#egmGoldfish</code>), <code>egmOffice.copilotPath</code>, <code>egmOffice.fontSize</code> (taille du texte du bureau, 9 à 24 px ; l’animation garde sa taille).</li>
-        <li>Livrables EGM : dans le projet, comme en mode classique. Fichiers de travail (requêtes, réponses des goldfish, journal) : <code>.egm-office/</code>, à ignorer dans git.</li>
-        <li>Chaque goldfish consomme une requête Copilot (ou un appel Claude Code) : 7 pour un brainstorm, une dizaine pour une revue complète.</li>
-      </ul>
+      <div id="help-body" data-i18n-html="html.helpBody"></div>
     </section>
 
     <div class="columns">
       <div class="stack">
       <section id="lead-card" class="card">
-        <h2>Éléphant</h2>
+        <h2 data-i18n="html.elephant"></h2>
         <ul id="lead-files" class="roster"></ul>
-        <p id="lead-empty" class="muted">Aucun fichier de l’éléphant.</p>
+        <p id="lead-empty" class="muted" data-i18n="html.noElephantFile"></p>
       </section>
       <section class="card">
         <h2>Goldfish</h2>
         <ul id="roster" class="roster"></ul>
-        <p id="roster-empty" class="muted">Aucun goldfish au travail.</p>
+        <p id="roster-empty" class="muted" data-i18n="html.noGoldfish"></p>
         <details id="roster-earlier" class="roster-earlier" hidden>
-          <summary id="roster-earlier-title">Rapports précédents</summary>
+          <summary id="roster-earlier-title" data-i18n="html.earlier"></summary>
           <ul id="roster-earlier-list" class="roster"></ul>
         </details>
       </section>
       </div>
       <section class="card">
-        <h2>Journal</h2>
+        <h2 data-i18n="html.journal"></h2>
         <ol id="log" class="log"></ol>
       </section>
     </div>
   </main>
 
+  <script nonce="{{nonce}}" src="{{i18n}}"></script>
   <script nonce="{{nonce}}" src="{{sprites}}"></script>
+  <script nonce="{{nonce}}" src="{{themes}}"></script>
   <script nonce="{{nonce}}" src="{{scene}}"></script>
   <script nonce="{{nonce}}" src="{{markdown}}"></script>
   <script nonce="{{nonce}}" src="{{panel}}"></script>

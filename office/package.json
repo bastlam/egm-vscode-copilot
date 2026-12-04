@@ -1,7 +1,7 @@
 {
   "name": "egm-office",
   "displayName": "EGM Office",
-  "description": "Bureau animé pour piloter EGM (Elephant-Goldfish Model) avec GitHub Copilot CLI ou Claude Code.",
+  "description": "%description%",
   "version": "0.9.0",
   "publisher": "egm-vscode-copilot",
   "icon": "media/icon.png",
@@ -20,22 +20,22 @@
     "commands": [
       {
         "command": "egmOffice.open",
-        "title": "Ouvrir le bureau",
+        "title": "%command.open%",
         "category": "EGM Office"
       },
       {
         "command": "egmOffice.start",
-        "title": "Lancer une action EGM",
+        "title": "%command.start%",
         "category": "EGM Office"
       },
       {
         "command": "egmOffice.resume",
-        "title": "Reprendre une action EGM",
+        "title": "%command.resume%",
         "category": "EGM Office"
       },
       {
         "command": "egmOffice.stop",
-        "title": "Arrêter l'action en cours",
+        "title": "%command.stop%",
         "category": "EGM Office"
       }
     ],
@@ -43,8 +43,8 @@
       {
         "name": "egmOffice_goldfish",
         "toolReferenceName": "egmGoldfish",
-        "displayName": "EGM Office : goldfish",
-        "userDescription": "Lance des relecteurs Goldfish EGM, chacun dans un processus Copilot CLI (ou Claude Code, selon egmOffice.engine) neuf et en lecture seule, visibles dans le bureau EGM Office.",
+        "displayName": "%tool.goldfish.name%",
+        "userDescription": "%tool.goldfish.description%",
         "modelDescription": "Runs EGM Goldfish reviewers for the Elephant-Goldfish Model. Each reviewer runs as a separate, fresh-context, read-only GitHub Copilot CLI or Claude Code process, depending on the EGM Office engine setting (it cannot write files, run commands or delegate) and is shown in the EGM Office panel. Use it instead of any subagent tool whenever an EGM workflow asks to spawn, launch or delegate to Goldfish reviewers: call it once per stage with every reviewer of that stage. Each task must be self-contained: absolute path of the persona file (agents/<name>.md in the installed EGM package), Mode, absolute target path and line range, absolute document standard path or none, explicit reading list and output language; never include conversation history, your conclusions or expected answers. Returns each reviewer's status (completed or not run) and full report. A reviewer marked not run did not review.",
         "canBeReferencedInPrompt": true,
         "icon": "$(organization)",
@@ -91,8 +91,8 @@
       {
         "name": "egmOffice_start",
         "toolReferenceName": "egmOfficeStart",
-        "displayName": "EGM Office : lancer une action",
-        "userDescription": "Lance une action EGM (revue, brainstorm…) dans le bureau EGM Office et la suit jusqu'à la prochaine question de l'éléphant ou à la fin.",
+        "displayName": "%tool.start.name%",
+        "userDescription": "%tool.start.description%",
         "modelDescription": "Starts an Elephant-Goldfish Model (EGM) workflow in the EGM Office panel: the Elephant (lead) and its read-only Goldfish reviewers run as separate GitHub Copilot CLI or Claude Code processes, shown in an animated office. Use it when the person asks to run an EGM action through EGM Office (for example the /egm-office skill). The person is asked for the models (and the language unless given) in VS Code. The call returns when the Elephant waits for the person (a gate with options or an open question), when the action ends, or after about ten minutes. The result lists the stage, each Goldfish's findings with its report path, the deliverables written and the Elephant's text, then what to do next: ask the person the question exactly as given and call egmOffice_answer with their answer, or call egmOffice_status while it is still running. Never answer a question for the person. Only one action runs at a time.",
         "canBeReferencedInPrompt": true,
         "icon": "$(play)",
@@ -129,8 +129,8 @@
       {
         "name": "egmOffice_resume",
         "toolReferenceName": "egmOfficeResume",
-        "displayName": "EGM Office : reprendre une action",
-        "userDescription": "Reprend une action EGM Office mise en pause, arrêtée ou interrompue, et la suit jusqu'à la prochaine question de l'éléphant ou à la fin.",
+        "displayName": "%tool.resume.name%",
+        "userDescription": "%tool.resume.description%",
         "modelDescription": "Resumes an EGM Office action that was paused, stopped or interrupted (for example after the person edited the document): the person picks the action in VS Code, and the Elephant continues on the same session, re-reading the document. Pass the person's note for the Elephant as message (for example 'the changes are done'), unchanged; omit it to let VS Code ask. Then follows the action exactly like egmOffice_start: ask the person each question word for word, call egmOffice_answer with their answer, egmOffice_status while it is still running. Only one action runs at a time.",
         "canBeReferencedInPrompt": true,
         "icon": "$(debug-continue)",
@@ -147,8 +147,8 @@
       {
         "name": "egmOffice_answer",
         "toolReferenceName": "egmOfficeAnswer",
-        "displayName": "EGM Office : répondre à l'éléphant",
-        "userDescription": "Transmet votre réponse à la question en attente de l'éléphant et suit l'action jusqu'à l'étape suivante.",
+        "displayName": "%tool.answer.name%",
+        "userDescription": "%tool.answer.description%",
         "modelDescription": "Gives the person's answer to the question the EGM Office Elephant is waiting on, then follows the action like egmOffice_start until the next question, the end, or about ten minutes. For a gate, pass the option the person chose (its exact text or its number in the list); for an open question, pass the person's own words. Only call it with an answer the person actually gave.",
         "canBeReferencedInPrompt": true,
         "icon": "$(reply)",
@@ -168,8 +168,8 @@
       {
         "name": "egmOffice_status",
         "toolReferenceName": "egmOfficeStatus",
-        "displayName": "EGM Office : suivre l'action",
-        "userDescription": "Suit l'action EGM Office en cours jusqu'à la prochaine question de l'éléphant ou à la fin.",
+        "displayName": "%tool.status.name%",
+        "userDescription": "%tool.status.description%",
         "modelDescription": "Follows the current EGM Office action: waits until the Elephant asks the person something, the action ends, or about ten minutes pass, and returns what happened since the previous EGM Office tool call (stage, Goldfish findings with report paths, deliverables, the Elephant's text) and what to do next. Call it again while the action is still running.",
         "canBeReferencedInPrompt": true,
         "icon": "$(eye)",
@@ -181,8 +181,8 @@
       {
         "name": "egmOffice_stop",
         "toolReferenceName": "egmOfficeStop",
-        "displayName": "EGM Office : arrêter l'action",
-        "userDescription": "Arrête l'action EGM Office en cours (les rapports déjà écrits restent).",
+        "displayName": "%tool.stop.name%",
+        "userDescription": "%tool.stop.description%",
         "modelDescription": "Stops the current EGM Office action (the Elephant and every running Goldfish). Use it only when the person asks to stop. Reports already written stay on disk; the person can resume the action from the EGM Office panel.",
         "canBeReferencedInPrompt": true,
         "icon": "$(debug-stop)",
@@ -195,6 +195,25 @@
     "configuration": {
       "title": "EGM Office",
       "properties": {
+        "egmOffice.uiLanguage": {
+          "type": "string",
+          "default": "auto",
+          "enum": [
+            "auto",
+            "en",
+            "fr",
+            "es",
+            "de"
+          ],
+          "enumItemLabels": [
+            "%config.uiLanguage.auto%",
+            "English",
+            "Français",
+            "Español",
+            "Deutsch"
+          ],
+          "markdownDescription": "%config.uiLanguage%"
+        },
         "egmOffice.language": {
           "type": "string",
           "default": "ask",
@@ -208,7 +227,7 @@
             "Portuguese"
           ],
           "enumItemLabels": [
-            "Demander à chaque action",
+            "%config.language.ask%",
             "Français",
             "English",
             "Español",
@@ -216,7 +235,7 @@
             "Italiano",
             "Português"
           ],
-          "markdownDescription": "Langue des échanges, des validations, des livrables et des consignes des goldfish. **Demander à chaque action** propose le choix au lancement (le dernier choix est présélectionné)."
+          "markdownDescription": "%config.language%"
         },
         "egmOffice.engine": {
           "type": "string",
@@ -230,39 +249,56 @@
             "Claude Code"
           ],
           "enumDescriptions": [
-            "L'éléphant et les goldfish tournent avec GitHub Copilot CLI (`copilot -p`).",
-            "L'éléphant et les goldfish tournent avec Claude Code (`claude -p`), installé seul ou fourni par l'extension Claude Code for VS Code."
+            "%config.engine.copilot%",
+            "%config.engine.claude%"
           ],
-          "markdownDescription": "Moteur des actions EGM Office et de l'outil `#egmGoldfish` : **GitHub Copilot CLI** (par défaut) ou **Claude Code**. Une action reprise garde le moteur avec lequel elle a commencé."
+          "markdownDescription": "%config.engine%"
         },
         "egmOffice.maxParallel": {
           "type": "integer",
           "default": 8,
           "minimum": 1,
           "maximum": 16,
-          "description": "Nombre maximal de goldfish lancés en même temps."
+          "description": "%config.maxParallel%"
         },
         "egmOffice.copilotPath": {
           "type": "string",
           "default": "copilot",
-          "description": "Exécutable GitHub Copilot CLI."
+          "description": "%config.copilotPath%"
         },
         "egmOffice.claudePath": {
           "type": "string",
           "default": "claude",
-          "markdownDescription": "Exécutable Claude Code (moteur `claude`). Avec `claude`, EGM Office cherche dans le `PATH`, puis dans `~/.local/bin`, puis le binaire fourni par l'extension Claude Code for VS Code."
+          "markdownDescription": "%config.claudePath%"
         },
         "egmOffice.goldfishModel": {
           "type": "string",
           "default": "auto",
-          "markdownDescription": "Sert seulement en mode classique : quand l'agent `egm` du chat Copilot (`/egm-review`, `/egm-brainstorm`…) est l'éléphant et confie ses goldfish au bureau par l'outil `#egmGoldfish`, qu'il appelle lui-même. Modèle de ces goldfish, pour le moteur choisi : par exemple `auto` ou `mai-code-2` (Copilot CLI), `auto`, `sonnet` ou `haiku` (Claude Code ; `auto` = modèle par défaut de Claude Code). Sans effet sur les actions lancées depuis le bureau ou par `/egm-office` : leur modèle est demandé au lancement."
+          "markdownDescription": "%config.goldfishModel%"
         },
         "egmOffice.fontSize": {
           "type": "integer",
           "default": 13,
           "minimum": 9,
           "maximum": 24,
-          "markdownDescription": "Taille du texte du bureau EGM Office, en pixels (de 9 à 24). Les titres, la liste des goldfish, le journal, les questions et le lecteur de rapports suivent ; l'animation garde sa taille. Appliquée aussitôt au bureau ouvert."
+          "markdownDescription": "%config.fontSize%"
+        },
+        "egmOffice.theme": {
+          "type": "string",
+          "default": "classic",
+          "enum": [
+            "classic",
+            "forest",
+            "space",
+            "fantasy"
+          ],
+          "enumItemLabels": [
+            "%config.theme.classic%",
+            "%config.theme.forest%",
+            "%config.theme.space%",
+            "%config.theme.fantasy%"
+          ],
+          "markdownDescription": "%config.theme%"
         }
       }
     }
