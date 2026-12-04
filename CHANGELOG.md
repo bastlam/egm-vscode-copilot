@@ -9,6 +9,13 @@
 
 ### EGM Office
 
+- **Dernière question d'un workflow plus perdue** : quand l'éléphant posait une question
+  (bloc `egm-gate`) puis ajoutait la ligne de fin `EGM-OFFICE: DONE`, le bureau terminait
+  l'action sans l'afficher. Ainsi `egm-draft` s'arrêtait sur « Où faut-il enregistrer le
+  document de conception final ? » : pas de copie dans `docs/designs/`, statut resté
+  « Brouillon ». La question est désormais affichée et l'action continue après la
+  réponse ; la consigne de l'éléphant interdit aussi la ligne de fin dans un tour qui
+  pose une question.
 - **Choix du document à relire** : Revue, Boucle de revue et Rapport de dérive proposent
   la liste des fichiers Markdown du projet (celui ouvert dans l'éditeur d'abord, puis les
   plus récents ; sans les fichiers installés par EGM ni les dossiers d'outils). Taper

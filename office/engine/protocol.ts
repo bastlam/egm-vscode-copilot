@@ -83,6 +83,8 @@ The person answers in the EGM Office panel, not in this session.
 
 When the workflow is finished (or the person stops it), end your final turn with the line
 ${MARK_DONE}
+Never write it in a turn that asks the person something: the workflow is not finished
+while a question waits for an answer.
 
 ## Working language
 
@@ -158,7 +160,12 @@ way: an egm-gate block with the same options for a choice, plain text otherwise.
 
 export function parseTurnEnd(output: string): TurnEnd {
   const text = output.trimEnd();
-  const gate = /```egm-gate\s*\n([\s\S]*?)\n```\s*$/.exec(text);
+  // A gate followed only by the done marker is still a question to the person: the lead
+  // sometimes adds the marker after the last gate of a workflow (egm-draft asking where to
+  // save the design), and ending the run there would skip the step that answer leads to.
+  let asked = text;
+  while (asked.endsWith(MARK_DONE)) asked = asked.slice(0, -MARK_DONE.length).trimEnd();
+  const gate = /```egm-gate\s*\n([\s\S]*?)\n```\s*$/.exec(asked);
   if (gate) {
     try {
       const value = JSON.parse(gate[1]) as Partial<Gate>;
