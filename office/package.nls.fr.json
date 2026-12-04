@@ -34,9 +34,10 @@
   "config.checkUpdates": "Une fois par jour, cherche une version plus récente d’EGM Office dans la dernière [release](https://github.com/bastlam/egm-vscode-copilot/releases) et propose de l’installer (son VSIX est vérifié avec le `SHA256SUMS` de la release). La commande « Rechercher une mise à jour » fonctionne même si ce réglage est désactivé.",
   "config.goldfishModel": "Sert seulement en mode classique : quand l’agent `egm` du chat Copilot (`/egm-review`, `/egm-brainstorm`…) est l’éléphant et confie ses goldfish au bureau par l’outil `#egmGoldfish`, qu’il appelle lui-même. Modèle de ces goldfish, pour le moteur choisi : par exemple `auto` ou `mai-code-2` (Copilot CLI), `auto`, `sonnet` ou `haiku` (Claude Code ; `auto` = modèle par défaut de Claude Code). Sans effet sur les actions lancées depuis le bureau ou par `/egm-office` : leur modèle est demandé au lancement.",
   "config.fontSize": "Taille du texte du bureau EGM Office, en pixels (de 9 à 24). Les titres, la liste des goldfish, le journal, les questions et le lecteur de rapports suivent ; l’animation garde sa taille. Appliquée aussitôt au bureau ouvert.",
-  "config.theme": "Apparence de la pièce d’EGM Office. **Bureau classique** est le bureau ; **Forêt** installe les postes dans une clairière ; **Vaisseau spatial** en fait le pont d’un vaisseau ; **Moyen Âge fantasy** en fait la salle d’une école de magie. Les personnages portent un costume assorti (sauf au bureau classique) ; leurs déplacements sont les mêmes dans chaque thème. Appliqué aussitôt au bureau ouvert.",
+  "config.theme": "Apparence de la pièce d’EGM Office. **Bureau classique** est le bureau ; **Forêt** installe les postes dans une clairière ; **Vaisseau spatial** en fait le pont d’un vaisseau ; **Moyen Âge fantasy** en fait la salle d’une école de magie. Les personnages portent un costume assorti (sauf au bureau classique) ; leurs déplacements sont les mêmes dans chaque thème. **Aucun thème** retire la pièce animée : listes de l’éléphant et des goldfish en haut à gauche, une icône de ce qui se passe, les questions à sa droite, journal sur la moitié basse. Appliqué aussitôt au bureau ouvert.",
   "config.theme.classic": "Bureau classique",
   "config.theme.forest": "Forêt",
   "config.theme.space": "Vaisseau spatial",
-  "config.theme.fantasy": "Moyen Âge fantasy"
+  "config.theme.fantasy": "Moyen Âge fantasy",
+  "config.theme.none": "Aucun thème (sans animation)"
 }

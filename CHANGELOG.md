@@ -9,6 +9,11 @@
   casque de commandant, spationautes au casque de verre et petit robot de maintenance ; au
   Moyen Âge, couronne, chevaliers en armure et vagabond en haillons. Les goldfish gardent
   la couleur de leur angle de revue ; le bureau classique ne change pas.
+- **Aucun thème** (`egmOffice.theme` : `none`) : sans la pièce animée, les listes de
+  l'éléphant et des goldfish sont en haut à gauche, une icône dit ce qui se passe
+  (l'éléphant réfléchit ou pose une question, les goldfish travaillent, terminé) dans un
+  cadre de la couleur de l'étape, les questions sont à sa droite, et le journal occupe la
+  moitié basse du panneau.
 
 ## 0.10.2 — 2026-12-04
 

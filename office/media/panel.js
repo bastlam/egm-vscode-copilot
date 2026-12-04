@@ -916,8 +916,14 @@
       // egmOffice.fontSize: base text size of the panel, every other size follows it.
       const size = Number(data.fontSize);
       if (Number.isFinite(size) && size >= 8 && size <= 32) document.documentElement.style.setProperty('--fs', `${size}px`);
-      // egmOffice.theme: decor of the room (unknown names keep the classic office).
-      if (data.theme) window.EGMSprites.setTheme(data.theme);
+      // egmOffice.theme: decor of the room (unknown names keep the classic office); « none »
+      // removes the room: lists and question at the top, journal over the bottom half.
+      if (data.theme) {
+        const none = data.theme === 'none';
+        document.body.classList.toggle('no-scene', none);
+        window.EGMSprites.setTheme(none ? 'classic' : data.theme);
+        fitLog();
+      }
       if (data.lang && data.lang !== t.lang) {
         t = window.EGMI18n.translator(data.lang);
         applyLanguage();
@@ -967,6 +973,52 @@
     const oneColumn = stack && card.getBoundingClientRect().top >= stack.getBoundingClientRect().bottom;
     list.style.setProperty('--log-max', `${Math.max(oneColumn ? 360 : 160, Math.floor(room))}px`);
   }
+  /**
+   * Without a theme, an icon tells what is going on instead of the room: what the scene would
+   * show (it keeps following the events, hidden), drawn with the same sprites, framed in the
+   * colour of the action (the stage's), yellow for a question, green when done.
+   */
+  function nowState() {
+    const lead = scene.lead;
+    if (scene.asleep) return 'idle';
+    if (lead.bubble === 'question') return 'question';
+    if (lead.mode === 'happy' && lead.bubble === 'ok') return 'done';
+    if (lead.bubble === 'stop') return 'stopped';
+    if (lead.mode === 'upset') return 'error';
+    // At work, or on the way to their desk with no result yet (`pending` holds one that came early).
+    if ([...scene.fish.values()].some((fish) => fish.state === 'working' || (fish.state === 'walk-in' && !fish.pending))) return 'goldfish';
+    if (running || lead.mode === 'typing') return 'thinking';
+    return 'idle';
+  }
+  const NOW_COLORS = { question: '#f5b83d', done: '#3fbf6f', error: '#e5484d', stopped: '#8a8f9c', idle: '#8a8f9c' };
+  const NOW_DRAW = {
+    idle: ['elephant', 'sleep', 'zzz'], thinking: ['elephant', 'typing', 'thinking'], question: ['elephant', 'waiting', 'question'],
+    goldfish: ['goldfish', null, 'thinking'], done: ['elephant', 'happy', 'ok'], stopped: ['elephant', 'idle', 'stop'], error: ['elephant', 'upset', 'bad'],
+  };
+  let nowShown = '';
+  function drawNow() {
+    if (!document.body.classList.contains('no-scene')) return;
+    const state = nowState();
+    const color = NOW_COLORS[state] || STAGE_COLORS[scene.light.stage] || scene.light.color || '#4f8fe8';
+    const time = performance.now();
+    const canvas = $('now-icon');
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const S = window.EGMSprites;
+    const [who, mode, bubble] = NOW_DRAW[state];
+    if (who === 'goldfish') S.goldfish(ctx, 11, 19, color, 'down', false, true, time, 1);
+    else S.elephant(ctx, 11, 17, mode, time);
+    S.bubble(ctx, 29, 13, bubble, time);
+    $('now').style.setProperty('--now-color', color);
+    // The label again when the state or the interface language changes.
+    if (`${state}|${t.lang}` !== nowShown) {
+      nowShown = `${state}|${t.lang}`;
+      $('now-label').textContent = t(`p.now.${state}`);
+    }
+  }
+  setInterval(drawNow, 150);
+
   // What sits above or beside the journal can change size (gate shown, wider panel, font size).
   const fitObserver = new ResizeObserver(() => fitLog());
   for (const node of [document.querySelector('header.bar'), document.querySelector('main .top'), document.querySelector('.columns .stack')]) {
