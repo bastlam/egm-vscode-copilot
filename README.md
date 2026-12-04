@@ -367,7 +367,15 @@ lucioles allumés pendant le travail, source à la place de l'aquarium, lanterne
 branches), `space` (le pont d'un vaisseau : consoles à hologramme, hublots sur
 l'espace, cuve lumineuse, sas et néons) ou `fantasy` (la salle d'une école de magie :
 vitraux et bannières, pupitres où une chandelle brûle pendant le travail, grimoires,
-bougies flottantes, bassin enchanté). Les personnages, leurs déplacements et les lumières d'étape sont les mêmes
+bougies flottantes, bassin enchanté). Les personnages s'habillent selon le décor :
+en forêt, l'éléphant porte un chapeau à plume de hors-la-loi, les goldfish sont des
+archers en capuche (carquois au dos) et le personnage au bonnet d'âne devient un
+écureuil ; dans le vaisseau, l'éléphant porte un casque de commandant à visière, les
+goldfish une combinaison et un casque de verre (un bocal), et le bonnet d'âne devient un
+petit robot de maintenance à antenne conique ; au Moyen Âge, l'éléphant est couronné,
+les goldfish sont des chevaliers en armure et le bonnet d'âne un vagabond en haillons.
+Les goldfish gardent la couleur de leur angle de revue (tabard, tunique, plastron). Le
+bureau classique ne change pas. Les déplacements et les lumières d'étape sont les mêmes
 dans chaque thème, qui s'applique aussitôt au bureau ouvert.
 
 Les documents écrits par l'éléphant (rapport de compréhension, synthèse, brief…)

@@ -513,4 +513,237 @@
     floor: fantasyFloor, wall: fantasyWall, aquarium: fantasyBasin, plant: fantasyPlant, door: fantasyDoor,
     chair: fantasyChair, desk: fantasyDesk, rug: fantasyRug, lamp: fantasyLamp, night: '#120a24',
   });
+
+  // ---------------------------------------------------------------------------------------------
+  // Costumes: each theme dresses the characters over the classic drawings (same footprints). The
+  // Goldfish keep their lens colour (tabard, tunic, chest panel), as it tells them apart.
+  const C = S.characters;
+  /** The elephant's head moves down one pixel on each slow breath when asleep (as in sprites.js). */
+  const headY = (y, mode, t) => (mode === 'sleep' ? y + (Math.floor(t / 1400) % 2) : y);
+  const stepOf = (walking, t, period) => (walking ? Math.floor(t / period) % 2 : 0);
+  /** Draws with x mirrored around `x` when `flip` (lying characters, head left or right). */
+  const mirrored = (ctx, x, y, flip) => (dx, dy, w, h, c) => rect(ctx, flip ? x - dx - w : x + dx, y + dy, w, h, c);
+
+  // Fantasy: a crowned elephant, Goldfish knights, and the dunce as a ragged vagabond.
+  const K = { steel: '#b8c0cc', steelLight: '#e4e8ee', steelDark: '#7d8796', crown: '#f2c94c', crownDark: '#c99a2e',
+    rag: '#7a5b3a', ragDark: '#5e4429', patchA: '#a0784a', patchB: '#5e7a4a', rope: '#c9b27a', felt: '#5a4632', feltDark: '#3f3022',
+    skin: '#e8bf9a', skinShade: '#c99a76', stubble: '#8a7560', trousers: '#4e4a3c' };
+
+  function kingElephant(ctx, x, y, mode, t, walk = null) {
+    C.elephant(ctx, x, y, mode, t, walk);
+    const h = headY(y, mode, t);
+    rect(ctx, x - 4, h - 9, 8, 2, K.crown); rect(ctx, x - 4, h - 8, 8, 1, K.crownDark);
+    rect(ctx, x - 4, h - 11, 1, 2, K.crown); rect(ctx, x - 1, h - 12, 2, 3, K.crown); rect(ctx, x + 3, h - 11, 1, 2, K.crown);
+    rect(ctx, x - 2, h - 9, 1, 1, '#e5484d'); rect(ctx, x + 1, h - 9, 1, 1, '#4f8fe8'); rect(ctx, x - 1, h - 12, 1, 1, '#fff6c9');
+  }
+
+  function knight(ctx, x, y, shirt, dir, walking, seated, t, alpha) {
+    C.goldfish(ctx, x, y, K.steel, dir, walking, seated, t, alpha);
+    ctx.globalAlpha = alpha;
+    const step = stepOf(walking, t, 140);
+    if (!seated) { rect(ctx, x - 3, y + 6, 2, 4 - step, K.steel); rect(ctx, x + 1, y + 6, 2, 3 + step, K.steel); }
+    rect(ctx, x - 1, y, 2, 1, K.steelDark); // mail at the neck
+    rect(ctx, x - 5, y, 2, 2, K.steelLight); rect(ctx, x + 3, y, 2, 2, K.steelLight); // pauldrons
+    rect(ctx, x - 2, y + 1, 4, 6, shirt); rect(ctx, x - 2, y + 4, 4, 1, K.steelDark); // tabard and belt
+    // Helmet over the top of the head, a plume of the lens colour above the fin.
+    rect(ctx, x - 4, y - 9, 8, 2, K.steel); rect(ctx, x - 3, y - 10, 6, 1, K.steel); rect(ctx, x - 3, y - 10, 2, 1, K.steelLight);
+    rect(ctx, x - 1, y - 13, 2, 3, shirt);
+    ctx.globalAlpha = 1;
+  }
+
+  /** The vagabond's floppy felt hat; `tilt` sways it. */
+  function feltHat(ctx, x, y, tilt) {
+    rect(ctx, x - 5, y - 9, 10, 1, K.feltDark); rect(ctx, x - 6 + tilt, y - 8, 2, 1, K.feltDark);
+    rect(ctx, x - 3, y - 12, 6, 3, K.felt); rect(ctx, x - 2 + tilt, y - 13, 3, 1, K.felt);
+    rect(ctx, x - 3, y - 10, 6, 1, K.ragDark); rect(ctx, x + 1, y - 12, 1, 1, K.patchB);
+  }
+
+  function vagabond(ctx, x, y, dir, walking, seated, t, asleep = false) {
+    if (asleep) y += Math.floor(t / 1600) % 2;
+    const step = stepOf(walking, t, 180);
+    if (!seated) {
+      rect(ctx, x - 3, y + 6, 2, 4 - step, K.trousers); rect(ctx, x + 1, y + 6, 2, 3 + step, K.trousers);
+      rect(ctx, x - 3, y + 10 - step, 2, 1, K.skinShade); rect(ctx, x + 1, y + 9 + step, 2, 1, K.skinShade); // bare feet
+      rect(ctx, x + 1, y + 7, 1, 1, K.patchA);
+    }
+    // Patched tunic with a ragged hem and a rope belt.
+    rect(ctx, x - 4, y, 8, 7, K.rag);
+    rect(ctx, x - 3, y + 1, 2, 2, K.patchA); rect(ctx, x + 1, y + 4, 2, 2, K.patchB);
+    rect(ctx, x - 4, y + 4, 8, 1, K.rope);
+    rect(ctx, x - 4, y + 7, 1, 1, K.rag); rect(ctx, x - 1, y + 7, 1, 1, K.rag); rect(ctx, x + 2, y + 7, 1, 1, K.rag);
+    rect(ctx, x - 5, y + 1 + step, 1, 4, K.ragDark); rect(ctx, x + 4, y + 2 - step, 1, 4, K.ragDark);
+    rect(ctx, x - 4, y - 7, 8, 7, K.skin); rect(ctx, x - 3, y - 8, 6, 1, K.skin);
+    if (dir !== 'up') {
+      const ex = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
+      if (asleep) { rect(ctx, x - 3, y - 4, 2, 1, P.eye); rect(ctx, x + 1, y - 4, 2, 1, P.eye); }
+      else { rect(ctx, x - 2 + ex, y - 4, 1, 1, P.eye); rect(ctx, x + 1 + ex, y - 4, 1, 1, P.eye); }
+      // Stubble around the mouth, a red nose.
+      rect(ctx, x - 3 + ex, y - 2, 1, 1, K.stubble); rect(ctx, x - 2 + ex, y - 1, 4, 1, K.stubble); rect(ctx, x + 2 + ex, y - 2, 1, 1, K.stubble);
+      rect(ctx, x - 1 + ex, y - 2, 2, 1, '#8a4a3a'); rect(ctx, x + ex, y - 3, 1, 1, '#d9786a');
+    }
+    feltHat(ctx, x, y, asleep ? 1 : Math.round(Math.sin(t / 500)));
+  }
+
+  function vagabondFallen(ctx, x, y, dir, t) {
+    const at = mirrored(ctx, x, y, dir === 'left');
+    at(-11, 6, 5, 2, K.trousers); at(-11, 8, 5, 1, K.trousers); at(-12, 6, 1, 3, K.skinShade);
+    at(-6, 5, 8, 5, K.rag); at(-4, 6, 2, 2, K.patchA); at(-6, 7, 8, 1, K.rope);
+    at(2, 4, 7, 6, K.skin); at(2, 4, 1, 6, K.skinShade); at(3, 8, 5, 1, K.stubble);
+    at(5, 5, 1, 1, P.eye); at(7, 7, 1, 1, P.eye); at(7, 5, 1, 1, P.eye); at(5, 7, 1, 1, P.eye); at(6, 6, 1, 1, P.eye);
+    const rock = Math.round(Math.sin(t / 200));
+    at(11, 7 + rock, 5, 3, K.felt); at(10, 10, 7, 1, K.feltDark); at(12, 8 + rock, 2, 1, K.ragDark);
+  }
+
+  S.THEMES.fantasy.characters = { elephant: kingElephant, goldfish: knight, dunce: vagabond, dunceFallen: vagabondFallen };
+
+  // Forest: an outlaw's hat on the elephant, the Goldfish as hooded archers, the dunce a squirrel.
+  const W = { hat: '#3f7d3a', hatDark: '#2c5a29', feather: '#d9483b', hood: '#4f7a3a', hoodDark: '#36572a',
+    leather: '#7a4a24', fletch: '#f2f2f2', fur: '#b5653a', furDark: '#8a4626', belly: '#f0d2a8',
+    tail: '#c97a45', tailDark: '#9a5530', acorn: '#8a5a2a', acornCap: '#5e3b1c', nose: '#3a2020' };
+
+  function outlawElephant(ctx, x, y, mode, t, walk = null) {
+    C.elephant(ctx, x, y, mode, t, walk);
+    const h = headY(y, mode, t);
+    rect(ctx, x - 5, h - 9, 10, 2, W.hat); rect(ctx, x - 5, h - 8, 10, 1, W.hatDark);
+    rect(ctx, x - 4, h - 11, 7, 2, W.hat); rect(ctx, x - 2, h - 12, 4, 1, W.hat);
+    rect(ctx, x + 3, h - 10, 3, 1, W.hat); rect(ctx, x + 5, h - 11, 2, 1, W.hat); // the brim's peak
+    rect(ctx, x - 7, h - 8, 2, 1, W.hatDark);
+    const sway = Math.round(Math.sin(t / 400));
+    rect(ctx, x + 2, h - 14, 1, 4, W.feather); rect(ctx, x + 3 + sway, h - 16, 1, 3, W.feather);
+  }
+
+  function archer(ctx, x, y, shirt, dir, walking, seated, t, alpha) {
+    C.goldfish(ctx, x, y, shirt, dir, walking, seated, t, alpha);
+    ctx.globalAlpha = alpha;
+    if (!seated) {
+      const step = stepOf(walking, t, 140);
+      rect(ctx, x - 3, y + 9 - step, 2, 1, W.leather); rect(ctx, x + 1, y + 8 + step, 2, 1, W.leather); // boot tops
+    }
+    rect(ctx, x - 4, y + 4, 8, 1, W.leather); // belt
+    rect(ctx, x - 5, y, 10, 2, W.hood); rect(ctx, x - 4, y + 2, 1, 1, W.hood); rect(ctx, x + 3, y + 2, 1, 1, W.hood); // hood's cape
+    // The hood over the head, its long tail hanging at the back.
+    rect(ctx, x - 4, y - 10, 8, 2, W.hood); rect(ctx, x - 3, y - 11, 6, 1, W.hood); rect(ctx, x - 4, y - 8, 1, 2, W.hoodDark); rect(ctx, x + 3, y - 8, 1, 2, W.hoodDark);
+    rect(ctx, x + 4, y - 10, 2, 1, W.hood); rect(ctx, x + 5, y - 9, 1, 3, W.hood);
+    // The quiver: on the back when walking away, over the shoulder otherwise.
+    if (dir === 'up') { rect(ctx, x + 1, y - 1, 2, 6, W.leather); rect(ctx, x + 1, y - 2, 1, 1, W.fletch); rect(ctx, x + 2, y - 3, 1, 2, W.feather); }
+    else { rect(ctx, x - 5, y - 2, 1, 3, W.leather); rect(ctx, x - 6, y - 3, 1, 1, W.fletch); }
+    ctx.globalAlpha = 1;
+  }
+
+  /** The squirrel's tail, behind (or, seen from the back, in front of) its body; `wag` sways it. */
+  function squirrelTail(ctx, x, y, side, wag) {
+    const at = mirrored(ctx, x, y, side < 0);
+    at(3, 1, 3, 7, W.tail); at(4, -5 + wag, 4, 7, W.tail); at(2, -8 + wag, 5, 3, W.tail);
+    at(6, -4 + wag, 2, 5, W.tailDark); at(2, -8 + wag, 2, 1, W.tailDark);
+  }
+
+  function squirrel(ctx, x, y, dir, walking, seated, t, asleep = false) {
+    if (asleep) y += Math.floor(t / 1600) % 2;
+    const step = stepOf(walking, t, 180);
+    const wag = asleep ? 0 : Math.round(Math.sin(t / 300));
+    const side = dir === 'right' ? -1 : 1; // the tail away from where it looks
+    if (dir !== 'up') squirrelTail(ctx, x, y, side, wag);
+    if (!seated) { rect(ctx, x - 3, y + 7, 2, 3 - step, W.furDark); rect(ctx, x + 1, y + 7, 2, 2 + step, W.furDark); }
+    rect(ctx, x - 4, y, 8, 7, W.fur); rect(ctx, x - 2, y + 1, 4, 5, W.belly);
+    rect(ctx, x - 5, y + 2 + step, 1, 3, W.furDark); rect(ctx, x + 4, y + 3 - step, 1, 3, W.furDark);
+    // Head with tufted ears.
+    rect(ctx, x - 4, y - 7, 8, 7, W.fur); rect(ctx, x - 3, y - 8, 6, 1, W.fur);
+    rect(ctx, x - 4, y - 10, 2, 3, W.fur); rect(ctx, x + 2, y - 10, 2, 3, W.fur);
+    rect(ctx, x - 4, y - 11, 1, 1, W.furDark); rect(ctx, x + 3, y - 11, 1, 1, W.furDark);
+    if (dir !== 'up') {
+      const ex = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
+      rect(ctx, x - 2 + ex, y - 3, 4, 3, W.belly);
+      if (asleep) { rect(ctx, x - 3, y - 5, 2, 1, P.eye); rect(ctx, x + 1, y - 5, 2, 1, P.eye); }
+      else { rect(ctx, x - 2 + ex, y - 6, 1, 2, P.eye); rect(ctx, x + 1 + ex, y - 6, 1, 2, P.eye); }
+      rect(ctx, x - 1 + ex, y - 3, 2, 1, W.nose); rect(ctx, x - 1 + ex, y - 1, 2, 1, '#ffffff');
+      // An acorn held in its paws when it stands or sits.
+      if (!walking) { rect(ctx, x - 1, y + 2, 2, 2, W.acorn); rect(ctx, x - 1, y + 1, 2, 1, W.acornCap); }
+    } else squirrelTail(ctx, x, y, 1, wag);
+  }
+
+  function squirrelFallen(ctx, x, y, dir, t) {
+    const at = mirrored(ctx, x, y, dir === 'left');
+    at(-13, 2, 6, 3, W.tail); at(-15, 0, 4, 3, W.tail); at(-15, 0, 2, 1, W.tailDark);
+    at(-8, 7, 3, 2, W.furDark); at(-6, 5, 8, 5, W.fur); at(-4, 6, 5, 3, W.belly);
+    at(2, 4, 7, 6, W.fur); at(2, 2, 2, 2, W.fur); at(6, 2, 2, 2, W.fur); at(7, 8, 2, 2, W.belly);
+    at(4, 5, 1, 1, P.eye); at(6, 7, 1, 1, P.eye); at(6, 5, 1, 1, P.eye); at(4, 7, 1, 1, P.eye); at(5, 6, 1, 1, P.eye);
+    const rock = Math.round(Math.sin(t / 200));
+    at(12 + rock, 8, 2, 2, W.acorn); at(12 + rock, 7, 2, 1, W.acornCap);
+  }
+
+  S.THEMES.forest.characters = { elephant: outlawElephant, goldfish: archer, dunce: squirrel, dunceFallen: squirrelFallen };
+
+  // Spaceship: a commander's helmet on the elephant, the Goldfish as spacefarers in a glass
+  // helmet (a fishbowl), and the dunce a little maintenance robot with a cone antenna.
+  const A = { helmet: '#2a2d3a', helmetLight: '#4a5066', visor: '#38e0ff', visorDim: '#1f6f80',
+    suit: '#e8ecf2', suitShade: '#c3c9d3', boot: '#5a6478', glass: '#cfefff', glassEdge: '#9fd3e8',
+    bot: '#d9dde3', botShade: '#a9b0bb', botLight: '#f2f4f7', orange: '#f08a24', screen: '#1d2330', tread: '#3a3f4a', treadLight: '#6b7280' };
+
+  function commanderElephant(ctx, x, y, mode, t, walk = null) {
+    C.elephant(ctx, x, y, mode, t, walk);
+    const h = headY(y, mode, t);
+    rect(ctx, x - 6, h - 9, 12, 4, A.helmet); rect(ctx, x - 5, h - 10, 10, 1, A.helmet); rect(ctx, x - 3, h - 10, 3, 1, A.helmetLight);
+    rect(ctx, x - 6, h - 5, 2, 3, A.helmet); rect(ctx, x + 4, h - 5, 2, 3, A.helmet);
+    if (walk?.dir !== 'up') rect(ctx, x - 4, h - 4, 8, 2, mode === 'sleep' ? A.visorDim : A.visor);
+    rect(ctx, x + 4, h - 13, 1, 3, A.helmetLight); rect(ctx, x + 4, h - 14, 1, 1, Math.floor(t / 600) % 2 ? '#ff5a5a' : '#6b1f1f');
+  }
+
+  function spacefarer(ctx, x, y, shirt, dir, walking, seated, t, alpha) {
+    C.goldfish(ctx, x, y, A.suit, dir, walking, seated, t, alpha);
+    ctx.globalAlpha = alpha;
+    const step = stepOf(walking, t, 140);
+    if (!seated) {
+      rect(ctx, x - 3, y + 6, 2, 4 - step, A.suitShade); rect(ctx, x + 1, y + 6, 2, 3 + step, A.suitShade);
+      rect(ctx, x - 3, y + 10 - step, 2, 1, A.boot); rect(ctx, x + 1, y + 9 + step, 2, 1, A.boot);
+    }
+    rect(ctx, x - 2, y + 1, 4, 3, shirt); rect(ctx, x - 5, y + 1 + step, 1, 1, shirt); rect(ctx, x + 4, y + 2 - step, 1, 1, shirt);
+    rect(ctx, x - 5, y - 1, 10, 1, A.suitShade); // helmet ring
+    // The glass helmet: a light tint over the head, its rim and a glint.
+    ctx.globalAlpha = alpha * 0.18;
+    rect(ctx, x - 6, y - 12, 12, 11, A.glass);
+    ctx.globalAlpha = alpha;
+    rect(ctx, x - 5, y - 13, 10, 1, A.glassEdge); rect(ctx, x - 7, y - 11, 1, 9, A.glassEdge); rect(ctx, x + 6, y - 11, 1, 9, A.glassEdge);
+    rect(ctx, x - 6, y - 12, 1, 1, A.glassEdge); rect(ctx, x + 5, y - 12, 1, 1, A.glassEdge);
+    rect(ctx, x - 5, y - 11, 1, 3, '#ffffff');
+    ctx.globalAlpha = 1;
+  }
+
+  function robot(ctx, x, y, dir, walking, seated, t, asleep = false) {
+    const roll = walking ? Math.floor(t / 120) % 3 : 0;
+    if (!seated) {
+      rect(ctx, x - 5, y + 7, 10, 3, A.tread);
+      for (let k = roll; k < 10; k += 3) rect(ctx, x - 5 + k, y + 8, 1, 1, A.treadLight);
+    }
+    rect(ctx, x - 4, y - 1, 8, 8, A.bot); rect(ctx, x - 4, y + 5, 8, 2, A.botShade);
+    if (dir !== 'up') { rect(ctx, x - 2, y + 1, 4, 2, A.orange); rect(ctx, x + 2, y + 4, 1, 1, Math.floor(t / 500) % 2 ? A.visor : A.screen); }
+    else { rect(ctx, x - 3, y + 1, 6, 1, A.botShade); rect(ctx, x - 3, y + 3, 6, 1, A.botShade); }
+    const arm = walking ? Math.floor(t / 180) % 2 : 0;
+    rect(ctx, x - 6, y + 1 + arm, 2, 3, A.botShade); rect(ctx, x + 4, y + 2 - arm, 2, 3, A.botShade);
+    // Square head with a visor and one eye that looks around.
+    rect(ctx, x - 4, y - 8, 8, 6, A.bot); rect(ctx, x - 4, y - 8, 8, 1, A.botLight);
+    if (dir !== 'up') {
+      rect(ctx, x - 3, y - 6, 6, 3, A.screen);
+      if (asleep) rect(ctx, x - 2, y - 5, 4, 1, A.visorDim);
+      else {
+        const look = dir === 'left' ? -2 : dir === 'right' ? 2 : Math.round(Math.sin(t / 700) * 2);
+        rect(ctx, x - 1 + look, y - 5, 2, 1, A.visor);
+      }
+    }
+    // The cone antenna (its dunce cap), a light blinking on top.
+    rect(ctx, x - 2, y - 10, 4, 2, A.orange); rect(ctx, x - 1, y - 12, 2, 2, A.orange); rect(ctx, x, y - 13, 1, 1, A.botLight);
+    rect(ctx, x, y - 14, 1, 1, asleep || Math.floor(t / 600) % 2 ? '#6b1f1f' : '#ff5a5a');
+  }
+
+  function robotFallen(ctx, x, y, dir, t) {
+    const at = mirrored(ctx, x, y, dir === 'left');
+    at(-10, 3, 3, 8, A.tread); at(-9, 4, 1, 1, A.treadLight); at(-9, 7, 1, 1, A.treadLight);
+    at(-7, 3, 8, 8, A.bot); at(-7, 3, 2, 8, A.botShade); at(-3, 5, 2, 4, A.orange);
+    at(1, 4, 6, 7, A.bot); at(2, 5, 3, 5, A.screen);
+    at(3, 6, 1, 1, A.visor); at(3, 8, 1, 1, A.visor); // crossed eye
+    if (Math.floor(t / 250) % 2) { at(8, 2, 1, 1, '#ffd35c'); at(6, 1, 1, 1, '#ffffff'); }
+    const rock = Math.round(Math.sin(t / 200));
+    at(11 + rock, 8, 3, 2, A.orange); at(14 + rock, 8, 1, 1, '#6b1f1f');
+  }
+
+  S.THEMES.space.characters = { elephant: commanderElephant, goldfish: spacefarer, dunce: robot, dunceFallen: robotFallen };
 }());
