@@ -101,7 +101,8 @@ class RunTracker {
       else if (e.type === 'lead.turn.end' && e.end !== 'wait') {
         const text = leadText(e.output);
         if (text) lines.push(`Elephant:\n${text}`);
-      } else if (e.type === 'lead.error') lines.push(`Lead error: ${String(e.detail || '').slice(-800)}`);
+      } else if (e.type === 'lead.session.new') lines.push("The lead's earlier session no longer exists: it continues in a new session, from the run history.");
+      else if (e.type === 'lead.error') lines.push(`Lead error: ${String(e.detail || '').slice(-800)}`);
     }
     this.cursor = this.events.length;
     lines.push('', this.state());

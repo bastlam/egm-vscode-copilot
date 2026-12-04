@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { runCopilot, leadFlagsFor, goldfishFlagsFor, forgetCopilotSession, copilotSessionsDir, goldfishCopilotHome } from './copilot.ts';
 import type { CopilotResult, Engine } from './copilot.ts';
 import {
-  officeGuide, firstLeadPrompt, goldfishPrompt, resultsPrompt, answerPrompt, resumePrompt,
+  officeGuide, firstLeadPrompt, goldfishPrompt, resultsPrompt, answerPrompt, resumePrompt, recoveryPrompt, runHistory, LOST_SESSION,
   parseTurnEnd, readDispatches, summarizeReport, detectStage, STAGES,
 } from './protocol.ts';
 import type { Dispatch, Gate, ReportSummary } from './protocol.ts';
@@ -79,6 +79,8 @@ export type OfficeEvent =
   | { type: 'lead.turn.start'; turn: number }
   | { type: 'lead.turn.end'; turn: number; ms: number; output: string; end: string }
   | { type: 'lead.error'; turn: number; detail: string }
+  /** The lead's session was gone (deleted): the run goes on in a new session, from its history. */
+  | { type: 'lead.session.new'; turn: number; lost: string; sessionId: string }
   | { type: 'goldfish.start'; id: string; key: string; title: string; attempt: number }
   | { type: 'goldfish.end'; id: string; key: string; status: 'completed' | 'not run'; ms: number; report: string; attempt: number; summary?: ReportSummary; detail?: string }
   | { type: 'stage'; stage: string; label: string }
@@ -136,7 +138,8 @@ export class OfficeRun extends EventEmitter {
   readonly runId: string;
   readonly runDir: string;
   readonly options: RunOptions;
-  readonly sessionId: string;
+  /** The lead's session; replaced when the agent CLI no longer knows it (see recover()). */
+  sessionId: string;
   private readonly handled = new Set<string>();
   /** Deliverables already announced, with the modification time they had then. */
   private readonly delivered = new Map<string, number>();
@@ -211,8 +214,13 @@ export class OfficeRun extends EventEmitter {
       if (this.stopped) return this.finish('stopped', turn - 1);
       this.emitEvent({ type: 'lead.turn.start', turn });
       const turnStarted = Date.now() - 1000;
-      const result = await this.lead(prompt, step === 1 && !o.resume);
+      let result = await this.lead(prompt, step === 1 && !o.resume);
       if (this.stopped) return this.finish('stopped', turn);
+      if (result.code !== 0 && !result.timedOut && LOST_SESSION.test(`${result.stderr}\n${result.stdout}`)) {
+        // Only when the CLI says the session no longer exists: any other failure fails the run.
+        result = await this.recover(turn, prompt);
+        if (this.stopped) return this.finish('stopped', turn);
+      }
       if (result.code !== 0 || result.timedOut) {
         this.emitEvent({ type: 'lead.error', turn, detail: result.timedOut ? 'timeout' : (result.stderr || result.stdout).slice(-2000) });
         return this.finish('failed', turn);
@@ -275,6 +283,25 @@ export class OfficeRun extends EventEmitter {
         () => resolveAnswer(''),
       );
     });
+  }
+
+  /**
+   * The lead's session is gone (deleted from the chat's session list, for example): starts a new
+   * session that gets the guide, the workflow, the run history and the message meant for the lost
+   * session, so the run goes on where it stopped.
+   */
+  private async recover(turn: number, next: string): Promise<CopilotResult> {
+    const o = this.options;
+    const eventsFile = join(this.runDir, 'events.jsonl');
+    const events = existsSync(eventsFile)
+      ? readFileSync(eventsFile, 'utf8').split('\n').filter(Boolean).flatMap((line) => { try { return [JSON.parse(line)]; } catch { return []; } })
+      : [];
+    const lost = this.sessionId;
+    this.sessionId = randomUUID();
+    this.emitEvent({ type: 'lead.session.new', turn, lost, sessionId: this.sessionId });
+    this.record('running', turn - 1);
+    const prompt = recoveryPrompt(officeGuide(o.runtime, this.runDir, o.language, o.engine), o.workflow, o.args, gitAuthor(o.project), runHistory(events), next);
+    return this.lead(prompt, true);
   }
 
   private lead(prompt: string, first: boolean): Promise<CopilotResult> {

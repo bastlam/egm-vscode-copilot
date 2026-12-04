@@ -11,6 +11,18 @@ if (!argv.includes('--model')) fail('missing --model');
 const model = argv[argv.indexOf('--model') + 1];
 if (model === 'missing-model') fail(`Execution failed: Model "${model}" is not available.`, 1);
 
+// A session deleted since (EGM_FAKE_LOST): resuming it fails like the real CLI.
+const resumed = argv.find((arg) => arg.startsWith('--resume='))?.slice('--resume='.length);
+if (resumed && resumed === process.env.EGM_FAKE_LOST) fail(`Error: No session, task, or name matched '${resumed}'.\n`, 1);
+
+if (prompt.includes('Continue the EGM workflow')) {
+  if (!has('--session-id=')) fail('a recovered lead must start a new session');
+  if (!prompt.includes('Étape 7 terminée. Suite ?') || !prompt.includes('The person answered:')) fail(`no run history: ${prompt}`);
+  const next = /## Message for the lost session\n\n(.*)/.exec(prompt)?.[1] ?? '';
+  process.stdout.write(`Repris sans session.\n\n\`\`\`egm-gate\n{"question": "Nouvelle session : ${next}", "options": ["Continuer"]}\n\`\`\`\n`);
+  process.exit(0);
+}
+
 if (prompt.startsWith('You are an EGM Goldfish reviewer')) {
   if (!has('--deny-tool=write') || !has('--deny-tool=shell')) fail('goldfish is not read-only');
   // Like the real CLI: the session is saved in $COPILOT_HOME/session-state (when the test sets a home).
