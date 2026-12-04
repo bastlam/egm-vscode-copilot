@@ -43,6 +43,34 @@ test('every room theme of the setting exists and draws every piece of decor', ()
   assert.notEqual(drawn('forest'), drawn('classic'));
 });
 
+test('each theme dresses the characters; the classic office keeps them as they are', () => {
+  const S = load();
+  /** Colours of every character, in every pose the scene uses. */
+  const drawn = (name: string) => {
+    S.setTheme(name);
+    const { ctx, colours } = recorder();
+    for (const dir of ['down', 'up', 'left', 'right']) {
+      S.elephant(ctx, 40, 40, 'idle', 1000, { dir, moving: true });
+      S.goldfish(ctx, 60, 40, '#4f8fe8', dir, true, false, 1000, 1);
+      S.dunce(ctx, 80, 40, dir, true, false, 1000);
+      S.dunceFallen(ctx, 100, 40, dir, 1000);
+    }
+    for (const mode of ['typing', 'sleep', 'happy']) S.elephant(ctx, 40, 40, mode, 1000);
+    S.goldfish(ctx, 60, 40, '#4f8fe8', 'down', false, true, 1000, 0.5);
+    S.dunce(ctx, 80, 40, 'down', false, true, 1000, true);
+    assert.equal(ctx.globalAlpha, 1, `${name}: the alpha is restored`);
+    return colours;
+  };
+  const classic = drawn('classic');
+  for (const name of ['fantasy', 'forest', 'space']) {
+    const colours = drawn(name);
+    assert.ok([...colours].some((c) => !classic.has(c)), `${name} draws a costume`);
+    assert.ok(colours.has('#4f8fe8'), `${name}: the Goldfish keep their lens colour`);
+  }
+  // Back to the classic office: the costumes are gone.
+  assert.deepEqual([...drawn('classic')].sort(), [...classic].sort());
+});
+
 test('an unknown theme keeps the classic office and its colours', () => {
   const S = load();
   const rug = S.P.rug;

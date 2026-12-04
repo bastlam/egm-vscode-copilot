@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Costumes selon le thème** : en forêt, l'éléphant porte un chapeau de hors-la-loi, les
+  goldfish sont des archers en capuche et le bonnet d'âne un écureuil ; dans le vaisseau,
+  casque de commandant, spationautes au casque de verre et petit robot de maintenance ; au
+  Moyen Âge, couronne, chevaliers en armure et vagabond en haillons. Les goldfish gardent
+  la couleur de leur angle de revue ; le bureau classique ne change pas.
+
 ## 0.10.2 — 2026-12-04
 
 ### EGM Office (extension 0.10.2)

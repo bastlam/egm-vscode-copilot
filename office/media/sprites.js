@@ -392,9 +392,13 @@
    * `palette` overrides colours of P for that theme. Other themes are added by themes.js.
    */
   const BASE = { ...P };
+  // The characters as the classic office draws them. A theme may dress them (`characters`, same
+  // arguments and footprint): a crown, armour, a robot in place of the dunce…
+  const CHARACTERS = { elephant, goldfish, dunce, dunceFallen };
   const THEMES = {
-    classic: { floor, wall, aquarium, plant, door, chair, desk, rug, lamp, night: '#0b0f2a', palette: {} },
+    classic: { floor, wall, aquarium, plant, door, chair, desk, rug, lamp, night: '#0b0f2a', palette: {}, characters: {} },
   };
+  const dressed = (name) => (...args) => (THEMES[current].characters[name] ?? CHARACTERS[name])(...args);
   let current = 'classic';
 
   function addTheme(name, theme) {
@@ -414,6 +418,7 @@
 
   window.EGMSprites = {
     P, LENS_COLORS, THEMES, rect, mix, swimmer, floor, wall, aquarium, plant, door, chair, desk, rug, lamp, envelope,
-    elephant, goldfish, dunce, dunceFallen, bubble, addTheme, setTheme, decor, theme: () => current,
+    elephant: dressed('elephant'), goldfish: dressed('goldfish'), dunce: dressed('dunce'), dunceFallen: dressed('dunceFallen'),
+    characters: CHARACTERS, bubble, addTheme, setTheme, decor, theme: () => current,
   };
 }());
