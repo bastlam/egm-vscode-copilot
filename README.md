@@ -395,7 +395,7 @@ sont en haut à gauche, puis une icône qui dit ce qui se passe (tête de l'él�
 réfléchit ou pose une question, tête de goldfish quand ils travaillent, coche quand c'est
 terminé), encadrée de la couleur de l'étape (violet pour le brainstorm…), jaune pour une
 question et verte à la fin ; les questions de l'éléphant sont à sa droite, et le journal occupe
-la moitié basse du panneau (l'aide s'affiche à sa place quand elle est ouverte). Sur un
+la moitié basse du panneau. Sur un
 panneau étroit, tout passe sur une colonne, la question en premier. Les rapports
 s'ouvrent depuis les listes.
 
