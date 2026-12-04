@@ -644,7 +644,7 @@ function html(context, webview) {
 /** Display settings of the panel (egmOffice.fontSize: base text size, in pixels; interface language). */
 function panelConfig() {
   const size = Number(vscode.workspace.getConfiguration('egmOffice').get('fontSize', 13));
-  return { type: 'config', fontSize: Number.isFinite(size) ? Math.min(24, Math.max(9, Math.round(size))) : 13, lang: uiLanguage(), theme: vscode.workspace.getConfiguration('egmOffice').get('theme', 'classic') };
+  return { type: 'config', fontSize: Number.isFinite(size) ? Math.min(24, Math.max(9, Math.round(size))) : 13, lang: uiLanguage(), theme: vscode.workspace.getConfiguration('egmOffice').get('theme', 'random') };
 }
 
 async function onMessage(context, message) {

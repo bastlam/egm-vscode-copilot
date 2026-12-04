@@ -314,7 +314,7 @@
         },
         "egmOffice.theme": {
           "type": "string",
-          "default": "classic",
+          "default": "random",
           "enum": [
             "classic",
             "forest",
@@ -323,6 +323,7 @@
             "fair",
             "ocean",
             "pirate",
+            "random",
             "none"
           ],
           "enumItemLabels": [
@@ -333,6 +334,7 @@
             "%config.theme.fair%",
             "%config.theme.ocean%",
             "%config.theme.pirate%",
+            "%config.theme.random%",
             "%config.theme.none%"
           ],
           "markdownDescription": "%config.theme%"

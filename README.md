@@ -361,8 +361,7 @@ s'applique aussitôt au bureau ouvert. Il est indépendant de `egmOffice.languag
 langue des échanges avec l'éléphant et des livrables. Les titres des commandes et la
 description des réglages suivent la langue d'affichage de VS Code.
 
-Le réglage `egmOffice.theme` change le décor de la pièce : `classic` (le bureau, par
-défaut), `forest` (les postes dans une clairière : tables en planches, bocaux de
+Le réglage `egmOffice.theme` change le décor de la pièce : `classic` (le bureau), `forest` (les postes dans une clairière : tables en planches, bocaux de
 lucioles allumés pendant le travail, source à la place de l'aquarium, lanternes dans les
 branches), `space` (le pont d'un vaisseau : consoles à hologramme, hublots sur
 l'espace, cuve lumineuse, sas et néons) ou `fantasy` (la salle d'une école de magie :
@@ -392,6 +391,10 @@ forêt, tablette de données dans le vaisseau, parchemin scellé au Moyen Âge, 
 foraine, coquillage à perle au fond marin, chope de bière sur le navire pirate. Le bureau
 classique ne change pas (enveloppe à cachet rouge). Les déplacements et les lumières d'étape sont les mêmes
 dans chaque thème, qui s'applique aussitôt au bureau ouvert.
+
+`random` (**Aléatoire**, par défaut) tire une de ces pièces au hasard à chaque ouverture de
+la fenêtre EGM Office, puis la garde tant que la fenêtre reste ouverte ; il ne choisit
+jamais « Aucun thème ».
 
 `none` (**Aucun thème**) retire la pièce animée : les listes de l'éléphant et des goldfish
 sont en haut à gauche, puis une icône qui dit ce qui se passe (tête de l'éléphant qui
