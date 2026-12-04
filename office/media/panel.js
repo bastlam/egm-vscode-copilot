@@ -230,6 +230,7 @@
     box.replaceChildren();
     $('gate-form').hidden = false;
     $('gate-text').value = '';
+    fitSend();
     $('gate-text').placeholder = t(options ? 'html.freeAnswer' : 'html.yourAnswer');
     if (options) {
       options.forEach((option, index) => {
@@ -846,6 +847,11 @@
   });
   $('ask-cancel').addEventListener('click', () => closeAsk());
 
+  /** « Answer » sends the free text: there is nothing to send while the box is empty. */
+  function fitSend() {
+    $('gate-send').disabled = !$('gate-text').value.trim();
+  }
+  $('gate-text').addEventListener('input', fitSend);
   $('gate-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const text = $('gate-text').value.trim();
@@ -857,6 +863,7 @@
     const text = t('p.answerInComments', { file: file || t('p.theDocument') });
     const area = $('gate-text');
     area.value = area.value.trim() ? `${area.value.trim()}\n${text}` : text;
+    fitSend();
     area.focus();
   });
   $('gate-text').addEventListener('keydown', (e) => {
