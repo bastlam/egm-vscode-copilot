@@ -264,11 +264,33 @@ moteur » ci-dessous). L'extension est construite localement depuis
 `office/` et installée avec `code --install-extension` ; aucune autre dépendance.
 
 **Ou l'extension seule** : chaque [release](https://github.com/bastlam/egm-vscode-copilot/releases/latest)
-joint `egm-office-<version>.vsix`. L'installer dans VS Code (vue Extensions, menu
-**…** › **Installer à partir du VSIX…**, ou `code --install-extension egm-office-<version>.vsix`),
-puis lancer une action ou **EGM Office: Initialiser un projet** : l'extension propose
-d'ouvrir le dossier et d'installer EGM (voir « Initialiser un projet » ci-dessous), sans
-cloner ce dépôt ni lancer de script soi-même.
+joint `egm-office-<version>.vsix`, sans cloner ce dépôt ni lancer de script soi-même.
+Pour l'installer la première fois :
+
+- **Depuis VS Code** : télécharger le `.vsix` de la dernière release, ouvrir la vue
+  Extensions (Ctrl+Shift+X), menu **…** en haut de la vue › **Installer à partir du
+  VSIX…**, puis choisir le fichier. Glisser le fichier dans la vue Extensions fonctionne
+  aussi.
+- **En ligne de commande**, avec le fichier déjà téléchargé :
+
+  ```powershell
+  code --install-extension egm-office-<version>.vsix
+  ```
+
+- **Télécharger et installer en une fois** (PowerShell, dans un dossier de votre choix :
+  le fichier y est enregistré) ; la commande prend le VSIX de la dernière release, quelle
+  que soit sa version :
+
+  ```powershell
+  $vsix = (irm https://api.github.com/repos/bastlam/egm-vscode-copilot/releases/latest).assets | ? name -like '*.vsix'; irm $vsix.browser_download_url -OutFile $vsix.name; code --install-extension $vsix.name
+  ```
+
+Ensuite, lancer une action ou **EGM Office: Initialiser un projet** depuis la palette de
+commandes (Ctrl+Shift+P, taper « EGM Office ») : l'extension propose d'ouvrir le dossier
+et d'installer EGM (voir « Initialiser un projet » ci-dessous). Cette installation
+manuelle ne se fait qu'une fois : les versions suivantes sont proposées par l'extension
+elle-même (voir « Mises à jour »), à partir de la 0.10.0 ; une version plus ancienne se
+remplace en installant le nouveau VSIX de la même façon.
 
 **Mises à jour** : une fois par jour, l'extension regarde la dernière release ; si son
 VSIX est plus récent, elle propose de l'installer (VSIX vérifié avec le `SHA256SUMS` de
