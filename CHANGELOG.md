@@ -11,6 +11,8 @@
   utilisateur de VS Code, sans toucher aux autres réglages ni aux commentaires, et le
   manifeste garde le choix. Le moteur choisi est vérifié (avertissement s'il manque) ;
   `doctor` signale aussi Codex CLI comme prérequis facultatif.
+- **`--help` explique chaque paramètre** (commande, portée, projet…) et rappelle que, sans paramètre,
+  l'installation est interactive ; le README résume les paramètres dans un tableau.
 - **Seule la ligne de commande du moteur choisi est vérifiée**, et seulement avec EGM
   Office : sans EGM Office (Copilot Chat seul), l'installeur ne vérifie plus Copilot CLI
   ni ne propose de l'installer ; avec le moteur `claude` ou `codex`, il vérifie celui-là

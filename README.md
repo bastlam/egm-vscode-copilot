@@ -105,11 +105,28 @@ L'action GitHub `Release` construit ces fichiers à chaque tag `v*`
 **Sans paramètre, l'installation est interactive** : `.\install.ps1` ou
 `bash ./install.sh` (de même `install-egm.ps1` et `install-egm.sh` des releases),
 lancé seul dans un terminal, demande la portée (un projet ou votre utilisateur),
-le dossier du projet, s'il faut ajouter EGM Office, puis le modèle de l'éléphant et
+le dossier du projet, s'il faut ajouter EGM Office et, si oui, avec quel moteur
+(Copilot CLI, Claude Code ou Codex CLI), puis le modèle de l'éléphant et
 celui des goldfish : aucun modèle fixé (celui choisi dans le chat, par défaut) ou un
 modèle précis (voir « Modèles » ci-dessous). Les choix de l'installation en place
 sont proposés par défaut, et un récapitulatif est affiché avant d'installer. Avec au
 moins un paramètre, rien n'est demandé (hormis les correctifs de prérequis).
+
+**`--help` liste tous les paramètres et explique chacun** : `.\install.ps1 --help`,
+`bash ./install.sh --help` (ou `py -3 -m egm_copilot install --help`). En résumé :
+
+| Paramètre | Rôle |
+| --- | --- |
+| `install`, `uninstall`, `status`, `doctor` | Commande (`install` par défaut avec les scripts) : installer ou mettre à jour, supprimer, afficher ce qui est installé, vérifier les prérequis |
+| `--scope project` ou `user` | Un seul projet (défaut, dans son `.github`) ou tous vos projets (dans `~/.copilot`) |
+| `--project CHEMIN` | Dossier du projet pour `--scope project` (défaut : le répertoire courant) |
+| `--with-office` | Ajoute l'extension EGM Office |
+| `--office-engine copilot`, `claude` ou `codex` | Moteur d'EGM Office (implique `--with-office`) |
+| `--elephant-model`, `--goldfish-model` | Modèle de l'éléphant, des goldfish (`''` retire le choix) |
+| `--source DOSSIER`, `--revision SHA` | Copie locale d'EGM (hors ligne), révision amont à télécharger |
+| `--vscode-prompts-dir DOSSIER` | Dossier d'agents des anciens profils Local de VS Code |
+| `--yes`, `--no-fix` | Corriger les prérequis sans demander, ou seulement les signaler |
+| `--version` | Version de l'installateur |
 
 Depuis une copie locale de ce dépôt, choisir **une** des deux portées.
 Les chemins entre guillemets peuvent contenir des espaces.

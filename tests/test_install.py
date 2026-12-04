@@ -18,6 +18,19 @@ from egm_copilot.__main__ import (
 
 
 class InstallationTests(unittest.TestCase):
+
+    def test_help_explains_every_parameter_and_the_interactive_mode(self):
+        output = io.StringIO()
+        with redirect_stdout(output), self.assertRaises(SystemExit) as stop:
+            main(["install", "--help"])
+        self.assertEqual(stop.exception.code, 0)
+        text = output.getvalue()
+        for option in ("--scope", "--project", "--with-office", "--office-engine", "--goldfish-model",
+                       "--elephant-model", "--source", "--revision", "--vscode-prompts-dir", "--yes", "--no-fix"):
+            self.assertIn(option, text)
+        for word in ("uninstall:", "doctor:", "user: all your projects", "interactive"):
+            self.assertIn(word, text)
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="egm test spaces ")
         self.addCleanup(self.temporary.cleanup)

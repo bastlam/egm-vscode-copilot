@@ -501,11 +501,25 @@ def interactive(args, ask=input, out=print):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Install EGM for GitHub Copilot in VS Code.")
-    parser.add_argument("--version", action="version", version=__version__)
-    parser.add_argument("command", choices=("install", "uninstall", "status", "doctor"))
-    parser.add_argument("--scope", choices=("project", "user"), default="project")
-    parser.add_argument("--project", type=Path, default=Path.cwd())
+    parser = argparse.ArgumentParser(
+        description="Install EGM for GitHub Copilot in VS Code.",
+        epilog="Without any parameter (install.ps1 or install.sh alone, in a terminal), the installation is "
+               "interactive: it asks for the scope, the project folder, EGM Office and its engine, and the "
+               "models, then shows a summary before installing. With at least one parameter, nothing is asked "
+               "(except prerequisite fixes). Examples: --scope user --with-office; "
+               "--scope project --project PATH --office-engine claude; uninstall --scope user --with-office.",
+    )
+    parser.add_argument("--version", action="version", version=__version__,
+                        help="Show the installer's version and exit.")
+    parser.add_argument("command", choices=("install", "uninstall", "status", "doctor"),
+                        help="install: install or update EGM (the default of install.ps1 and install.sh); "
+                             "uninstall: remove what was installed; status: show what is installed (its manifest); "
+                             "doctor: check the prerequisites.")
+    parser.add_argument("--scope", choices=("project", "user"), default="project",
+                        help="project (default): only the folder given by --project, in its .github folder; "
+                             "user: all your projects, in ~/.copilot.")
+    parser.add_argument("--project", type=Path, default=Path.cwd(), metavar="PATH",
+                        help="Project folder for --scope project. Default: the current directory (not the script's).")
     parser.add_argument("--vscode-prompts-dir", type=Path, help="Override the user agent directory (legacy VS Code profiles).")
     parser.add_argument("--source", type=Path, help="Use a trusted local complete EGM checkout (offline).")
     parser.add_argument("--revision", default=REVISION, help="Full upstream commit SHA for network installs.")
