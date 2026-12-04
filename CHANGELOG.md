@@ -20,6 +20,9 @@
 
 ### EGM Office
 
+- **L'éléphant se promène** pendant que les goldfish travaillent : il se lève, passe derrière
+  eux pour regarder par-dessus leur épaule, et regagne son bureau dès qu'il a un tour, une
+  question ou la fin de l'action.
 - **Mises à jour de l'extension** : une fois par jour, EGM Office regarde la dernière release
   et propose d'installer son VSIX s'il est plus récent (vérifié avec `SHA256SUMS`), puis de
   recharger la fenêtre ; commande « Rechercher une mise à jour », réglage

@@ -21,6 +21,18 @@
     return choices[Math.floor(Math.random() * choices.length)];
   };
   const AISLE = 160;
+  /**
+   * The Elephant's stroll, in the same ground coordinates as the Goldfish (feet 10 px below):
+   * its seat behind the lead desk, the gap right of the desk where it gets up, and the places it
+   * may stop at besides the desks of the Goldfish at work.
+   */
+  const ELEPHANT_SEAT = { x: LEAD.x - 3, y: LEAD.y - 9 };
+  const ELEPHANT_SIDE = { x: LEAD.x + 26, y: LEAD.y - 9 };
+  const ELEPHANT_SPEED = 28;
+  const ELEPHANT_HURRY = 60;
+  /** Seconds the Elephant stays seated, with Goldfish at work, before it gets up. */
+  const STROLL_AFTER = 4000;
+  const ELEPHANT_TALK = ['idea', 'note', 'smile', 'coffee', 'star'];
   const CORNER = { x: 26, y: 150 };
   const ORDER = ['zoom_out', 'inventive_catalyst', 'design_critic', 'structural', 'comprehension', 'style', 'implementation_readiness', 'codebase_details'];
   const COLUMNS = [48, 112, 208, 272];
@@ -54,6 +66,7 @@
       this.fish = new Map();
       this.extra = [];
       this.lead = { mode: 'idle', bubble: null, until: 0 };
+      this.seatElephant();
       this.last = 0;
       this.light = { stage: null, color: null, waiting: false, done: false };
       this.mail = new Map(); // lens key -> { read }: reports waiting on the desks
@@ -162,6 +175,89 @@
       this.asleep = true;
       this.sleepAt = 0;
       Object.assign(this.lead, { mode: 'sleep', bubble: null, until: 0 });
+      this.seatElephant();
+    }
+
+    /** The Elephant back on its chair at once (new action, night). */
+    seatElephant() {
+      this.el = { state: 'seated', x: ELEPHANT_SEAT.x, y: ELEPHANT_SEAT.y, path: [], dir: 'down', until: 0, since: 0, bubble: null, bubbleUntil: 0, at: null };
+    }
+
+    /** True while the Elephant has nothing to do but wait for Goldfish at work. */
+    elephantFree() {
+      if (this.asleep || this.lead.mode !== 'idle' || this.light.waiting) return false;
+      for (const f of this.fish.values()) if (f.state === 'working' || f.state === 'walk-in') return true;
+      return false;
+    }
+
+    /** Path from the Elephant's position (always on a straight segment of its routes) to `to`. */
+    elephantRoute(to) {
+      const e = this.el;
+      const top = ROWS[0].lane;
+      const path = [];
+      // Beside or behind the lead desk: first down to the first lane.
+      if (e.y < top) path.push({ x: ELEPHANT_SIDE.x, y: e.y }, { x: ELEPHANT_SIDE.x, y: top });
+      const lane = e.y < top ? top : (e.x === AISLE && !ROWS.some((r) => r.lane === e.y) ? null : e.y);
+      if (lane === null) {
+        // On the aisle between lanes: on to the target's lane.
+        path.push({ x: AISLE, y: to.y });
+      } else if (lane !== to.y) {
+        path.push({ x: AISLE, y: lane }, { x: AISLE, y: to.y });
+      }
+      path.push(to);
+      return path;
+    }
+
+    /** Where the Elephant goes next: behind a Goldfish at work (looking over its shoulder), or by a plant. */
+    elephantTarget() {
+      const e = this.el;
+      const spots = [...this.fish.values()].filter((f) => f.state === 'working')
+        .map((f) => ({ x: f.st.x + 12, y: f.st.lane, look: true }));
+      spots.push({ x: 26, y: ROWS[0].lane }, { x: W - 26, y: ROWS[0].lane });
+      const others = spots.filter((p) => !e.at || p.x !== e.at.x || p.y !== e.at.y);
+      return others[Math.floor(Math.random() * others.length)];
+    }
+
+    updateElephant(t, dt) {
+      const e = this.el;
+      if (e.bubble && t > e.bubbleUntil) e.bubble = null;
+      const free = this.elephantFree();
+      if (e.state === 'seated') {
+        if (!free) { e.since = 0; return; }
+        e.since ||= t;
+        if (t - e.since < STROLL_AFTER) return;
+        const to = this.elephantTarget();
+        Object.assign(e, { state: 'walk', path: [ELEPHANT_SIDE, ...this.elephantRoute(to)], at: to, since: 0, returning: false });
+        return;
+      }
+      if (!free && !e.returning) {
+        // Something to do (a turn, a question, the end): straight back to the desk.
+        // Still by the desk (getting up): no detour through the lane.
+        const back = e.y >= ROWS[0].lane ? [...this.elephantRoute({ x: ELEPHANT_SIDE.x, y: ROWS[0].lane }), ELEPHANT_SIDE]
+          : e.y === ELEPHANT_SEAT.y ? [] : [ELEPHANT_SIDE];
+        Object.assign(e, { state: 'walk', path: [...back, ELEPHANT_SEAT], returning: true, bubble: null });
+      }
+      if (e.state === 'pause') {
+        if (t < e.until) return;
+        const to = this.elephantTarget();
+        Object.assign(e, { state: 'walk', path: this.elephantRoute(to), at: to });
+      }
+      const next = e.path[0];
+      if (!next) {
+        if (e.returning) Object.assign(e, { state: 'seated', dir: 'down', returning: false, at: null, since: 0 });
+        else {
+          Object.assign(e, { state: 'pause', dir: e.at?.look ? 'down' : e.dir, until: t + 3000 + Math.random() * 2500 });
+          if (Math.random() < 0.5) Object.assign(e, { bubble: pick(ELEPHANT_TALK, e.lastTalk), bubbleUntil: t + 2200 });
+          e.lastTalk = e.bubble ?? e.lastTalk;
+        }
+        return;
+      }
+      const dx = next.x - e.x;
+      const dy = next.y - e.y;
+      const dist = Math.hypot(dx, dy);
+      const stepLen = (e.returning ? ELEPHANT_HURRY : ELEPHANT_SPEED) * dt;
+      if (dist <= stepLen) { e.x = next.x; e.y = next.y; e.path.shift(); } else { e.x += (dx / dist) * stepLen; e.y += (dy / dist) * stepLen; }
+      if (dist > 0) e.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
     }
 
     wake() {
@@ -379,6 +475,7 @@
       this.night = this.fade.from + (dusk - this.fade.from) * Math.min(1, Math.max(0, t - this.fade.at) / 2000);
       if (this.lead.until && t > this.lead.until) Object.assign(this.lead, { bubble: null, until: 0 });
       this.updateDunce(t, dt);
+      this.updateElephant(t, dt);
       for (const fish of this.fish.values()) {
         if (fish.leaveAt && t >= fish.leaveAt && fish.state !== 'leave' && fish.state !== 'gone') {
           fish.state = 'leave';
@@ -422,13 +519,24 @@
       D.rug(ctx, 136, 52, 48, 26);
       D.plant(ctx, 4, WALL + 2); D.plant(ctx, W - 16, WALL + 2); D.plant(ctx, 4, H - 22); D.plant(ctx, W - 16, H - 22);
       D.door(ctx, DOOR.x - 12, H - 10);
-      // Elephant behind the lead desk.
+      // Elephant behind the lead desk, or up and about (drawn behind what is lower on the floor).
+      const el = this.el;
+      const mode = this.asleep ? 'sleep' : this.lead.mode;
+      let elephantDrawn = el.state === 'seated';
+      const drawWalker = () => {
+        if (elephantDrawn) return;
+        elephantDrawn = true;
+        S.elephant(ctx, el.x, el.y - 4, mode, t, { dir: el.dir, moving: el.state === 'walk' });
+      };
       D.chair(ctx, LEAD.x, LEAD.y + 2);
-      S.elephant(ctx, LEAD.x - 3, LEAD.y - 13, this.asleep ? 'sleep' : this.lead.mode, t);
-      D.desk(ctx, LEAD.x, LEAD.y, S.P.gold, this.lead.mode === 'typing', t);
+      if (el.state === 'seated') S.elephant(ctx, LEAD.x - 3, LEAD.y - 13, mode, t);
+      else if (el.y < LEAD.y) drawWalker();
+      D.desk(ctx, LEAD.x, LEAD.y, S.P.gold, this.lead.mode === 'typing' && el.state === 'seated', t);
       if (this.leadMail) S.envelope(ctx, LEAD.x - 13, LEAD.y + 1, this.leadMail.read, t);
       const seated = [...this.fish.values()].filter((f) => f.state === 'working' || f.state === 'resting');
-      for (const st of [...STATIONS, ...this.extra.filter((e) => !STATIONS.includes(e))]) {
+      const stations = [...STATIONS, ...this.extra.filter((e) => !STATIONS.includes(e))].sort((a, b) => a.seat - b.seat);
+      for (const st of stations) {
+        if (st.seat > el.y) drawWalker();
         const who = seated.find((f) => f.st === st);
         D.chair(ctx, st.x, st.desk);
         if (who) S.goldfish(ctx, st.x, st.seat, this.color(who.key), 'down', false, true, t, 1);
@@ -437,6 +545,7 @@
         const mail = this.mail.get(st.key);
         if (mail) S.envelope(ctx, st.x - 13, st.desk + 1, mail.read, t);
       }
+      drawWalker();
       const walkers = [...this.fish.values()].filter((f) => f.state === 'walk-in' || f.state === 'leave').sort((a, b) => a.y - b.y);
       for (const f of walkers) S.goldfish(ctx, f.x, f.y, this.color(f.key), f.dir || 'up', true, false, t, f.alpha);
       const d = this.dunce;
@@ -454,8 +563,9 @@
         ctx.restore();
       }
       if (d.bubble) S.bubble(ctx, d.x, d.y - (d.state === 'fall' ? 2 : 18), d.bubble, t);
-      const leadBubble = this.asleep ? (Math.floor(t / 1800) % 3 === 2 ? null : 'zzz') : this.lead.bubble;
-      if (leadBubble) S.bubble(ctx, LEAD.x - 3, LEAD.y - 22, leadBubble, t);
+      const leadBubble = this.asleep ? (Math.floor(t / 1800) % 3 === 2 ? null : 'zzz') : (this.lead.bubble || el.bubble);
+      if (leadBubble && el.state === 'seated') S.bubble(ctx, LEAD.x - 3, LEAD.y - 22, leadBubble, t);
+      else if (leadBubble) S.bubble(ctx, el.x, el.y - 13, leadBubble, t);
       for (const f of seated) if (f.bubble) S.bubble(ctx, f.x, f.y - 12, f.bubble, t);
       this.drawAmbient(ctx, t);
     }
@@ -518,6 +628,8 @@
 
     /** True when logical canvas point (x, y) is on the Elephant or its desk. */
     leadAtPoint(x, y) {
+      const e = this.el;
+      if (e.state !== 'seated' && Math.abs(x - e.x) <= 10 && y >= e.y - 15 && y <= e.y + 10) return true;
       return Math.abs(x - LEAD.x) <= 18 && y >= LEAD.y - 26 && y <= LEAD.y + 14;
     }
 
