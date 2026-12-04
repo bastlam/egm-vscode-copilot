@@ -20,6 +20,10 @@
 
 ### EGM Office
 
+- **Initialiser un projet depuis l'extension** : sans dossier ouvert, une action (ou la
+  commande « EGM Office: Initialiser un projet ») propose d'en ouvrir un ; si EGM n'est
+  pas installé, elle propose de l'installer pour ce projet ou pour tous les projets, avec
+  le script de la dernière release dans un terminal de VS Code, puis de lancer une action.
 - **Moteur Codex CLI (expérimental)** : `"egmOffice.engine": "codex"` fait tourner
   l'éléphant et les goldfish avec `codex exec` (compte ChatGPT, clé d'API OpenAI ou
   modèle local via LM Studio ou Ollama). Goldfish en bac à sable `read-only` et

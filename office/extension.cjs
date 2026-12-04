@@ -2,7 +2,6 @@
 'use strict';
 const vscode = require('vscode');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { pathToFileURL } = require('node:url');
@@ -52,18 +51,87 @@ function engine(context) {
   return enginePromise;
 }
 
-function findRuntime(folder) {
-  const candidates = [
-    path.join(folder, '.github', 'egm-copilot', 'runtime'),
-    path.join(os.homedir(), '.copilot', 'egm-copilot', 'runtime'),
-  ];
-  return candidates.find((dir) => fs.existsSync(path.join(dir, 'skills')));
+const { findRuntime, runtimeFor, installTerminal } = require('./project.cjs');
+
+/** Folder whose EGM install is offered after the window reopens on it (see openProjectFolder). */
+const PENDING_INIT = 'egmOffice.pendingInit';
+
+/**
+ * No folder open: offers to open one. Opening a folder reloads the window, so the folder is kept
+ * and the next step (installing EGM there if needed) is offered once it has reopened.
+ */
+async function openProjectFolder(context) {
+  const t = tr();
+  const open = t('ext.openFolder');
+  if (await vscode.window.showWarningMessage(t('ext.noFolder'), open) !== open) return;
+  const picked = await vscode.window.showOpenDialog({ canSelectFolders: true, canSelectFiles: false, canSelectMany: false, openLabel: t('ext.openFolderLabel') });
+  if (!picked?.[0]) return;
+  await context.globalState.update(PENDING_INIT, picked[0].fsPath);
+  await vscode.commands.executeCommand('vscode.openFolder', picked[0]);
 }
 
-async function pickFolder() {
+/** Running installs, by runtime folder: one terminal and one wait each. */
+const installing = new Set();
+
+/**
+ * EGM is installed neither for this project nor for the user: offers to install it, for this
+ * project or for all the person's projects, with the release's script in a VS Code terminal (the
+ * person sees what runs and answers its questions). Once the runtime appears, offers to start an
+ * action. Returns without waiting for the install.
+ */
+async function offerEgmInstall(context, folder) {
+  const t = tr();
+  const project = t('ext.installProject');
+  const user = t('ext.installUser');
+  const choice = await vscode.window.showWarningMessage(t('ext.notInstalledOffer', { folder: path.basename(folder) }), project, user);
+  if (!choice) return;
+  const scope = choice === user ? 'user' : 'project';
+  const target = runtimeFor(scope, folder);
+  if (installing.has(target)) return;
+  installing.add(target);
+  const { shellPath, shellArgs } = installTerminal(scope, folder);
+  const terminal = vscode.window.createTerminal({ name: t('ext.installTerminal'), shellPath, shellArgs, cwd: folder });
+  terminal.show();
+  // Wait for the runtime (at most 15 minutes), then offer to start an action.
+  const started = Date.now();
+  const timer = setInterval(async () => {
+    const done = fs.existsSync(path.join(target, 'skills'));
+    if (!done && Date.now() - started < 15 * 60 * 1000) return;
+    clearInterval(timer);
+    installing.delete(target);
+    if (!done) return;
+    const go = t('ext.installedStart');
+    if (await vscode.window.showInformationMessage(t('ext.installed'), go) === go) start(context);
+  }, 3000);
+  context.subscriptions.push({ dispose: () => clearInterval(timer) });
+}
+
+/** The project folder with EGM installed, or undefined after offering what is missing. */
+async function projectWithEgm(context) {
+  const folder = await pickFolder(context);
+  if (!folder) return undefined;
+  const runtime = findRuntime(folder);
+  if (runtime) return { folder, runtime };
+  offerEgmInstall(context, folder);
+  return undefined;
+}
+
+/** « Initialize a project »: open a folder if none, then install EGM there if missing. */
+async function initProject(context) {
+  const folder = await pickFolder(context);
+  if (!folder) return;
+  if (findRuntime(folder)) {
+    const go = tr()('ext.installedStart');
+    if (await vscode.window.showInformationMessage(tr()('ext.alreadyInstalled'), go) === go) start(context);
+    return;
+  }
+  offerEgmInstall(context, folder);
+}
+
+async function pickFolder(context) {
   const folders = vscode.workspace.workspaceFolders ?? [];
   if (folders.length === 0) {
-    vscode.window.showErrorMessage(tr()('ext.noFolder'));
+    await openProjectFolder(context);
     return undefined;
   }
   if (folders.length === 1) return folders[0].uri.fsPath;
@@ -571,13 +639,9 @@ async function start(context) {
     openPanel(context);
     return;
   }
-  const folder = await pickFolder();
-  if (!folder) return;
-  const runtime = findRuntime(folder);
-  if (!runtime) {
-    vscode.window.showErrorMessage(tr()('ext.notInstalledStart'));
-    return;
-  }
+  const project = await projectWithEgm(context);
+  if (!project) return;
+  const { folder, runtime } = project;
   const engine = configuredEngine();
   if (!engineBinary(engine)) return;
   const t = tr();
@@ -694,13 +758,9 @@ async function resumeRun(context, { askInChat = false, message: given } = {}) {
     openPanel(context);
     return;
   }
-  const folder = await pickFolder();
-  if (!folder) return;
-  const runtime = findRuntime(folder);
-  if (!runtime) {
-    vscode.window.showErrorMessage(t('ext.notInstalled'));
-    return;
-  }
+  const project = await projectWithEgm(context);
+  if (!project) return;
+  const { folder, runtime } = project;
   const mod = await loadEngine(context);
   if (!mod) return;
   const runs = mod.listRuns(folder);
@@ -804,9 +864,9 @@ function goldfishTool(context) {
 async function startTool(context, { workflow, args, language }) {
   if (current && !current.finished) return 'EGM Office is busy with another action: wait for it (egmOffice_status) or stop it (egmOffice_stop).';
   const folder = (vscode.workspace.workspaceFolders ?? [])[0]?.uri.fsPath;
-  if (!folder) return 'EGM Office needs an open workspace folder.';
+  if (!folder) return 'EGM Office needs an open workspace folder: ask the person to run the command « EGM Office: Initialize a project ».';
   const runtime = findRuntime(folder);
-  if (!runtime) return 'EGM is not installed for this project nor for the user: run the EGM installer with --with-office.';
+  if (!runtime) return 'EGM is not installed for this project nor for the user: ask the person to run the command « EGM Office: Initialize a project ».';
   const engine = configuredEngine();
   if (!engineBinary(engine)) return `The ${ENGINE_LABELS[engine]} executable was not found (setting egmOffice.engine).`;
   const model = await pickModel(context, engine, 'lead');
@@ -844,6 +904,13 @@ function activate(context) {
   button.tooltip = tooltip();
   button.command = 'egmOffice.open';
   button.show();
+  // The window reopened on the folder chosen by openProjectFolder: go on with the EGM install.
+  const pending = context.globalState.get(PENDING_INIT);
+  if (pending) {
+    context.globalState.update(PENDING_INIT, undefined);
+    const opened = (vscode.workspace.workspaceFolders ?? []).some((f) => path.relative(f.uri.fsPath, pending) === '');
+    if (opened && !findRuntime(pending)) offerEgmInstall(context, pending);
+  }
   context.subscriptions.push(
     button,
     vscode.workspace.onDidChangeConfiguration((e) => {
@@ -853,6 +920,7 @@ function activate(context) {
     }),
     vscode.commands.registerCommand('egmOffice.open', () => openPanel(context)),
     vscode.commands.registerCommand('egmOffice.start', () => start(context)),
+    vscode.commands.registerCommand('egmOffice.init', () => initProject(context)),
     vscode.commands.registerCommand('egmOffice.resume', () => resumeRun(context)),
     vscode.commands.registerCommand('egmOffice.stop', () => stop()),
     vscode.commands.registerCommand('egmOffice.answer', (text, shown) => {

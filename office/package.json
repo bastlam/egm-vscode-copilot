@@ -29,6 +29,11 @@
         "category": "EGM Office"
       },
       {
+        "command": "egmOffice.init",
+        "title": "%command.init%",
+        "category": "EGM Office"
+      },
+      {
         "command": "egmOffice.resume",
         "title": "%command.resume%",
         "category": "EGM Office"

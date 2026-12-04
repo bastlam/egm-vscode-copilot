@@ -271,6 +271,17 @@ consignes des goldfish ; le réglage `egmOffice.language` la fixe une fois pour 
 `copilot -p` : le lead sans terminal ni sous-agent caché, les goldfish en lecture
 seule (écriture et shell refusés), leur réponse étant leur sortie standard.
 
+**Initialiser un projet** : sans dossier ouvert, lancer une action (ou la commande
+**EGM Office: Initialiser un projet**) propose d'en ouvrir un ; la fenêtre se recharge
+sur ce dossier, puis la suite est proposée. Si EGM n'est installé ni pour ce projet ni
+pour l'utilisateur, EGM Office propose de l'installer **pour ce projet** ou **pour tous
+mes projets** : le script de la dernière release (voir « Installation Sans Clone ») est
+lancé dans un terminal de VS Code, où l'on voit ce qui s'exécute et où l'on répond aux
+questions sur les prérequis. Sous Windows, il tourne dans Windows PowerShell avec
+`-ExecutionPolicy Bypass` pour ce seul processus (une stratégie imposée par
+l'organisation reste appliquée). Une fois EGM détecté, EGM Office propose de lancer
+une action.
+
 Quand un goldfish repart, il laisse une enveloppe sur son bureau, fermée tant que
 son rapport n'a pas été lu. Pour lire ses constats sans quitter le bureau, cliquez
 sur lui ou sur son poste (enveloppe), sur sa bulle ou sur son nom dans la liste : le rapport s'affiche

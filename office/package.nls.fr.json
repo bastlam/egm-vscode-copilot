@@ -2,6 +2,7 @@
   "description": "Bureau animé pour piloter EGM (Elephant-Goldfish Model) avec GitHub Copilot CLI ou Claude Code.",
   "command.open": "Ouvrir le bureau",
   "command.start": "Lancer une action EGM",
+  "command.init": "Initialiser un projet",
   "command.resume": "Reprendre une action EGM",
   "command.stop": "Arrêter l’action en cours",
   "tool.goldfish.name": "EGM Office : goldfish",
