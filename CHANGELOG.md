@@ -29,6 +29,8 @@
 - **Thème aléatoire, par défaut** : `egmOffice.theme` : `random` tire une pièce au hasard
   à chaque ouverture de la fenêtre EGM Office (jamais « Aucun thème ») et la garde tant
   qu'elle reste ouverte. C'est la nouvelle valeur par défaut ; `classic` redonne le bureau.
+- **« Répondre » désactivé sans texte** : quand l'éléphant pose une question, le bouton
+  « Répondre » reste grisé tant que la zone de réponse libre est vide.
 - **Aide en plein panneau** : le bouton « Aide » l'ouvre sur toute la surface, juste sous le
   bandeau (titre, étape, « Lancer une action »…), qui reste accessible. L'aide est mise à jour
   dans les quatre langues : moteur Codex, thèmes et « Aucun thème », mises à jour
