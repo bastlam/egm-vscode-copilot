@@ -18,7 +18,7 @@ Il ne contient pas de modèle d'IA.
 
 ![Démo d'EGM Office, brainstorm : les goldfish à leur poste, le premier rapport arrivé, l'éléphant et le personnage au bonnet d'âne qui se promènent](docs/images/egm-office-brainstorm.png)
 
-Ces captures viennent de la **démo** intégrée (bouton **Démo** du panneau) : aucun modèle n'y est appelé.
+Ces captures viennent de la **démo** intégrée (en bas du menu **Lancer une action**) : aucun modèle n'y est appelé.
 
 </details>
 
@@ -289,8 +289,8 @@ consignes des goldfish ; le réglage `egmOffice.language` la fixe une fois pour 
 `copilot -p` : le lead sans terminal ni sous-agent caché, les goldfish en lecture
 seule (écriture et shell refusés), leur réponse étant leur sortie standard.
 
-**Démo** : le bouton **Démo** du panneau (ou la commande **EGM Office: Démo (aucun modèle,
-aucun jeton)**) joue un brainstorm ou une revue simulés : goldfish, constats, rapports
+**Démo** : en bas du menu **Lancer une action** (ou par la commande **EGM Office: Démo
+(aucun modèle, aucun jeton)**), **Brainstorm** et **Revue** jouent un brainstorm ou une revue simulés : goldfish, constats, rapports
 à lire, question de validation à laquelle répondre. Rien n'est envoyé à un modèle, aucun
 jeton n'est consommé, et il ne faut ni dossier ouvert ni EGM installé. Une vraie action
 lancée ensuite remplace la démo.

@@ -586,14 +586,23 @@ async function pickDemo(context) {
     openPanel(context);
     return;
   }
-  const picked = await vscode.window.showQuickPick([
-    { label: t('demo.brainstorm'), description: t('demo.noToken'), name: 'brainstorm' },
-    { label: t('demo.review'), description: t('demo.noToken'), name: 'review' },
-  ], { title: t('demo.title'), placeHolder: t('demo.placeholder') });
-  if (!picked) return;
+  const picked = await vscode.window.showQuickPick(demoItems(t), { title: t('demo.title'), placeHolder: t('demo.placeholder') });
+  if (picked) playDemo(context, picked.demo);
+}
+
+/** The demos as menu items (« Start an action » and the « Demo » command). */
+function demoItems(t = tr()) {
+  return [
+    { label: `$(play) ${t('demo.brainstorm')}`, description: t('demo.noToken'), detail: t('demo.brainstormDetail'), demo: 'brainstorm' },
+    { label: `$(play) ${t('demo.review')}`, description: t('demo.noToken'), detail: t('demo.reviewDetail'), demo: 'review' },
+  ];
+}
+
+/** Plays a demo in the panel (opened if needed; played once its page is ready). */
+function playDemo(context, name) {
   openPanel(context);
-  if (panelReady) panel?.webview.postMessage({ type: 'demo', name: picked.name });
-  else pendingDemo = picked.name;
+  if (panelReady) panel?.webview.postMessage({ type: 'demo', name });
+  else pendingDemo = name;
 }
 
 function openPanel(context) {
@@ -647,7 +656,6 @@ async function onMessage(context, message) {
     pendingDemo = undefined;
     return undefined;
   }
-  if (message?.type === 'demo') return pickDemo(context);
   if (message?.type === 'start') return start(context);
   if (message?.type === 'resume') return resumeRun(context);
   if (message?.type === 'stop') return stop();
@@ -724,16 +732,20 @@ async function start(context) {
     openPanel(context);
     return;
   }
+  const t = tr();
+  // The action first: the demo, at the bottom, needs no folder, EGM install nor engine.
+  const action = await vscode.window.showQuickPick([
+    ...ACTIONS.map((a) => ({ ...actionText(a, t), description: a.workflow })),
+    { label: t('demo.separator'), kind: vscode.QuickPickItemKind.Separator },
+    ...demoItems(t),
+  ], { title: t('start.title'), placeHolder: t('start.placeholder') });
+  if (!action) return;
+  if (action.demo) return playDemo(context, action.demo);
   const project = await projectWithEgm(context);
   if (!project) return;
   const { folder, runtime } = project;
   const engine = configuredEngine();
   if (!engineBinary(engine)) return;
-  const t = tr();
-  const action = await vscode.window.showQuickPick(ACTIONS.map((a) => ({ ...actionText(a, t), description: a.workflow })), {
-    title: t('start.title'), placeHolder: t('start.placeholder'),
-  });
-  if (!action) return;
   const model = await pickModel(context, engine, 'lead');
   if (!model) return;
   const goldfishModel = await pickModel(context, engine, 'goldfish', model);

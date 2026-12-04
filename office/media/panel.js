@@ -624,7 +624,6 @@
 
   $('start').addEventListener('click', () => send({ type: 'start' }));
   $('resume').addEventListener('click', () => send({ type: 'resume' }));
-  $('demo')?.addEventListener('click', () => send({ type: 'demo' }));
   $('stop').addEventListener('click', () => { send({ type: 'stop' }); setStatus('p.state.stopping', 'bad'); });
   $('gate-form').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -689,7 +688,6 @@
       stopDemo('stopped');
       return true;
     }
-    if (message.type === 'start' || message.type === 'resume') stopDemo();
     return false;
   }
 

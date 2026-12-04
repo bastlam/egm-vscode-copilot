@@ -31,7 +31,6 @@
     <button id="start" class="primary" type="button" data-i18n="html.start"></button>
     <button id="resume" type="button" data-i18n="html.resume" data-i18n-title="html.resumeTitle"></button>
     <button id="stop" type="button" disabled data-i18n="html.stop"></button>
-    <button id="demo" type="button" data-i18n="html.demo" data-i18n-title="html.demoTitle"></button>
     <button id="help-open" type="button" aria-controls="help" aria-expanded="false" data-i18n="html.help" data-i18n-title="html.helpTitle"></button>
   </header>
 
@@ -150,10 +149,6 @@
     const params = new URLSearchParams(location.search);
     if (params.has('fs')) window.postMessage({ type: 'config', fontSize: params.get('fs') }, '*');
     if (params.has('help')) { document.querySelector('.dev').hidden = true; document.getElementById('help-open').click(); }
-    // The panel's « Demo » button: the extension would ask brainstorm or review.
-    window.addEventListener('egm-office-out', (e) => {
-      if (e.detail.type === 'demo') window.postMessage({ type: 'demo', name: 'brainstorm' }, '*');
-    });
     // ?demo=brainstorm|review: the panel's demo (media/demo.js), also used for the README
     // screenshots (headless browser, --virtual-time-budget). &report=MS opens a goldfish report then.
     const demoName = params.get('demo');
