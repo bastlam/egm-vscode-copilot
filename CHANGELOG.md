@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Codex dans les descriptions** : la description de l'extension, de l'outil
+  `#egmGoldfish`, du réglage `egmOffice.engine` et de `egmOffice.goldfishModel` (et celles
+  que lit le chat Copilot) citent Codex CLI à côté de GitHub Copilot CLI et Claude Code,
+  dans les quatre langues.
+
 ## 0.11.0 — 2026-12-04
 
 ### EGM Office (extension 0.11.0)
