@@ -758,6 +758,7 @@
     confetti: ['#ff5fa2', '#5fd3ff', '#ffe14d', '#7be07b'], wheel: '#c9c4d6', wheelDark: '#8a86a0', purple: '#3b2a5c',
     bulbOn: '#fff1a8', bulbOff: '#8a8270', water: '#74c7ec', glass: '#cfeffa', string: '#e8e8e8',
     pink: '#f59ac0', waffle: '#d9a55a', waffleDark: '#b07a35', nose: '#e5484d',
+    teal: '#1f5f6b', tealLight: '#2c7a87', tealDark: '#163f48', counter: '#5a3420', counterLight: '#7a4a2c',
   };
 
   function fairFloor(ctx, w, h, top) {
@@ -851,21 +852,22 @@
     rect(ctx, x + 3, y + 5, 2, 1, Z.gold); rect(ctx, x + 19, y + 5, 2, 1, Z.gold);
   }
 
-  /** A striped circus drum, seen from the front, behind the seated character. */
+  /** A circus drum in deep teal with gold rims, seen from the front, behind the seated character. */
   function fairChair(ctx, x, y) {
     rect(ctx, x - 6, y - 15, 12, 9, P.outline);
-    for (let i = 0; i < 10; i += 2) rect(ctx, x - 5 + i, y - 14, 2, 8, (i / 2) % 2 ? Z.white : Z.red);
+    rect(ctx, x - 5, y - 14, 10, 8, Z.teal); rect(ctx, x - 5, y - 13, 2, 6, Z.tealLight);
     rect(ctx, x - 5, y - 14, 10, 1, Z.gold); rect(ctx, x - 5, y - 7, 10, 1, Z.gold);
   }
 
   /**
-   * A game booth: wooden counter with a striped front, a marquee of bulbs blinking while the
-   * reviewer works (the office's monitor), a rubber duck to win, a ticket marked with the lens colour.
+   * A game booth, dark so it stands out on the sawdust: a dark wood counter on a deep teal front
+   * with a gold trim, a marquee of bulbs blinking while the reviewer works (the office's monitor),
+   * a rubber duck to win, a ticket marked with the lens colour.
    */
   function fairDesk(ctx, x, y, accent, lit, t) {
-    rect(ctx, x - 14, y + 2, 28, 12, Z.red);
-    for (let i = 0; i < 28; i += 4) rect(ctx, x - 14 + i, y + 11, 2, 3, Z.white);
-    rect(ctx, x - 14, y, 28, 11, Z.woodLight); rect(ctx, x - 14, y + 10, 28, 1, Z.wood); rect(ctx, x - 14, y, 28, 1, Z.gold);
+    rect(ctx, x - 14, y + 2, 28, 12, Z.tealDark);
+    rect(ctx, x - 14, y + 11, 28, 3, Z.teal); rect(ctx, x - 14, y + 11, 28, 1, Z.gold);
+    rect(ctx, x - 14, y, 28, 11, Z.counter); rect(ctx, x - 14, y + 10, 28, 1, Z.woodDark); rect(ctx, x - 14, y, 28, 1, Z.counterLight);
     rect(ctx, x + 3, y - 8, 11, 8, Z.purple);
     const bulbs = [[4, -7], [8, -7], [12, -7], [4, -2], [8, -2], [12, -2]];
     bulbs.forEach(([bx, by], k) => rect(ctx, x + bx, y + by, 1, 1, lit ? ((Math.floor(t / 250) + k) % 2 ? Z.bulbOn : Z.gold) : Z.bulbOff));
