@@ -34,9 +34,10 @@
   "config.checkUpdates": "Una vez al día, busca una versión más reciente de EGM Office en la última [versión publicada](https://github.com/bastlam/egm-vscode-copilot/releases) y propone instalarla (su VSIX se comprueba con el `SHA256SUMS` de la versión). El comando « Buscar actualizaciones » funciona aunque esta opción esté desactivada.",
   "config.goldfishModel": "Solo se usa en modo clásico: cuando el agente `egm` del chat de Copilot (`/egm-review`, `/egm-brainstorm`…) es el elefante y confía sus goldfish a la oficina mediante la herramienta `#egmGoldfish`, que llama él mismo. Modelo de estos goldfish, para el motor elegido: por ejemplo `auto` o `mai-code-2` (Copilot CLI), `auto`, `sonnet` o `haiku` (Claude Code; `auto` = modelo predeterminado de Claude Code). Sin efecto en las acciones iniciadas desde la oficina o con `/egm-office`: su modelo se pide al iniciar.",
   "config.fontSize": "Tamaño del texto de la oficina EGM Office, en píxeles (de 9 a 24). Los títulos, la lista de goldfish, el registro, las preguntas y el lector de informes lo siguen; la animación conserva su tamaño. Se aplica de inmediato a la oficina abierta.",
-  "config.theme": "Aspecto de la sala de EGM Office. **Oficina clásica** es la oficina; **Bosque** coloca los puestos en un claro; **Nave espacial** la convierte en el puente de una nave; **Fantasía medieval** la convierte en la sala de una escuela de magia. Los personajes llevan un disfraz a juego (salvo en la oficina clásica); sus movimientos son los mismos en todos los temas. Se aplica de inmediato a la oficina abierta.",
+  "config.theme": "Aspecto de la sala de EGM Office. **Oficina clásica** es la oficina; **Bosque** coloca los puestos en un claro; **Nave espacial** la convierte en el puente de una nave; **Fantasía medieval** la convierte en la sala de una escuela de magia. Los personajes llevan un disfraz a juego (salvo en la oficina clásica); sus movimientos son los mismos en todos los temas. **Sin tema** quita la sala animada: listas del elefante y de los goldfish arriba a la izquierda, preguntas a su derecha, registro en la mitad inferior. Se aplica de inmediato a la oficina abierta.",
   "config.theme.classic": "Oficina clásica",
   "config.theme.forest": "Bosque",
   "config.theme.space": "Nave espacial",
-  "config.theme.fantasy": "Fantasía medieval"
+  "config.theme.fantasy": "Fantasía medieval",
+  "config.theme.none": "Sin tema (sin animación)"
 }

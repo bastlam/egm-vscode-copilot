@@ -55,6 +55,32 @@ textarea { width: 100%; resize: vertical; font: inherit; color: var(--fg); backg
 
 .columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 12px; margin-top: 12px; }
 @media (max-width: 640px) { .columns { grid-template-columns: minmax(0, 1fr); } }
+
+/* No theme (egmOffice.theme: none): no room. The panel fills the window: the Elephant and
+   Goldfish lists at the top left, the question on their right, the journal over the bottom half
+   (help, when open, in its place). Narrow: one column, the question first. */
+body.no-scene .stage { display: none; }
+body.no-scene .top, body.no-scene .columns { display: contents; }
+body.no-scene main {
+  display: grid; gap: 12px; margin-top: 12px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "lists gate" "log log";
+}
+body.no-scene .stack { grid-area: lists; overflow-y: auto; min-height: 0; }
+body.no-scene .gate { grid-area: gate; max-height: none; min-height: 0; min-width: 0; }
+body.no-scene .columns > .card { grid-area: log; display: flex; flex-direction: column; min-height: 0; }
+body.no-scene .columns > .card .log { flex: 1 1 auto; max-height: none; }
+body.no-scene .help { grid-area: log; margin: 0; max-height: none; min-height: 0; z-index: 1; }
+@media (min-width: 641px) {
+  body.no-scene { height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; }
+  body.no-scene main { flex: 1 1 auto; min-height: 0; }
+}
+@media (max-width: 640px) {
+  body.no-scene main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "gate" "lists" "log"; }
+  body.no-scene .help { grid-area: auto; }
+  body.no-scene .columns > .card .log { max-height: var(--log-max, 360px); }
+}
 /* Left column: the Elephant's documents (when it wrote some) above the Goldfish list. */
 .stack { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .card { background: var(--card); border: 1px solid var(--border); border-radius: 4px; padding: 10px 12px; min-width: 0; }

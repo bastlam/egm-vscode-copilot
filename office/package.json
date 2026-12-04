@@ -319,13 +319,15 @@
             "classic",
             "forest",
             "space",
-            "fantasy"
+            "fantasy",
+            "none"
           ],
           "enumItemLabels": [
             "%config.theme.classic%",
             "%config.theme.forest%",
             "%config.theme.space%",
-            "%config.theme.fantasy%"
+            "%config.theme.fantasy%",
+            "%config.theme.none%"
           ],
           "markdownDescription": "%config.theme%"
         }

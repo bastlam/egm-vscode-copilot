@@ -916,8 +916,14 @@
       // egmOffice.fontSize: base text size of the panel, every other size follows it.
       const size = Number(data.fontSize);
       if (Number.isFinite(size) && size >= 8 && size <= 32) document.documentElement.style.setProperty('--fs', `${size}px`);
-      // egmOffice.theme: decor of the room (unknown names keep the classic office).
-      if (data.theme) window.EGMSprites.setTheme(data.theme);
+      // egmOffice.theme: decor of the room (unknown names keep the classic office); « none »
+      // removes the room: lists and question at the top, journal over the bottom half.
+      if (data.theme) {
+        const none = data.theme === 'none';
+        document.body.classList.toggle('no-scene', none);
+        window.EGMSprites.setTheme(none ? 'classic' : data.theme);
+        fitLog();
+      }
       if (data.lang && data.lang !== t.lang) {
         t = window.EGMI18n.translator(data.lang);
         applyLanguage();

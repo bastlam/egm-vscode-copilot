@@ -23,7 +23,11 @@ function recorder() {
 
 test('every room theme of the setting exists and draws every piece of decor', () => {
   const S = load();
-  const names = pkg.contributes.configuration.properties['egmOffice.theme'].enum;
+  const setting = pkg.contributes.configuration.properties['egmOffice.theme'];
+  assert.equal(setting.enumItemLabels.length, setting.enum.length);
+  // « none » draws no room (the panel hides the scene); every other value is a drawn theme.
+  assert.ok(setting.enum.includes('none'));
+  const names = setting.enum.filter((name: string) => name !== 'none');
   assert.deepEqual(Object.keys(S.THEMES).sort(), [...names].sort());
   const pieces = ['floor', 'wall', 'aquarium', 'plant', 'door', 'chair', 'desk', 'rug', 'lamp'];
   for (const name of names) {
