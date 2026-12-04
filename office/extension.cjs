@@ -22,7 +22,7 @@ function tr() {
 /** EGM workflows offered as actions; `target`: the argument is a document to pick. */
 const ACTIONS = [
   { workflow: 'egm-brainstorm' },
-  { workflow: 'egm-draft' },
+  { workflow: 'egm-draft', optional: true },
   { workflow: 'egm-review', target: true },
   { workflow: 'egm-review-loop', target: true },
   { workflow: 'egm-resolve' },
@@ -543,10 +543,42 @@ async function pickResolve(action, folder) {
   return document ? `Report: ${report} — Document: ${document}` : `Report: ${report}`;
 }
 
-async function askArgs(action, folder) {
+async function askArgs(context, action, folder) {
   if (action.target) return pickTarget(action, folder);
   if (action.workflow === 'egm-resolve') return pickResolve(action, folder);
-  return vscode.window.showInputBox({ title: `EGM Office: ${action.label}`, prompt: action.prompt, ignoreFocusOut: true });
+  return askInPanel(context, action.label, action.prompt, !!action.optional);
+}
+
+/** The text asked in the panel, waiting for its answer: { id, message, resolve }. */
+let pendingAsk;
+let askCount = 0;
+
+/**
+ * Asks the text an action needs (a brainstorm's idea, a draft's instructions…) in the panel, on
+ * several lines: VS Code's input box has only one. Opens the panel, focused, and resolves with the
+ * text, or undefined when the person cancels or closes the panel. A newer request replaces it.
+ * `optional`: the action may start without any text (a draft's instructions).
+ */
+function askInPanel(context, title, prompt, optional = false) {
+  if (pendingAsk) {
+    if (panelReady) panel?.webview.postMessage({ type: 'askDone', id: pendingAsk.id });
+    pendingAsk.resolve(undefined);
+  }
+  openPanel(context);
+  panel.reveal(undefined, false);
+  return new Promise((resolve) => {
+    const id = ++askCount;
+    const message = { type: 'ask', id, title, prompt, optional };
+    pendingAsk = {
+      id,
+      message,
+      resolve: (text) => {
+        if (pendingAsk?.id === id) pendingAsk = undefined;
+        resolve(text);
+      },
+    };
+    if (panelReady) panel.webview.postMessage(message);
+  });
 }
 
 /**
@@ -619,7 +651,11 @@ function openPanel(context) {
   panelReady = false;
   panel.iconPath = vscode.Uri.file(path.join(context.extensionPath, 'media', 'icon.svg'));
   panel.webview.html = html(context, panel.webview);
-  panel.onDidDispose(() => { panel = undefined; panelReady = false; }, null, context.subscriptions);
+  panel.onDidDispose(() => {
+    panel = undefined;
+    panelReady = false;
+    pendingAsk?.resolve(undefined);
+  }, null, context.subscriptions);
   panel.webview.onDidReceiveMessage((message) => onMessage(context, message), null, context.subscriptions);
   return panel;
 }
@@ -655,6 +691,11 @@ async function onMessage(context, message) {
     if (transcript.length) panel?.webview.postMessage({ type: 'restore', messages: transcript, running: !!current && !current.finished });
     if (pendingDemo) panel?.webview.postMessage({ type: 'demo', name: pendingDemo });
     pendingDemo = undefined;
+    if (pendingAsk) panel?.webview.postMessage(pendingAsk.message);
+    return undefined;
+  }
+  if (message?.type === 'asked') {
+    if (pendingAsk && message.id === pendingAsk.id) pendingAsk.resolve(message.cancel ? undefined : String(message.text ?? '').trim());
     return undefined;
   }
   if (message?.type === 'start') return start(context);
@@ -771,7 +812,7 @@ async function start(context) {
   if (!goldfishModel) return;
   const language = await pickLanguage(context);
   if (!language) return;
-  const args = await askArgs(action, folder);
+  const args = await askArgs(context, action, folder);
   if (args === undefined) return;
   const mod = await loadEngine(context);
   if (!mod) return;

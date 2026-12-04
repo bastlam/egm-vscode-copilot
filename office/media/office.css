@@ -45,6 +45,12 @@ h2 { font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; colo
 #scene { image-rendering: pixelated; image-rendering: crisp-edges; max-width: 100%; }
 
 .gate { flex: 1 1 260px; min-width: 240px; margin: 0; padding: 12px; border: 1px solid var(--wait); border-radius: 4px; background: var(--card); display: flex; flex-direction: column; max-height: var(--stage-h, 60vh); overflow-y: auto; }
+/* The text an action needs (a brainstorm's idea, a draft's instructions), typed here on several
+   lines: shown like the Elephant's questions, framed in the accent colour. */
+.ask { border-color: var(--accent); }
+.ask .gate-label { color: var(--link); }
+.ask-prompt { margin: 6px 0 2px; }
+.ask-hint { margin: 0; font-size: 0.85rem; }
 .gate-label { margin: 0; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--wait); }
 .gate-question { margin: 6px 0 10px; flex: 0 1 auto; min-height: 3rem; overflow-y: auto; }
 .gate-question > :first-child { margin-top: 0; } .gate-question p { margin: 4px 0; } .gate-question ul, .gate-question ol { margin: 4px 0; padding-left: 20px; }
@@ -76,7 +82,7 @@ body.no-scene .now {
 #now-icon { width: 144px; height: 120px; image-rendering: pixelated; image-rendering: crisp-edges; }
 .now-label { text-align: center; font-size: 0.9rem; color: var(--now-color, var(--fg)); }
 body.no-scene .stack { grid-area: lists; overflow-y: auto; min-height: 0; }
-body.no-scene .gate { grid-area: gate; max-height: none; min-height: 0; min-width: 0; }
+body.no-scene .ask, body.no-scene .gate { grid-area: gate; max-height: none; min-height: 0; min-width: 0; }
 body.no-scene .columns > .card { grid-area: log; display: flex; flex-direction: column; min-height: 0; }
 body.no-scene .columns > .card .log { flex: 1 1 auto; max-height: none; }
 @media (min-width: 641px) {

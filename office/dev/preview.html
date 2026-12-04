@@ -44,6 +44,18 @@
         <canvas id="scene" width="320" height="184" role="img" data-i18n-aria-label="html.sceneLabel"></canvas>
         <div id="notes" class="notes" aria-live="polite"></div>
       </section>
+      <section id="ask" class="gate ask" hidden aria-labelledby="ask-title">
+        <p id="ask-title" class="gate-label"></p>
+        <form id="ask-form" class="gate-form">
+          <label id="ask-prompt" class="ask-prompt" for="ask-text"></label>
+          <textarea id="ask-text" rows="7"></textarea>
+          <div class="gate-form-buttons">
+            <button id="ask-send" class="primary" type="submit" disabled data-i18n="html.askStart"></button>
+            <button id="ask-cancel" type="button" data-i18n="p.commentCancel"></button>
+          </div>
+          <p class="ask-hint muted" data-i18n="html.askHint"></p>
+        </form>
+      </section>
       <section id="gate" class="gate" hidden aria-live="polite">
         <p class="gate-label" data-i18n="html.elephantAsks"></p>
         <div id="gate-question" class="gate-question"></div>

@@ -4,6 +4,12 @@
 
 ### EGM Office
 
+- **Saisie sur plusieurs lignes** : l'idée d'un brainstorm, les consignes d'une rédaction ou
+  le changement d'EGM Lite se tapent dans la fenêtre EGM Office (ouverte au besoin), dans
+  une zone sur plusieurs lignes, au lieu de la boîte de saisie d'une ligne de VS Code.
+  Entrée va à la ligne, Ctrl+Entrée lance l'action, « Annuler » l'abandonne ; « Lancer »
+  reste grisé tant que la zone est vide, sauf pour la rédaction, dont les consignes sont
+  facultatives.
 - **Costumes selon le thème** : en forêt, l'éléphant porte un chapeau de hors-la-loi, les
   goldfish sont des archers en capuche et le bonnet d'âne un écureuil ; dans le vaisseau,
   casque de commandant, spationautes au casque de verre et petit robot de maintenance ; au
