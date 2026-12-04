@@ -734,14 +734,23 @@
     canvas.title = dunce ? t('p.dunce') : !item ? '' : item.deliverable ? t('p.readDeliverable', { name: item.title }) : t('p.readReport', { name: lensName(item.key) || item.key });
   });
 
-  /** Help page: commands, characters, lights and settings. */
+  /** Where the help starts: just below the header bar (whose height changes with its wrapping). */
+  function placeHelp() {
+    const bar = document.querySelector('header.bar');
+    document.documentElement.style.setProperty('--bar-bottom', `${Math.ceil(bar.getBoundingClientRect().bottom)}px`);
+  }
+  new ResizeObserver(placeHelp).observe(document.querySelector('header.bar'));
+  /** Help page, over the whole panel below the header bar: commands, characters, lights and settings. */
   function toggleHelp(open) {
     const help = $('help');
     const show = open ?? help.hidden;
     help.hidden = !show;
     $('help-open').setAttribute('aria-expanded', String(show));
+    document.documentElement.classList.toggle('help-open', show);
     if (show) {
-      help.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      window.scrollTo(0, 0);
+      placeHelp();
+      help.scrollTop = 0;
       $('help-close').focus();
     } else {
       $('help-open').focus();

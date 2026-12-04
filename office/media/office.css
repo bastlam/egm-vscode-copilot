@@ -58,7 +58,7 @@ textarea { width: 100%; resize: vertical; font: inherit; color: var(--fg); backg
 
 /* No theme (egmOffice.theme: none): no room. The panel fills the window: the Elephant and
    Goldfish lists at the top left, the question on their right, the journal over the bottom half
-   (help, when open, in its place). Narrow: one column, the question first. */
+   Narrow: one column, the question first. */
 body.no-scene .stage { display: none; }
 body.no-scene .top, body.no-scene .columns { display: contents; }
 body.no-scene main {
@@ -79,7 +79,6 @@ body.no-scene .stack { grid-area: lists; overflow-y: auto; min-height: 0; }
 body.no-scene .gate { grid-area: gate; max-height: none; min-height: 0; min-width: 0; }
 body.no-scene .columns > .card { grid-area: log; display: flex; flex-direction: column; min-height: 0; }
 body.no-scene .columns > .card .log { flex: 1 1 auto; max-height: none; }
-body.no-scene .help { grid-area: log; margin: 0; max-height: none; min-height: 0; z-index: 1; }
 @media (min-width: 641px) {
   body.no-scene { height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; }
   body.no-scene main { flex: 1 1 auto; min-height: 0; }
@@ -87,7 +86,6 @@ body.no-scene .help { grid-area: log; margin: 0; max-height: none; min-height: 0
 @media (max-width: 640px) {
   body.no-scene main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "now" "gate" "lists" "log"; }
   body.no-scene .now { justify-self: center; }
-  body.no-scene .help { grid-area: auto; }
   body.no-scene .columns > .card .log { max-height: var(--log-max, 360px); }
 }
 /* Left column: the Elephant's documents (when it wrote some) above the Goldfish list. */
@@ -133,9 +131,11 @@ body.no-scene .help { grid-area: log; margin: 0; max-height: none; min-height: 0
 .note.fade { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .note { transition: none; } }
 
-/* Help page (Aide button). */
-.help { margin: 12px 0; max-height: 70vh; overflow: auto; }
-.help-head { display: flex; align-items: center; justify-content: space-between; position: sticky; top: -10px; background: var(--card); padding: 4px 0; }
+/* Help page (Help button): over the whole panel, just below the header bar, which stays in reach;
+   the page behind does not scroll while it is open. */
+.help { position: fixed; left: 0; right: 0; bottom: 0; top: var(--bar-bottom, 64px); z-index: 15; margin: 0; padding: 0 16px 24px; overflow: auto; border: 0; border-top: 2px solid var(--accent); border-radius: 0; background: var(--bg); }
+.help-head { display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; background: var(--bg); padding: 10px 0 6px; }
+html.help-open, html.help-open body { overflow: hidden; }
 .help h3 { font-size: 1rem; margin: 14px 0 6px; }
 .help ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
 .help table { border-collapse: collapse; width: 100%; }

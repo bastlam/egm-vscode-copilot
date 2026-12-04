@@ -21,6 +21,11 @@
   (l'éléphant réfléchit ou pose une question, les goldfish travaillent, terminé) dans un
   cadre de la couleur de l'étape, les questions sont à sa droite, et le journal occupe la
   moitié basse du panneau.
+- **Aide en plein panneau** : le bouton « Aide » l'ouvre sur toute la surface, juste sous le
+  bandeau (titre, étape, « Lancer une action »…), qui reste accessible. L'aide est mise à jour
+  dans les quatre langues : moteur Codex, thèmes et « Aucun thème », mises à jour
+  automatiques, commentaires `<!-- -->` dans le lecteur, réponse libre aux validations,
+  commandes Démo, Initialiser un projet et Rechercher une mise à jour.
 
 ## 0.10.2 — 2026-12-04
 
