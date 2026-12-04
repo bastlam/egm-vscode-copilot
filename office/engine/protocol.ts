@@ -79,10 +79,22 @@ The person answers in the EGM Office panel, not in this session.
   faithfully; keep the options in the workflow's order (option 0 stays the default).
 - The next turn starts with the person's answer. Never assume an answer.
 
+## Commands you cannot run
+
+You have no shell. When a workflow step needs a command (the project's tests, a build,
+a linter or formatter, git diff, git ls-files…), never skip it silently and never
+report it as passed. Where the workflow gives a way without commands (for example
+capturing files before editing instead of a git diff), use it. Otherwise ask the person
+to run it: give the exact commands and the folder to run them in, ask them to paste the
+output, and end your turn (an open question). Continue with what they paste. If they
+decline, go on and mark that step as not verified in your summary and in the report.
+
 ## End of workflow
 
 When the workflow is finished (or the person stops it), end your final turn with the line
 ${MARK_DONE}
+Never write it in a turn that asks the person something: the workflow is not finished
+while a question waits for an answer.
 
 ## Working language
 
@@ -158,7 +170,12 @@ way: an egm-gate block with the same options for a choice, plain text otherwise.
 
 export function parseTurnEnd(output: string): TurnEnd {
   const text = output.trimEnd();
-  const gate = /```egm-gate\s*\n([\s\S]*?)\n```\s*$/.exec(text);
+  // A gate followed only by the done marker is still a question to the person: the lead
+  // sometimes adds the marker after the last gate of a workflow (egm-draft asking where to
+  // save the design), and ending the run there would skip the step that answer leads to.
+  let asked = text;
+  while (asked.endsWith(MARK_DONE)) asked = asked.slice(0, -MARK_DONE.length).trimEnd();
+  const gate = /```egm-gate\s*\n([\s\S]*?)\n```\s*$/.exec(asked);
   if (gate) {
     try {
       const value = JSON.parse(gate[1]) as Partial<Gate>;

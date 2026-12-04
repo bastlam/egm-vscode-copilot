@@ -17,6 +17,25 @@ test('wait and done markers end a turn only on the last line', () => {
   assert.equal(parseTurnEnd(`${MARK_WAIT}\nQuel fichier ?`).kind, 'question');
 });
 
+test('a gate followed by the done marker is still a gate: the workflow waits for the answer', () => {
+  const gate = '```egm-gate\n{"question": "Où enregistrer le document ?", "options": ["docs/designs/", "Autre répertoire"]}\n```';
+  const expected = { kind: 'gate', gate: { question: 'Où enregistrer le document ?', options: ['docs/designs/', 'Autre répertoire'] } };
+  assert.deepEqual(parseTurnEnd(`Prêt à finaliser.\n\n${gate}\n${MARK_DONE}`), expected);
+  assert.deepEqual(parseTurnEnd(`Prêt.\n\n${gate} \n${MARK_DONE}\n`), expected);
+  assert.equal(parseTurnEnd(`Document enregistré.\n${MARK_DONE}`).kind, 'done');
+  assert.match(officeGuide('/runtime', '/run', 'French'), /Never write it in a turn that asks the person something/);
+});
+
+test('the lead asks the person to run the commands it cannot run, instead of skipping them', () => {
+  for (const engine of ['copilot', 'claude'] as const) {
+    const guide = officeGuide('/runtime', '/run', 'French', engine);
+    assert.match(guide, /## Commands you cannot run/);
+    assert.match(guide, /never skip it silently and never\s+report it as passed/);
+    assert.match(guide, /ask the person\s+to run it/);
+    assert.match(guide, /mark that step as not verified/);
+  }
+});
+
 test('an invalid gate falls back to an open question with the last paragraph', () => {
   const end = parseTurnEnd('Contexte.\n\nQuel est le chemin du document ?');
   assert.deepEqual(end, { kind: 'question', question: 'Quel est le chemin du document ?' });

@@ -22,6 +22,19 @@
   sinon), appliqué aussitôt au bureau ouvert ; indépendant de `egmOffice.language`
   (langue des échanges et des livrables). Les titres des commandes et la description des
   réglages suivent la langue d'affichage de VS Code (`package.nls.*.json`).
+- **Dernière question d'un workflow plus perdue** : quand l'éléphant posait une question
+  (bloc `egm-gate`) puis ajoutait la ligne de fin `EGM-OFFICE: DONE`, le bureau terminait
+  l'action sans l'afficher. Ainsi `egm-draft` s'arrêtait sur « Où faut-il enregistrer le
+  document de conception final ? » : pas de copie dans `docs/designs/`, statut resté
+  « Brouillon ». La question est désormais affichée et l'action continue après la
+  réponse ; la consigne de l'éléphant interdit aussi la ligne de fin dans un tour qui
+  pose une question.
+- **Commandes que l'éléphant ne peut pas lancer** : il n'a pas de shell. Quand une étape
+  demande une commande (tests du projet, build, linter, `git diff`… dans `egm-lite`), il
+  ne la saute plus en silence et ne la déclare plus réussie : il utilise la voie sans
+  commande que prévoit le workflow, sinon il vous donne les commandes à lancer et le
+  dossier, attend que vous colliez la sortie, ou marque l'étape « non vérifiée » si vous
+  refusez.
 - **Choix du document à relire** : Revue, Boucle de revue et Rapport de dérive proposent
   la liste des fichiers Markdown du projet (celui ouvert dans l'éditeur d'abord, puis les
   plus récents ; sans les fichiers installés par EGM ni les dossiers d'outils). Taper
