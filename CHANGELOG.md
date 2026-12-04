@@ -21,6 +21,11 @@
   (l'éléphant réfléchit ou pose une question, les goldfish travaillent, terminé) dans un
   cadre de la couleur de l'étape, les questions sont à sa droite, et le journal occupe la
   moitié basse du panneau.
+- **Rapports aux couleurs du thème** : l'enveloppe laissée sur un bureau devient une feuille
+  pliée nouée d'un gland (forêt), une tablette de données (vaisseau), un parchemin scellé
+  (Moyen Âge), une glace (fête foraine), un coquillage à perle (fond marin) ou une chope de
+  bière (navire pirate) ; ouverte et grisée une fois lue. Le bureau classique garde son
+  enveloppe.
 - **Aide en plein panneau** : le bouton « Aide » l'ouvre sur toute la surface, juste sous le
   bandeau (titre, étape, « Lancer une action »…), qui reste accessible. L'aide est mise à jour
   dans les quatre langues : moteur Codex, thèmes et « Aucun thème », mises à jour
