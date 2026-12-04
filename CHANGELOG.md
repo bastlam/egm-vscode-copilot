@@ -20,6 +20,10 @@
 
 ### EGM Office
 
+- **Démo sans jeton** : bouton « Démo » du panneau et commande « EGM Office: Démo » ; un
+  brainstorm ou une revue simulés sont joués dans le panneau (goldfish, rapports fictifs,
+  question de validation), sans moteur ni modèle, sans dossier ni EGM installé. Les
+  captures du README sont refaites à partir de cette démo.
 - **L'éléphant se promène** pendant que les goldfish travaillent : il se lève, passe derrière
   eux pour regarder par-dessus leur épaule, et regagne son bureau dès qu'il a un tour, une
   question ou la fin de l'action.

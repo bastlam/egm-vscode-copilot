@@ -2,7 +2,12 @@
 (function () {
   'use strict';
   const vscode = typeof acquireVsCodeApi === 'function' ? acquireVsCodeApi() : null;
-  const send = (message) => (vscode ? vscode.postMessage(message) : window.dispatchEvent(new CustomEvent('egm-office-out', { detail: message })));
+  const post = (message) => (vscode ? vscode.postMessage(message) : window.dispatchEvent(new CustomEvent('egm-office-out', { detail: message })));
+  /** To the extension, unless the demo answers it here (see demoAnswers). */
+  const send = (message) => (demoAnswers(message) ? undefined : post(message));
+  /** The demo being played ({ cancelled, answer }), and the made-up files of the last demo shown. */
+  let demoRun = null;
+  let demoFiles = null;
   const $ = (id) => document.getElementById(id);
   const LENSES = ['zoom_out', 'inventive_catalyst', 'comprehension', 'design_critic', 'structural', 'style', 'implementation_readiness', 'codebase_details'];
   /** Translator of the interface language, set by the extension's 'config' message (egmOffice.uiLanguage). */
@@ -619,6 +624,7 @@
 
   $('start').addEventListener('click', () => send({ type: 'start' }));
   $('resume').addEventListener('click', () => send({ type: 'resume' }));
+  $('demo')?.addEventListener('click', () => send({ type: 'demo' }));
   $('stop').addEventListener('click', () => { send({ type: 'stop' }); setStatus('p.state.stopping', 'bad'); });
   $('gate-form').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -628,6 +634,64 @@
   $('gate-text').addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('gate-form').requestSubmit();
   });
+
+  /**
+   * Plays a demo (window.EGMDemo): the same events as a real action, timed here, with made-up
+   * reports. Nothing reaches the extension, so no model runs and no token is spent.
+   */
+  function playDemo(name) {
+    stopDemo();
+    const demo = window.EGMDemo.demo(name, t.lang);
+    const me = { cancelled: false, answer: null };
+    demoRun = me;
+    receive(demo.reset);
+    demoFiles = demo.files;
+    (async () => {
+      for (const step of demo.steps) {
+        if (step.waitAnswer) {
+          await new Promise((resolve) => { me.answer = resolve; });
+          me.answer = null;
+        } else {
+          await new Promise((resolve) => setTimeout(resolve, step[0]));
+        }
+        if (me.cancelled) return;
+        if (!step.waitAnswer) receive({ type: 'event', event: { ts: Date.now(), ...step[1] } });
+      }
+      if (demoRun === me) demoRun = null;
+    })();
+  }
+
+  /** Ends the demo being played; `status` (stopped) shows it ended like a real action would. */
+  function stopDemo(status) {
+    if (!demoRun) return;
+    demoRun.cancelled = true;
+    demoRun.answer?.();
+    demoRun = null;
+    if (status) receive({ type: 'event', event: { type: 'run.end', status, turns: 0 } });
+  }
+
+  /** True when the demo handles a panel message itself (answers, its reports, stop). */
+  function demoAnswers(message) {
+    const own = demoFiles && typeof message.path === 'string' && Object.hasOwn(demoFiles, message.path);
+    if (message.type === 'read' && own) {
+      const text = demoFiles[message.path];
+      setTimeout(() => receive({ type: 'report', path: message.path, found: true, text, summary: message.summary }), 50);
+      return true;
+    }
+    if (message.type === 'open' && own) return true; // made-up file: nothing to open in the editor
+    if (!demoRun) return false;
+    if (message.type === 'answer') {
+      receive({ type: 'event', event: { type: 'answer', answer: message.text } });
+      demoRun.answer?.();
+      return true;
+    }
+    if (message.type === 'stop') {
+      stopDemo('stopped');
+      return true;
+    }
+    if (message.type === 'start' || message.type === 'resume') stopDemo();
+    return false;
+  }
 
   /** Applies one message from the extension; `restoring` replays a panel closed and opened again. */
   function receive(data, restoring = false) {
@@ -696,7 +760,13 @@
     }
   }
 
-  window.addEventListener('message', (message) => receive(message.data || {}));
+  window.addEventListener('message', (message) => {
+    const data = message.data || {};
+    if (data.type === 'demo') return playDemo(data.name);
+    // A real action (or the last one, restored) replaces the demo.
+    if (['reset', 'restore', 'history'].includes(data.type)) { stopDemo(); demoFiles = null; }
+    return receive(data);
+  });
 
   applyLanguage();
   send({ type: 'ready' });

@@ -2,6 +2,7 @@
   "description": "Animated office to drive EGM (Elephant-Goldfish Model) with GitHub Copilot CLI or Claude Code.",
   "command.open": "Open the office",
   "command.start": "Start an EGM action",
+  "command.demo": "Demo (no model, no token)",
   "command.checkUpdate": "Check for updates",
   "command.init": "Initialize a project",
   "command.resume": "Resume an EGM action",

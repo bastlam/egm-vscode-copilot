@@ -572,6 +572,30 @@ function post(message) {
   if (panelReady) panel?.webview.postMessage(message);
 }
 
+/** Demo asked before the panel's page was ready: played once it is. */
+let pendingDemo;
+
+/**
+ * « Demo »: the person picks a brainstorm or a review, played by the panel itself (made-up
+ * events and reports). No engine, no model, no token; no folder nor EGM install needed.
+ */
+async function pickDemo(context) {
+  const t = tr();
+  if (current && !current.finished) {
+    vscode.window.showWarningMessage(t('ext.busyDemo'));
+    openPanel(context);
+    return;
+  }
+  const picked = await vscode.window.showQuickPick([
+    { label: t('demo.brainstorm'), description: t('demo.noToken'), name: 'brainstorm' },
+    { label: t('demo.review'), description: t('demo.noToken'), name: 'review' },
+  ], { title: t('demo.title'), placeHolder: t('demo.placeholder') });
+  if (!picked) return;
+  openPanel(context);
+  if (panelReady) panel?.webview.postMessage({ type: 'demo', name: picked.name });
+  else pendingDemo = picked.name;
+}
+
 function openPanel(context) {
   if (panel) {
     panel.reveal(vscode.ViewColumn.Beside, true);
@@ -603,6 +627,7 @@ function html(context, webview) {
     .replaceAll('{{themes}}', String(media('themes.js')))
     .replaceAll('{{scene}}', String(media('scene.js')))
     .replaceAll('{{markdown}}', String(media('markdown.js')))
+    .replaceAll('{{demo}}', String(media('demo.js')))
     .replaceAll('{{panel}}', String(media('panel.js')));
 }
 
@@ -618,8 +643,11 @@ async function onMessage(context, message) {
     panelReady = true;
     if (!transcript.length && !current) transcript = await lastRun(context);
     if (transcript.length) panel?.webview.postMessage({ type: 'restore', messages: transcript, running: !!current && !current.finished });
+    if (pendingDemo) panel?.webview.postMessage({ type: 'demo', name: pendingDemo });
+    pendingDemo = undefined;
     return undefined;
   }
+  if (message?.type === 'demo') return pickDemo(context);
   if (message?.type === 'start') return start(context);
   if (message?.type === 'resume') return resumeRun(context);
   if (message?.type === 'stop') return stop();
@@ -987,6 +1015,7 @@ function activate(context) {
     vscode.commands.registerCommand('egmOffice.open', () => openPanel(context)),
     vscode.commands.registerCommand('egmOffice.start', () => start(context)),
     vscode.commands.registerCommand('egmOffice.init', () => initProject(context)),
+    vscode.commands.registerCommand('egmOffice.demo', () => pickDemo(context)),
     vscode.commands.registerCommand('egmOffice.checkUpdate', () => checkForUpdate(context, { manual: true })),
     vscode.commands.registerCommand('egmOffice.resume', () => resumeRun(context)),
     vscode.commands.registerCommand('egmOffice.stop', () => stop()),

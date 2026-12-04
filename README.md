@@ -11,12 +11,14 @@ par des sous-agents disposant de nouveaux contextes. Ce package installe les
 workflows officiels, un agent `egm` et huit profils de revue en lecture seule.
 Il ne contient pas de modèle d'IA.
 
-![EGM Office pendant une revue : l'éléphant attend la validation de l'étape 7, les goldfish affichent leurs constats](docs/images/egm-office-review.png)
+![Démo d'EGM Office, revue : l'éléphant attend la validation de l'étape 7, les goldfish ont laissé leurs constats et leurs enveloppes](docs/images/egm-office-review.png)
 
 <details>
-<summary>Le bureau pendant un brainstorm : 7 goldfish au travail, ambiance violette</summary>
+<summary>Le bureau pendant un brainstorm : les goldfish au travail, l'éléphant qui fait le tour</summary>
 
-![EGM Office pendant un brainstorm : sept goldfish à leur poste et le personnage au bonnet d'âne sur la chaise libre](docs/images/egm-office-brainstorm.png)
+![Démo d'EGM Office, brainstorm : les goldfish à leur poste, le premier rapport arrivé, l'éléphant et le personnage au bonnet d'âne qui se promènent](docs/images/egm-office-brainstorm.png)
+
+Ces captures viennent de la **démo** intégrée (bouton **Démo** du panneau) : aucun modèle n'y est appelé.
 
 </details>
 
@@ -277,7 +279,8 @@ que l'extension : EGM installé dans un projet ou pour l'utilisateur se met à j
 relançant l'installeur.
 
 Utilisation : recharger VS Code, puis lancer **EGM Office: Lancer une action EGM**
-depuis la palette de commandes ou le bouton **EGM Office** de la barre d'état.
+depuis la palette de commandes (`Ctrl+Maj+P`, ou `Cmd+Maj+P` sur macOS : taper « EGM Office »
+liste toutes les commandes de l'extension) ou le bouton **EGM Office** de la barre d'état.
 Choisir l'action (brainstorm, revue…), le modèle Copilot de l'éléphant (`auto` ou un
 modèle précis), celui des goldfish (« Comme l'éléphant » ou un autre, par exemple un
 modèle plus rapide), la langue, puis les arguments. Les derniers choix sont présélectionnés. La langue vaut pour les échanges, les validations, les livrables et les
@@ -285,6 +288,12 @@ consignes des goldfish ; le réglage `egmOffice.language` la fixe une fois pour 
 (par défaut, elle est demandée à chaque action, dernier choix présélectionné). Le lead et les goldfish tournent avec
 `copilot -p` : le lead sans terminal ni sous-agent caché, les goldfish en lecture
 seule (écriture et shell refusés), leur réponse étant leur sortie standard.
+
+**Démo** : le bouton **Démo** du panneau (ou la commande **EGM Office: Démo (aucun modèle,
+aucun jeton)**) joue un brainstorm ou une revue simulés : goldfish, constats, rapports
+à lire, question de validation à laquelle répondre. Rien n'est envoyé à un modèle, aucun
+jeton n'est consommé, et il ne faut ni dossier ouvert ni EGM installé. Une vraie action
+lancée ensuite remplace la démo.
 
 **Initialiser un projet** : sans dossier ouvert, lancer une action (ou la commande
 **EGM Office: Initialiser un projet**) propose d'en ouvrir un ; la fenêtre se recharge

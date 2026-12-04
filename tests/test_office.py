@@ -48,10 +48,10 @@ class OfficePackagingTests(unittest.TestCase):
     def test_engine_and_media_references_resolve_inside_the_package(self):
         files = office.office_files()
         html = files["media/office.html"].decode("utf-8")
-        for placeholder in ("{{style}}", "{{i18n}}", "{{sprites}}", "{{themes}}", "{{scene}}", "{{panel}}", "{{markdown}}", "{{csp}}", "{{nonce}}"):
+        for placeholder in ("{{style}}", "{{i18n}}", "{{sprites}}", "{{themes}}", "{{scene}}", "{{panel}}", "{{markdown}}", "{{demo}}", "{{csp}}", "{{nonce}}"):
             self.assertIn(placeholder, html)
         extension = files["extension.cjs"].decode("utf-8")
-        for name in ("office.css", "i18n.js", "sprites.js", "themes.js", "scene.js", "panel.js", "markdown.js", "office.html", "icon.svg"):
+        for name in ("office.css", "i18n.js", "sprites.js", "themes.js", "scene.js", "panel.js", "markdown.js", "demo.js", "office.html", "icon.svg"):
             self.assertIn(f"media/{name}", files)
             self.assertIn(name, extension)
         self.assertIn("'engine', 'engine.ts'", extension)
