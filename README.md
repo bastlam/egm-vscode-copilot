@@ -261,6 +261,21 @@ Prérequis supplémentaires : la commande `code` de VS Code dans le `PATH` et
 moteur » ci-dessous). L'extension est construite localement depuis
 `office/` et installée avec `code --install-extension` ; aucune autre dépendance.
 
+**Ou l'extension seule** : chaque [release](https://github.com/bastlam/egm-vscode-copilot/releases/latest)
+joint `egm-office-<version>.vsix`. L'installer dans VS Code (vue Extensions, menu
+**…** › **Installer à partir du VSIX…**, ou `code --install-extension egm-office-<version>.vsix`),
+puis lancer une action ou **EGM Office: Initialiser un projet** : l'extension propose
+d'ouvrir le dossier et d'installer EGM (voir « Initialiser un projet » ci-dessous), sans
+cloner ce dépôt ni lancer de script soi-même.
+
+**Mises à jour** : une fois par jour, l'extension regarde la dernière release ; si son
+VSIX est plus récent, elle propose de l'installer (VSIX vérifié avec le `SHA256SUMS` de
+la release), puis de recharger la fenêtre. « Ignorer cette version » ne la repropose
+plus ; la commande **EGM Office: Rechercher une mise à jour** vérifie à la demande, et le
+réglage `egmOffice.checkUpdates` coupe la vérification quotidienne. Elle ne met à jour
+que l'extension : EGM installé dans un projet ou pour l'utilisateur se met à jour en
+relançant l'installeur.
+
 Utilisation : recharger VS Code, puis lancer **EGM Office: Lancer une action EGM**
 depuis la palette de commandes ou le bouton **EGM Office** de la barre d'état.
 Choisir l'action (brainstorm, revue…), le modèle Copilot de l'éléphant (`auto` ou un

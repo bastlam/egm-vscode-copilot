@@ -34,6 +34,11 @@
         "category": "EGM Office"
       },
       {
+        "command": "egmOffice.checkUpdate",
+        "title": "%command.checkUpdate%",
+        "category": "EGM Office"
+      },
+      {
         "command": "egmOffice.resume",
         "title": "%command.resume%",
         "category": "EGM Office"
@@ -278,6 +283,11 @@
           "type": "string",
           "default": "claude",
           "markdownDescription": "%config.claudePath%"
+        },
+        "egmOffice.checkUpdates": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%config.checkUpdates%"
         },
         "egmOffice.codexPath": {
           "type": "string",

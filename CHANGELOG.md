@@ -20,6 +20,10 @@
 
 ### EGM Office
 
+- **Mises à jour de l'extension** : une fois par jour, EGM Office regarde la dernière release
+  et propose d'installer son VSIX s'il est plus récent (vérifié avec `SHA256SUMS`), puis de
+  recharger la fenêtre ; commande « Rechercher une mise à jour », réglage
+  `egmOffice.checkUpdates`. Le VSIX seul suffit donc pour commencer : il initialise le projet.
 - **Initialiser un projet depuis l'extension** : sans dossier ouvert, une action (ou la
   commande « EGM Office: Initialiser un projet ») propose d'en ouvrir un ; si EGM n'est
   pas installé, elle propose de l'installer pour ce projet ou pour tous les projets, avec

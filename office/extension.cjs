@@ -2,6 +2,7 @@
 'use strict';
 const vscode = require('vscode');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { pathToFileURL } = require('node:url');
@@ -52,6 +53,62 @@ function engine(context) {
 }
 
 const { findRuntime, runtimeFor, installTerminal } = require('./project.cjs');
+const { findUpdate, downloadVerified } = require('./update.cjs');
+
+const LAST_UPDATE_CHECK = 'egmOffice.lastUpdateCheck';
+const SKIPPED_VERSION = 'egmOffice.skippedVersion';
+
+/**
+ * Looks for a newer EGM Office in the latest GitHub release and offers to install it: the VSIX
+ * is checked against the release's SHA256SUMS, installed with VS Code's own command, then the
+ * window can be reloaded. At startup (`manual` false) it stays silent when up to date or offline,
+ * and does not offer again a version the person chose to skip.
+ */
+async function checkForUpdate(context, { manual = false } = {}) {
+  const t = tr();
+  const installed = context.extension.packageJSON.version;
+  let update;
+  try {
+    update = await findUpdate(installed);
+  } catch (error) {
+    if (manual) vscode.window.showErrorMessage(t('ext.updateFailed', { error: error.message }));
+    return;
+  }
+  if (!update) {
+    if (manual) vscode.window.showInformationMessage(t('ext.upToDate', { version: installed }));
+    return;
+  }
+  if (!manual && context.globalState.get(SKIPPED_VERSION) === update.version) return;
+  const install = t('ext.updateInstall');
+  const notes = t('ext.updateNotes');
+  const skip = t('ext.updateSkip');
+  const choice = await vscode.window.showInformationMessage(
+    t('ext.updateAvailable', { version: update.version, current: installed }), install, notes, ...(manual ? [] : [skip]),
+  );
+  if (choice === notes) vscode.env.openExternal(vscode.Uri.parse(update.notes));
+  if (choice === skip) await context.globalState.update(SKIPPED_VERSION, update.version);
+  if (choice !== install) return;
+  const file = path.join(os.tmpdir(), update.name);
+  try {
+    await vscode.window.withProgress(
+      { location: vscode.ProgressLocation.Notification, title: t('ext.updateDownloading', { version: update.version }) },
+      async () => {
+        fs.writeFileSync(file, await downloadVerified(update));
+        await vscode.commands.executeCommand('workbench.extensions.installExtension', vscode.Uri.file(file));
+      },
+    );
+  } catch (error) {
+    vscode.window.showErrorMessage(t('ext.updateFailed', { error: error.message }));
+    return;
+  } finally {
+    fs.rmSync(file, { force: true });
+  }
+  const reload = t('ext.updateReload');
+  const busy = current && !current.finished;
+  if (await vscode.window.showInformationMessage(t(busy ? 'ext.updatedBusy' : 'ext.updated', { version: update.version }), reload) === reload) {
+    vscode.commands.executeCommand('workbench.action.reloadWindow');
+  }
+}
 
 /** Folder whose EGM install is offered after the window reopens on it (see openProjectFolder). */
 const PENDING_INIT = 'egmOffice.pendingInit';
@@ -904,6 +961,15 @@ function activate(context) {
   button.tooltip = tooltip();
   button.command = 'egmOffice.open';
   button.show();
+  // At most once a day, a little after startup.
+  const lastCheck = context.globalState.get(LAST_UPDATE_CHECK, 0);
+  if (vscode.workspace.getConfiguration('egmOffice').get('checkUpdates', true) && Date.now() - lastCheck > 24 * 60 * 60 * 1000) {
+    const timer = setTimeout(() => {
+      context.globalState.update(LAST_UPDATE_CHECK, Date.now());
+      checkForUpdate(context);
+    }, 10000);
+    context.subscriptions.push({ dispose: () => clearTimeout(timer) });
+  }
   // The window reopened on the folder chosen by openProjectFolder: go on with the EGM install.
   const pending = context.globalState.get(PENDING_INIT);
   if (pending) {
@@ -921,6 +987,7 @@ function activate(context) {
     vscode.commands.registerCommand('egmOffice.open', () => openPanel(context)),
     vscode.commands.registerCommand('egmOffice.start', () => start(context)),
     vscode.commands.registerCommand('egmOffice.init', () => initProject(context)),
+    vscode.commands.registerCommand('egmOffice.checkUpdate', () => checkForUpdate(context, { manual: true })),
     vscode.commands.registerCommand('egmOffice.resume', () => resumeRun(context)),
     vscode.commands.registerCommand('egmOffice.stop', () => stop()),
     vscode.commands.registerCommand('egmOffice.answer', (text, shown) => {
