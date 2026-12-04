@@ -379,7 +379,10 @@ bureau classique ne change pas. Les déplacements et les lumières d'étape sont
 dans chaque thème, qui s'applique aussitôt au bureau ouvert.
 
 `none` (**Aucun thème**) retire la pièce animée : les listes de l'éléphant et des goldfish
-sont en haut à gauche, les questions de l'éléphant à leur droite, et le journal occupe
+sont en haut à gauche, puis une icône qui dit ce qui se passe (tête de l'éléphant qui
+réfléchit ou pose une question, tête de goldfish quand ils travaillent, coche quand c'est
+terminé), encadrée de la couleur de l'étape (violet pour le brainstorm…), jaune pour une
+question et verte à la fin ; les questions de l'éléphant sont à sa droite, et le journal occupe
 la moitié basse du panneau (l'aide s'affiche à sa place quand elle est ouverte). Sur un
 panneau étroit, tout passe sur une colonne, la question en premier. Les rapports
 s'ouvrent depuis les listes.

@@ -23,6 +23,10 @@
 
   <main>
     <div class="top">
+      <div id="now" class="now" role="status" aria-live="polite">
+        <canvas id="now-icon" width="36" height="30" aria-hidden="true"></canvas>
+        <span id="now-label" class="now-label"></span>
+      </div>
       <section class="stage" data-i18n-aria-label="html.office">
         <canvas id="scene" width="320" height="184" role="img" data-i18n-aria-label="html.sceneLabel"></canvas>
         <div id="notes" class="notes" aria-live="polite"></div>
