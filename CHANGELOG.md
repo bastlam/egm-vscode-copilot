@@ -1,5 +1,34 @@
 # Journal des modifications
 
+## Non publié
+
+### Installation
+
+- Plus de `DeprecationWarning` de Node (`url.parse()`, DEP0169) quand l'installeur appelle
+  la ligne de commande de VS Code pour installer EGM Office.
+
+### EGM Office
+
+- **Choix du document à relire** : Revue, Boucle de revue et Rapport de dérive proposent
+  la liste des fichiers Markdown du projet (celui ouvert dans l'éditeur d'abord, puis les
+  plus récents ; sans les fichiers installés par EGM ni les dossiers d'outils). Taper
+  filtre la liste ou propose d'utiliser le texte saisi tel quel (un chemin, plusieurs
+  fichiers, une consigne) ; « Saisir autre chose… » ouvre un champ libre.
+- **Choix du rapport à résoudre** : Résolution propose d'abord le rapport de constats (les
+  rapports de revue du projet, `*report*.md`, puis les rapports bruts des goldfish des
+  cinq derniers runs EGM Office), puis le document concerné, ou « Laisser l'éléphant le
+  trouver ». La saisie libre reste possible aux deux étapes.
+- **Goldfish hors de la liste des sessions** : les relecteurs lancés avec Copilot CLI
+  tournent dans un dossier Copilot à part (`COPILOT_HOME` dans le dossier temporaire). Ils
+  n'apparaissent plus, même pendant leur relecture, dans les sessions du chat de VS Code,
+  où un relecteur en train de réessayer ressemblait à une conversation bloquée. La
+  connexion à Copilot est conservée ; le paquet EGM leur reste lisible (`--add-dir`).
+- **Échec d'un relecteur expliqué** : le journal du bureau indique la cause (modèle saturé,
+  délai dépassé…) et qu'un nouvel essai est lancé ; le message complet est dans le détail.
+- **Comptage des constats** : « Aucun constat Blocker, Major ou Nit » n'est plus compté
+  comme un bloquant, ni une ligne qui nie une sévérité (« pas de bloquant », « 0 major »)
+  ou qui en cite plusieurs à la fois. Un rapport déjà écrit est recompté à son ouverture.
+
 ## 0.8.0 — 2026-12-04
 
 ### Installation

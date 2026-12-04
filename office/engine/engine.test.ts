@@ -122,35 +122,43 @@ test('a finished run is listed and resumes on the same lead session without re-r
     assert.equal(after[0].turns, turnsBefore + 2);
   }));
 
-test('each Copilot CLI Goldfish runs in its own session, deleted once its report is written', async () => {
+test('each Copilot CLI Goldfish runs in a Copilot home of its own, its session deleted once its report is written', async () => {
   const { runGoldfishWave } = await import('./engine.ts');
   const { forgetCopilotSession } = await import('./copilot.ts');
   const { writeFileSync, mkdirSync } = await import('node:fs');
-  const root = mkdtempSync(join(tmpdir(), 'egm-sessions-'));
+  const root = mkdtempSync(join(tmpdir(), 'egm-copilot-home-'));
   const project = mkdtempSync(join(tmpdir(), 'egm-wave-'));
-  const previous = process.env.EGM_FAKE_SESSIONS;
-  process.env.EGM_FAKE_SESSIONS = root;
+  process.env.EGM_FAKE_SEEN = '1';
   try {
     const outcomes = await runGoldfishWave([
       { id: '01-style', key: 'style', title: 'Style', task: 'Relire.' },
       { id: '01-structural', key: 'structural', title: 'Structure', task: 'Relire.' },
     ], {
       project, resultsDir: join(project, 'results'), model: 'test-model', language: 'French', maxParallel: 2, timeoutMs: 20_000,
-      bin: process.execPath, binArgs: [fake], copilotSessions: root, signal: new AbortController().signal, emit: () => {},
+      bin: process.execPath, binArgs: [fake], copilotHome: root, signal: new AbortController().signal, emit: () => {},
     });
     assert.deepEqual(outcomes.map((o) => o.status), ['completed', 'completed']);
-    const left = readdirSync(root);
-    assert.equal(left.filter((name) => name.startsWith('seen-')).length, 2, 'each reviewer got a session id');
-    assert.deepEqual(left.filter((name) => !name.startsWith('seen-')), [], 'and its session folder is gone');
+    assert.equal(readdirSync(root).filter((name) => name.startsWith('seen-')).length, 2, 'each reviewer ran in that home with its own session id');
+    assert.deepEqual(readdirSync(join(root, 'session-state')), [], 'and its session folder is gone');
     // Only a generated id (a UUID) is ever deleted.
-    mkdirSync(join(root, 'keep'));
-    writeFileSync(join(root, 'keep', 'workspace.yaml'), '');
-    forgetCopilotSession('keep', root);
-    forgetCopilotSession('../keep', root);
-    assert.ok(existsSync(join(root, 'keep', 'workspace.yaml')));
+    const sessions = join(root, 'session-state');
+    mkdirSync(join(sessions, 'keep'));
+    writeFileSync(join(sessions, 'keep', 'workspace.yaml'), '');
+    forgetCopilotSession('keep', sessions);
+    forgetCopilotSession('../keep', sessions);
+    assert.ok(existsSync(join(sessions, 'keep', 'workspace.yaml')));
   } finally {
-    if (previous === undefined) delete process.env.EGM_FAKE_SESSIONS; else process.env.EGM_FAKE_SESSIONS = previous;
+    delete process.env.EGM_FAKE_SEEN;
     rmSync(root, { recursive: true, force: true });
     rmSync(project, { recursive: true, force: true });
   }
+});
+
+test('a failed reviewer says why, in one line', async () => {
+  const { failureDetail } = await import('./engine.ts');
+  const busy = 'Execution failed: Failed to get response from the AI model; retried 5 times (Request-ID 5B3C) Last error: 503 Sorry, the upstream model provider is currently experiencing high demand.';
+  assert.equal(failureDetail({ timedOut: false, stderr: busy, stdout: '', code: 1 }), '503 Sorry, the upstream model provider is currently experiencing high demand.');
+  assert.equal(failureDetail({ timedOut: true, stderr: '', stdout: '', code: null }), 'timeout');
+  assert.equal(failureDetail({ timedOut: false, stderr: 'line one\nreviewer crashed\n', stdout: '', code: 1 }), 'reviewer crashed');
+  assert.equal(failureDetail({ timedOut: false, stderr: '', stdout: '', code: 0 }), 'empty answer');
 });

@@ -13,12 +13,13 @@ if (model === 'missing-model') fail(`Execution failed: Model "${model}" is not a
 
 if (prompt.startsWith('You are an EGM Goldfish reviewer')) {
   if (!has('--deny-tool=write') || !has('--deny-tool=shell')) fail('goldfish is not read-only');
-  // Like the real CLI: the session is saved (EGM_FAKE_SESSIONS: the test's session folder).
+  // Like the real CLI: the session is saved in $COPILOT_HOME/session-state (when the test sets a home).
   const session = argv.find((arg) => arg.startsWith('--session-id='))?.slice('--session-id='.length);
-  if (process.env.EGM_FAKE_SESSIONS && session) {
-    mkdirSync(join(process.env.EGM_FAKE_SESSIONS, session), { recursive: true });
-    writeFileSync(join(process.env.EGM_FAKE_SESSIONS, session, 'workspace.yaml'), `id: ${session}\n`);
-    writeFileSync(join(process.env.EGM_FAKE_SESSIONS, `seen-${session}`), '');
+  const home = process.env.COPILOT_HOME;
+  if (home && session) {
+    mkdirSync(join(home, 'session-state', session), { recursive: true });
+    writeFileSync(join(home, 'session-state', session, 'workspace.yaml'), `id: ${session}\n`);
+    if (process.env.EGM_FAKE_SEEN) writeFileSync(join(home, `seen-${session}`), '');
   }
   if (prompt.includes('ALWAYS-FAIL')) fail('reviewer crashed', 1);
   if (prompt.includes('SLOW')) await new Promise((r) => setTimeout(r, 5000));

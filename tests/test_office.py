@@ -58,7 +58,8 @@ class OfficePackagingTests(unittest.TestCase):
     def test_install_uses_the_code_cli_with_a_built_vsix(self):
         calls = []
 
-        def run(command, check):
+        def run(command, check, env):
+            self.assertIn("--no-deprecation", env["NODE_OPTIONS"])
             vsix = Path(command[2])
             self.assertTrue(zipfile.is_zipfile(vsix))
             calls.append(command)
@@ -73,12 +74,18 @@ class OfficePackagingTests(unittest.TestCase):
     def test_status_reports_installed_and_available_versions(self):
         identifier, package = office.extension_id()
 
-        def run(command, check, capture_output, text):
+        def run(command, check, capture_output, text, env):
             return subprocess.CompletedProcess(command, 0, stdout=f"other.ext@1.0.0\n{identifier}@0.0.9\n")
 
         with patch("egm_copilot.office.shutil.which", return_value="/bin/code"):
             status = office.office_status(run=run)
         self.assertEqual(status, {"extension": identifier, "installed": "0.0.9", "available": package["version"]})
+
+    def test_code_cli_runs_without_node_warnings(self):
+        env = office.code_env({"NODE_OPTIONS": "--max-old-space-size=4096", "PATH": "x"})
+        self.assertEqual(env["NODE_OPTIONS"], "--max-old-space-size=4096 --no-deprecation")
+        self.assertEqual((env["NODE_NO_WARNINGS"], env["PATH"]), ("1", "x"))
+        self.assertEqual(office.code_env(env)["NODE_OPTIONS"], env["NODE_OPTIONS"], "added once")
 
     def test_missing_code_cli_is_a_clear_error(self):
         with patch("egm_copilot.office.shutil.which", return_value=None),                 patch("egm_copilot.prereqs.code_candidates", return_value=[]):

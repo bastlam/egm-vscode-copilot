@@ -2,12 +2,21 @@
 // (`copilot -p`, the default) or Claude Code (`claude -p`).
 import { spawn } from 'node:child_process';
 import { rmSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 /** Where Copilot CLI saves its sessions, one folder per session id. */
-export function copilotSessionsDir(): string {
-  return join(homedir(), '.copilot', 'session-state');
+export function copilotSessionsDir(home = join(homedir(), '.copilot')): string {
+  return join(home, 'session-state');
+}
+
+/**
+ * Copilot CLI home (COPILOT_HOME) of the Goldfish reviewers. In the person's own `~/.copilot`,
+ * every running reviewer shows in their session list and in VS Code's chat sessions, where it
+ * looks like a stuck chat. Sign-in is kept by the system's credential store, so it still works.
+ */
+export function goldfishCopilotHome(): string {
+  return join(tmpdir(), 'egm-office-copilot');
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -47,6 +56,8 @@ export interface CopilotRun {
   /** Arguments placed before the CLI's own (for example a script run by `node` in tests). */
   binArgs?: string[];
   signal?: AbortSignal;
+  /** Copilot CLI home (COPILOT_HOME) for this run; the person's own by default. */
+  home?: string;
 }
 
 export interface CopilotResult {
@@ -92,6 +103,7 @@ export function runCopilot(run: CopilotRun): Promise<CopilotResult> {
     }
     const child = spawn(run.bin ?? (run.engine === 'claude' ? 'claude' : 'copilot'), [...(run.binArgs ?? []), ...engineArgs(run)], {
       cwd: run.cwd,
+      env: run.home ? { ...process.env, COPILOT_HOME: run.home } : process.env,
       windowsHide: true,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
@@ -134,9 +146,12 @@ export function leadFlagsFor(engine: Engine | undefined, dirs: string[] = []): s
   return engine === 'claude' ? claudeLeadFlags(dirs) : leadFlags();
 }
 
-/** Engine flags for a Goldfish reviewer. */
+/**
+ * Engine flags for a Goldfish reviewer. `dirs`: the EGM package, readable even outside the project
+ * (a user install lives in `~/.copilot`, which is no longer the reviewer's Copilot CLI home).
+ */
 export function goldfishFlagsFor(engine: Engine | undefined, dirs: string[] = []): string[] {
-  return engine === 'claude' ? claudeGoldfishFlags(dirs) : goldfishFlags();
+  return engine === 'claude' ? claudeGoldfishFlags(dirs) : [...goldfishFlags(), ...dirs.flatMap((dir) => ['--add-dir', dir])];
 }
 
 const addDirs = (dirs: string[]): string[] => (dirs.length > 0 ? ['--add-dir', ...dirs] : []);

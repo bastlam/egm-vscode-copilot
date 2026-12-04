@@ -129,6 +129,21 @@ test('a report summary counts findings by severity and quotes the most severe on
   assert.ok(summarizeReport(`- Blocker : ${'x'.repeat(200)}`).excerpt.length <= 90);
 });
 
+test('a sentence saying there is no finding of a severity counts nothing', () => {
+  const report = [
+    '## Constats',
+    'Aucun constat **Blocker**, **Major** ou **Nit**. L’objectif est clair.',
+    'Pas de bloquant.',
+    'No major issue found.',
+    'Bilan : 0 blocker, 0 major.',
+    'Sans constat mineur.',
+  ].join('\n');
+  const s = summarizeReport(report);
+  assert.deepEqual([s.blocker, s.major, s.nit], [0, 0, 0]);
+  const kept = summarizeReport('### No validation of input - Severity: Blocker');
+  assert.equal(kept.blocker, 1, 'a finding that starts with "No" is still a finding');
+});
+
 test('the review stage is read from French and English wording, last mention first', () => {
   assert.equal(detectStage('Étape 7 (revue critique) terminée.'), '7');
   assert.equal(detectStage('Stage 5 done. Proceed to next stage: Stage 6 (Comprehension Test)'), '6');

@@ -214,13 +214,131 @@ async function pickLanguage(context) {
   return language || undefined;
 }
 
+/** Folders never offered as documents to review: tools, EGM's own package and EGM Office's runs. */
+const NOT_DOCUMENTS = '**/{node_modules,.git,.egm-office,.venv,venv,dist,build,out,target,bin,obj}/**';
+/** What the EGM installer put in the project (its package, agents and skills), relative path. */
+const EGM_INSTALLED = /^\.github\/(egm-copilot\/|agents\/egm[\w.-]*\.agent\.md$|skills\/egm-[^/]+\/)/;
+
+const modified = (ms) => new Date(ms).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' });
+const mtimeOf = (file) => { try { return fs.statSync(file).mtimeMs; } catch { return 0; } };
+const posix = (from, file) => path.relative(from, file).split(path.sep).join('/');
+
+/** Markdown documents of the project, the open one first, then the most recently changed. */
+async function projectDocuments(folder) {
+  const uris = await vscode.workspace.findFiles(new vscode.RelativePattern(folder, '**/*.md'), NOT_DOCUMENTS, 2000);
+  const active = vscode.window.activeTextEditor?.document.fileName;
+  const files = uris.map((uri) => ({ file: uri.fsPath, mtime: mtimeOf(uri.fsPath), rel: posix(folder, uri.fsPath) }))
+    .filter(({ rel }) => !EGM_INSTALLED.test(rel));
+  return files.sort((a, b) => (b.file === active) - (a.file === active) || b.mtime - a.mtime);
+}
+
+function documentItem({ file, rel, mtime }) {
+  const active = vscode.window.activeTextEditor?.document.fileName;
+  return {
+    label: `$(markdown) ${path.basename(rel)}`,
+    description: path.dirname(rel) === '.' ? '' : path.dirname(rel),
+    detail: `${file === active ? 'ouvert dans l’éditeur · ' : ''}modifié le ${modified(mtime)}`,
+    value: rel,
+  };
+}
+
+/** Raw Goldfish reports of the latest EGM Office runs (`.egm-office/runs/<run>/results/<id>.md`). */
+function goldfishReports(folder, runs = 5) {
+  const root = path.join(folder, '.egm-office', 'runs');
+  let names = [];
+  try { names = fs.readdirSync(root); } catch { return []; }
+  const latest = names.map((name) => ({ name, mtime: mtimeOf(path.join(root, name)) })).sort((a, b) => b.mtime - a.mtime).slice(0, runs);
+  return latest.flatMap(({ name }) => {
+    const results = path.join(root, name, 'results');
+    let files = [];
+    try { files = fs.readdirSync(results).filter((file) => /^[^.]+\.md$/.test(file)); } catch { /* no reviewer ran */ }
+    const workflow = ACTIONS.find((a) => name.startsWith(`${a.workflow}-`));
+    return files.map((file) => {
+      const full = path.join(results, file);
+      return {
+        label: `$(mail) ${file.replace(/\.md$/, '').replace(/^\d+-/, '')}`,
+        description: `Goldfish · ${workflow ? workflow.label : name}`,
+        detail: `rapport brut du relecteur · ${modified(mtimeOf(full))} · ${posix(folder, full)}`,
+        value: posix(folder, full),
+      };
+    });
+  });
+}
+
+/**
+ * Picks a file from `items`, or takes typed text as it is (a path, several, an instruction).
+ * `extra`: items shown after the files (none chosen, free text). Undefined when cancelled.
+ */
+async function pickFile(title, prompt, items, extra = []) {
+  const other = { label: '$(edit) Saisir autre chose…', description: 'un chemin, plusieurs fichiers ou une consigne', alwaysShow: true, custom: true };
+  const quick = vscode.window.createQuickPick();
+  quick.title = title;
+  quick.placeholder = items.some((item) => item.value)
+    ? `${prompt} : choisissez un fichier, ou tapez un chemin ou une consigne puis Entrée`
+    : `${prompt} : aucun fichier trouvé, tapez un chemin ou une consigne puis Entrée`;
+  quick.ignoreFocusOut = true;
+  quick.matchOnDescription = true;
+  quick.matchOnDetail = true;
+  const typed = () => quick.value.trim();
+  const refresh = () => {
+    const text = typed();
+    const exact = items.some((item) => item.value === text);
+    quick.items = text && !exact
+      ? [{ label: `$(edit) Utiliser « ${text} »`, description: 'tel que saisi', alwaysShow: true, value: text }, ...items]
+      : [...items, ...extra, other];
+  };
+  refresh();
+  quick.onDidChangeValue(refresh);
+  const choice = await new Promise((resolveChoice) => {
+    quick.onDidAccept(() => {
+      const item = quick.selectedItems[0];
+      resolveChoice(item && item.kind !== vscode.QuickPickItemKind?.Separator ? item : typed() ? { value: typed() } : undefined);
+      quick.hide();
+    });
+    quick.onDidHide(() => resolveChoice(undefined));
+    quick.show();
+  });
+  quick.dispose();
+  if (!choice) return undefined;
+  if (choice.custom) return vscode.window.showInputBox({ title, prompt, ignoreFocusOut: true });
+  return choice.value;
+}
+
+const separator = (label) => ({ label, kind: vscode.QuickPickItemKind?.Separator ?? -1 });
+
+/** The document of a review action: one of the project's Markdown files, or typed. */
+async function pickTarget(action, folder) {
+  const documents = (await projectDocuments(folder)).map(documentItem);
+  return pickFile(`EGM Office : ${action.label}`, action.prompt, documents);
+}
+
+/**
+ * Resolve: the findings report (a review report of the project, or a Goldfish's raw report), then
+ * the document it is about, which the Elephant can also find from the report.
+ */
+async function pickResolve(action, folder) {
+  const documents = await projectDocuments(folder);
+  const isReport = (rel) => /report|rapport/i.test(path.basename(rel));
+  const reports = documents.filter(({ rel }) => isReport(rel)).map(documentItem);
+  const goldfish = goldfishReports(folder);
+  const reportItems = [
+    ...(reports.length ? [separator('Rapports de revue du projet'), ...reports] : []),
+    ...(goldfish.length ? [separator('Rapports des goldfish (derniers runs EGM Office)'), ...goldfish] : []),
+  ];
+  const title = `EGM Office : ${action.label}`;
+  const report = await pickFile(`${title} — rapport (1/2)`, 'Rapport de constats à résoudre', reportItems);
+  if (report === undefined) return undefined;
+  const none = { label: '$(sparkle) Laisser l’éléphant le trouver', description: 'd’après le rapport', alwaysShow: true, value: '' };
+  const targets = documents.filter(({ rel }) => !isReport(rel)).map(documentItem);
+  const document = await pickFile(`${title} — document concerné (2/2)`, 'Document à corriger', [none, ...targets]);
+  if (document === undefined) return undefined;
+  return document ? `Rapport : ${report} — Document : ${document}` : `Rapport : ${report}`;
+}
+
 async function askArgs(action, folder) {
-  let value = '';
-  const editor = vscode.window.activeTextEditor;
-  if (action.target && editor && editor.document.uri.scheme === 'file' && editor.document.fileName.endsWith('.md')) {
-    value = path.relative(folder, editor.document.fileName).split(path.sep).join('/');
-  }
-  return vscode.window.showInputBox({ title: `EGM Office : ${action.label}`, prompt: action.prompt, value, ignoreFocusOut: true });
+  if (action.target) return pickTarget(action, folder);
+  if (action.workflow === 'egm-resolve') return pickResolve(action, folder);
+  return vscode.window.showInputBox({ title: `EGM Office : ${action.label}`, prompt: action.prompt, ignoreFocusOut: true });
 }
 
 /**
@@ -309,8 +427,9 @@ async function onMessage(context, message) {
     try {
       text = target ? fs.readFileSync(target, 'utf8') : '';
     } catch { /* unreadable: shown as missing */ }
+    const mod = text ? await engine(context).catch(() => undefined) : undefined;
     post({
-      type: 'report', path: message.path, title: message.title, summary: message.summary,
+      type: 'report', path: message.path, title: message.title, summary: mod && text ? mod.summarizeReport(text) : message.summary,
       text: text.length > 300_000 ? `${text.slice(0, 300_000)}
 
 [… rapport tronqué]` : text, found: !!target,

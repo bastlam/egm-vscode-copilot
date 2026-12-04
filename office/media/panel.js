@@ -280,7 +280,11 @@
         roster.set(event.id, item);
         if (ok && event.report) reports.set(event.report, item);
         renderRoster();
-        if (!ok) log('bad', `${LENS[event.key] || event.key} : échec (essai ${event.attempt})`);
+        if (!ok) {
+          const cause = event.detail === 'timeout' ? 'délai dépassé' : /\b(503|429)\b|high demand|overloaded|rate limit/i.test(event.detail || '') ? 'modèle saturé' : '';
+          const next = event.attempt === 1 ? ', nouvel essai lancé' : '';
+          log('bad', `${LENS[event.key] || event.key} : échec (essai ${event.attempt}${cause ? `, ${cause}` : ''})${next}`, event.detail);
+        }
         if (ok && !replay && !restoring) showNote(event);
         break;
       }
@@ -620,6 +624,8 @@
       log('lead', '— Reprise —');
     } else if (data.type === 'report') {
       if (shownReport && shownReport.report === data.path) {
+        // Counted again from the file: a report from an older version may have been miscounted.
+        if (data.summary && !shownReport.deliverable) countChips($('report-counts'), data.summary);
         if (data.found && data.text) renderMarkdown($('report-body'), data.text);
         else $('report-body').textContent = 'Rapport introuvable (déplacé ou supprimé ?).';
       }
