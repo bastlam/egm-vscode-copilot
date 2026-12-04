@@ -386,8 +386,11 @@ tuba, les goldfish retrouvent leur queue de poisson et le bonnet d'âne est un
 bernard-l'ermite dans un coquillage conique ; sur le navire, l'éléphant est le capitaine
 (tricorne et bandeau sur l'œil), les goldfish sont des matelots en bandana et le bonnet
 d'âne le perroquet du bord, coiffé d'un chapeau de papier plié.
-Les goldfish gardent la couleur de leur angle de revue (tabard, tunique, plastron). Le
-bureau classique ne change pas. Les déplacements et les lumières d'étape sont les mêmes
+Les goldfish gardent la couleur de leur angle de revue (tabard, tunique, plastron). Les
+rapports laissés sur les bureaux suivent aussi le thème : feuille pliée nouée d'un gland en
+forêt, tablette de données dans le vaisseau, parchemin scellé au Moyen Âge, glace à la fête
+foraine, coquillage à perle au fond marin, chope de bière sur le navire pirate. Le bureau
+classique ne change pas (enveloppe à cachet rouge). Les déplacements et les lumières d'étape sont les mêmes
 dans chaque thème, qui s'applique aussitôt au bureau ouvert.
 
 `none` (**Aucun thème**) retire la pièce animée : les listes de l'éléphant et des goldfish

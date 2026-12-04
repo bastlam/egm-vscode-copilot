@@ -75,6 +75,25 @@ test('each theme dresses the characters; the classic office keeps them as they a
   assert.deepEqual([...drawn('classic')].sort(), [...classic].sort());
 });
 
+test('each theme leaves its own report on the desks; the classic office keeps its envelope', () => {
+  const S = load();
+  const drawn = (name: string) => {
+    S.setTheme(name);
+    const { ctx, colours } = recorder();
+    for (const read of [false, true]) for (const t of [0, 450, 2700]) S.envelope(ctx, 20, 20, read, t);
+    assert.equal(ctx.globalAlpha, 1, name);
+    return [...colours].sort().join();
+  };
+  const classic = drawn('classic');
+  const seen = new Set([classic]);
+  for (const name of ['fantasy', 'forest', 'space', 'fair', 'ocean', 'pirate']) {
+    const own = drawn(name);
+    assert.ok(!seen.has(own), `${name} draws its own report`);
+    seen.add(own);
+  }
+  assert.equal(drawn('classic'), classic);
+});
+
 test('an unknown theme keeps the classic office and its colours', () => {
   const S = load();
   const rug = S.P.rug;

@@ -396,7 +396,7 @@
   // arguments and footprint): a crown, armour, a robot in place of the dunce…
   const CHARACTERS = { elephant, goldfish, dunce, dunceFallen };
   const THEMES = {
-    classic: { floor, wall, aquarium, plant, door, chair, desk, rug, lamp, night: '#0b0f2a', palette: {}, characters: {} },
+    classic: { floor, wall, aquarium, plant, door, chair, desk, rug, lamp, envelope, night: '#0b0f2a', palette: {}, characters: {} },
   };
   const dressed = (name) => (...args) => (THEMES[current].characters[name] ?? CHARACTERS[name])(...args);
   let current = 'classic';
@@ -417,7 +417,9 @@
   const decor = () => THEMES[current];
 
   window.EGMSprites = {
-    P, LENS_COLORS, THEMES, rect, mix, swimmer, floor, wall, aquarium, plant, door, chair, desk, rug, lamp, envelope,
+    P, LENS_COLORS, THEMES, rect, mix, swimmer, floor, wall, aquarium, plant, door, chair, desk, rug, lamp,
+    // The report waiting on a desk, drawn the theme's way (the classic office keeps its envelope).
+    envelope: (...args) => THEMES[current].envelope(...args),
     elephant: dressed('elephant'), goldfish: dressed('goldfish'), dunce: dressed('dunce'), dunceFallen: dressed('dunceFallen'),
     characters: CHARACTERS, bubble, addTheme, setTheme, decor, theme: () => current,
   };

@@ -1378,4 +1378,136 @@
     chair: pirateChair, desk: pirateDesk, rug: pirateRug, lamp: pirateLamp, night: '#06101f',
     characters: { elephant: captainElephant, goldfish: sailorGoldfish, dunce: parrot, dunceFallen: parrotFallen },
   });
+
+  // ---------------------------------------------------------------------------------------------
+  // Reports waiting on the desks, the theme's way (the classic office keeps its envelope). Same
+  // footprint as the envelope: about 9×6 from (x, y), something above it at most; until read, it
+  // bobs and sparkles, then it shows opened and greyed.
+  const bobOf = (read, t) => (read ? 0 : Math.round((Math.sin(t / 350) + 1) / 2));
+  function sparkle(ctx, x, top, t) {
+    if (Math.floor(t / 900) % 3 !== 0) return;
+    rect(ctx, x + 9, top - 2, 1, 1, '#e0b45a'); rect(ctx, x + 10, top - 3, 1, 1, '#fff6c9'); rect(ctx, x + 8, top - 3, 1, 1, '#e0b45a');
+  }
+  const INK = '#2b2233';
+
+  /** Forest: a folded leaf tied with twine and an acorn; read, the leaf lies open, written on. */
+  function leafNote(ctx, x, y, read, t) {
+    const top = y - bobOf(read, t);
+    const leaf = read ? '#b9c79a' : '#5fae4a';
+    const vein = read ? '#8d9a6e' : '#3f8a35';
+    rect(ctx, x + 2, top, 6, 1, INK); rect(ctx, x + 1, top + 1, 8, 4, INK); rect(ctx, x + 2, top + 5, 6, 1, INK);
+    rect(ctx, x + 3, top + 1, 4, 1, leaf); rect(ctx, x + 2, top + 2, 6, 2, leaf); rect(ctx, x + 3, top + 4, 4, 1, leaf);
+    rect(ctx, x, top + 3, 1, 1, '#6b4a2a'); // stem
+    if (read) {
+      rect(ctx, x + 3, top + 2, 4, 1, vein); rect(ctx, x + 3, top + 3, 3, 1, vein);
+      rect(ctx, x + 9, top + 5, 2, 1, '#c9a76a'); // the twine, untied
+      return;
+    }
+    rect(ctx, x + 2, top + 3, 6, 1, vein);
+    rect(ctx, x + 5, top + 1, 1, 4, '#c9a76a'); // twine
+    rect(ctx, x + 4, top + 2, 3, 1, '#5e3b1d'); rect(ctx, x + 4, top + 3, 3, 1, '#a0682e'); rect(ctx, x + 5, top + 4, 1, 1, '#a0682e'); // acorn
+    sparkle(ctx, x, top, t);
+  }
+
+  /** Spaceship: a data pad whose screen pulses with a blinking light; read, the screen shows text. */
+  function dataPad(ctx, x, y, read, t) {
+    const top = y - bobOf(read, t);
+    rect(ctx, x, top, 9, 6, INK);
+    rect(ctx, x + 1, top + 1, 7, 4, read ? '#5a6274' : '#3a4560');
+    rect(ctx, x + 2, top + 1, 5, 3, read ? '#3a4a5a' : '#0f1830');
+    if (read) {
+      rect(ctx, x + 2, top + 1, 5, 1, '#8fa0b0'); rect(ctx, x + 2, top + 3, 3, 1, '#8fa0b0');
+      return;
+    }
+    const on = Math.floor(t / 400) % 2;
+    rect(ctx, x + 3, top + 2, 3, 1, on ? '#5fe0ff' : '#2a8fb0');
+    rect(ctx, x + 7, top + 4, 1, 1, on ? '#ff5f6d' : '#8a2f3a');
+    sparkle(ctx, x, top, t);
+  }
+
+  /** Medieval fantasy: a rolled scroll with a ribbon and a wax seal; read, the parchment unrolled. */
+  function sealedScroll(ctx, x, y, read, t) {
+    const top = y - bobOf(read, t);
+    if (read) {
+      rect(ctx, x + 1, top - 2, 7, 8, INK);
+      rect(ctx, x + 2, top - 1, 5, 6, '#e3d6b0');
+      rect(ctx, x, top - 2, 9, 1, '#b8a46e'); rect(ctx, x, top + 5, 9, 1, '#b8a46e');
+      rect(ctx, x + 3, top, 3, 1, '#9a8a6a'); rect(ctx, x + 3, top + 2, 2, 1, '#9a8a6a'); rect(ctx, x + 3, top + 3, 3, 1, '#9a8a6a');
+      return;
+    }
+    rect(ctx, x, top + 1, 9, 4, INK);
+    rect(ctx, x + 1, top + 2, 7, 2, '#efe0b0');
+    rect(ctx, x, top, 2, 6, INK); rect(ctx, x + 7, top, 2, 6, INK);
+    rect(ctx, x + 1, top + 1, 1, 4, '#d9c48a'); rect(ctx, x + 7, top + 1, 1, 4, '#d9c48a');
+    rect(ctx, x + 4, top + 1, 1, 4, '#7a4fc0'); // ribbon
+    rect(ctx, x + 3, top + 4, 3, 2, '#c0392b'); rect(ctx, x + 4, top + 4, 1, 1, '#e5484d'); // wax seal
+    sparkle(ctx, x, top, t);
+  }
+
+  /** Funfair: an ice cream cone, a pink scoop with sprinkles and a cherry; read, the scoop is eaten. */
+  function iceCream(ctx, x, y, read, t) {
+    const top = y - bobOf(read, t);
+    const wafer = read ? '#cdb89a' : '#e0a85a';
+    const pink = read ? '#e8c8d4' : '#f7a8c8';
+    // The cone, point down.
+    rect(ctx, x + 1, top + 2, 7, 2, INK); rect(ctx, x + 2, top + 4, 5, 1, INK); rect(ctx, x + 3, top + 5, 3, 1, INK); rect(ctx, x + 4, top + 6, 1, 1, INK);
+    rect(ctx, x + 2, top + 2, 5, 1, wafer); rect(ctx, x + 3, top + 3, 3, 1, wafer); rect(ctx, x + 4, top + 4, 1, 1, wafer);
+    rect(ctx, x + 3, top + 2, 1, 1, read ? '#a8957a' : '#b07a30'); rect(ctx, x + 5, top + 2, 1, 1, read ? '#a8957a' : '#b07a30');
+    if (read) {
+      rect(ctx, x + 1, top + 1, 7, 1, INK); rect(ctx, x + 2, top + 1, 5, 1, pink); // what is left of the scoop
+      return;
+    }
+    rect(ctx, x + 2, top - 4, 5, 1, INK); rect(ctx, x + 1, top - 3, 7, 5, INK);
+    rect(ctx, x + 3, top - 3, 3, 1, pink); rect(ctx, x + 2, top - 2, 5, 4, pink);
+    rect(ctx, x + 2, top + 2, 1, 1, pink); // a drip over the cone
+    rect(ctx, x + 3, top - 1, 1, 1, '#5fe0ff'); rect(ctx, x + 5, top - 2, 1, 1, '#f5d03d'); rect(ctx, x + 4, top + 1, 1, 1, '#3fbf4f');
+    rect(ctx, x + 4, top - 5, 1, 1, '#c0392b'); // cherry
+    sparkle(ctx, x, top, t);
+  }
+
+  /** Under the sea: a closed clam with a pearl glinting at its lip; read, it lies open on a note. */
+  function pearlClam(ctx, x, y, read, t) {
+    const top = y - bobOf(read, t);
+    const shell = read ? '#cdb8bf' : '#e8a0b4';
+    const ridge = read ? '#a8949b' : '#c97a92';
+    if (read) {
+      rect(ctx, x + 1, top - 1, 7, 3, INK); rect(ctx, x + 2, top, 5, 1, shell); // upper shell, lifted
+      rect(ctx, x, top + 2, 9, 4, INK); rect(ctx, x + 1, top + 3, 7, 2, shell);
+      rect(ctx, x + 2, top + 3, 4, 1, '#fffdf4'); rect(ctx, x + 6, top + 3, 1, 1, '#ffffff'); // the note and the pearl
+      return;
+    }
+    rect(ctx, x + 1, top + 1, 7, 5, INK); rect(ctx, x, top + 2, 9, 3, INK);
+    rect(ctx, x + 2, top + 2, 5, 2, shell); rect(ctx, x + 1, top + 3, 7, 1, shell);
+    rect(ctx, x + 3, top + 2, 1, 2, ridge); rect(ctx, x + 5, top + 2, 1, 2, ridge);
+    rect(ctx, x + 1, top + 4, 7, 1, ridge);
+    rect(ctx, x + 4, top + 4, 1, 1, Math.floor(t / 500) % 2 ? '#ffffff' : '#f0e6ff');
+    sparkle(ctx, x, top, t);
+  }
+
+  /** Pirate ship: a glass tankard of amber beer, its foam spilling over; read, the tankard empty. */
+  function beerTankard(ctx, x, y, read, t) {
+    const top = y - bobOf(read, t);
+    const beer = read ? '#b8c4c8' : '#f0b43a';
+    rect(ctx, x, top, 7, 6, INK);
+    rect(ctx, x + 1, top + 1, 5, 4, beer);
+    rect(ctx, x + 2, top + 1, 1, 4, read ? '#dfe7ea' : '#ffd877'); // the glass catching the light
+    rect(ctx, x + 4, top + 2, 1, 1, read ? '#94a0a4' : '#c98a20'); rect(ctx, x + 3, top + 4, 1, 1, read ? '#94a0a4' : '#c98a20'); // bubbles
+    rect(ctx, x + 7, top + 1, 2, 1, INK); rect(ctx, x + 8, top + 1, 1, 4, INK); rect(ctx, x + 7, top + 4, 2, 1, INK); // handle
+    if (read) {
+      rect(ctx, x + 1, top + 1, 5, 1, '#5a4a3a'); // empty, the inside showing
+      return;
+    }
+    const froth = Math.floor(t / 450) % 2;
+    rect(ctx, x, top - 2, 7, 3, INK);
+    rect(ctx, x + 1, top - 2 - froth, 4, 1, '#fffdf4'); rect(ctx, x + 1, top - 1, 5, 2, '#fffdf4');
+    rect(ctx, x + 5, top + 1, 1, 2, '#fffdf4'); // a drip down the side
+        sparkle(ctx, x, top, t);
+  }
+
+  Object.assign(S.THEMES.forest, { envelope: leafNote });
+  Object.assign(S.THEMES.space, { envelope: dataPad });
+  Object.assign(S.THEMES.fantasy, { envelope: sealedScroll });
+  Object.assign(S.THEMES.fair, { envelope: iceCream });
+  Object.assign(S.THEMES.ocean, { envelope: pearlClam });
+  Object.assign(S.THEMES.pirate, { envelope: beerTankard });
 }());
