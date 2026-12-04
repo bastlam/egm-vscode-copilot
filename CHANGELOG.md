@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.10.2 — 2026-12-04
 
-### EGM Office
+### EGM Office (extension 0.10.2)
 
 - **Le journal prend toute la hauteur disponible** : il descend jusqu'au bas du panneau (ou de
   la colonne voisine si elle est plus haute) au lieu de s'arrêter à 360 px, et ne défile
