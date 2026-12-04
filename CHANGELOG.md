@@ -1,6 +1,6 @@
 # Journal des modifications
 
-## Non publié
+## 0.10.0 — 2026-12-04
 
 ### Installation
 
@@ -18,7 +18,7 @@
   ni ne propose de l'installer ; avec le moteur `claude` ou `codex`, il vérifie celui-là
   au lieu de Copilot CLI.
 
-### EGM Office
+### EGM Office (extension 0.10.0)
 
 - **Commentaires dans les documents affichés** : sélectionner des lignes d'un rapport fait
   apparaître une bulle « Commenter », qui ajoute dessous un commentaire `<!-- -->` dans le

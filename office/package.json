@@ -2,7 +2,7 @@
   "name": "egm-office",
   "displayName": "EGM Office",
   "description": "%description%",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "publisher": "egm-vscode-copilot",
   "icon": "media/icon.png",
   "private": true,
