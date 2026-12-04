@@ -168,6 +168,55 @@ If you were waiting for an answer when the run stopped, ask that question again 
 way: an egm-gate block with the same options for a choice, plain text otherwise.`;
 }
 
+/** What Copilot CLI and Claude Code answer when the session to resume no longer exists. */
+export const LOST_SESSION = /No session, task, or name matched|No conversation found with session ID/i;
+
+/**
+ * First prompt of a new lead session for a run whose earlier session is gone (deleted from the
+ * chat's session list, for example): the guide, the workflow, and what the run already did.
+ */
+export function recoveryPrompt(guide: string, workflow: string, args: string, author: string, history: string, next: string): string {
+  return `${guide}
+---
+
+Continue the EGM workflow \`${workflow}\`: read EGM_ROOT/skills/${workflow}/SKILL.md. This run was
+already in progress, but your earlier session is lost: you start with a fresh context. Use the
+run history below and the files it wrote (re-read the briefs, drafts and reports before going on)
+to find where the run stopped. Do not redo completed steps and do not ask again questions the
+person already answered. If the last question of the history has no answer, ask it again the same
+way (an egm-gate block with the same options for a choice, plain text otherwise), unless the
+message below answers it.
+Author (from git config user.name; you cannot run commands): ${author || '(not set: ask the person)'}
+Workflow arguments from the person: ${args || '(none)'}
+
+## Run history
+
+${history || '(nothing recorded)'}
+
+## Message for the lost session
+
+${next}`;
+}
+
+const tail = (text: string, max: number): string => (text.length > max ? `…${text.slice(-max)}` : text);
+
+/** Readable digest of a run's events (events.jsonl), for a lead that lost its session. */
+export function runHistory(events: Array<Record<string, any>>, limit = 24_000): string {
+  const lastTurn = events.map((e) => e.type).lastIndexOf('lead.turn.end');
+  const parts: string[] = [];
+  events.forEach((e, i) => {
+    if (e.type === 'lead.turn.end') parts.push(`Lead turn ${e.turn}:\n${tail(String(e.output ?? '').trim(), i === lastTurn ? 6000 : 1200)}`);
+    else if (e.type === 'gate') parts.push(`Question to the person (choice): ${e.gate?.question}\nOptions: ${(e.gate?.options ?? []).join(' | ')}`);
+    else if (e.type === 'question') parts.push(`Question to the person: ${e.question}`);
+    else if (e.type === 'answer') parts.push(`The person answered: ${e.answer}`);
+    else if (e.type === 'goldfish.end') parts.push(`Goldfish ${e.key}: ${e.status}${e.status === 'completed' ? `, report ${e.report}` : ''}`);
+    else if (e.type === 'deliverable') parts.push(`File written: ${e.path}`);
+    else if (e.type === 'run.end') parts.push(`The run stopped here (${e.status}).`);
+  });
+  const text = parts.join('\n\n');
+  return text.length > limit ? `(earlier history cut)\n${tail(text, limit)}` : text;
+}
+
 export function parseTurnEnd(output: string): TurnEnd {
   const text = output.trimEnd();
   // A gate followed only by the done marker is still a question to the person: the lead

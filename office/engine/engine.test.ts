@@ -122,6 +122,71 @@ test('a finished run is listed and resumes on the same lead session without re-r
     assert.equal(after[0].turns, turnsBefore + 2);
   }));
 
+test('a run whose lead session was deleted resumes in a new session, from its history', () =>
+  withProject(async (project) => {
+    const first = new OfficeRun(options(project, {}));
+    assert.equal(await first.start(), 'done');
+    const [record] = listRuns(project);
+    const previous = process.env.EGM_FAKE_LOST;
+    process.env.EGM_FAKE_LOST = record.sessionId;
+    try {
+      const events: OfficeEvent[] = [];
+      const asked: string[] = [];
+      const resumed = new OfficeRun(options(project, {
+        resume: { runDir: record.runDir, sessionId: record.sessionId, message: 'Enregistre dans docs/designs.' },
+        answer: async ({ gate }) => { asked.push(gate?.question ?? ''); return gate?.options[0] ?? ''; },
+      }));
+      resumed.on('event', (event: OfficeEvent) => events.push(event));
+      assert.equal(await resumed.start(), 'done');
+      const recovered = events.find((e) => e.type === 'lead.session.new');
+      assert.ok(recovered && recovered.type === 'lead.session.new' && recovered.lost === record.sessionId);
+      assert.notEqual(resumed.sessionId, record.sessionId);
+      assert.ok(!events.some((e) => e.type === 'lead.error'), 'a lost session is not a failure');
+      // The new session got the message meant for the lost one; later turns resume the new session.
+      assert.match(asked[0], /^Nouvelle session : The person resumes this EGM Office run/);
+      assert.equal(listRuns(project)[0].sessionId, resumed.sessionId, 'run.json keeps the new session');
+    } finally {
+      if (previous === undefined) delete process.env.EGM_FAKE_LOST; else process.env.EGM_FAKE_LOST = previous;
+    }
+  }));
+
+test('any other lead failure on resume still fails the run, on the same session', () =>
+  withProject(async (project) => {
+    const first = new OfficeRun(options(project, {}));
+    assert.equal(await first.start(), 'done');
+    const [record] = listRuns(project);
+    const events: OfficeEvent[] = [];
+    const resumed = new OfficeRun(options(project, {
+      model: 'missing-model', resume: { runDir: record.runDir, sessionId: record.sessionId, message: '' },
+    }));
+    resumed.on('event', (event: OfficeEvent) => events.push(event));
+    assert.equal(await resumed.start(), 'failed');
+    assert.ok(!events.some((e) => e.type === 'lead.session.new'));
+    assert.equal(resumed.sessionId, record.sessionId);
+  }));
+
+test('the history given to a new lead session keeps questions, answers, reports and the last turn', async () => {
+  const { runHistory, recoveryPrompt } = await import('./protocol.ts');
+  const history = runHistory([
+    { type: 'run.start', resumed: false },
+    { type: 'lead.turn.end', turn: 1, output: 'x'.repeat(5000) + ' début' },
+    { type: 'goldfish.end', key: 'style', status: 'completed', report: '/r/01-style.md' },
+    { type: 'gate', gate: { question: 'Où enregistrer ?', options: ['docs/designs/', 'Autre'] } },
+    { type: 'deliverable', path: '/p/design_draft.md' },
+    { type: 'lead.turn.end', turn: 2, output: 'Dernier tour complet.' },
+    { type: 'run.end', status: 'failed' },
+  ]);
+  assert.match(history, /Lead turn 1:\n….{1200}$/m);
+  assert.match(history, /Goldfish style: completed, report \/r\/01-style\.md/);
+  assert.match(history, /Question to the person \(choice\): Où enregistrer \?\nOptions: docs\/designs\/ \| Autre/);
+  assert.match(history, /File written: \/p\/design_draft\.md/);
+  assert.match(history, /Lead turn 2:\nDernier tour complet\./);
+  assert.match(history, /The run stopped here \(failed\)\.$/);
+  const prompt = recoveryPrompt('GUIDE', 'egm-draft', '', 'Ada', history, 'Enregistre.');
+  assert.match(prompt, /^GUIDE\n---\n\nContinue the EGM workflow `egm-draft`/);
+  assert.match(prompt, /## Message for the lost session\n\nEnregistre\.$/);
+});
+
 test('each Copilot CLI Goldfish runs in a Copilot home of its own, its session deleted once its report is written', async () => {
   const { runGoldfishWave } = await import('./engine.ts');
   const { forgetCopilotSession } = await import('./copilot.ts');

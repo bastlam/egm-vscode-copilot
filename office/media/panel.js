@@ -307,6 +307,9 @@
           showGate(event.question, null);
         }
         break;
+      case 'lead.session.new':
+        log('lead', t('p.newSession'));
+        break;
       case 'lead.error':
         log('bad', t('p.leadError'), event.detail || t('p.unknown'));
         setStatus('status.failed', 'bad');

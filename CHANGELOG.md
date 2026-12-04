@@ -9,6 +9,14 @@
 
 ### EGM Office
 
+- **Reprise même si la session de l'éléphant a été supprimée** : les sessions de
+  l'éléphant figurent dans la liste des sessions du chat de VS Code, et une session
+  supprimée de cette liste rendait l'action impossible à reprendre (« No session, task, or
+  name matched »). Seulement dans ce cas (Copilot CLI ou Claude Code répond que la session
+  n'existe plus), la reprise ouvre une nouvelle session : l'éléphant reçoit la consigne,
+  le workflow, l'historique du run (tours, questions, réponses, rapports, fichiers écrits)
+  et votre message, puis reprend là où l'action s'était arrêtée. Le journal le signale ;
+  `run.json` garde la nouvelle session.
 - **Thèmes de la pièce** : nouveau réglage `egmOffice.theme`, `classic` (le bureau actuel,
   par défaut), `forest` (clairière, tables en planches, bocaux de lucioles, source,
   lanternes dans les branches), `space` (pont de vaisseau, consoles à hologramme,
