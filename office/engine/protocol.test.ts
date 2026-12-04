@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, utimesSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { parseTurnEnd, questionText, readDispatches, officeGuide, firstLeadPrompt, MARK_WAIT, MARK_DONE, summarizeReport, detectStage } from './protocol.ts';
+import { parseTurnEnd, normalizeMarkers, questionText, readDispatches, officeGuide, firstLeadPrompt, MARK_WAIT, MARK_DONE, summarizeReport, detectStage } from './protocol.ts';
 import { goldfishFlags, leadFlags, copilotArgs } from './copilot.ts';
 
 test('a fenced egm-gate block at the end is a single-select gate', () => {
@@ -169,4 +169,27 @@ test('the review stage is read from French and English wording, last mention fir
   assert.equal(detectStage('Je lance l’étape 9 sur le plan.'), '9');
   assert.equal(detectStage('Prototype 7 étapes'), undefined);
   assert.equal(detectStage('étape 10'), undefined);
+});
+
+test('turn-end markers typeset by the model are still recognised', () => {
+  assert.deepEqual(parseTurnEnd('Relecteurs lancés.\nEGM‑OFFICE : WAIT'), { kind: 'wait' });
+  assert.deepEqual(parseTurnEnd('Fin.\n\nEGM-OFFICE : DONE'), { kind: 'done' });
+  assert.deepEqual(parseTurnEnd('Fin.\negm-office: done'), { kind: 'done' });
+  // A gate followed by the wait marker is the gate.
+  const gate = parseTurnEnd('Étape 5 terminée.\n\n```egm-gate\n{"question": "Suite ?", "options": ["Étape 6"]} \n```\nEGM-OFFICE : WAIT');
+  assert.deepEqual(gate, { kind: 'gate', gate: { question: 'Suite ?', options: ['Étape 6'] } });
+  assert.equal(normalizeMarkers('a EGM–OFFICE:WAIT b'), 'a EGM-OFFICE: WAIT b');
+});
+
+test('a dispatch whose task is an object is run with that object as its task', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'egm-dispatch-object-'));
+  try {
+    writeFileSync(join(dir, '01-zoom_out.json'), String.raw`{"key": "zoom_out", "task": {"persona_path": "D:\\egm\.github\\agents\\zoom_out.md", "target_file": "D:\\p\\docs\\d.md"}}`);
+    const [dispatch] = readDispatches(dir, new Set());
+    assert.equal(dispatch.key, 'zoom_out');
+    assert.match(dispatch.task, /"persona_path": "D:\\\\egm\\\\.github\\\\agents\\\\zoom_out.md"/);
+    assert.match(dispatch.task, /"target_file"/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

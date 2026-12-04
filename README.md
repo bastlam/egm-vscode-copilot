@@ -43,9 +43,12 @@ Les scripts ne téléchargent pas Git et ne modifient pas les réglages
 de sécurité du système. Ils utilisent seulement la bibliothèque standard Python.
 Les dépendances propres à certains workflows EGM restent celles de l'amont.
 
-L'installation vérifie d'abord deux outils : la ligne de commande de VS Code
-(`code` dans le `PATH`) et [GitHub Copilot CLI](https://docs.github.com/copilot/how-tos/set-up/install-copilot-cli)
-(`copilot`), nécessaires à EGM Office. Pour chaque manque, elle propose une
+L'installation vérifie d'abord la ligne de commande de VS Code (`code` dans le
+`PATH`) puis, seulement avec EGM Office, la ligne de commande de son moteur, celle-là
+seule : [GitHub Copilot CLI](https://docs.github.com/copilot/how-tos/set-up/install-copilot-cli)
+(`copilot`, moteur par défaut), Claude Code ou Codex CLI (voir « Choisir le moteur »).
+Sans EGM Office, EGM tourne dans Copilot Chat (l'extension GitHub Copilot de VS Code) et
+aucune de ces lignes de commande n'est nécessaire. Pour chaque manque, elle propose une
 correction et ne l'applique qu'après accord : ajouter au `PATH` utilisateur le
 dossier `bin` d'un VS Code déjà installé (Windows), installer VS Code
 (`winget`, Homebrew ou snap) ou Copilot CLI (`winget install GitHub.Copilot` ou
@@ -67,7 +70,7 @@ vérifie son empreinte SHA-256 (inscrite dans le script), l'extrait dans un
 dossier temporaire, lance l'installation avec vos options puis nettoie. EGM est
 inclus dans l'archive à la révision épinglée : ni `git` ni clone ne sont
 nécessaires. Mêmes options que ci-dessous (`--scope`, `--project`,
-`--with-office`, `--goldfish-model`, `--yes`, `--no-fix`).
+`--with-office`, `--office-engine`, `--goldfish-model`, `--yes`, `--no-fix`).
 
 Windows (PowerShell) :
 
@@ -237,8 +240,8 @@ Installation, avec l'une des portées EGM habituelles :
 
 Prérequis supplémentaires : la commande `code` de VS Code dans le `PATH` et
 [GitHub Copilot CLI](https://docs.github.com/copilot/concepts/agents/about-copilot-cli)
-(`copilot`) installé et connecté (ou Claude Code, voir « Moteur Claude Code »
-ci-dessous). L'extension est construite localement depuis
+(`copilot`) installé et connecté (ou Claude Code, ou Codex CLI : voir « Choisir le
+moteur » ci-dessous). L'extension est construite localement depuis
 `office/` et installée avec `code --install-extension` ; aucune autre dépendance.
 
 Utilisation : recharger VS Code, puis lancer **EGM Office: Lancer une action EGM**
@@ -349,6 +352,22 @@ lumières et les réglages.
 `status --with-office` vérifie la version installée ; `uninstall --with-office`
 retire aussi l'extension.
 
+### Choisir le moteur
+
+L'éléphant et les goldfish tournent avec GitHub Copilot CLI (par défaut), Claude Code
+ou Codex CLI : réglage `egmOffice.engine` (`copilot`, `claude` ou `codex`). L'installeur
+le règle aussi : en mode interactif, il demande le moteur quand EGM Office est
+installé ; en ligne de commande, `--office-engine copilot|claude|codex` (qui implique
+`--with-office`). Le réglage est écrit dans `.vscode/settings.json` du projet (portée
+`project`) ou dans vos réglages utilisateur de VS Code (portée `user`), sans toucher aux
+autres réglages ni aux commentaires ; le manifeste garde le choix pour les
+réinstallations. L'installeur vérifie le moteur choisi (Claude Code ou Codex CLI) et
+prévient s'il manque. Sans `--office-engine`, une réinstallation ne touche pas au réglage.
+
+```powershell
+.\install.ps1 --scope project --project "C:\Projets\mon-projet" --office-engine claude
+```
+
 ### Moteur Claude Code
 
 EGM Office peut faire tourner l'éléphant et les goldfish avec
@@ -377,6 +396,48 @@ pour changer, régler `egmOffice.engine` sur **Claude Code** (`"egmOffice.engine
 - **Reprise** : une action garde le moteur avec lequel elle a commencé (sa session
   n'existe que dans ce moteur) ; les actions des versions précédentes sont des actions
   Copilot.
+
+### Moteur Codex CLI (expérimental)
+
+Avec `"egmOffice.engine": "codex"`, l'éléphant et les goldfish tournent avec
+[Codex CLI](https://developers.openai.com/codex/cli) (`codex exec`).
+
+- **Prérequis** : Codex CLI installé (`npm install -g @openai/codex`), puis soit
+  connecté (`codex login` : compte ChatGPT, ou clé d'API OpenAI facturée à l'usage),
+  soit réglé sur un modèle local dans `~/.codex/config.toml` (fournisseur `lmstudio` ou
+  `ollama`). Sous Windows, npm ne met que `codex.cmd` dans le `PATH` : EGM Office prend
+  alors le binaire de l'installation npm ; `egmOffice.codexPath` force un exécutable.
+  `doctor` signale Codex CLI comme prérequis facultatif.
+- **Modèle** : `auto` (le modèle et le fournisseur de votre configuration Codex, sans
+  `-m`) ou un nom saisi (`-m`), pour l'éléphant puis pour les goldfish.
+- **Garanties** : la consigne passe par l'entrée standard et la réponse est le dernier
+  message de Codex (événements `--json`). Sous-agents, plugins (dont un plugin EGM
+  installé dans Codex), hooks, apps, navigateur et contrôle de l'ordinateur sont
+  désactivés ; aucune approbation n'est demandée (`approval_policy="never"`). Les
+  goldfish tournent dans le bac à sable `read-only`, sans session conservée
+  (`--ephemeral`). L'éléphant tourne dans le bac à sable `workspace-write` (écriture
+  limitée au projet, sans réseau). **Limite** : Codex lit les fichiers par son terminal,
+  qui ne peut donc pas être retiré ; l'éléphant a pour consigne de ne s'en servir que
+  pour lire et de vous confier les commandes du workflow (tests, `git diff`…), comme
+  avec les autres moteurs.
+- **Windows** : le bac à sable de Codex tourne en mode `unelevated` (sans droits
+  administrateur). Le PowerShell 7 du Microsoft Store (alias `WindowsApps\pwsh.exe`) ne
+  démarre pas dans ce bac à sable : EGM Office retire les dossiers `WindowsApps` du
+  `PATH` de Codex, qui prend alors un PowerShell 7 installé ou Windows PowerShell.
+  Dans ce bac à sable, Windows PowerShell tourne en mode de langage restreint et
+  `Get-Content` (ou `cat`) abîme les accents : la consigne de Codex lui fait lire les
+  fichiers avec `cmd /c type` ou `rg`, qui gardent l'UTF-8.
+- **Modèle local** : essayé à la main avec `openai/gpt-oss-20b` dans LM Studio
+  (`model_provider = "lmstudio"` et `model = "openai/gpt-oss-20b"` dans
+  `~/.codex/config.toml`, contexte chargé d'au moins 64 k jetons) : le moteur fonctionne
+  (session, goldfish, rapports), mais ce modèle suit EGM de façon inégale (étapes sautées,
+  fichiers non lus d'un run à l'autre) ; il convient pour vérifier l'installation, pas pour
+  de vraies revues. Les modèles dont le template n'accepte qu'un message système (Qwen 3.5,
+  par exemple) échouent avant de répondre.
+- **Session** : Codex choisit lui-même l'identifiant de session ; EGM Office le lit au
+  premier tour et l'inscrit dans `run.json`. Une session Codex disparue (« no rollout
+  found for thread id ») est reprise dans une nouvelle session, comme pour les autres
+  moteurs.
 
 ## Fichiers Installés
 

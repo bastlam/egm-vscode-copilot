@@ -1,5 +1,38 @@
 # Journal des modifications
 
+## Non publié
+
+### Installation
+
+- **Choix du moteur d'EGM Office** : l'installeur interactif demande le moteur (GitHub
+  Copilot CLI, Claude Code ou Codex CLI) quand EGM Office est installé ; en ligne de
+  commande, `--office-engine copilot|claude|codex` (implique `--with-office`). Le réglage
+  `egmOffice.engine` est écrit dans `.vscode/settings.json` du projet ou dans les réglages
+  utilisateur de VS Code, sans toucher aux autres réglages ni aux commentaires, et le
+  manifeste garde le choix. Le moteur choisi est vérifié (avertissement s'il manque) ;
+  `doctor` signale aussi Codex CLI comme prérequis facultatif.
+- **Seule la ligne de commande du moteur choisi est vérifiée**, et seulement avec EGM
+  Office : sans EGM Office (Copilot Chat seul), l'installeur ne vérifie plus Copilot CLI
+  ni ne propose de l'installer ; avec le moteur `claude` ou `codex`, il vérifie celui-là
+  au lieu de Copilot CLI.
+
+### EGM Office
+
+- **Moteur Codex CLI (expérimental)** : `"egmOffice.engine": "codex"` fait tourner
+  l'éléphant et les goldfish avec `codex exec` (compte ChatGPT, clé d'API OpenAI ou
+  modèle local via LM Studio ou Ollama). Goldfish en bac à sable `read-only` et
+  éphémères ; éléphant en `workspace-write`, avec la consigne de n'utiliser le terminal
+  que pour lire ; sous-agents, plugins et hooks désactivés. La session choisie par Codex
+  est gardée pour les tours suivants et la reprise. Nouveau réglage `egmOffice.codexPath`.
+  Sous Windows : bac à sable `unelevated`, PowerShell du Microsoft Store écarté, lecture
+  des fichiers par `cmd /c type` ou `rg` pour garder les accents. Essayé de bout en bout
+  avec `openai/gpt-oss-20b` dans LM Studio (`egm-review` : 5 goldfish, rapports en
+  français), un modèle qui suit EGM de façon inégale.
+- **Marqueurs de fin de tour plus tolérants** : `EGM‑OFFICE : WAIT` (trait d'union
+  typographique, espace avant les deux-points) est reconnu, une question à choix suivie de
+  `WAIT` reste une question, et une tâche de goldfish écrite comme un objet JSON est
+  transmise au relecteur au lieu d'être refusée.
+
 ## 0.9.0 — 2026-12-04
 
 ### Installation

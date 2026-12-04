@@ -25,7 +25,9 @@ function counts(summary) {
 }
 
 function leadText(output) {
-  const text = String(output || '').replace(/```egm-gate[\s\S]*$/, '').replace(/EGM-OFFICE: (WAIT|DONE)\s*$/, '').trim();
+  // The markers as the engine reads them, typeset variants included ("EGM‑OFFICE : WAIT").
+  const text = String(output || '').replace(/```egm-gate[\s\S]*$/, '')
+    .replace(/EGM[-‐-―−]OFFICE[ \t  ]*:[ \t  ]*(WAIT|DONE)\s*$/i, '').trim();
   return text.length > 3000 ? `${text.slice(0, 3000)}…` : text;
 }
 

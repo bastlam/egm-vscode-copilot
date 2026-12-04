@@ -11,6 +11,7 @@ import unittest
 from unittest.mock import patch
 from argparse import Namespace
 
+from egm_copilot import prereqs
 from egm_copilot.__main__ import (
     LANGUAGE_POLICY, REVIEWERS, RUNTIME_DIRS, RUNTIME_FILES, SKILLS, install, interactive, main, uninstall,
 )
@@ -264,12 +265,15 @@ class InstallationTests(unittest.TestCase):
     def test_interactive_install_asks_scope_project_office_and_models(self):
         project = self.base / "projet interactif"
         project.mkdir()
-        # Scope (3 is refused), project (a missing folder is refused), EGM Office, then for each
-        # model: 1 = the chat's model (default), 2 = a model name.
+        # Scope (3 is refused), project (a missing folder is refused), EGM Office and its engine
+        # (9 is refused, 2 = Claude Code), then for each model: 1 = the chat's model (default), 2 = a model name.
         args, confirmed, shown = self.interactive_run(
-            ["3", "1", str(self.base / "absent"), str(project), "o", "", "2", "GPT-5 mini (copilot)", ""])
+            ["3", "1", str(self.base / "absent"), str(project), "o", "9", "2", "", "2", "GPT-5 mini (copilot)", ""])
         self.assertTrue(confirmed)
         self.assertEqual((args.scope, args.project, args.with_office), ("project", project.resolve(), True))
+        self.assertEqual(args.office_engine, "claude")
+        self.assertIn("  2. Claude Code", shown)
+        self.assertTrue(any("with EGM Office (Claude Code)" in str(line) for line in shown))
         self.assertEqual((args.elephant_model, args.goldfish_model), ("", "GPT-5 mini (copilot)"))
         self.assertIn("Type 1 or 2.", shown)
         self.assertTrue(any(str(line).startswith("No such folder") for line in shown))
@@ -288,6 +292,42 @@ class InstallationTests(unittest.TestCase):
         args, _, shown = self.interactive_run(["1", str(project), "", "", "", "1", ""])
         self.assertTrue(any("(now: Claude Sonnet 4.5 (copilot))" in str(line) for line in shown))
         self.assertEqual((args.elephant_model, args.goldfish_model), ("Claude Sonnet 4.5 (copilot)", ""))
+
+    def test_interactive_engine_defaults_to_the_installed_one(self):
+        install(self.source, self.root, self.skills, self.agents, "test-revision", office=True, office_engine="claude")
+        project = self.root.parent.parent
+        args, _, shown = self.interactive_run(["1", str(project), "", "", "", "", ""])
+        self.assertEqual((args.with_office, args.office_engine), (True, "claude"))
+        self.assertIn("Choice [2]: ", shown)
+
+    @patch("egm_copilot.prereqs.find_code", return_value=("/bin/code", True))
+    def test_office_engine_is_written_to_the_project_settings_and_kept_in_the_manifest(self, _code):
+        project = self.base / "projet moteur"
+        settings = project / ".vscode/settings.json"
+        settings.parent.mkdir(parents=True)
+        claude = prereqs.Check("claude", False, "Claude Code (`claude`) not found.", help="Install it.")
+        settings.write_text('{\n  // mes réglages\n  "editor.tabSize": 2\n}\n', encoding="utf-8")
+        with patch("egm_copilot.office.install_office", return_value="egm-vscode-copilot.egm-office") as office_install, \
+                patch.dict("egm_copilot.prereqs.ENGINE_CHECKS", {"claude": lambda *args, **kwargs: claude}), \
+                redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(main(["install", "--project", str(project), "--source", str(self.source),
+                                   "--office-engine", "claude", "--no-fix"]), 0)
+        office_install.assert_called_once_with(engine="claude")
+        self.assertIn("EGM Office actions and #egmGoldfish need Claude Code", out.getvalue())
+        self.assertNotIn("GitHub Copilot CLI", out.getvalue(), "only the chosen engine is checked")
+        self.assertIn("[missing] Claude Code (`claude`) not found.", out.getvalue())
+        text = settings.read_text(encoding="utf-8")
+        self.assertIn("// mes réglages", text)
+        self.assertIn('"egmOffice.engine": "claude"', text)
+        manifest = json.loads((project / ".github/egm-copilot/manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual((manifest["office"], manifest["office_engine"]), (True, "claude"))
+        # A reinstall without the option keeps the engine and leaves the settings alone.
+        settings.write_text("{}", encoding="utf-8")
+        with patch("egm_copilot.office.install_office", return_value="x") as office_install, redirect_stdout(io.StringIO()):
+            self.assertEqual(main(["install", "--project", str(project), "--source", str(self.source), "--with-office",
+                                   "--no-fix"]), 0)
+        office_install.assert_called_once_with(engine="claude")
+        self.assertEqual(settings.read_text(encoding="utf-8"), "{}")
 
     def test_install_alone_in_a_terminal_is_interactive(self):
         with patch("sys.stdin") as stdin, patch("egm_copilot.__main__.interactive", return_value=False) as asked:

@@ -242,15 +242,18 @@
           "default": "copilot",
           "enum": [
             "copilot",
-            "claude"
+            "claude",
+            "codex"
           ],
           "enumItemLabels": [
             "GitHub Copilot CLI",
-            "Claude Code"
+            "Claude Code",
+            "Codex CLI"
           ],
           "enumDescriptions": [
             "%config.engine.copilot%",
-            "%config.engine.claude%"
+            "%config.engine.claude%",
+            "%config.engine.codex%"
           ],
           "markdownDescription": "%config.engine%"
         },
@@ -270,6 +273,11 @@
           "type": "string",
           "default": "claude",
           "markdownDescription": "%config.claudePath%"
+        },
+        "egmOffice.codexPath": {
+          "type": "string",
+          "default": "codex",
+          "markdownDescription": "%config.codexPath%"
         },
         "egmOffice.goldfishModel": {
           "type": "string",

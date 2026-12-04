@@ -1,5 +1,5 @@
 // Runs the agent CLI in non-interactive mode and captures its answer: GitHub Copilot CLI
-// (`copilot -p`, the default) or Claude Code (`claude -p`).
+// (`copilot -p`, the default), Claude Code (`claude -p`) or Codex CLI (`codex exec`).
 import { spawn } from 'node:child_process';
 import { rmSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
@@ -34,9 +34,14 @@ export function forgetCopilotSession(id: string, root = copilotSessionsDir()): v
 }
 
 /** Which agent CLI runs the lead and the Goldfish reviewers. */
-export type Engine = 'copilot' | 'claude';
+export type Engine = 'copilot' | 'claude' | 'codex';
 
-export const ENGINE_NAMES: Record<Engine, string> = { copilot: 'Copilot CLI', claude: 'Claude Code' };
+export const ENGINE_NAMES: Record<Engine, string> = { copilot: 'Copilot CLI', claude: 'Claude Code', codex: 'Codex CLI' };
+
+/** Executable of an engine when none is given. */
+export function engineCommand(engine: Engine | undefined): string {
+  return engine === 'claude' ? 'claude' : engine === 'codex' ? 'codex' : 'copilot';
+}
 
 export interface CopilotRun {
   /** Agent CLI; defaults to `copilot`. */
@@ -44,7 +49,7 @@ export interface CopilotRun {
   prompt: string;
   cwd: string;
   model: string;
-  /** Start a new session with this id (lead first turn). */
+  /** Start a new session with this id (lead first turn; Codex picks its own id and returns it). */
   sessionId?: string;
   /** Continue this session (lead next turns). */
   resume?: string;
@@ -66,6 +71,8 @@ export interface CopilotResult {
   stderr: string;
   ms: number;
   timedOut: boolean;
+  /** Session the CLI reports (Codex: the thread it started or resumed). */
+  sessionId?: string;
 }
 
 export function copilotArgs(run: CopilotRun): string[] {
@@ -89,9 +96,54 @@ export function claudeArgs(run: CopilotRun): string[] {
   ];
 }
 
+/**
+ * Codex CLI arguments: `codex exec` (or `codex exec resume <id>`) with JSON events on stdout and
+ * the prompt on stdin (`-`), which avoids the command line's length and quoting limits. Codex
+ * chooses the session id itself: it is read from the events (see codexOutput). `auto` leaves the
+ * model to the person's Codex configuration (~/.codex/config.toml: provider, local model…).
+ */
+export function codexArgs(run: CopilotRun): string[] {
+  return [
+    'exec', ...(run.resume ? ['resume'] : []),
+    '--json', '--skip-git-repo-check',
+    ...(run.model && run.model !== 'auto' ? ['-m', run.model] : []),
+    ...run.flags,
+    ...(run.resume ? [run.resume] : []),
+    '-',
+  ];
+}
+
 /** Arguments for the run's engine. */
 export function engineArgs(run: CopilotRun): string[] {
-  return run.engine === 'claude' ? claudeArgs(run) : copilotArgs(run);
+  return run.engine === 'claude' ? claudeArgs(run) : run.engine === 'codex' ? codexArgs(run) : copilotArgs(run);
+}
+
+/**
+ * Reads Codex's JSON events: the session (thread) id, the agent's last message (its answer, as
+ * stdout is for the other CLIs) and the errors. Lines that are not JSON are kept as errors.
+ */
+export function codexOutput(events: string): { sessionId?: string; text: string; errors: string[]; failed: boolean } {
+  let sessionId: string | undefined;
+  let text = '';
+  let failed = false;
+  const errors: string[] = [];
+  for (const line of events.split(/\r?\n/)) {
+    if (!line.trim()) continue;
+    let event: { type?: string; thread_id?: string; message?: string; error?: { message?: string }; item?: { type?: string; text?: string } };
+    try {
+      event = JSON.parse(line);
+    } catch {
+      errors.push(line);
+      continue;
+    }
+    if (event.type === 'thread.started' && event.thread_id) sessionId = event.thread_id;
+    else if (event.type === 'item.completed' && event.item?.type === 'agent_message') text = event.item.text ?? '';
+    else if (event.type === 'turn.failed') {
+      failed = true;
+      errors.push(event.error?.message ?? 'turn failed');
+    } else if (event.type === 'error' && event.message && !/^Reconnecting\.\.\./.test(event.message)) errors.push(event.message);
+  }
+  return { sessionId, text, errors, failed };
 }
 
 export function runCopilot(run: CopilotRun): Promise<CopilotResult> {
@@ -101,12 +153,18 @@ export function runCopilot(run: CopilotRun): Promise<CopilotResult> {
       resolve({ code: null, stdout: '', stderr: 'stopped', ms: 0, timedOut: false });
       return;
     }
-    const child = spawn(run.bin ?? (run.engine === 'claude' ? 'claude' : 'copilot'), [...(run.binArgs ?? []), ...engineArgs(run)], {
+    const codex = run.engine === 'codex';
+    const env = run.home ? { ...process.env, COPILOT_HOME: run.home } : codex ? codexEnv(process.env) : process.env;
+    const child = spawn(run.bin ?? engineCommand(run.engine), [...(run.binArgs ?? []), ...engineArgs(run)], {
       cwd: run.cwd,
-      env: run.home ? { ...process.env, COPILOT_HOME: run.home } : process.env,
+      env,
       windowsHide: true,
-      stdio: ['ignore', 'pipe', 'pipe'],
+      stdio: [codex ? 'pipe' : 'ignore', 'pipe', 'pipe'],
     });
+    if (codex) {
+      child.stdin!.on('error', () => { /* the CLI ended before reading it: its exit code tells */ });
+      child.stdin!.end(run.prompt, 'utf8');
+    }
     let stdout = '';
     let stderr = '';
     let timedOut = false;
@@ -118,7 +176,16 @@ export function runCopilot(run: CopilotRun): Promise<CopilotResult> {
     const finish = (code: number | null): void => {
       clearTimeout(timer);
       run.signal?.removeEventListener('abort', stop);
-      resolve({ code, stdout: stdout.trim(), stderr: stderr.trim(), ms: Date.now() - started, timedOut });
+      if (!codex) {
+        resolve({ code, stdout: stdout.trim(), stderr: stderr.trim(), ms: Date.now() - started, timedOut });
+        return;
+      }
+      const out = codexOutput(stdout);
+      resolve({
+        code: code === 0 && out.failed ? 1 : code, stdout: out.text.trim(),
+        stderr: [...out.errors, stderr.trim()].filter(Boolean).join('\n'),
+        ms: Date.now() - started, timedOut, sessionId: out.sessionId,
+      });
     };
     child.on('error', (error) => { stderr += String(error); finish(null); });
     child.on('close', finish);
@@ -143,7 +210,7 @@ export function goldfishFlags(): string[] {
 
 /** Engine flags for the lead (Elephant). `dirs`: extra readable directories (the EGM package), Claude only. */
 export function leadFlagsFor(engine: Engine | undefined, dirs: string[] = []): string[] {
-  return engine === 'claude' ? claudeLeadFlags(dirs) : leadFlags();
+  return engine === 'claude' ? claudeLeadFlags(dirs) : engine === 'codex' ? codexLeadFlags() : leadFlags();
 }
 
 /**
@@ -151,7 +218,9 @@ export function leadFlagsFor(engine: Engine | undefined, dirs: string[] = []): s
  * (a user install lives in `~/.copilot`, which is no longer the reviewer's Copilot CLI home).
  */
 export function goldfishFlagsFor(engine: Engine | undefined, dirs: string[] = []): string[] {
-  return engine === 'claude' ? claudeGoldfishFlags(dirs) : [...goldfishFlags(), ...dirs.flatMap((dir) => ['--add-dir', dir])];
+  if (engine === 'claude') return claudeGoldfishFlags(dirs);
+  if (engine === 'codex') return codexGoldfishFlags();
+  return [...goldfishFlags(), ...dirs.flatMap((dir) => ['--add-dir', dir])];
 }
 
 const addDirs = (dirs: string[]): string[] => (dirs.length > 0 ? ['--add-dir', ...dirs] : []);
@@ -177,4 +246,46 @@ export function claudeGoldfishFlags(dirs: string[] = []): string[] {
     '--permission-mode', 'bypassPermissions', '--no-session-persistence', '--strict-mcp-config', ...addDirs(dirs),
     '--disallowedTools', 'Bash', 'PowerShell', 'Edit', 'Write', 'NotebookEdit', 'Task', 'Agent', 'Skill', 'AskUserQuestion',
   ];
+}
+
+/**
+ * Environment of a Codex process. On Windows, Codex runs its shell as PowerShell under a
+ * restricted token, and prefers `pwsh` when the PATH has it: the Microsoft Store's `pwsh.exe`
+ * alias (in a WindowsApps folder) cannot start under that token ("Access denied"), so those
+ * folders are left out and Codex falls back to an installed PowerShell 7 or Windows PowerShell.
+ */
+export function codexEnv(env: NodeJS.ProcessEnv, platform = process.platform): NodeJS.ProcessEnv {
+  if (platform !== 'win32') return env;
+  const key = Object.keys(env).find((name) => name.toUpperCase() === 'PATH') ?? 'Path';
+  const kept = String(env[key] ?? '').split(';').filter((dir) => dir && !/[\\/]WindowsApps[\\/]?$/i.test(dir.trim()));
+  return { ...env, [key]: kept.join(';') };
+}
+
+/** On Windows, Codex's sandbox needs a mode: `unelevated` works without administrator rights. */
+const CODEX_WINDOWS = process.platform === 'win32' ? ['-c', 'windows.sandbox="unelevated"'] : [];
+
+/**
+ * Codex features turned off for every EGM Office run: subagents (the engine runs the Goldfish),
+ * plugins (an installed EGM plugin would bring its own workflow), hooks, apps, browser and
+ * computer use. No question can be answered in `codex exec`: approvals are never asked.
+ */
+const CODEX_COMMON = [
+  '-c', 'approval_policy="never"', ...CODEX_WINDOWS,
+  '--disable', 'multi_agent', '--disable', 'multi_agent_v2', '--disable', 'plugins', '--disable', 'hooks',
+  '--disable', 'apps', '--disable', 'browser_use', '--disable', 'computer_use',
+];
+
+/**
+ * Codex lead: writes the project in the workspace-write sandbox (no network, nothing written
+ * outside the project). Codex reads files through its shell, which therefore stays: the guide
+ * tells the lead to use it only to read (see CODEX_NOTE in protocol.ts). The sandbox reads the
+ * whole disk, so the EGM package needs no extra directory.
+ */
+export function codexLeadFlags(): string[] {
+  return ['-c', 'sandbox_mode="workspace-write"', ...CODEX_COMMON];
+}
+
+/** Codex Goldfish reviewer: read-only sandbox, nothing kept on disk; its answer is its last message. */
+export function codexGoldfishFlags(): string[] {
+  return ['-c', 'sandbox_mode="read-only"', '--ephemeral', ...CODEX_COMMON];
 }

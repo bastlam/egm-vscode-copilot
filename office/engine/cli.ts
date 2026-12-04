@@ -1,6 +1,6 @@
 // Phase 1 command line for the EGM Office engine (no UI).
 // node office/engine/cli.ts --project <dir> --workflow egm-review --args "<text>" [--model auto] [--goldfish-model auto]
-//   [--language French] [--answers "0|texte|1"] [--max-parallel 8] [--engine copilot|claude] [--bin <path>]
+//   [--language French] [--answers "0|texte|1"] [--max-parallel 8] [--engine copilot|claude|codex] [--bin <path>]
 // node office/engine/cli.ts --project <dir> --resume <runId> [--message "<text>"] [--answers ...]
 import { resolve, join } from 'node:path';
 import { existsSync } from 'node:fs';
@@ -29,7 +29,7 @@ const previous = resumeArg
 if (resumeArg && !previous) throw new Error(`No resumable run found for ${resumeArg}`);
 // A resumed run keeps its engine (runs without one ran on Copilot CLI).
 const engine = (previous?.engine ?? option('engine', 'copilot')) as Engine;
-if (engine !== 'copilot' && engine !== 'claude') throw new Error(`--engine must be copilot or claude, not ${engine}`);
+if (!['copilot', 'claude', 'codex'].includes(engine)) throw new Error(`--engine must be copilot, claude or codex, not ${engine}`);
 const bin = option('bin', '') || undefined;
 
 const run = new OfficeRun({

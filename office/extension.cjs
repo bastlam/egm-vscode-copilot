@@ -71,11 +71,12 @@ async function pickFolder() {
   return picked?.uri.fsPath;
 }
 
-const ENGINE_LABELS = { copilot: 'Copilot CLI', claude: 'Claude Code' };
+const ENGINE_LABELS = { copilot: 'Copilot CLI', claude: 'Claude Code', codex: 'Codex CLI' };
 
-/** The agent CLI chosen in the settings: GitHub Copilot CLI (default) or Claude Code. */
+/** The agent CLI chosen in the settings: GitHub Copilot CLI (default), Claude Code or Codex CLI. */
 function configuredEngine() {
-  return vscode.workspace.getConfiguration('egmOffice').get('engine', 'copilot') === 'claude' ? 'claude' : 'copilot';
+  const engine = vscode.workspace.getConfiguration('egmOffice').get('engine', 'copilot');
+  return engine === 'claude' || engine === 'codex' ? engine : 'copilot';
 }
 
 /** An executable reachable through PATH, as `spawn` (no shell) can start it. */
@@ -117,12 +118,44 @@ function claudeBinary() {
   });
 }
 
-/** Executable of the engine, or undefined (with an error shown) when Claude Code cannot be found. */
+/**
+ * Codex CLI executable: `egmOffice.codexPath` when set to something else than `codex`; else
+ * `codex` on PATH, then the native binary of a global npm install of @openai/codex. On Windows
+ * npm only puts `codex.cmd` on PATH, which `spawn` (no shell) cannot start: the binary is used.
+ */
+function codexBinary() {
+  const configured = String(vscode.workspace.getConfiguration('egmOffice').get('codexPath', 'codex') || '').trim() || 'codex';
+  if (configured !== 'codex') return configured;
+  const found = onPath('codex');
+  if (found) return found;
+  const roots = process.platform === 'win32'
+    ? [process.env.APPDATA && path.join(process.env.APPDATA, 'npm', 'node_modules')]
+    : ['/usr/local/lib/node_modules', '/opt/homebrew/lib/node_modules', path.join(os.homedir(), '.npm-global', 'lib', 'node_modules')];
+  const target = { win32: 'x86_64-pc-windows-msvc', darwin: process.arch === 'arm64' ? 'aarch64-apple-darwin' : 'x86_64-apple-darwin' }[process.platform]
+    ?? (process.arch === 'arm64' ? 'aarch64-unknown-linux-musl' : 'x86_64-unknown-linux-musl');
+  const exe = process.platform === 'win32' ? 'codex.exe' : 'codex';
+  for (const root of roots.filter(Boolean)) {
+    const scope = path.join(root, '@openai', 'codex', 'node_modules', '@openai');
+    let platforms = [];
+    try {
+      platforms = fs.readdirSync(scope).filter((name) => name.startsWith('codex-'));
+    } catch { /* not installed there */ }
+    for (const name of platforms) {
+      const candidate = path.join(scope, name, 'vendor', target, 'bin', exe);
+      try {
+        if (fs.statSync(candidate).isFile()) return candidate;
+      } catch { /* other platform */ }
+    }
+  }
+  return undefined;
+}
+
+/** Executable of the engine, or undefined (with an error shown) when Claude Code or Codex cannot be found. */
 function engineBinary(engine) {
-  if (engine !== 'claude') return vscode.workspace.getConfiguration('egmOffice').get('copilotPath', 'copilot');
-  const bin = claudeBinary();
+  if (engine === 'copilot') return vscode.workspace.getConfiguration('egmOffice').get('copilotPath', 'copilot');
+  const bin = engine === 'codex' ? codexBinary() : claudeBinary();
   if (!bin) {
-    vscode.window.showErrorMessage(tr()('ext.claudeMissing'));
+    vscode.window.showErrorMessage(tr()(engine === 'codex' ? 'ext.codexMissing' : 'ext.claudeMissing'));
   }
   return bin;
 }
@@ -170,11 +203,40 @@ async function pickClaudeModel(context, role = 'lead', leadModel) {
 }
 
 /**
+ * Codex model: `auto` (the person's Codex configuration, which also names the provider, OpenAI
+ * or a local one) or a name typed once and offered again.
+ */
+async function pickCodexModel(context, role = 'lead', leadModel) {
+  const t = tr();
+  const forRole = { role: t(`role.${role}`) };
+  const key = `egmOffice.lastModel.codex.${role}`;
+  const last = context.globalState.get(key, role === 'lead' ? 'auto' : SAME_AS_LEAD);
+  const items = [
+    ...(role === 'goldfish' ? [{ label: t('model.sameAsLead'), description: t('model.sameAsLeadDesc', { model: leadModel }), model: SAME_AS_LEAD }] : []),
+    { label: 'auto', description: t('model.codexAuto'), model: 'auto' },
+    ...(last === SAME_AS_LEAD || last === 'auto' ? [] : [{ label: last, description: t('model.typedBefore'), model: last }]),
+  ].map((item) => ({ ...item, description: item.model === last ? `${item.description} · ${t('model.lastChoice')}` : item.description }))
+    .sort((a, b) => (b.model === last) - (a.model === last));
+  items.push({ label: t('model.other'), description: t('model.codexOtherDesc'), model: '' });
+  const picked = await vscode.window.showQuickPick(items, {
+    title: t('model.codexTitle', forRole), placeHolder: t('model.placeholder'), matchOnDescription: true,
+  });
+  if (!picked) return undefined;
+  const model = picked.model || (await vscode.window.showInputBox({
+    title: t('model.codexInputTitle', forRole), placeHolder: t('model.codexInputPlaceholder'),
+  }))?.trim();
+  if (!model) return undefined;
+  await context.globalState.update(key, model);
+  return model === SAME_AS_LEAD ? leadModel : model;
+}
+
+/**
  * Asks the model of the Elephant (`role` lead) or of its Goldfish (`role` goldfish, offered the
  * Elephant's model first). Returns undefined when the person cancels.
  */
 async function pickModel(context, engine = 'copilot', role = 'lead', leadModel) {
   if (engine === 'claude') return pickClaudeModel(context, role, leadModel);
+  if (engine === 'codex') return pickCodexModel(context, role, leadModel);
   const t = tr();
   const forRole = { role: t(`role.${role}`) };
   const key = `egmOffice.lastModel.copilot.${role}`;
@@ -689,7 +751,7 @@ function goldfishTool(context) {
       const model = vscode.workspace.getConfiguration('egmOffice').get('goldfishModel', 'auto');
       const engine = configuredEngine();
       const t = tr();
-      const cost = t(engine === 'claude' ? 'tool.costClaude' : 'tool.costCopilot');
+      const cost = t({ claude: 'tool.costClaude', codex: 'tool.costCodex' }[engine] ?? 'tool.costCopilot');
       return {
         invocationMessage: t('tool.goldfishAtWork', { count }),
         confirmationMessages: {
@@ -711,8 +773,8 @@ function goldfishTool(context) {
       const language = input.language || (configuredLanguage !== 'ask' ? configuredLanguage : context.globalState.get('egmOffice.lastLanguage', 'French'));
       const model = settings.get('goldfishModel', 'auto');
       const engine = configuredEngine();
-      const bin = engine === 'claude' ? claudeBinary() : settings.get('copilotPath', 'copilot');
-      if (!bin) throw new Error('EGM Office: Claude Code was not found (setting egmOffice.claudePath); no reviewer was run.');
+      const bin = engine === 'claude' ? claudeBinary() : engine === 'codex' ? codexBinary() : settings.get('copilotPath', 'copilot');
+      if (!bin) throw new Error(`EGM Office: ${ENGINE_LABELS[engine]} was not found (setting egmOffice.${engine}Path); no reviewer was run.`);
       const runtime = findRuntime(folder);
       const abort = new AbortController();
       const cancel = token.onCancellationRequested(() => abort.abort());

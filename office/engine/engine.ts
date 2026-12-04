@@ -304,14 +304,21 @@ export class OfficeRun extends EventEmitter {
     return this.lead(prompt, true);
   }
 
-  private lead(prompt: string, first: boolean): Promise<CopilotResult> {
+  private async lead(prompt: string, first: boolean): Promise<CopilotResult> {
     const o = this.options;
-    return runCopilot({
+    const result = await runCopilot({
       prompt, cwd: o.project, model: o.model, bin: o.bin, binArgs: o.binArgs, engine: o.engine,
       flags: leadFlagsFor(o.engine, [o.runtime]),
       timeoutMs: o.leadTimeoutMs, signal: this.abort.signal,
       ...(first ? { sessionId: this.sessionId } : { resume: this.sessionId }),
     });
+    // Codex picks the session id of a new session itself: keep it so the next turns (and a
+    // later Reprendre, through run.json) resume that session.
+    if (first && result.sessionId && result.sessionId !== this.sessionId) {
+      this.sessionId = result.sessionId;
+      this.record('running', this.turnOffset);
+    }
+    return result;
   }
 
   private async runWave(dispatches: Dispatch[]): Promise<string[]> {
@@ -398,13 +405,13 @@ async function runGoldfish(dispatch: Dispatch, ctx: WaveContext): Promise<Goldfi
     ctx.emit({ type: 'goldfish.start', id: dispatch.id, key: dispatch.key, title: dispatch.title, attempt });
     // Copilot CLI saves every session: the reviewer's goes to a home of its own, out of the person's
     // session lists, and a known id lets it be deleted once done (Claude Code keeps none).
-    const copilot = ctx.engine !== 'claude';
+    const copilot = (ctx.engine ?? 'copilot') === 'copilot';
     const sessionId = copilot ? randomUUID() : undefined;
     const home = copilot ? ctx.copilotHome ?? goldfishCopilotHome() : undefined;
     let result: CopilotResult;
     try {
       result = await runCopilot({
-        prompt: goldfishPrompt(dispatch.task, ctx.language), cwd: ctx.project, model: ctx.model, bin: ctx.bin, binArgs: ctx.binArgs,
+        prompt: goldfishPrompt(dispatch.task, ctx.language, ctx.engine === 'codex' ? ctx.project : undefined), cwd: ctx.project, model: ctx.model, bin: ctx.bin, binArgs: ctx.binArgs,
         engine: ctx.engine, flags: goldfishFlagsFor(ctx.engine, ctx.readDirs), timeoutMs: ctx.timeoutMs, signal: ctx.signal, sessionId, home,
       });
     } finally {
