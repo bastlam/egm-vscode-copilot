@@ -1,10 +1,13 @@
 # Journal des modifications
 
-## Non publié
+## 0.10.1 — 2026-12-04
 
 - **Licence Apache 2.0** : fichiers `LICENSE` et `NOTICE` à la racine (la licence d'EGM, en
   amont) ; déclarée dans `pyproject.toml` et `office/package.json`, jointe au paquet Python,
   à l'archive des releases et au VSIX d'EGM Office (affichée par VS Code).
+- **README : installer le VSIX d'EGM Office la première fois** : depuis VS Code, en ligne de
+  commande, ou téléchargé et installé en une ligne PowerShell qui prend le VSIX de la
+  dernière release, quelle que soit sa version.
 
 ## 0.10.0 — 2026-12-04
 
