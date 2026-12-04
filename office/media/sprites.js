@@ -65,13 +65,35 @@
     rect(ctx, x, y, 40, 3, P.glass);
     rect(ctx, x + 2, y + 16, 36, 4, P.gold);
     rect(ctx, x + 6, y + 10, 2, 6, P.plant); rect(ctx, x + 9, y + 8, 2, 8, P.plantDark); rect(ctx, x + 32, y + 11, 2, 5, P.plant);
-    const fx = x + 14 + Math.round(Math.sin(t / 900) * 10);
-    const fy = y + 8 + Math.round(Math.sin(t / 400) * 1.5);
+    swimmer(ctx, x + 14, y + 8, t);
+  }
+
+  /** A small fish swimming to and fro around (x, y), blowing a bubble now and then. */
+  function swimmer(ctx, x, y, t) {
+    const fx = x + Math.round(Math.sin(t / 900) * 10);
+    const fy = y + Math.round(Math.sin(t / 400) * 1.5);
     const left = Math.cos(t / 900) < 0;
     rect(ctx, fx, fy, 5, 3, P.fish);
     rect(ctx, left ? fx + 5 : fx - 2, fy, 2, 3, P.fishFin);
     rect(ctx, left ? fx + 1 : fx + 3, fy, 1, 1, P.eye);
     if (Math.floor(t / 600) % 3 === 0) rect(ctx, fx + 2, fy - 3 - (Math.floor(t / 200) % 3), 1, 1, P.glass);
+  }
+
+  /** Rug in front of the lead desk. */
+  function rug(ctx, x, y, w, h) {
+    rect(ctx, x, y, w, h, P.rug); rect(ctx, x, y, w, 1, P.rugEdge); rect(ctx, x, y + h - 1, w, 1, P.rugEdge);
+  }
+
+  /** Ceiling lamp hanging at x; light = { color, strength } while the stage colours the room, else null. */
+  function lamp(ctx, x, light) {
+    rect(ctx, x - 3, 30, 6, 2, P.wallTrim);
+    rect(ctx, x - 2, 32, 4, 3, light ? light.color : '#c9c4b0');
+    if (!light) return;
+    ctx.globalAlpha = 0.25 * light.strength;
+    rect(ctx, x - 6, 35, 12, 3, light.color);
+    ctx.globalAlpha = 0.12 * light.strength;
+    rect(ctx, x - 10, 38, 20, 4, light.color);
+    ctx.globalAlpha = 1;
   }
 
   function plant(ctx, x, y) {
@@ -345,5 +367,34 @@
     at(13, 8, 1, 2, P.bad); at(11, 10, 7, 1, P.outline);
   }
 
-  window.EGMSprites = { P, LENS_COLORS, rect, floor, wall, aquarium, plant, door, chair, desk, envelope, elephant, goldfish, dunce, dunceFallen, bubble };
+  /**
+   * Room themes (egmOffice.theme): each one draws the decor with the same functions and footprints,
+   * so the scene, its characters and their walks stay the same. `night` tints the room after dark;
+   * `palette` overrides colours of P for that theme. Other themes are added by themes.js.
+   */
+  const BASE = { ...P };
+  const THEMES = {
+    classic: { floor, wall, aquarium, plant, door, chair, desk, rug, lamp, night: '#0b0f2a', palette: {} },
+  };
+  let current = 'classic';
+
+  function addTheme(name, theme) {
+    THEMES[name] = { ...THEMES.classic, ...theme };
+  }
+
+  /** Switches the decor to theme `name`; an unknown name keeps the classic office. Returns the name used. */
+  function setTheme(name) {
+    current = THEMES[name] ? name : 'classic';
+    for (const key of Object.keys(P)) delete P[key];
+    Object.assign(P, BASE, THEMES[current].palette);
+    return current;
+  }
+
+  /** Decor functions of the current theme. */
+  const decor = () => THEMES[current];
+
+  window.EGMSprites = {
+    P, LENS_COLORS, THEMES, rect, mix, swimmer, floor, wall, aquarium, plant, door, chair, desk, rug, lamp, envelope,
+    elephant, goldfish, dunce, dunceFallen, bubble, addTheme, setTheme, decor, theme: () => current,
+  };
 }());

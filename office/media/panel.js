@@ -4,11 +4,11 @@
   const vscode = typeof acquireVsCodeApi === 'function' ? acquireVsCodeApi() : null;
   const send = (message) => (vscode ? vscode.postMessage(message) : window.dispatchEvent(new CustomEvent('egm-office-out', { detail: message })));
   const $ = (id) => document.getElementById(id);
-  const LENS = {
-    zoom_out: 'Vue d’ensemble', inventive_catalyst: 'Catalyseur inventif', comprehension: 'Compréhension',
-    design_critic: 'Critique de conception', structural: 'Structure', style: 'Style',
-    implementation_readiness: 'Prêt à implémenter', codebase_details: 'Détails du code',
-  };
+  const LENSES = ['zoom_out', 'inventive_catalyst', 'comprehension', 'design_critic', 'structural', 'style', 'implementation_readiness', 'codebase_details'];
+  /** Translator of the interface language, set by the extension's 'config' message (egmOffice.uiLanguage). */
+  let t = window.EGMI18n.translator('en');
+  /** Name of a Goldfish lens in the interface language, or undefined for an unknown lens. */
+  const lensName = (key) => (LENSES.includes(key) ? t(`lens.${key}`) : undefined);
   const scene = new window.EGMScene($('scene'));
   /** Goldfish of the current wave only (emptied when a new wave starts): id -> item. */
   const roster = new Map();
@@ -26,14 +26,17 @@
   /** Timestamp of the history event being replayed, so the journal shows its original time. */
   let replayTs;
 
-  const clock = (ts) => new Date(ts ?? Date.now()).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-  /** "modèle X", or both models when the Goldfish do not use the Elephant's. */
-  const models = (lead, goldfish) => (!goldfish || goldfish === lead ? `modèle ${lead}` : `éléphant ${lead} · goldfish ${goldfish}`);
+  const clock = (ts) => new Date(ts ?? Date.now()).toLocaleTimeString(t.locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  /** "model X", or both models when the Goldfish do not use the Elephant's. */
+  const models = (lead, goldfish) => (!goldfish || goldfish === lead ? t('models.one', { model: lead }) : t('models.both', { lead, goldfish }));
   const seconds = (ms) => (ms >= 60_000 ? `${Math.round(ms / 60_000)} min` : `${Math.max(1, Math.round(ms / 1000))} s`);
 
-  function setStatus(text, kind) {
+  /** Status pill: a translation key (shown again in the new language when it changes) and its colour. */
+  let status = { key: 'p.state.idle', kind: 'idle' };
+  function setStatus(key, kind) {
+    status = { key, kind };
     const pill = $('status');
-    pill.textContent = text;
+    pill.textContent = t(key);
     pill.className = `pill ${kind}`;
   }
 
@@ -52,7 +55,7 @@
       parent.append(text.slice(last, match.index));
       const a = document.createElement('a');
       a.textContent = match[1];
-      a.title = 'Ouvrir dans l’éditeur';
+      a.title = t('p.openInEditor');
       a.addEventListener('click', () => send({ type: 'open', path: match[1].trim() }));
       parent.append(a);
       last = match.index + match[0].length;
@@ -86,9 +89,10 @@
 
   function setStage(event) {
     const pill = $('stage');
+    stage = event;
     if (!event) { pill.hidden = true; return; }
     pill.hidden = false;
-    pill.textContent = event.label;
+    pill.textContent = t(`stage.${event.stage}`);
     pill.style.setProperty('--stage-color', STAGE_COLORS[event.stage] || 'var(--fg)');
   }
 
@@ -108,17 +112,11 @@
     note.dataset.key = event.key;
     note.style.left = `${rect.left - box.left + spot.x * scale}px`;
     note.style.top = `${rect.top - box.top + spot.y * scale}px`;
-    note.title = 'Ouvrir le rapport';
+    note.title = t('p.openReport');
     const counts = document.createElement('div');
     counts.className = 'counts';
-    for (const [cls, n, label] of [['b', s.blocker, 'bloquant'], ['m', s.major, 'majeur'], ['n', s.nit, 'mineur']]) {
-      if (!n) continue;
-      const chip = document.createElement('span');
-      chip.className = cls;
-      chip.textContent = `${n} ${label}${n > 1 ? 's' : ''}`;
-      counts.append(chip);
-    }
-    if (!counts.childElementCount) counts.textContent = 'aucun constat classé';
+    countChips(counts, s);
+    if (!counts.childElementCount) counts.textContent = t('p.noFindings');
     const text = document.createElement('div');
     text.textContent = s.excerpt;
     note.append(counts, text);
@@ -130,27 +128,34 @@
   }
 
   /** One row of the Goldfish list: colour, name (opens the report), state, link to the file. */
-  function rosterRow(item, stateText = item.text) {
+  /** State of a Goldfish in the list, in the interface language: at work, retrying, done in…, failed. */
+  function stateOf(item) {
+    if (item.kind === 'ok') return t('p.finishedIn', { time: seconds(item.ms ?? 0) });
+    if (item.kind === 'bad') return t('p.failed');
+    return t(item.attempt > 1 ? 'p.newAttempt' : 'p.atWork');
+  }
+
+  function rosterRow(item, stateText) {
     const li = document.createElement('li');
     const swatch = document.createElement('span');
     swatch.className = 'swatch';
     swatch.style.background = window.EGMSprites.LENS_COLORS[item.key] || '#8a8f9c';
-    const label = `${LENS[item.key] || item.title || item.key}`;
+    const label = `${lensName(item.key) || item.title || item.key}`;
     const readable = item.report && item.kind === 'ok';
     const name = document.createElement(readable ? 'a' : 'span');
     name.className = 'name';
     name.textContent = label;
-    name.title = readable ? `Lire le rapport : ${item.report}` : item.title || item.key;
+    name.title = readable ? t('p.readReport', { name: item.report }) : item.title || item.key;
     if (readable) name.addEventListener('click', () => showReport(item));
     const state = document.createElement('span');
     state.className = `state ${item.kind || ''}`;
-    state.textContent = stateText;
+    state.textContent = stateText ?? stateOf(item);
     const open = document.createElement('span');
     open.className = 'open';
     if (readable) {
       const a = document.createElement('a');
-      a.textContent = 'fichier';
-      a.title = `Ouvrir dans l’éditeur : ${item.report}`;
+      a.textContent = t('p.file');
+      a.title = t('p.openInEditorFile', { path: item.report });
       a.addEventListener('click', () => send({ type: 'open', path: item.report }));
       open.append(a);
     }
@@ -166,10 +171,10 @@
     const earlier = [...reports.values()].filter((item) => !shown.has(item)).reverse();
     const wave = (item) => {
       const n = Number(String(item.id ?? '').split('-')[0]);
-      return Number.isFinite(n) && n > 0 ? `vague ${n}` : 'vague précédente';
+      return Number.isFinite(n) && n > 0 ? t('p.wave', { n }) : t('p.previousWave');
     };
     $('roster-earlier-list').replaceChildren(...earlier.map((item) => rosterRow(item, wave(item))));
-    $('roster-earlier-title').textContent = `Rapports précédents (${earlier.length})`;
+    $('roster-earlier-title').textContent = t('p.earlierReports', { n: earlier.length });
     $('roster-earlier').hidden = earlier.length === 0;
   }
 
@@ -181,8 +186,8 @@
 
   function answer(text, shown) {
     hideGate();
-    setStatus('au travail', 'run');
-    log('ask', `Votre réponse : ${shown}`);
+    setStatus('p.state.working', 'run');
+    log('ask', t('p.yourAnswer', { text: shown }));
     send({ type: 'answer', text });
   }
 
@@ -195,17 +200,17 @@
     li.className = 'ask';
     const time = document.createElement('time');
     time.textContent = replayTs ? clock(replayTs) : clock();
-    li.append(time, 'Question de l’éléphant posée dans le chat Copilot.');
+    li.append(time, t('p.chatQuestion'));
     const link = document.createElement('a');
     link.className = 'read-here';
-    link.textContent = 'répondre ici';
-    link.title = 'Afficher la question dans le bureau';
+    link.textContent = t('p.answerHere');
+    link.title = t('p.showQuestion');
     link.addEventListener('click', () => { link.remove(); showGate(question, options); });
     li.append(link);
     $('log').append(li);
     li.scrollIntoView({ block: 'nearest' });
     chatQuestion = { question, options, link };
-    setStatus('question posée dans le chat', 'ask');
+    setStatus('p.state.chatQuestion', 'ask');
   }
 
   function showGate(question, options) {
@@ -229,7 +234,7 @@
       $('gate-text').value = '';
       $('gate-text').focus();
     }
-    setStatus('attend votre réponse', 'ask');
+    setStatus('p.state.waiting', 'ask');
   }
 
   /**
@@ -246,8 +251,8 @@
     } else if (event.type === 'run.end') scene.atWork.clear(); // Goldfish stopped with their run
     else if (event.type === 'deliverable') scene.addLeadMail();
     if (replay && (event.type === 'run.start' || event.type === 'run.end' || event.type === 'gate' || event.type === 'question')) {
-      if (event.type === 'run.start') log('lead', event.resumed ? 'Reprise de l’action.' : `Action lancée (${models(event.model, event.goldfishModel)}).`);
-      else if (event.type === 'run.end') log('bad', `Action interrompue (${event.status}).`);
+      if (event.type === 'run.start') log('lead', event.resumed ? t('p.resumedAction') : t('p.launched', { models: models(event.model, event.goldfishModel) }));
+      else if (event.type === 'run.end') log('bad', t('p.interrupted', { status: event.status }));
       else log('ask', event.type === 'gate' ? event.gate.question : event.question);
       replayTs = undefined;
       return;
@@ -256,34 +261,34 @@
       case 'run.start':
         lastAnswer = '';
         setRunning(true);
-        setStatus('au travail', 'run');
-        log('lead', event.resumed ? `Reprise sur la même session (${models(event.model, event.goldfishModel)}).` : `Action lancée (${models(event.model, event.goldfishModel)}).`);
+        setStatus('p.state.working', 'run');
+        log('lead', t(event.resumed ? 'p.resumedSession' : 'p.launched', { models: models(event.model, event.goldfishModel) }));
         break;
       case 'lead.turn.start':
-        log('lead', `L’éléphant réfléchit (tour ${event.turn})…`);
+        log('lead', t('p.thinking', { turn: event.turn }));
         break;
       case 'lead.turn.end':
-        log('lead', `Tour ${event.turn} terminé en ${seconds(event.ms)}`, event.output);
+        log('lead', t('p.turnDone', { turn: event.turn, time: seconds(event.ms) }), event.output);
         break;
       case 'goldfish.start':
         // A new wave (no Goldfish still at work, not a retry): the list shows only the new ones.
         // Earlier reports stay readable from the desks' envelopes and the journal.
         if (!(event.attempt > 1) && ![...roster.values()].some((item) => !item.kind)) roster.clear();
-        roster.set(event.id, { key: event.key, title: event.title, text: event.attempt > 1 ? 'nouvel essai…' : 'au travail…' });
+        roster.set(event.id, { key: event.key, title: event.title, attempt: event.attempt });
         renderRoster();
         break;
       case 'goldfish.end': {
         const item = roster.get(event.id) || { key: event.key };
         item.id = event.id;
         const ok = event.status === 'completed';
-        Object.assign(item, { kind: ok ? 'ok' : 'bad', text: ok ? `fini en ${seconds(event.ms)}` : 'échec', report: ok ? event.report : undefined, summary: event.summary });
+        Object.assign(item, { kind: ok ? 'ok' : 'bad', ms: event.ms, report: ok ? event.report : undefined, summary: event.summary });
         roster.set(event.id, item);
         if (ok && event.report) reports.set(event.report, item);
         renderRoster();
         if (!ok) {
-          const cause = event.detail === 'timeout' ? 'délai dépassé' : /\b(503|429)\b|high demand|overloaded|rate limit/i.test(event.detail || '') ? 'modèle saturé' : '';
-          const next = event.attempt === 1 ? ', nouvel essai lancé' : '';
-          log('bad', `${LENS[event.key] || event.key} : échec (essai ${event.attempt}${cause ? `, ${cause}` : ''})${next}`, event.detail);
+          const cause = event.detail === 'timeout' ? t('p.timeout') : /\b(503|429)\b|high demand|overloaded|rate limit/i.test(event.detail || '') ? t('p.modelBusy') : '';
+          const next = event.attempt === 1 ? t('p.retrying') : '';
+          log('bad', t('p.failure', { lens: lensName(event.key) || event.key, attempt: event.attempt, cause: cause ? `, ${cause}` : '', next }), event.detail);
         }
         if (ok && !replay && !restoring) showNote(event);
         break;
@@ -303,8 +308,8 @@
         }
         break;
       case 'lead.error':
-        log('bad', 'Erreur du lead', event.detail || 'inconnue');
-        setStatus('en échec', 'bad');
+        log('bad', t('p.leadError'), event.detail || t('p.unknown'));
+        setStatus('status.failed', 'bad');
         break;
       case 'run.end': {
         hideGate();
@@ -312,13 +317,15 @@
         chatQuestion = null;
         setRunning(false);
         const labels = {
-          done: ['terminée', 'done'], stopped: ['arrêtée', 'bad'], failed: ['en échec', 'bad'], 'max-turns': ['trop de tours', 'bad'],
-          running: ['interrompue (VS Code fermé)', 'bad'],
+          done: ['status.done', 'done'], stopped: ['status.stopped', 'bad'], failed: ['status.failed', 'bad'],
+          'max-turns': ['p.state.tooManyTurns', 'bad'], running: ['status.running', 'bad'],
         };
-        const paused = event.status === 'done' && /\bpause\b/i.test(lastAnswer);
-        const [text, kind] = paused ? ['en pause', 'ask'] : labels[event.status] || [event.status, 'bad'];
-        setStatus(text, kind);
-        log(kind === 'bad' ? 'bad' : 'lead', `Action ${text} (${event.turns} tour${event.turns > 1 ? 's' : ''})${paused || kind === 'bad' ? ' : Reprendre pour continuer' : ''}.`);
+        const paused = event.status === 'done' && /\b(pause|pausa)\b/i.test(lastAnswer);
+        const [key, kind] = paused ? ['status.paused', 'ask'] : labels[event.status] || [event.status, 'bad'];
+        setStatus(key, kind);
+        log(kind === 'bad' ? 'bad' : 'lead', t('p.actionEnd', {
+          state: t(key), turns: t.n('turns', event.turns ?? 0), resume: paused || kind === 'bad' ? t('p.resumeHint') : '',
+        }));
         break;
       }
       case 'deliverable':
@@ -329,18 +336,17 @@
         break;
       case 'stage':
         setStage(event);
-        log('lead', event.label);
+        log('lead', t(`stage.${event.stage}`));
         break;
       case 'chat.start':
         setRunning(true);
-        setStatus('goldfish au travail', 'run');
-        log('lead', `Le chat Copilot (l’éléphant) demande ${event.count} goldfish (${event.engine ? `${event.engine}, ` : ''}modèle ${event.model}).`);
+        setStatus('p.state.goldfishWorking', 'run');
+        log('lead', t('p.chatStart', { count: event.count, engine: event.engine ? `${event.engine}, ` : '', model: event.model }));
         break;
       case 'chat.end':
         setRunning(false);
-        setStatus(event.stopped ? 'arrêtée' : 'rapports envoyés au chat', event.stopped ? 'bad' : 'done');
-        log(event.completed === event.total ? 'lead' : 'bad',
-          `${event.completed} goldfish sur ${event.total} ont rendu leur rapport ; la suite se passe dans le chat Copilot.`);
+        setStatus(event.stopped ? 'status.stopped' : 'p.state.sentToChat', event.stopped ? 'bad' : 'done');
+        log(event.completed === event.total ? 'lead' : 'bad', t('p.chatEnd', { completed: event.completed, total: event.total }));
         break;
       default:
         break;
@@ -359,16 +365,16 @@
       const name = document.createElement('a');
       name.className = 'name';
       name.textContent = item.title;
-      name.title = `Lire le livrable : ${item.report}`;
+      name.title = t('p.readDeliverable', { name: item.report });
       name.addEventListener('click', () => showReport(item));
       const state = document.createElement('span');
       state.className = 'state';
-      state.textContent = item.turn ? `tour ${item.turn}` : '';
+      state.textContent = item.turn ? t('p.turn', { n: item.turn }) : '';
       const open = document.createElement('span');
       open.className = 'open';
       const a = document.createElement('a');
-      a.textContent = 'fichier';
-      a.title = `Ouvrir dans l’éditeur : ${item.report}`;
+      a.textContent = t('p.file');
+      a.title = t('p.openInEditorFile', { path: item.report });
       a.addEventListener('click', () => send({ type: 'open', path: item.report }));
       open.append(a);
       li.append(swatch, name, state, open);
@@ -389,11 +395,11 @@
     const time = document.createElement('time');
     time.textContent = replayTs ? clock(replayTs) : clock();
     li.append(time);
-    linkify(li, `Livrable écrit : ${event.path}`);
+    linkify(li, t('p.deliverableWritten', { path: event.path }));
     const read = document.createElement('a');
     read.className = 'read-here';
-    read.textContent = 'lire';
-    read.title = 'Lire ici';
+    read.textContent = t('p.read');
+    read.title = t('p.readHere');
     read.addEventListener('click', () => showReport(item));
     li.append(read);
     $('log').append(li);
@@ -463,11 +469,11 @@
   function countChips(parent, s) {
     parent.replaceChildren();
     if (!s) return;
-    for (const [cls, n, label] of [['b', s.blocker, 'bloquant'], ['m', s.major, 'majeur'], ['n', s.nit, 'mineur']]) {
+    for (const [cls, n, key] of [['b', s.blocker, 'sev.blocker'], ['m', s.major, 'sev.major'], ['n', s.nit, 'sev.nit']]) {
       if (!n) continue;
       const chip = document.createElement('span');
       chip.className = cls;
-      chip.textContent = `${n} ${label}${n > 1 ? 's' : ''}`;
+      chip.textContent = t.n(key, n);
       parent.append(chip);
     }
   }
@@ -495,10 +501,10 @@
     if (item.deliverable) scene.markLeadRead();
     else scene.markRead(item.key);
     renderFiles(item);
-    const title = item.deliverable ? `Livrable — ${item.title}` : `${LENS[item.key] || item.title || item.key} — constats`;
+    const title = item.deliverable ? t('p.deliverableHeading', { title: item.title }) : t('p.findingsHeading', { lens: lensName(item.key) || item.title || item.key });
     $('report-title').textContent = title;
     countChips($('report-counts'), item.summary);
-    $('report-body').textContent = 'Chargement…';
+    $('report-body').textContent = t('p.loading');
     if ($('report').hidden) reportReturn = document.activeElement;
     $('report').hidden = false;
     $('report').scrollTop = 0;
@@ -555,7 +561,7 @@
     const dunce = onDunce(e);
     const item = dunce ? undefined : itemAt(e);
     canvas.classList.toggle('clickable', dunce || !!item);
-    canvas.title = dunce ? 'Le bonnet d’âne' : !item ? '' : item.deliverable ? `Lire le livrable : ${item.title}` : `Lire le rapport : ${LENS[item.key] || item.key}`;
+    canvas.title = dunce ? t('p.dunce') : !item ? '' : item.deliverable ? t('p.readDeliverable', { name: item.title }) : t('p.readReport', { name: lensName(item.key) || item.key });
   });
 
   /** Help page: commands, characters, lights and settings. */
@@ -571,13 +577,34 @@
       $('help-open').focus();
     }
   }
-  for (const [key, name] of Object.entries(LENS)) {
-    const li = document.createElement('li');
-    const dot = document.createElement('span');
-    dot.className = 'dot';
-    dot.style.background = window.EGMSprites.LENS_COLORS[key];
-    li.append(dot, name);
-    $('help-lenses').append(li);
+  /** The header line of the action shown, kept to be written again in another language. */
+  let meta = null;
+  /** The stage shown, kept for the same reason. */
+  let stage = null;
+  const metaText = (data) => `${data.project} · ${data.workflow}${data.engine ? ` · ${data.engine}` : ''} · ${models(data.model, data.goldfishModel)}${data.language ? ` · ${t('p.language', { language: data.language })}` : ''}`;
+
+  /** Static text of the page (data-i18n attributes) and the help, in the interface language. */
+  function applyLanguage() {
+    document.documentElement.lang = t.lang;
+    for (const node of document.querySelectorAll('[data-i18n]')) node.textContent = t(node.dataset.i18n);
+    for (const node of document.querySelectorAll('[data-i18n-title]')) node.title = t(node.dataset.i18nTitle);
+    for (const node of document.querySelectorAll('[data-i18n-placeholder]')) node.placeholder = t(node.dataset.i18nPlaceholder);
+    for (const node of document.querySelectorAll('[data-i18n-aria-label]')) node.setAttribute('aria-label', t(node.dataset.i18nAriaLabel));
+    // Our own static help (no outside text): headings, lists and tables.
+    for (const node of document.querySelectorAll('[data-i18n-html]')) node.innerHTML = t(node.dataset.i18nHtml);
+    for (const key of LENSES) {
+      const li = document.createElement('li');
+      const dot = document.createElement('span');
+      dot.className = 'dot';
+      dot.style.background = window.EGMSprites.LENS_COLORS[key];
+      li.append(dot, lensName(key));
+      $('help-lenses').append(li);
+    }
+    setStatus(status.key, status.kind);
+    if (stage) setStage(stage);
+    if (meta) $('meta').textContent = metaText(meta);
+    renderRoster();
+    renderLeadFiles();
   }
   $('help-open').addEventListener('click', () => toggleHelp());
   $('help-close').addEventListener('click', () => toggleHelp(false));
@@ -589,7 +616,7 @@
 
   $('start').addEventListener('click', () => send({ type: 'start' }));
   $('resume').addEventListener('click', () => send({ type: 'resume' }));
-  $('stop').addEventListener('click', () => { send({ type: 'stop' }); setStatus('arrêt…', 'bad'); });
+  $('stop').addEventListener('click', () => { send({ type: 'stop' }); setStatus('p.state.stopping', 'bad'); });
   $('gate-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const text = $('gate-text').value.trim();
@@ -616,18 +643,20 @@
       setStage(null);
       scene.reset();
       $('action').textContent = `EGM Office — ${data.action}`;
-      $('meta').textContent = `${data.project} · ${data.workflow}${data.engine ? ` · ${data.engine}` : ''} · ${models(data.model, data.goldfishModel)}${data.language ? ` · langue ${data.language}` : ''}`;
-      setStatus('démarrage', 'run');
+      meta = data;
+      $('meta').removeAttribute('data-i18n');
+      $('meta').textContent = metaText(data);
+      setStatus('p.state.starting', 'run');
       setRunning(true);
     } else if (data.type === 'history' && Array.isArray(data.events)) {
       for (const event of data.events) onEvent(event, true);
-      log('lead', '— Reprise —');
+      log('lead', t('p.resumeSeparator'));
     } else if (data.type === 'report') {
       if (shownReport && shownReport.report === data.path) {
         // Counted again from the file: a report from an older version may have been miscounted.
         if (data.summary && !shownReport.deliverable) countChips($('report-counts'), data.summary);
         if (data.found && data.text) renderMarkdown($('report-body'), data.text);
-        else $('report-body').textContent = 'Rapport introuvable (déplacé ou supprimé ?).';
+        else $('report-body').textContent = t('p.notFound');
       }
     } else if (data.type === 'seen' && typeof data.path === 'string') {
       // A report read before the panel was closed: its envelope is open again. Order matters:
@@ -639,14 +668,20 @@
       // egmOffice.fontSize: base text size of the panel, every other size follows it.
       const size = Number(data.fontSize);
       if (Number.isFinite(size) && size >= 8 && size <= 32) document.documentElement.style.setProperty('--fs', `${size}px`);
+      // egmOffice.theme: decor of the room (unknown names keep the classic office).
+      if (data.theme) window.EGMSprites.setTheme(data.theme);
+      if (data.lang && data.lang !== t.lang) {
+        t = window.EGMI18n.translator(data.lang);
+        applyLanguage();
+      }
     } else if (data.type === 'answered') {
       // Answered from the Copilot Chat: close the gate shown here, or the pending chat question.
       if (!$('gate').hidden || chatQuestion) {
         chatQuestion?.link.remove();
         chatQuestion = null;
         hideGate();
-        setStatus('au travail', 'run');
-        log('ask', `Votre réponse (chat) : ${String(data.text ?? '').replace(/^option \d+: /, '')}`);
+        setStatus('p.state.working', 'run');
+        log('ask', t('p.yourChatAnswer', { text: String(data.text ?? '').replace(/^option \d+: /, '') }));
       }
     } else if (data.type === 'event') {
       onEvent(data.event, false, restoring);
@@ -660,7 +695,7 @@
 
   window.addEventListener('message', (message) => receive(message.data || {}));
 
-  renderRoster();
+  applyLanguage();
   send({ type: 'ready' });
   window.EGMPanel = { onEvent, scene };
 }());

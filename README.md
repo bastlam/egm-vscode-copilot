@@ -266,6 +266,22 @@ Les questions de l'éléphant s'affichent à droite de l'animation (en dessous s
 panneau est étroit). Le réglage `egmOffice.fontSize` (9 à 24 px) change la taille du
 texte du bureau ; l'animation garde la sienne.
 
+L'interface d'EGM Office (bureau, journal, aide, choix et notifications) existe en
+anglais, français, espagnol et allemand : le réglage `egmOffice.uiLanguage` la choisit
+(par défaut, la langue de VS Code, ou l'anglais si ce n'est aucune des quatre) et
+s'applique aussitôt au bureau ouvert. Il est indépendant de `egmOffice.language`, la
+langue des échanges avec l'éléphant et des livrables. Les titres des commandes et la
+description des réglages suivent la langue d'affichage de VS Code.
+
+Le réglage `egmOffice.theme` change le décor de la pièce : `classic` (le bureau, par
+défaut), `forest` (les postes dans une clairière : tables en planches, bocaux de
+lucioles allumés pendant le travail, source à la place de l'aquarium, lanternes dans les
+branches), `space` (le pont d'un vaisseau : consoles à hologramme, hublots sur
+l'espace, cuve lumineuse, sas et néons) ou `fantasy` (la salle d'une école de magie :
+vitraux et bannières, pupitres où une chandelle brûle pendant le travail, grimoires,
+bougies flottantes, bassin enchanté). Les personnages, leurs déplacements et les lumières d'étape sont les mêmes
+dans chaque thème, qui s'applique aussitôt au bureau ouvert.
+
 Les documents écrits par l'éléphant (rapport de compréhension, synthèse, brief…)
 sont signalés dans le journal et déposés en enveloppe sur son bureau : un clic sur
 son bureau, ou sur « lire » dans le journal, les affiche de la même façon, avec une
