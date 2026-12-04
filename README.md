@@ -305,7 +305,11 @@ depuis la palette de commandes (`Ctrl+Maj+P`, ou `Cmd+Maj+P` sur macOS : taper �
 liste toutes les commandes de l'extension) ou le bouton **EGM Office** de la barre d'état.
 Choisir l'action (brainstorm, revue…), le modèle Copilot de l'éléphant (`auto` ou un
 modèle précis), celui des goldfish (« Comme l'éléphant » ou un autre, par exemple un
-modèle plus rapide), la langue, puis les arguments. Les derniers choix sont présélectionnés. La langue vaut pour les échanges, les validations, les livrables et les
+modèle plus rapide), la langue, puis les arguments. L'idée d'un brainstorm, les consignes
+d'une rédaction (facultatives) ou le changement d'EGM Lite se tapent dans la fenêtre EGM
+Office, dans une zone sur plusieurs lignes (Entrée va à la ligne, Ctrl+Entrée lance
+l'action, « Annuler » l'abandonne) ; la revue et la résolution proposent les fichiers du
+projet. Les derniers choix sont présélectionnés. La langue vaut pour les échanges, les validations, les livrables et les
 consignes des goldfish ; le réglage `egmOffice.language` la fixe une fois pour toutes
 (par défaut, elle est demandée à chaque action, dernier choix présélectionné). Le lead et les goldfish tournent avec
 `copilot -p` : le lead sans terminal ni sous-agent caché, les goldfish en lecture

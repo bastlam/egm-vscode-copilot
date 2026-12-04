@@ -805,6 +805,48 @@
   $('start').addEventListener('click', () => send({ type: 'start' }));
   $('resume').addEventListener('click', () => send({ type: 'resume' }));
   $('stop').addEventListener('click', () => { send({ type: 'stop' }); setStatus('p.state.stopping', 'bad'); });
+  /**
+   * The text an action needs (a brainstorm's idea, a draft's instructions…), asked by the extension
+   * after the action, models and language were picked: typed here, on as many lines as needed.
+   * Its answer goes back with the request's id; « Cancel » gives up the action.
+   */
+  let askId = null;
+  /** The action may start without any text (a draft's instructions). */
+  let askOptional = false;
+  function showAsk(data) {
+    askId = data.id;
+    askOptional = !!data.optional;
+    $('ask-title').textContent = String(data.title ?? '');
+    $('ask-prompt').textContent = String(data.prompt ?? '');
+    $('ask-text').value = '';
+    fitAsk();
+    $('ask').hidden = false;
+    $('ask-text').focus();
+  }
+  function hideAsk() {
+    askId = null;
+    $('ask').hidden = true;
+  }
+  /** Sends the text typed (or, without one, that the action is cancelled) and closes the form. */
+  function closeAsk(text) {
+    if (askId === null) return;
+    send(text === undefined ? { type: 'asked', id: askId, cancel: true } : { type: 'asked', id: askId, text });
+    hideAsk();
+  }
+  function fitAsk() {
+    $('ask-send').disabled = !askOptional && !$('ask-text').value.trim();
+  }
+  $('ask-text').addEventListener('input', fitAsk);
+  $('ask-text').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('ask-form').requestSubmit();
+  });
+  $('ask-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = $('ask-text').value.trim();
+    if (text || askOptional) closeAsk(text);
+  });
+  $('ask-cancel').addEventListener('click', () => closeAsk());
+
   /** « Answer » sends the free text: there is nothing to send while the box is empty. */
   function fitSend() {
     $('gate-send').disabled = !$('gate-text').value.trim();
@@ -975,6 +1017,8 @@
   window.addEventListener('message', (message) => {
     const data = message.data || {};
     if (data.type === 'demo') return playDemo(data.name);
+    if (data.type === 'ask') return showAsk(data);
+    if (data.type === 'askDone') return data.id === askId ? hideAsk() : undefined;
     // A real action (or the last one, restored) replaces the demo.
     if (['reset', 'restore', 'history'].includes(data.type)) { stopDemo(); demoFiles = null; }
     return receive(data);
