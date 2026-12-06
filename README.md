@@ -1,3 +1,9 @@
+<div align="right">
+
+[English](README.en.md) | **Français**
+
+</div>
+
 <p align="center"><img src="office/media/icon.png" width="96" alt="EGM Office : un goldfish en pixel art"></p>
 
 # EGM pour GitHub Copilot dans VS Code
