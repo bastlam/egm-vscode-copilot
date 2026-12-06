@@ -1,0 +1,531 @@
+<div align="right">
+
+**English** | [Français](README.md)
+
+</div>
+
+<p align="center"><img src="office/media/icon.png" width="96" alt="EGM Office: a pixel-art goldfish"></p>
+
+# EGM for GitHub Copilot in VS Code
+
+An installer for [Elephant-Goldfish Model (EGM)](https://github.com/google/elephant-goldfish-model)
+with GitHub Copilot in VS Code on Linux and Windows. No MCP server or additional API key is
+required; the animated EGM Office extension is optional.
+
+EGM helps explore an idea, write a specification, and send it for review to subagents that
+receive fresh contexts. This package installs the upstream workflows, an `egm` agent, and
+eight read-only review profiles. It does not contain an AI model.
+
+![EGM Office demo, review: the elephant waits for step 7 approval while the goldfish have left their findings and envelopes](docs/images/egm-office-review.png)
+
+<details>
+<summary>The office during a brainstorm: the goldfish at their desks, with the elephant and the dunce-cap character walking around</summary>
+
+![EGM Office demo, brainstorm: the goldfish at their desks, the first report has arrived, and the elephant and dunce-cap character are walking around](docs/images/egm-office-brainstorm.png)
+
+These screenshots come from the built-in **demo** at the bottom of **Launch an action**:
+no model is called.
+
+</details>
+
+With **EGM Office**, each goldfish reviewer sits at a desk with a fresh context, performs
+the review, shows findings in a speech bubble, and then leaves. Room lighting follows the
+EGM stage, and approvals are presented as buttons. See
+[EGM Office](#egm-office-optional-experimental).
+
+**Status: experimental VS Code adapter.** This repository's tests validate installation and
+generated files, not workflow execution by a model or effective isolation of reviewers. The
+upstream Copilot adapter primarily targets the CLI and is not a VS Code validation.
+
+## Prerequisites
+
+- Python 3.10 or newer on Linux; Git to download EGM.
+- A recent VS Code with GitHub Copilot connected and access to agent features.
+- A session that supports skills, custom agents, and subagents.
+- HTTPS access to GitHub for online installation; no elevation is required.
+
+On Windows, if no compatible Python 3.10+ is detected, `install.ps1` downloads the official
+embedded Python from `python.org` (HTTPS access required). The scripts do not download Git
+or change system security settings. They use only the Python standard library. Dependencies
+required by some upstream EGM workflows remain upstream dependencies.
+
+The installer first checks the VS Code command line (`code` in `PATH`) and, only with EGM
+Office, the command line for its engine: [GitHub Copilot CLI](https://docs.github.com/copilot/how-tos/set-up/install-copilot-cli)
+(`copilot`, the default), Claude Code, or Codex CLI (see **Choosing an engine**). EGM Office
+is not required; without it, EGM runs in Copilot Chat inside VS Code and none of these
+command-line tools is needed.
+
+For each missing prerequisite, the installer may propose a fix. In an interactive terminal,
+fixes are applied only after approval. `--yes` applies them without prompting; `--no-fix`
+only reports them. Without an interactive terminal, prerequisite fixes are not applied unless
+`--yes` is used.
+
+For prerequisites only, run:
+
+```powershell
+py -3 -m egm_copilot doctor
+```
+
+## Installation Without a Clone (Releases)
+
+Every [release](https://github.com/bastlam/egm-vscode-copilot/releases) includes an installer
+that downloads the matching archive, verifies its SHA-256 fingerprint (embedded in the
+installer), extracts it to a temporary directory, runs installation with the supplied
+options, and then cleans up. EGM is included at the pinned upstream revision, so neither
+Git nor a clone is required.
+
+Supported options include `--scope`, `--project`, `--with-office`, `--office-engine`,
+`--goldfish-model`, `--yes`, `--no-fix`, and `--version`.
+
+### Windows (PowerShell)
+
+```powershell
+irm https://github.com/bastlam/egm-vscode-copilot/releases/latest/download/install-egm.ps1 -OutFile install-egm.ps1
+.\install-egm.ps1 --scope user --with-office
+```
+
+For one project instead of all projects:
+
+```powershell
+.\install-egm.ps1 --scope project --project "C:\Projects\my-project" --with-office
+```
+
+### Linux or macOS
+
+```bash
+curl -fsSLO https://github.com/bastlam/egm-vscode-copilot/releases/latest/download/install-egm.sh
+bash install-egm.sh --scope user --with-office
+bash install-egm.sh --scope project --project "/path/to/my-project" --with-office
+```
+
+The release scripts also accept `doctor`, `status`, and `uninstall` as their first argument:
+
+```powershell
+.\install-egm.ps1 uninstall --scope user --with-office
+```
+
+If a PowerShell policy blocks the script, follow your organization's policy.
+
+The release packages contain the archive, the EGM Office `.vsix`, and `SHA256SUMS`.
+The GitHub `Release` action builds these files for every `v*` tag
+(`python release/build_release.py` produces them locally).
+
+## Quick Installation
+
+**Without parameters, installation is interactive:** run `.\install.ps1` or
+`bash ./install.sh` (and the release scripts `install-egm.ps1` or `install-egm.sh`).
+The installer asks for project or user scope, the project directory, whether to add EGM
+Office and which engine to use, and the elephant and goldfish models. With at least one
+parameter, it does not ask most questions, except prerequisite fixes.
+
+Run `--help` to list every parameter:
+
+```powershell
+.\install.ps1 --help
+```
+
+```bash
+bash ./install.sh --help
+py -3 -m egm_copilot install --help
+```
+
+| Parameter | Purpose |
+| --- | --- |
+| `install`, `uninstall`, `status`, `doctor` | Install/update, remove, inspect installed files, or check prerequisites |
+| `--scope project` or `user` | One project (`.github`) or all projects (`~/.copilot`) |
+| `--project PATH` | Project directory for `--scope project` |
+| `--with-office` | Install the EGM Office extension |
+| `--office-engine copilot`, `claude`, or `codex` | Engine for EGM Office |
+| `--elephant-model`, `--goldfish-model` | Elephant and goldfish models |
+| `--source DIRECTORY`, `--revision SHA` | Local EGM copy or upstream revision to download |
+| `--vscode-prompts-dir DIRECTORY` | Agent directory for legacy VS Code Local profiles |
+| `--yes`, `--no-fix` | Apply fixes without prompting or report fixes only |
+| `--version` | Installer version |
+
+### Linux
+
+For one project:
+
+```bash
+bash ./install.sh --scope project --project "/path/to/my-project"
+```
+
+For all projects:
+
+```bash
+bash ./install.sh --scope user
+```
+
+### Windows (PowerShell)
+
+For one project:
+
+```powershell
+.\install.ps1 --scope project --project "C:\Projects\my-project"
+```
+
+For all projects:
+
+```powershell
+.\install.ps1 --scope user
+```
+
+Use Python directly if a PowerShell policy blocks the script:
+
+```powershell
+py -3 -m egm_copilot install --scope project --project "C:\Projects\my-project"
+```
+
+Without `--project`, project scope uses the current directory, not the script directory.
+`EGM_PYTHON` selects the Python executable used by the installers. If this variable is set,
+a missing or incompatible executable produces an error rather than using a fallback
+download.
+
+The Windows fallback portable Python is version 3.14.10 for x64, ARM64, or x86. Its archive
+is verified with SHA-256 before extraction into a temporary directory, which is removed when
+the command finishes, including on error. It needs no administrator rights, pip, `PATH`,
+or registry changes. It is not kept for later status or uninstall commands; those commands
+require a separately installed Python.
+
+## In VS Code
+
+1. Open the target project, run `Developer: Reload Window`, and open a new chat with the
+   Copilot harness.
+2. Select the **egm** agent from the agent picker.
+3. Invoke a workflow and provide its arguments:
+
+```text
+/egm-brainstorm Add webhooks with retry behavior.
+/egm-draft
+/egm-review docs/designs/webhooks.md
+```
+
+Other available commands include `/egm-lite`, `/egm-review-loop`, `/egm-resolve`,
+`/egm-bootstrap`, and `/egm-drift-report`. Command availability does not guarantee that
+every tool required by a workflow is available.
+
+EGM does not choose output language automatically. The language is the one explicitly
+requested or, otherwise, the chat language. The upstream English requirements are adapted
+so “plain-English” means clear, direct language.
+
+```text
+/egm-draft Write the specification in English from the existing brief.
+```
+
+After upgrading this package, reinstall with the same scope and project, reload VS Code,
+and open a new chat to avoid retaining older instructions in context.
+
+To choose a deliverables directory, add:
+
+```text
+EGM artifact directory: .dev/docs
+```
+
+**Models.** The `egm` agent and its reviewers use the model selected in chat by default.
+To pin one or both models, pass `--elephant-model` or `--goldfish-model` with the name shown
+by the chat model picker:
+
+```powershell
+.\install.ps1 --scope project --project "C:\Projects\my-project" --goldfish-model "GPT-5 mini (copilot)"
+```
+
+The elephant model is written to the `model:` field of `egm.agent.md`; the goldfish model
+is written to the reviewer profiles. Reinstalling without model options preserves an
+existing selection. `--goldfish-model ""` returns goldfish to the chat model.
+
+The `egm` agent is for design and review, not terminal command execution. Switch to the
+general agent to implement an approved specification.
+
+## EGM Office (Optional, Experimental)
+
+EGM Office is a VS Code extension that adds a pixel-art animated office. The elephant
+works at a desk, and each goldfish reviewer arrives at a fresh context, works at a desk,
+and leaves. EGM approvals appear as buttons and reports open in the office.
+
+Install it with an EGM scope:
+
+```powershell
+.\install.ps1 --scope project --project "C:\Projects\my-project" --with-office
+```
+
+Additional prerequisites: VS Code's `code` command in `PATH`, and a connected
+[GitHub Copilot CLI](https://docs.github.com/copilot/concepts/agents/about-copilot-cli)
+(`copilot`), Claude Code, or Codex CLI. The extension is built locally from `office/` and
+installed with `code --install-extension`; no other dependencies are required.
+
+### Extension Only
+
+Every [release](https://github.com/bastlam/egm-vscode-copilot/releases/latest) includes
+`egm-office-<version>.vsix`.
+
+- In VS Code, download the VSIX, open Extensions (`Ctrl+Shift+X`), open the `...` menu,
+  choose **Install from VSIX...**, and select the file.
+- On the command line:
+
+  ```powershell
+  code --install-extension egm-office-<version>.vsix
+  ```
+
+- Download and install the latest VSIX in one PowerShell command:
+
+  ```powershell
+  $vsix = (irm https://api.github.com/repos/bastlam/egm-vscode-copilot/releases/latest).assets | ? name -like '*.vsix'; irm $vsix.browser_download_url -OutFile $vsix.name; code --install-extension $vsix.name
+  ```
+
+Reload VS Code, then run **EGM Office: Start an EGM action** or **EGM Office: Initialize
+a project** from the Command Palette. If EGM is not installed for the project or user,
+EGM Office can start the latest release installer for the project or for all projects.
+
+### Updates
+
+Once a day, EGM Office checks the latest release. If a newer VSIX is available, it offers
+to verify it against `SHA256SUMS` and install it. **Ignore this version** suppresses that
+version, while **EGM Office: Check for Update** performs an immediate check.
+`egmOffice.checkUpdates` disables automatic checks. Updates do not update EGM itself;
+rerun the installer for project or user updates.
+
+### Use
+
+Reload VS Code, then launch **EGM Office: Start an EGM action** from the Command Palette
+or the status-bar button. Choose the action, elephant model, goldfish model, language, and
+arguments. The last choices are preselected.
+
+The language applies to chat messages, approvals, deliverables, and goldfish instructions.
+Set `egmOffice.language` to pin it, or leave it to prompt for each action.
+
+The lead and goldfish run with `copilot -p`: the lead without a terminal or hidden subagent,
+and the goldfish in read-only mode. Writes and shell access are refused.
+
+**Demo:** at the bottom of the launch menu or with **EGM Office: Demo (no model, no
+tokens)**, play a simulated brainstorm or review. No model is called and no tokens are
+consumed.
+
+**Initialize a project:** launch an action or the initialization command. If no folder is
+open, EGM Office asks to open one. It then offers to install EGM for the project or for
+all projects.
+
+When a goldfish leaves, it places an envelope on its desk until the report is read.
+Select the goldfish, desk, speech bubble, or name to open the report. **Previous reports**
+shows reports from earlier waves.
+
+### Comments for the Elephant
+
+In a report or document shown in the office, select one or more lines. A **💬 Comment**
+bubble appears. Comments are saved as `<!-- ... -->` HTML comments below the selected
+lines. The elephant reads them in a later step. Comments appear in green with **Edit** and
+**Delete** actions.
+
+The elephant's questions appear to the right of the animation, or below it on a narrow
+panel. A free-text field accompanies suggested choices. The **My response is in comments**
+link directs the elephant to comments left in the most recently read file.
+
+The EGM Office interface—desk, log, help, choices, and notifications—is available in
+English, French, Spanish, and German. `egmOffice.uiLanguage` selects it and defaults to the
+VS Code display language. `egmOffice.language` separately controls the language of elephant
+responses and deliverables.
+
+The `egmOffice.theme` setting changes the room: `classic`, `forest`, `space`, `fantasy`,
+`fair`, `ocean`, or `pirate`. `random` (the default) chooses a theme for each office
+window. `none` removes the animated room and shows compact status lists and icons.
+
+The theme applies immediately to an open office. Character clothing, desk reports, and
+stage movements follow the selected theme.
+
+Working files—prompts, goldfish responses, and logs—go into `.egm-office/` at the project
+root and should be added to `.gitignore`. EGM deliverables are written to the project
+as in chat mode.
+
+Closing the office tab does not stop the action. Reopening it restores the log, goldfish,
+envelopes, and pending approval.
+
+Paused, stopped, or interrupted actions can be resumed with **EGM Office: Resume an EGM
+action**. The lead continues in the same Copilot session with the same models and language.
+
+### From Copilot Chat
+
+With `--with-office`, the chat `egm` agent keeps the elephant role but sends goldfish work
+to EGM Office's `#egmGoldfish` tool. Each reviewer runs in a fresh, read-only process using
+the engine configured in `egmOffice.engine` (GitHub Copilot CLI by default, Claude Code, or
+Codex CLI) and appears in the office. Set `egmOffice.goldfishModel` to control their model
+for that engine.
+
+The `/egm-office` skill launches office actions from chat:
+
+| Chat command | Effect |
+| --- | --- |
+| `/egm-office review docs/designs/export-csv.md` | Goldfish review (steps 5-9) |
+| `/egm-office brainstorm Export CSV commands` | Brainstorm with 7 goldfish |
+| `/egm-office draft`, `review-loop`, `resolve`, `lite`, `drift-report` | Other EGM workflows |
+| `/egm-office resume the edits are complete` | Resume a paused, stopped, or interrupted action |
+
+The skill uses `egmOffice_start`, `egmOffice_resume`, `egmOffice_answer`,
+`egmOffice_status`, and `egmOffice_stop`. Enable the **EGM Office** tool group if the tools
+are missing from chat.
+
+### Choosing an Engine
+
+EGM Office supports GitHub Copilot CLI (default), Claude Code, and Codex CLI:
+`egmOffice.engine` accepts `copilot`, `claude`, or `codex`. The installer also accepts
+`--office-engine`.
+
+```powershell
+.\install.ps1 --scope project --project "C:\Projects\my-project" --office-engine claude
+```
+
+The setting is stored in `.vscode/settings.json` for project scope or VS Code user settings
+for user scope. Reinstalling without `--office-engine` preserves the existing setting.
+
+Changing the engine in VS Code settings affects the next action. Resuming an action keeps
+the engine that started it.
+
+### Claude Code Engine
+
+EGM Office can run the elephant and goldfish with
+[Claude Code](https://docs.claude.com/en/docs/claude-code/overview).
+
+- **Prerequisites:** Claude Code must be installed and logged in. EGM Office looks for
+  `claude` in `PATH`, `~/.local/bin/claude`, and the Claude Code VS Code extension binary.
+- **Models:** `auto` or a Claude model name for the elephant and goldfish.
+- **Isolation:** the elephant runs with `claude -p`, with terminal, subagent, skill, MCP,
+  and plugin access removed. Goldfish run as new read-only processes.
+- **Resume:** resumed actions keep their original engine.
+
+### Codex CLI Engine (Experimental)
+
+With `egmOffice.engine = "codex"`, the elephant and goldfish run with
+[Codex CLI](https://developers.openai.com/codex/cli) using `codex exec`.
+
+- **Prerequisites:** Codex CLI must be installed and configured for a ChatGPT account,
+  an API key, or a local provider such as LM Studio or Ollama.
+- **Models:** `auto` or a model name passed with `-m`.
+- **Isolation:** goldfish run in read-only, ephemeral sessions. The elephant runs in a
+  workspace-write sandbox that is restricted to the project and has no network access.
+- **Terminal limit:** Codex reads files through its terminal, so terminal access cannot
+  be completely removed. It is instructed to use it only for reading and to defer testing
+  and Git commands to the user.
+- **Windows:** Codex uses an unelevated sandbox. EGM Office excludes Microsoft Store
+  `WindowsApps\pwsh.exe` and uses another PowerShell 7 installation or Windows PowerShell.
+- **Local models:** local models have been observed to follow EGM inconsistently. They are
+  suitable for installation checks, not reliable real reviews.
+
+## Installed Files
+
+| Scope | EGM content | Skills | VS Code agents |
+| --- | --- | --- | --- |
+| Project | `.github/egm-copilot/runtime/` | `.github/skills/egm-*/` | `.github/agents/egm*.agent.md` |
+| User | `~/.copilot/egm-copilot/runtime/` | `~/.copilot/skills/egm-*/` | `~/.copilot/agents/egm*.agent.md` |
+
+`~` is the personal home directory (`%USERPROFILE%` on Windows). The recent VS Code Copilot
+harness uses these native directories. The legacy VS Code Local harness is obsolete.
+
+In SSH, WSL, or a container, prefer project scope and install inside the workspace
+environment. Selecting an EGM Office engine (or passing `--office-engine`) writes
+`egmOffice.engine` to VS Code's project or user `settings.json`. The installer does not
+modify `AGENTS.md` or existing Copilot instructions.
+
+The runtime contains `skills/`, `agents/`, `resources/`, `docs/`, `assets/`, upstream
+Copilot profiles, `plugin.json`, `README.md`, and `LICENSE`.
+
+## Version, Updates, and Removal
+
+The download is pinned to EGM commit
+`7d57f8a1a64677669c3c56fe70155f3ecd9e2cd8` (tag `v0.2.0`), not the upstream `main`
+branch. Git verifies the downloaded commit, and the local manifest records the revision
+and SHA-256 fingerprints. The pinned SHA is not an editor signature.
+
+```bash
+python3 -m egm_copilot install --scope project --project "/path/to/my-project" --revision <40_CHARACTER_SHA>
+python3 -m egm_copilot status --scope project --project "/path/to/my-project"
+python3 -m egm_copilot uninstall --scope project --project "/path/to/my-project"
+```
+
+On Windows, replace `python3` with `py -3`. Reinstalling updates managed files without
+touched unrelated files. A preexisting unmanaged file or modified managed file causes
+installation to stop before writes or deletions. Move or restore the conflicting file
+before retrying. There is no forced-overwrite option.
+
+`status` reports modified or missing managed files. It exits with code 1 when managed
+files are modified or missing.
+
+For offline installation from a complete, trusted copy of EGM:
+
+```bash
+bash ./install.sh --project "/path/to/my-project" --source "/path/to/elephant-goldfish-model"
+```
+
+This copy is marked `local-unverified`; the package does not claim to verify its commit or
+origin. Installer scripts from the source are not executed.
+
+### Tracking upstream EGM (maintainers)
+
+```bash
+python3 -m egm_copilot.upstream --target latest
+```
+
+Exit code 0 means the pinned revision is current; code 10 means a newer revision is
+available. The report identifies skills or personas added or removed, document-format
+changes, upstream files used by the adapter and EGM Office, and Office actions to add.
+
+The maintainer procedure is documented in
+[`egm-upstream-update`](.claude/skills/egm-upstream-update/SKILL.md).
+The GitHub **EGM upstream check** action runs this comparison every Monday and opens an
+issue for a new upstream version.
+
+## UTF-8 Encoding
+
+Documentation and generated text files use UTF-8 without a BOM. French deliverables,
+filenames, paths, and JSON manifests preserve accents. EGM resources are copied byte for
+byte without converting their original encoding.
+
+The `.editorconfig` file requests UTF-8 in compatible editors. Git keeps LF line endings
+for Bash scripts and CRLF line endings for PowerShell scripts.
+
+## Python Distribution
+
+The scripts run without pip installation. The project can also be installed in a virtual
+environment and distributed as a wheel:
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install .
+.venv/bin/egm-copilot install --scope user
+```
+
+On Windows, virtual-environment executables are in `.venv\Scripts\`.
+
+```bash
+python -m pip install build
+python -m build
+```
+
+The wheel contains the installer, not EGM. A network or `--source` is still required.
+
+## Verification and Limitations
+
+```bash
+python3 -m unittest discover -s tests -v
+bash -n install.sh
+```
+
+CI runs tests on Linux and Windows, validates the available launcher, and builds a wheel
+and source archive. Tests use temporary directories and do not call models or personal
+settings.
+
+After installation, open `Chat: Open Customizations` and verify the eight skills and nine
+agent profiles, then run a small workflow. Reviewers are hidden from the main picker and
+available only as subagents. Verify that exposed tools are limited to read and search.
+
+A fresh context does not exclude project or user instructions and is not a file sandbox.
+Instruction exclusion and effective isolation are not guaranteed. EGM workflows and reviews
+do not replace tests or human approval.
+
+EGM is distributed upstream under Apache-2.0. See the
+[VS Code documentation](https://code.visualstudio.com/docs/copilot/customization/custom-agents),
+[agent skills documentation](https://code.visualstudio.com/docs/copilot/customization/agent-skills),
+and the [upstream adapter limitations](https://github.com/google/elephant-goldfish-model/blob/7d57f8a1a64677669c3c56fe70155f3ecd9e2cd8/docs/copilot.md).
+
+## License
+
+This project—the `egm-copilot` installer and EGM Office extension—is distributed under
+[Apache License 2.0](LICENSE); see [NOTICE](NOTICE) too. EGM, included in release archives,
+is distributed upstream under the same license with its own `LICENSE` file.
