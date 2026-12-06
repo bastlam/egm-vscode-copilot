@@ -55,9 +55,10 @@ Office, the command line for its engine: [GitHub Copilot CLI](https://docs.githu
 is not required; without it, EGM runs in Copilot Chat inside VS Code and none of these
 command-line tools is needed.
 
-For each missing prerequisite, the installer proposes a fix and applies it only after
-approval. With `--yes`, fixes are applied without prompting. With `--no-fix`, they are only
-reported. Without an interactive terminal, nothing is changed.
+For each missing prerequisite, the installer may propose a fix. In an interactive terminal,
+fixes are applied only after approval. `--yes` applies them without prompting; `--no-fix`
+only reports them. Without an interactive terminal, prerequisite fixes are not applied unless
+`--yes` is used.
 
 For prerequisites only, run:
 
@@ -271,7 +272,7 @@ Every [release](https://github.com/bastlam/egm-vscode-copilot/releases/latest) i
   $vsix = (irm https://api.github.com/repos/bastlam/egm-vscode-copilot/releases/latest).assets | ? name -like '*.vsix'; irm $vsix.browser_download_url -OutFile $vsix.name; code --install-extension $vsix.name
   ```
 
-Reload VS Code, then run **EGM Office: Launch an EGM action** or **EGM Office: Initialize
+Reload VS Code, then run **EGM Office: Start an EGM action** or **EGM Office: Initialize
 a project** from the Command Palette. If EGM is not installed for the project or user,
 EGM Office can start the latest release installer for the project or for all projects.
 
@@ -285,7 +286,7 @@ rerun the installer for project or user updates.
 
 ### Use
 
-Reload VS Code, then launch **EGM Office: Launch an EGM action** from the Command Palette
+Reload VS Code, then launch **EGM Office: Start an EGM action** from the Command Palette
 or the status-bar button. Choose the action, elephant model, goldfish model, language, and
 arguments. The last choices are preselected.
 
@@ -343,8 +344,10 @@ action**. The lead continues in the same Copilot session with the same models an
 ### From Copilot Chat
 
 With `--with-office`, the chat `egm` agent keeps the elephant role but sends goldfish work
-to EGM Office's `#egmGoldfish` tool. Each reviewer runs in a fresh, read-only Copilot CLI
-process and appears in the office. Set `egmOffice.goldfishModel` to control their model.
+to EGM Office's `#egmGoldfish` tool. Each reviewer runs in a fresh, read-only process using
+the engine configured in `egmOffice.engine` (GitHub Copilot CLI by default, Claude Code, or
+Codex CLI) and appears in the office. Set `egmOffice.goldfishModel` to control their model
+for that engine.
 
 The `/egm-office` skill launches office actions from chat:
 
@@ -416,8 +419,9 @@ With `egmOffice.engine = "codex"`, the elephant and goldfish run with
 harness uses these native directories. The legacy VS Code Local harness is obsolete.
 
 In SSH, WSL, or a container, prefer project scope and install inside the workspace
-environment. The installer does not modify `settings.json`, `AGENTS.md`, or existing
-Copilot instructions.
+environment. Selecting an EGM Office engine (or passing `--office-engine`) writes
+`egmOffice.engine` to VS Code's project or user `settings.json`. The installer does not
+modify `AGENTS.md` or existing Copilot instructions.
 
 The runtime contains `skills/`, `agents/`, `resources/`, `docs/`, `assets/`, upstream
 Copilot profiles, `plugin.json`, `README.md`, and `LICENSE`.
