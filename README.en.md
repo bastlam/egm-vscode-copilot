@@ -18,6 +18,9 @@ eight read-only review profiles. It does not contain an AI model.
 
 ![EGM Office demo, review: the elephant waits for step 7 approval while the goldfish have left their findings and envelopes](docs/images/egm-office-review.png)
 
+> **New here? Start with the [one-page EGM Office quickstart](QUICKSTART.en.md).**
+> It covers installation, startup, and your first review without requiring the full documentation.
+
 <details>
 <summary>The office during a brainstorm: the goldfish at their desks, with the elephant and the dunce-cap character walking around</summary>
 
