@@ -19,6 +19,9 @@ Il ne contient pas de modèle d'IA.
 
 ![Démo d'EGM Office, revue : l'éléphant attend la validation de l'étape 7, les goldfish ont laissé leurs constats et leurs enveloppes](docs/images/egm-office-review.png)
 
+> **Nouveau ? Commencez par le [Quickstart EGM Office sur une page](QUICKSTART.md).**
+> Il couvre l'installation, le lancement et la première revue sans parcourir toute la documentation.
+
 <details>
 <summary>Le bureau pendant un brainstorm : les goldfish au travail, l'éléphant qui fait le tour</summary>
 
