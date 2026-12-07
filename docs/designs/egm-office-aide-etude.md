@@ -147,21 +147,44 @@ mais à garder pour plus tard.
 
 ## 7. Découpage proposé
 
-1. **Moteur** : `runHelper()` dans le moteur (premier message avec contexte, messages
-   suivants sur la même session, reprise d'une session précédente, arrêt), droits « aide »
-   par moteur, tests avec les faux CLI.
-2. **Extension** : messages panneau ↔ extension (`help.open`, `help.models`, `help.send`,
-   `help.reply`, `help.stop`, `help.close`), liste des modèles, coût affiché, enregistrement de
-   la conversation.
-3. **Panneau** : bouton, question repliable, zone d'aide, « Utiliser dans ma réponse », i18n
-   (en, fr, es, de), accessibilité (focus, `aria-expanded`).
-4. **Scène** : pose debout, états de l'aide, clic pendant l'aide.
-5. **Aide et démo** : dans l'aide du bureau, le bonnet d'âne n'est plus « décoratif » : il
-   aide à répondre aux questions de l'éléphant (sans parler du clic) ; une ligne sur le
-   bouton ; une aide scriptée dans la démo ; GUIDE et CHANGELOG.
+Le prototype **est la démo** : la démo ([`demo.js`](../../office/media/demo.js)) est jouée par
+le panneau, envoie les mêmes événements qu'une vraie action et attend vraiment la réponse aux
+questions ; le panneau répond déjà lui-même, pendant une démo, aux messages destinés à
+l'extension ([`demoAnswers()`](../../office/media/panel.js)). Les messages d'aide y passent
+aussi : la démo joue le rôle de l'extension et répond avec des textes scriptés. Le code du
+panneau et de la scène écrit pour le prototype est le code définitif ; seule la réponse change
+de source ensuite.
 
-Ordre conseillé : 4 et 3 d'abord, sans agent (réponse factice, dans l'aperçu
-`dev/preview.html`) pour valider l'ergonomie ; puis 1 et 2.
+**Étape 1 — prototype dans la démo (sans modèle)**
+
+1. **Messages d'aide** fixés dès maintenant, car la démo puis l'extension y répondront :
+   panneau → extension `help.open`, `help.models`, `help.send` (texte, modèle, reprise ou non),
+   `help.stop`, `help.close` ; extension → panneau `help.models` (liste), `help.reply`
+   (Markdown ou erreur), `help.busy`.
+2. **Panneau** : bouton, question repliable, zone d'aide, sélecteur de modèle, « Utiliser dans
+   ma réponse », « Reprendre la conversation précédente », i18n (en, fr, es, de),
+   accessibilité (focus, `aria-expanded`).
+3. **Scène** : pose debout, états de l'aide, clic pendant l'aide.
+4. **Démo** : `demoAnswers()` traite les messages d'aide. Modèle proposé : « démo, aucun
+   jeton ». La première question d'aide reçoit une réponse scriptée qui porte sur la question
+   de la démo (conséquences de chaque option sur le brief ou sur la revue), les suivantes une
+   réponse générique qui dit qu'en démo rien n'est lu. Textes en français et en anglais (les
+   autres langues de l'interface retombent sur l'anglais, comme le reste de la démo).
+5. **Aide du bureau, GUIDE, CHANGELOG** : le bonnet d'âne n'est plus « décoratif », il aide à
+   répondre aux questions de l'éléphant (sans parler du clic) ; une ligne sur le bouton.
+
+Vérification : aperçu `dev/preview.html?demo=…` (tous les thèmes et « Aucun thème »), puis
+VS Code. Ce que l'étape 1 ne juge pas : la qualité des réponses, seulement l'ergonomie et
+l'animation.
+
+**Étape 2 — l'aide réelle**
+
+6. **Moteur** : `runHelper()` (premier message avec contexte, messages suivants sur la même
+   session, reprise d'une session précédente, arrêt), droits « aide » par moteur, tests avec
+   les faux CLI.
+7. **Extension** : réponse aux mêmes messages d'aide, liste des modèles du moteur (le code de
+   `pickModel()` devient une fonction qui renvoie la liste), coût affiché, enregistrement de la
+   conversation dans `.egm-office/runs/<id>/help/`.
 
 ## 8. Décisions (7 décembre 2026)
 
@@ -180,3 +203,6 @@ Ordre conseillé : 4 et 3 d'abord, sans agent (réponse factice, dans l'aperçu
    plus décoratif. Le clic reste un easter egg non documenté.
 5. **Quand** : seulement pendant une question de l'éléphant (action à l'arrêt, aucun conflit
    avec le lead ou les goldfish). Pas d'aide à tout moment pour l'instant.
+6. **Prototype** : construit directement dans la démo, qui répond aux messages d'aide avec
+   des textes scriptés ; l'aide réelle (moteur et extension) vient ensuite, derrière les mêmes
+   messages.
