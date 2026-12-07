@@ -52,7 +52,7 @@ function engine(context) {
   return enginePromise;
 }
 
-const { findRuntime, runtimeFor, installTerminal } = require('./project.cjs');
+const { findRuntime, runtimeFor, installedVersion, outdatedEgm, installTerminal } = require('./project.cjs');
 const EGMMarkdown = require('./media/markdown.js');
 const { findUpdate, downloadVerified } = require('./update.cjs');
 
@@ -164,12 +164,72 @@ async function offerEgmInstall(context, folder) {
   context.subscriptions.push({ dispose: () => clearInterval(timer) });
 }
 
+/** Projects whose outdated EGM was already offered for an update in this session. */
+const egmUpdateOffered = new Set();
+/** The « EGM x → EGM Office y » pairs the person chose not to be asked about again. */
+const SKIPPED_EGM_UPDATE = 'egmOffice.skippedEgmUpdate';
+
+/**
+ * EGM installed for this project (or for the user) is older than EGM Office: offers, once per
+ * session and project, to update it by rerunning the release's installer with the same scope, in
+ * a VS Code terminal. Never waits for the answer (an action goes on whatever the person picks),
+ * and runs nothing without their click. The installer refuses, without changing anything, an
+ * install whose files were edited by hand; the terminal shows why.
+ */
+async function offerEgmUpdate(context, folder, runtime) {
+  if (!folder || !runtime) return;
+  const office = context.extension.packageJSON.version;
+  const outdated = outdatedEgm(runtime, office, folder);
+  if (!outdated) return;
+  const pair = `${outdated.version}->${office}`;
+  if (egmUpdateOffered.has(folder) || context.workspaceState.get(SKIPPED_EGM_UPDATE, []).includes(pair)) return;
+  egmUpdateOffered.add(folder);
+  const t = tr();
+  const update = t('ext.egmUpdate');
+  const later = t('ext.egmUpdateLater');
+  const never = t('ext.egmUpdateSkip');
+  const where = t(outdated.scope === 'user' ? 'ext.egmUpdateUser' : 'ext.egmUpdateProject');
+  const choice = await vscode.window.showInformationMessage(
+    t('ext.egmUpdateOffer', { version: outdated.version, office, where }), update, later, never,
+  );
+  if (choice === never) {
+    const skipped = context.workspaceState.get(SKIPPED_EGM_UPDATE, []);
+    await context.workspaceState.update(SKIPPED_EGM_UPDATE, [...skipped.filter((p) => p !== pair), pair]);
+  }
+  if (choice !== update) return;
+  if (current && !current.finished) {
+    // The installer rewrites the runtime an action is reading: ask again once it is over.
+    egmUpdateOffered.delete(folder);
+    vscode.window.showWarningMessage(t('ext.egmUpdateBusy'));
+    return;
+  }
+  if (installing.has(runtime)) return;
+  installing.add(runtime);
+  const { shellPath, shellArgs } = installTerminal(outdated.scope, folder);
+  const terminal = vscode.window.createTerminal({ name: t('ext.egmUpdateTerminal'), shellPath, shellArgs, cwd: folder });
+  terminal.show();
+  // Wait for the manifest's new version (at most 15 minutes), then say so.
+  const started = Date.now();
+  const timer = setInterval(() => {
+    const version = installedVersion(runtime);
+    const done = version !== undefined && version !== outdated.version;
+    if (!done && Date.now() - started < 15 * 60 * 1000) return;
+    clearInterval(timer);
+    installing.delete(runtime);
+    if (done) vscode.window.showInformationMessage(t('ext.egmUpdated', { version }));
+  }, 3000);
+  context.subscriptions.push({ dispose: () => clearInterval(timer) });
+}
+
 /** The project folder with EGM installed, or undefined after offering what is missing. */
 async function projectWithEgm(context) {
   const folder = await pickFolder(context);
   if (!folder) return undefined;
   const runtime = findRuntime(folder);
-  if (runtime) return { folder, runtime };
+  if (runtime) {
+    offerEgmUpdate(context, folder, runtime);
+    return { folder, runtime };
+  }
   offerEgmInstall(context, folder);
   return undefined;
 }
@@ -178,7 +238,9 @@ async function projectWithEgm(context) {
 async function initProject(context) {
   const folder = await pickFolder(context);
   if (!folder) return;
-  if (findRuntime(folder)) {
+  const runtime = findRuntime(folder);
+  if (runtime) {
+    offerEgmUpdate(context, folder, runtime);
     const go = tr()('ext.installedStart');
     if (await vscode.window.showInformationMessage(tr()('ext.alreadyInstalled'), go) === go) start(context);
     return;
@@ -1076,6 +1138,10 @@ function activate(context) {
     context.globalState.update(PENDING_INIT, undefined);
     const opened = (vscode.workspace.workspaceFolders ?? []).some((f) => path.relative(f.uri.fsPath, pending) === '');
     if (opened && !findRuntime(pending)) offerEgmInstall(context, pending);
+  }
+  // EGM older than this extension in an open project: offer to update it.
+  for (const folder of vscode.workspace.workspaceFolders ?? []) {
+    offerEgmUpdate(context, folder.uri.fsPath, findRuntime(folder.uri.fsPath));
   }
   context.subscriptions.push(
     button,

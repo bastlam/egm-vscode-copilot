@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Mise à jour d'EGM proposée** : à l'ouverture d'un projet et avant de lancer une action,
+  EGM Office lit la version du `manifest.json` de l'installation d'EGM trouvée (projet,
+  sinon utilisateur). Si elle est plus ancienne que celle de l'extension, une notification
+  non bloquante le signale, une fois par session et par projet, avec « Mettre à jour »
+  (relance l'installeur de la dernière release dans un terminal, avec la même portée),
+  « Plus tard » et « Ne plus demander pour cette version » (mémorisé pour l'espace de
+  travail). L'action se lance quel que soit le choix ; rien ne s'exécute sans clic.
+
 ## 0.11.1 — 2026-12-04
 
 ### EGM Office (extension 0.11.1)

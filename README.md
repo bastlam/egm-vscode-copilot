@@ -309,6 +309,18 @@ réglage `egmOffice.checkUpdates` coupe la vérification quotidienne. Elle ne me
 que l'extension : EGM installé dans un projet ou pour l'utilisateur se met à jour en
 relançant l'installeur.
 
+**Mise à jour d'EGM** : à l'ouverture d'un projet et avant de lancer une action,
+l'extension lit la version d'EGM dans le `manifest.json` de l'installation trouvée
+(`.github/egm-copilot/` du projet, sinon `~/.copilot/egm-copilot/`). Si elle est plus
+ancienne que celle d'EGM Office, une notification le signale, une fois par session et par
+projet : « Mettre à jour » relance l'installeur de la dernière release dans un terminal
+VS Code, avec la même portée (projet ou utilisateur) ; les modèles et le moteur enregistrés
+sont repris. « Plus tard » laisse l'action se lancer avec l'EGM installé ;
+« Ne plus demander pour cette version » ne repropose plus tant que ni EGM ni l'extension ne
+changent de version (mémorisé pour l'espace de travail). Rien ne s'exécute sans ce clic, et
+pas pendant une action en cours. Si un fichier installé a été modifié à la main,
+l'installeur refuse sans rien changer et le terminal indique lequel.
+
 Utilisation : recharger VS Code, puis lancer **EGM Office: Lancer une action EGM**
 depuis la palette de commandes (`Ctrl+Maj+P`, ou `Cmd+Maj+P` sur macOS : taper « EGM Office »
 liste toutes les commandes de l'extension) ou le bouton **EGM Office** de la barre d'état.
