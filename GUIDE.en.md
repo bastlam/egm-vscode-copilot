@@ -286,6 +286,16 @@ version, while **EGM Office: Check for Update** performs an immediate check.
 `egmOffice.checkUpdates` disables automatic checks. Updates do not update EGM itself;
 rerun the installer for project or user updates.
 
+When a project is opened and before an action starts, EGM Office reads the EGM version from
+the `manifest.json` of the install it finds (the project's `.github/egm-copilot/`, otherwise
+`~/.copilot/egm-copilot/`). If it is older than EGM Office, a notification says so, once per
+session and project. **Update** reruns the latest release installer in a VS Code terminal
+with the same scope (project or user), reusing the recorded models and engine. **Later**
+lets the action run with the installed EGM. **Don't ask again for this version** stops the
+offer until EGM or EGM Office changes version (remembered per workspace). Nothing runs
+without that click, nor while an action is running. If an installed file was edited by
+hand, the installer refuses without changing anything and the terminal names the file.
+
 ### Use
 
 Reload VS Code, then launch **EGM Office: Start an EGM action** from the Command Palette

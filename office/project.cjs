@@ -5,6 +5,7 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { compareVersions } = require('./update.cjs');
 
 const RELEASES = 'https://github.com/bastlam/egm-vscode-copilot/releases/latest/download';
 
@@ -15,6 +16,36 @@ function findRuntime(folder, home = os.homedir()) {
     path.join(home, '.copilot', 'egm-copilot', 'runtime'),
   ];
   return candidates.find((dir) => fs.existsSync(path.join(dir, 'skills')));
+}
+
+/**
+ * The egm-copilot version recorded in the manifest next to this runtime (the installer writes
+ * `manifest.json` at the root of the install), or undefined when it cannot be read.
+ */
+function installedVersion(runtime) {
+  if (!runtime) return undefined;
+  try {
+    const manifest = JSON.parse(fs.readFileSync(path.join(path.dirname(runtime), 'manifest.json'), 'utf8'));
+    const version = manifest?.version;
+    return typeof version === 'string' && /^\d+\.\d+\.\d+/.test(version) ? version : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** The install's scope, from where its runtime is: the project's, or the user's. */
+function scopeOf(runtime, folder, home = os.homedir()) {
+  return folder && path.resolve(runtime) === path.resolve(runtimeFor('project', folder, home)) ? 'project' : 'user';
+}
+
+/**
+ * The EGM install behind this runtime when it is older than `current` (EGM Office's version):
+ * its version and scope, or undefined when it is up to date or its version is unknown.
+ */
+function outdatedEgm(runtime, current, folder, home = os.homedir()) {
+  const version = installedVersion(runtime);
+  if (!version || compareVersions(version, current) >= 0) return undefined;
+  return { version, scope: scopeOf(runtime, folder, home) };
 }
 
 /** Where a fresh install for this scope puts the runtime (to notice when the install is done). */
@@ -59,4 +90,4 @@ function installTerminal(scope, folder, platform = process.platform) {
   return { shellPath: 'bash', shellArgs: ['-c', script], script };
 }
 
-module.exports = { RELEASES, findRuntime, runtimeFor, installTerminal };
+module.exports = { RELEASES, findRuntime, runtimeFor, installedVersion, scopeOf, outdatedEgm, installTerminal };
