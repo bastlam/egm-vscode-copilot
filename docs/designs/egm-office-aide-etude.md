@@ -200,7 +200,8 @@ l'animation.
    questions l'éléphant modifie le document et les goldfish produisent de nouveaux rapports ;
    une session gardée risquerait de raisonner sur une version ancienne, de s'ancrer sur ses
    propres avis et de grossir jusqu'à saturer son contexte.
-4. **Nom** : « le bonnet d'âne » (`p.dunce`) ; il gagne un rôle, l'aide du bureau ne le dit
+4. **Nom** : « Willy », le personnage au bonnet d'âne (`p.dunce` ; « le bonnet d'âne » dans
+   le prototype) ; il gagne un rôle, l'aide du bureau ne le dit
    plus décoratif. Le clic reste un easter egg non documenté.
 5. **Quand** : seulement pendant une question de l'éléphant (action à l'arrêt, aucun conflit
    avec le lead ou les goldfish). Pas d'aide à tout moment pour l'instant.

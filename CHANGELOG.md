@@ -4,10 +4,10 @@
 
 ### EGM Office
 
-- **Demander de l'aide au bonnet d'âne** : pendant une question de l'éléphant, le bouton
-  « Demander de l'aide » replie la question façon panneau dépliable et ouvre une conversation
-  avec le bonnet d'âne, qui se lève avec un « ? » (bulle de réflexion pendant la réponse, idée
-  à l'arrivée). Il tourne avec le moteur de l'action, en lecture seule comme un goldfish, sur
+- **Demander de l'aide à Willy**, le personnage au bonnet d'âne : pendant une question de
+  l'éléphant, le bouton « Demander de l'aide » replie la question façon panneau dépliable et
+  ouvre une conversation avec Willy, qui se lève avec un « ? » (bulle de réflexion pendant la
+  réponse, idée à l'arrivée ; sans thème, l'icône le montre). Il tourne avec le moteur de l'action, en lecture seule comme un goldfish, sur
   une session gardée le temps de la conversation ; il reçoit ce que la personne voit (question
   et options, dernier texte de l'éléphant, chemins des rapports et des livrables). Choix du
   modèle dans le panneau (dernier choix mémorisé, celui des goldfish par défaut) avec le coût

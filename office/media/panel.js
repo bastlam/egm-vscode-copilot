@@ -1270,6 +1270,8 @@
   function nowState() {
     const lead = scene.lead;
     if (scene.asleep) return 'idle';
+    // Willy helping to answer the elephant's question takes the icon.
+    if (scene.helper()) return 'helping';
     if (lead.bubble === 'question') return 'question';
     if (lead.mode === 'happy' && lead.bubble === 'ok') return 'done';
     if (lead.bubble === 'stop') return 'stopped';
@@ -1279,9 +1281,10 @@
     if (running || lead.mode === 'typing') return 'thinking';
     return 'idle';
   }
-  const NOW_COLORS = { question: '#f5b83d', done: '#3fbf6f', error: '#e5484d', stopped: '#8a8f9c', idle: '#8a8f9c' };
+  const NOW_COLORS = { question: '#f5b83d', helping: '#f5b83d', done: '#3fbf6f', error: '#e5484d', stopped: '#8a8f9c', idle: '#8a8f9c' };
   const NOW_DRAW = {
     idle: ['elephant', 'sleep', 'zzz'], thinking: ['elephant', 'typing', 'thinking'], question: ['elephant', 'waiting', 'question'],
+    helping: ['dunce', null, 'question'],
     goldfish: ['goldfish', null, 'thinking'], done: ['elephant', 'happy', 'ok'], stopped: ['elephant', 'idle', 'stop'], error: ['elephant', 'upset', 'bad'],
   };
   let nowShown = '';
@@ -1297,8 +1300,9 @@
     const S = window.EGMSprites;
     const [who, mode, bubble] = NOW_DRAW[state];
     if (who === 'goldfish') S.goldfish(ctx, 11, 19, color, 'down', false, true, time, 1);
+    else if (who === 'dunce') S.dunce(ctx, 11, 18, 'down', false, false, time);
     else S.elephant(ctx, 11, 17, mode, time);
-    S.bubble(ctx, 29, 13, bubble, time);
+    S.bubble(ctx, 29, 13, who === 'dunce' && scene.helper() === 'thinking' ? 'thinking' : bubble, time);
     $('now').style.setProperty('--now-color', color);
     // The label again when the state or the interface language changes.
     if (`${state}|${t.lang}` !== nowShown) {

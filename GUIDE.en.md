@@ -21,9 +21,9 @@ eight read-only review profiles. It does not contain an AI model.
 > **Detailed guide.** To get started in a few minutes, see the [quickstart](README.en.md).
 
 <details>
-<summary>The office during a brainstorm: the goldfish at their desks, with the elephant and the dunce-cap character walking around</summary>
+<summary>The office during a brainstorm: the goldfish at their desks, with the elephant and Willy, the dunce-cap character, walking around</summary>
 
-![EGM Office demo, brainstorm: the goldfish at their desks, the first report has arrived, and the elephant and dunce-cap character are walking around](docs/images/egm-office-brainstorm.png)
+![EGM Office demo, brainstorm: the goldfish at their desks, the first report has arrived, and the elephant and Willy, the dunce-cap character, are walking around](docs/images/egm-office-brainstorm.png)
 
 These screenshots come from the built-in **demo** at the bottom of **Launch an action**:
 no model is called.
@@ -312,14 +312,14 @@ and the goldfish in read-only mode. Writes and shell access are refused.
 tokens)**, play a simulated brainstorm or review. No model is called and no tokens are
 consumed.
 
-**Ask the dunce for help:** during an elephant question, **Ask for
-help** folds the question into one line and opens a conversation with the dunce, who stands
-up by its chair with a "?". Pick the model, ask (Ctrl+Enter), then **Use in my answer**
+**Ask Willy for help:** during an elephant question, **Ask for
+help** folds the question into one line and opens a conversation with Willy, the dunce-cap character, who stands
+up by his chair with a "?". Pick the model, ask (Ctrl+Enter), then **Use in my answer**
 copies the reply (or the selected part) into the answer box without sending it. Each
 question starts a new conversation; **Resume the previous conversation** brings back the one
 from the question before, even after VS Code was reloaded and the action resumed; until you
-send something, **Start a new conversation instead** undoes that choice. The dunce runs on the action's engine (Copilot CLI, Claude Code or
-Codex), read-only like a goldfish: it reads the document, the reports and the project, writes
+send something, **Start a new conversation instead** undoes that choice. Willy runs on the action's engine (Copilot CLI, Claude Code or
+Codex), read-only like a goldfish: he reads the document, the reports and the project, writes
 nothing and never answers the elephant for you. Each message costs one engine request (shown
 under the model). Conversations are kept in `.egm-office/runs/<action>/help/`, linked from the
 journal. There is no button when the action is driven from the chat. In the demo the replies
@@ -351,7 +351,7 @@ responses and deliverables.
 
 The `egmOffice.theme` setting changes the room: `classic`, `forest`, `space`, `fantasy`,
 `fair`, `ocean`, or `pirate`. `random` (the default) chooses a theme for each office
-window. `none` removes the animated room and shows compact status lists and icons.
+window. `none` removes the animated room and shows compact status lists and icons (Willy with a "?" while he helps you).
 
 The **EGM Office: Change the office theme** command (palette) offers Random, the seven rooms,
 and No theme, and applies the choice at once to the office; picking Random again draws
