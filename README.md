@@ -83,7 +83,9 @@ un brainstorm ou une revue joués dans le bureau, sans modèle ni jeton.
    - pour un **brainstorm**, tapez l'idée dans le bureau, sur autant de lignes que
      nécessaire (`Ctrl+Entrée` pour lancer).
 5. Suivez le travail dans le bureau. Quand l'éléphant pose une question, répondez avec les
-   boutons ou en texte libre ; cliquez sur un goldfish ou son poste pour lire ses constats.
+   boutons ou en texte libre ; **Demander de l'aide** ouvre une conversation avec Willy, le
+   personnage au bonnet d'âne, qui lit le projet et vous aide à répondre (chaque message
+   coûte une requête). Cliquez sur un goldfish ou son poste pour lire ses constats.
 
 ### 5. Personnaliser
 
@@ -101,8 +103,8 @@ Le [guide détaillé](GUIDE.md) couvre notamment :
 
 - l'[installation sans l'extension](GUIDE.md#installation-sans-clone-releases), par script ;
 - l'[agent `egm` dans le chat Copilot](GUIDE.md#dans-vs-code) et ses commandes ;
-- [EGM Office](GUIDE.md#egm-office-facultatif-expérimental) en détail : reprise, commentaires
-  pour l'éléphant, skill `/egm-office`, thèmes ;
+- [EGM Office](GUIDE.md#egm-office-facultatif-expérimental) en détail : reprise, aide de Willy,
+  commentaires pour l'éléphant, skill `/egm-office`, thèmes ;
 - le [choix du moteur](GUIDE.md#choisir-le-moteur) (Copilot CLI, Claude Code, Codex CLI) ;
 - la [mise à jour et la suppression](GUIDE.md#version-mise-à-jour-et-suppression) ;
 - les [vérifications et limites](GUIDE.md#vérification-et-limites).

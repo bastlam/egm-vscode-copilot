@@ -1,6 +1,6 @@
 # EGM Office : l'extension VS Code et son moteur
 
-**Statut :** à jour du code (extension 0.12.0), 7 décembre 2026.
+**Statut :** à jour du code (extension 0.13.0), 7 décembre 2026.
 **Portée :** le dossier [`office/`](../../office/). Origine et décisions : [étude](egm-office-etude.md)
 (choix de l'option B) et [remplacement du participant](egm-office-participant-migration.md).
 L'installateur qui construit et installe l'extension est décrit dans
@@ -167,7 +167,9 @@ avec sa session). [`listRuns()`](../../office/engine/engine.ts) les liste pour l
   ouvre ses constats.
 - **Aide de Willy** pendant une question (sauf action pilotée depuis le chat) :
   « Demander de l'aide » replie la question et ouvre une conversation (messages `help.open`,
-  `help.send`, `help.stop`, `help.close` ; réponses `help.models`, `help.reply`). L'extension
+  `help.send`, `help.stop`, `help.close` ; réponses `help.models`, `help.reply`, et
+  `help.previous` à la reprise d'une action, pour la conversation précédente relue de son
+  fichier). Déplier la question replie l'aide, et inversement (une seule partie dépliée). L'extension
   ([`onHelp()`](../../office/extension.cjs)) y répond avec
   [`askHelper()`](../../office/engine/helper.ts), la démo avec des textes écrits d'avance ;
   Willy se lève (`setHelper()` de la scène) ; sans thème, l'icône le montre avec un « ? »
@@ -205,11 +207,13 @@ avec sa session). [`listRuns()`](../../office/engine/engine.ts) les liste pour l
 `npm test` dans `office/` (`node --test "engine/*.test.ts"`), sans dépendance : moteur avec
 faux CLI ([`fake-copilot.mjs`](../../office/engine/fake-copilot.mjs), `fake-claude.mjs`,
 `fake-codex.mjs`), protocole, outils, reprise, mise à jour, projet, moteurs, i18n (clés
-identiques dans les quatre langues), scène et thèmes, Markdown, démo.
+identiques dans les quatre langues), scène et thèmes, Markdown, démo, aide de Willy
+(invites, droits, sessions, relecture des conversations).
 
 ## 8. Limites connues
 
 - Chaque goldfish consomme des requêtes du moteur ; une revue complète en lance une dizaine.
+  Chaque message à Willy en coûte une.
 - Le contrôle des droits repose sur les options de chaque CLI ; sous Codex, le shell du lead
   reste disponible en lecture.
 - Certaines questions restent en anglais quand EGM impose un texte mot pour mot.
