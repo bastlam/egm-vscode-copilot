@@ -14,7 +14,9 @@
   par message, « Utiliser dans ma réponse », conversation neuve à chaque question avec
   « Reprendre la conversation précédente » (annulable tant que rien n'est envoyé, et encore
   possible après une reprise de l'action : la conversation est relue depuis son fichier, et une
-  session disparue est remplacée par une neuve qui reçoit les échanges). Les conversations sont
+  session disparue est remplacée par une neuve qui reçoit les échanges). Les sessions Copilot
+  et Claude de Willy sont supprimées à la fin de l'action : elles n'apparaissent pas dans
+  `claude --resume`. Les conversations sont
   écrites dans `.egm-office/runs/<action>/help/`, avec un lien dans le journal. Pas d'aide quand l'action
   est pilotée depuis le chat. Dans la démo, des réponses écrites d'avance ; la démo revue pose
   désormais deux questions pour montrer la reprise.

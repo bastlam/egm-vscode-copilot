@@ -110,8 +110,12 @@ contrôle préalable de `docs/codex.md`.
 
 L'aide de Willy ([`helperFlagsFor()`](../../office/engine/helper.ts)) a les droits
 d'un goldfish mais garde sa session le temps de la conversation : Copilot dans le même
-`COPILOT_HOME` temporaire (session supprimée à la fin de l'action), Claude sans
-`--no-session-persistence`, Codex sans `--ephemeral` puis `exec resume`.
+`COPILOT_HOME` temporaire, Claude sans `--no-session-persistence`, Codex sans `--ephemeral`
+puis `exec resume`. À la fin de l'action, [`forgetHelper()`](../../office/engine/helper.ts)
+supprime les sessions Copilot et Claude de Willy (pour Claude : `projects/*/<id>.jsonl` et
+`session-env/<id>` sous `CLAUDE_CONFIG_DIR` ou `~/.claude`), qui n'encombrent donc pas la
+liste `claude --resume` du projet ; une reprise ultérieure repart d'une session neuve qui
+reçoit les échanges écrits dans `help/NN.md`.
 
 ### 3.4 Fichiers de travail
 

@@ -6,7 +6,7 @@ import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, write
 import { dirname, join, relative, isAbsolute } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import {
-  runCopilot, goldfishFlags, claudeGoldfishFlags, codexGoldfishFlags, forgetCopilotSession, copilotSessionsDir, goldfishCopilotHome,
+  runCopilot, goldfishFlags, claudeGoldfishFlags, codexGoldfishFlags, forgetCopilotSession, copilotSessionsDir, goldfishCopilotHome, forgetClaudeSession, claudeConfigDir,
 } from './copilot.ts';
 import type { CopilotResult, Engine } from './copilot.ts';
 import { LOST_SESSION } from './protocol.ts';
@@ -312,7 +312,13 @@ function call(o: HelperAsk, engine: Engine, conversation: HelperConversation, pr
   });
 }
 
-/** Deletes a finished conversation's Copilot CLI session (nobody will resume it); others keep none to delete. */
-export function forgetHelper(conversation: HelperConversation | undefined, copilotHome = goldfishCopilotHome()): void {
-  if (conversation?.engine === 'copilot' && conversation.sessionId) forgetCopilotSession(conversation.sessionId, copilotSessionsDir(copilotHome));
+/**
+ * Deletes a finished conversation's Copilot CLI or Claude Code session (nobody will resume it; a
+ * later « Resume the previous conversation » starts a new session from the written exchanges).
+ * Codex keeps its sessions with the action's own.
+ */
+export function forgetHelper(conversation: HelperConversation | undefined, copilotHome = goldfishCopilotHome(), claudeHome = claudeConfigDir()): void {
+  if (!conversation?.sessionId) return;
+  if (conversation.engine === 'copilot') forgetCopilotSession(conversation.sessionId, copilotSessionsDir(copilotHome));
+  if (conversation.engine === 'claude') forgetClaudeSession(conversation.sessionId, claudeHome);
 }

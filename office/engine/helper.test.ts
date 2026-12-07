@@ -157,12 +157,26 @@ test('a conversation file of the first version (session on its header line) is r
   assert.deepEqual(last.entries, [{ who: 'you', text: 'Que faire ?' }, { who: 'dunce', text: '**Option 1.**' }]);
 });
 
-test('forgetting a conversation deletes its Copilot CLI session only', () => {
+test('forgetting a conversation deletes its Copilot CLI or Claude Code session, not the others', () => {
   const home = mkdtempSync(join(tmpdir(), 'egm-help-home-'));
+  const claude = mkdtempSync(join(tmpdir(), 'egm-help-claude-'));
   const id = '0f8fad5b-d9cb-469f-a165-70867728950e';
+  const other = '7c9e6679-7425-40de-944b-e07fc1f90ae7';
   mkdirSync(join(home, 'session-state', id), { recursive: true });
-  forgetHelper({ engine: 'claude', sessionId: id, file: '' }, home);
-  assert.ok(existsSync(join(home, 'session-state', id)));
-  forgetHelper({ engine: 'copilot', sessionId: id, file: '' }, home);
+  mkdirSync(join(claude, 'projects', 'd--wks-project', id), { recursive: true });
+  mkdirSync(join(claude, 'session-env', id), { recursive: true });
+  writeFileSync(join(claude, 'projects', 'd--wks-project', `${id}.jsonl`), '{}');
+  writeFileSync(join(claude, 'projects', 'd--wks-project', `${other}.jsonl`), '{}');
+  forgetHelper({ engine: 'claude', sessionId: id, file: '' }, home, claude);
+  assert.ok(existsSync(join(home, 'session-state', id)), 'the Copilot session of the same id stays');
+  assert.ok(!existsSync(join(claude, 'projects', 'd--wks-project', `${id}.jsonl`)));
+  assert.ok(!existsSync(join(claude, 'projects', 'd--wks-project', id)));
+  assert.ok(!existsSync(join(claude, 'session-env', id)));
+  assert.ok(existsSync(join(claude, 'projects', 'd--wks-project', `${other}.jsonl`)), "the person's own sessions stay");
+  forgetHelper({ engine: 'claude', sessionId: '../d--wks-project', file: '' }, home, claude);
+  assert.ok(existsSync(join(claude, 'projects', 'd--wks-project')));
+  forgetHelper({ engine: 'copilot', sessionId: id, file: '' }, home, claude);
   assert.ok(!existsSync(join(home, 'session-state', id)));
+  forgetHelper({ engine: 'codex', sessionId: other, file: '' }, home, claude);
+  assert.ok(existsSync(join(claude, 'projects', 'd--wks-project', `${other}.jsonl`)));
 });
