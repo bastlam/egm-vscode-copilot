@@ -1,5 +1,5 @@
 // EGM in a project: where its runtime is found, and the command that installs it from the latest
-// release (the same script as the README's « Installation sans clone »). No dependency on VS Code,
+// release (the same script as the GUIDE's « Installation sans clone »). No dependency on VS Code,
 // so it can be tested on its own (see engine/project.test.ts).
 'use strict';
 const fs = require('node:fs');

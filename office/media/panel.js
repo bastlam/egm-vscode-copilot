@@ -765,8 +765,11 @@
 
   /** The room drawn for « random »: picked the first time, then kept while the panel stays open. */
   let randomRoom = null;
+  /** The room drawn before a new draw (« Change the office theme » › Random), left out of it. */
+  let lastRoom = null;
   function randomTheme() {
-    const rooms = Object.keys(window.EGMSprites.THEMES);
+    const all = Object.keys(window.EGMSprites.THEMES);
+    const rooms = all.length > 1 ? all.filter((room) => room !== lastRoom) : all;
     randomRoom ??= rooms[Math.floor(Math.random() * rooms.length)];
     return randomRoom;
   }
@@ -985,6 +988,8 @@
       // egmOffice.theme: decor of the room (unknown names keep the classic office); « none »
       // removes the room: lists and question at the top, journal over the bottom half.
       // « random » draws one of the rooms (never « none ») once per opening of the panel.
+      // « Change the office theme » › Random again: another room than the one shown.
+      if (data.reroll) { lastRoom = randomRoom; randomRoom = null; }
       if (data.theme) {
         const none = data.theme === 'none';
         document.body.classList.toggle('no-scene', none);

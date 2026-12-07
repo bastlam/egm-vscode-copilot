@@ -739,6 +739,31 @@ function html(context, webview) {
     .replaceAll('{{panel}}', String(media('panel.js')));
 }
 
+/**
+ * « Change the office theme »: Random first, every room, then No theme (the values of the
+ * egmOffice.theme setting). Saved where the setting is already set (workspace, else user), and
+ * applied at once to the office, opened to show it. Random picked again draws another room.
+ */
+async function chooseTheme(context) {
+  const t = tr();
+  const config = vscode.workspace.getConfiguration('egmOffice');
+  const current = config.get('theme', 'random');
+  const values = context.extension.packageJSON.contributes.configuration.properties['egmOffice.theme'].enum;
+  const ids = ['random', ...values.filter((id) => id !== 'random' && id !== 'none'), 'none'];
+  const picked = await vscode.window.showQuickPick(ids.map((id) => ({
+    label: t(`theme.${id}`),
+    description: id === current ? t('theme.current') : undefined,
+    detail: id === 'random' ? t('theme.randomDetail') : id === 'none' ? t('theme.noneDetail') : undefined,
+    id,
+  })), { title: t('theme.title'), placeHolder: t('theme.placeholder') });
+  if (!picked) return;
+  const target = config.inspect('theme')?.workspaceValue !== undefined ? vscode.ConfigurationTarget.Workspace : vscode.ConfigurationTarget.Global;
+  await config.update('theme', picked.id, target);
+  openPanel(context);
+  // Random again: the setting does not change, the office draws another room all the same.
+  if (picked.id === 'random' && current === 'random' && panelReady) panel?.webview.postMessage({ ...panelConfig(), reroll: true });
+}
+
 /** Display settings of the panel (egmOffice.fontSize: base text size, in pixels; interface language). */
 function panelConfig() {
   const size = Number(vscode.workspace.getConfiguration('egmOffice').get('fontSize', 13));
@@ -1154,6 +1179,7 @@ function activate(context) {
     vscode.commands.registerCommand('egmOffice.start', () => start(context)),
     vscode.commands.registerCommand('egmOffice.init', () => initProject(context)),
     vscode.commands.registerCommand('egmOffice.demo', () => pickDemo(context)),
+    vscode.commands.registerCommand('egmOffice.chooseTheme', () => chooseTheme(context)),
     vscode.commands.registerCommand('egmOffice.checkUpdate', () => checkForUpdate(context, { manual: true })),
     vscode.commands.registerCommand('egmOffice.resume', () => resumeRun(context)),
     vscode.commands.registerCommand('egmOffice.stop', () => stop()),
