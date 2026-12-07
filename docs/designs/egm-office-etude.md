@@ -1,6 +1,11 @@
 # Étude : interface animée pour piloter EGM (fork de Munder ou moteur dédié)
 
-**Statut :** étude, 2 décembre 2026 ; option B retenue (voir section 8).
+**Statut :** étude close, 2 décembre 2026 ; option B retenue (voir section 8) et réalisée.
+Ce document garde le raisonnement et la phase 1 tels qu'ils étaient ; il ne décrit pas le
+code actuel. Pour EGM Office tel qu'il est construit, voir [egm-office.md](egm-office.md)
+(notamment : modèle distinct pour l'éléphant et les goldfish, moteur Codex CLI, fichiers de
+travail sous `.egm-office/runs/<id>/`, VSIX construit par l'installateur et mis à jour depuis
+les releases, phases 2 et 3 livrées).
 **Base :** essai du 2 décembre 2026 (Munder v0.6.0, Copilot CLI 1.0.118,
 Claude Code 2.1.334) et lecture du code de Munder (`main`, commit `c0ec112`).
 

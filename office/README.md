@@ -1,0 +1,31 @@
+# office : l'extension EGM Office
+
+Extension VS Code (CommonJS, sans dépendance npm ni compilation) qui lance les workflows EGM
+dans un bureau animé. Conception : [docs/designs/egm-office.md](../docs/designs/egm-office.md).
+Guide utilisateur : [GUIDE.md](../GUIDE.md#egm-office-facultatif-expérimental).
+
+| Chemin | Rôle |
+| --- | --- |
+| [`package.json`](package.json) | Manifeste : commandes, réglages `egmOffice.*`, outils du chat, version (identique à l'installateur). |
+| [`package.nls*.json`](package.nls.json) | Textes du manifeste en en, fr, es, de. |
+| [`extension.cjs`](extension.cjs) | Activation, commandes, choix de l'action et des modèles, pont moteur ↔ panneau, outil `egmGoldfish`, offres d'installation et de mise à jour d'EGM. |
+| [`tools.cjs`](tools.cjs) | Outils `egmOffice_start`, `_resume`, `_answer`, `_status`, `_stop` pour le skill `egm-office`. |
+| [`engines.cjs`](engines.cjs) | Où trouver `copilot`, `claude`, `codex` ; aide à l'installation. |
+| [`project.cjs`](project.cjs) | Runtime EGM du projet ou de l'utilisateur, version installée, commande d'installation. |
+| [`update.cjs`](update.cjs) | Mise à jour de l'extension depuis la dernière release (SHA-256 vérifié). |
+| [`restore.cjs`](restore.cjs) | Réaffiche la dernière action à partir de `.egm-office/runs/<id>/`. |
+| [`engine/`](engine/README.md) | Moteur TypeScript : tours du lead, vagues de goldfish, contrat avec le lead ; et les tests. |
+| [`media/`](media/) | Panneau (webview) : `panel.js`, scène (`scene.js`, `sprites.js`, `themes.js`), `i18n.js`, `markdown.js`, `demo.js`, `office.html`, `office.css`, icône. |
+| [`dev/`](dev/) | Aperçu du panneau dans un navigateur (`dev/preview.html`), hors VSIX. |
+
+Invariants :
+
+- `engines.cjs`, `project.cjs`, `update.cjs` et `restore.cjs` n'utilisent pas l'API VS Code,
+  pour être testés seuls.
+- Toute chaîne affichée passe par `i18n.js`, avec les mêmes clés dans les quatre langues.
+- Le panneau n'insère jamais de HTML venant d'un rapport (`markdown.js` produit des données,
+  rendues avec `textContent`).
+- Le VSIX est construit par `egm_copilot/office.py` : `dev/`, les tests, `engine/cli.ts`, les
+  faux moteurs et ces README en sont exclus.
+
+Tests : `npm test` dans ce dossier (Node 22.18+, sans installation).

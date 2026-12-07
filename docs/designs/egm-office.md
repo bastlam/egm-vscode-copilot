@@ -1,0 +1,196 @@
+# EGM Office : l'extension VS Code et son moteur
+
+**Statut :** à jour du code (extension 0.12.0), 7 décembre 2026.
+**Portée :** le dossier [`office/`](../../office/). Origine et décisions : [étude](egm-office-etude.md)
+(choix de l'option B) et [remplacement du participant](egm-office-participant-migration.md).
+L'installateur qui construit et installe l'extension est décrit dans
+[egm-copilot-adaptateur.md](egm-copilot-adaptateur.md).
+
+## 1. Objectif et invariants
+
+Une seconde façon d'utiliser EGM, à côté du mode classique : un panneau VS Code où l'on voit
+l'éléphant (le lead) et chaque goldfish (relecteur) travailler, et où l'on répond aux
+validations EGM par des boutons.
+
+- **Workflows EGM officiels** : le lead lit les `SKILL.md` canoniques du runtime installé ;
+  EGM Office n'ajoute qu'une surcouche qui remplace la délégation et la mécanique des
+  validations ([`officeGuide()`](../../office/engine/protocol.ts)).
+- **Un processus CLI neuf par goldfish** : contexte neuf garanti, lecture seule, réponse
+  capturée sur la sortie standard. Le lead n'a aucun outil de sous-agent.
+- **Mêmes livrables que le mode classique**, aux mêmes endroits du projet ; les fichiers de
+  travail vont dans `.egm-office/` (ignoré par git).
+- **Pas de modèle embarqué, pas de dépendance npm, pas de compilation** : le moteur est en
+  TypeScript chargé directement par le Node de VS Code ; l'extension est en CommonJS ; le
+  VSIX est construit en Python.
+- **Rien ne s'exécute sans clic** : installation ou mise à jour d'EGM proposées par
+  notification, mise à jour de l'extension vérifiée par SHA-256.
+
+## 2. Architecture
+
+```
+ Panneau (webview, office/media/)  ◄── postMessage ──►  Extension (office/extension.cjs)
+   scène · validations · journal · rapports              commandes, sélecteurs, outils du chat
+                                                                     │ import()
+                                                                     ▼
+                                                   Moteur (office/engine/engine.ts, OfficeRun)
+                                                     ├─ lead : un tour CLI à la fois, même session
+                                                     ├─ lit .egm-office/runs/<id>/dispatch/*.json
+                                                     ├─ lance les goldfish en parallèle
+                                                     │    réponse → .egm-office/runs/<id>/results/
+                                                     └─ relance le lead avec les résultats
+```
+
+| Fichier | Rôle |
+| --- | --- |
+| [`extension.cjs`](../../office/extension.cjs) | Activation, commandes, choix de l'action, du moteur, des modèles, de la langue et de la cible ; pont moteur ↔ panneau ; outil `egmGoldfish` ; installation et mise à jour d'EGM dans le projet. |
+| [`tools.cjs`](../../office/tools.cjs) | Outils du chat `egmOffice_start`, `_resume`, `_answer`, `_status`, `_stop` (suivi `RunTracker`). |
+| [`engines.cjs`](../../office/engines.cjs) | Où trouver chaque CLI (`copilot`, `claude`, `codex`) et comment l'installer. |
+| [`project.cjs`](../../office/project.cjs) | Runtime EGM du projet ou de l'utilisateur, version du manifeste, commande d'installation depuis la dernière release. |
+| [`update.cjs`](../../office/update.cjs) | Dernière release GitHub, VSIX plus récent, contrôle par `SHA256SUMS`. |
+| [`restore.cjs`](../../office/restore.cjs) | Reconstruit le panneau d'une action passée à partir de `run.json` et `events.jsonl`. |
+| [`engine/engine.ts`](../../office/engine/engine.ts) | `OfficeRun` : boucle des tours du lead, vagues de goldfish, événements, `run.json`. |
+| [`engine/protocol.ts`](../../office/engine/protocol.ts) | Contrat avec le lead : guide, invites, marqueurs de fin de tour, validations, dispatch, étapes, résumé des rapports. |
+| [`engine/copilot.ts`](../../office/engine/copilot.ts) | Lancement des CLI, arguments et droits par moteur et par rôle. |
+| [`engine/chat.ts`](../../office/engine/chat.ts) | Vague de goldfish demandée par l'agent `egm` du chat (`#egmGoldfish`). |
+| [`engine/cli.ts`](../../office/engine/cli.ts) | Ligne de commande de développement (sans interface), hors VSIX. |
+| [`media/`](../../office/media/) | Panneau : `panel.js`, `scene.js`, `sprites.js`, `themes.js`, `i18n.js`, `markdown.js`, `demo.js`, `office.css`. |
+
+## 3. Le moteur
+
+### 3.1 Tours du lead
+
+[`OfficeRun.start()`](../../office/engine/engine.ts) :
+
+1. Premier tour : [`firstLeadPrompt()`](../../office/engine/protocol.ts) avec le guide
+   (`officeGuide`), le workflow, ses arguments et l'auteur (`git config user.name`).
+2. Chaque tour est un appel non interactif de la CLI sur la même session
+   (`--session-id` puis `--resume` ; Codex choisit l'identifiant et le renvoie). La sortie
+   est gardée dans `lead-turn-NN.md`.
+3. [`parseTurnEnd()`](../../office/engine/protocol.ts) lit la fin du tour : bloc
+   ` ```egm-gate ` (question à options), question ouverte, `EGM-OFFICE: WAIT` (vague de
+   goldfish écrite) ou `EGM-OFFICE: DONE`.
+4. Les fichiers écrits dans le projet pendant le tour deviennent des livrables
+   ([`writtenFiles()`](../../office/engine/engine.ts)) ; l'étape EGM courante est déduite du
+   texte ([`detectStage()`](../../office/engine/protocol.ts), `STAGES`).
+5. Validation ou question : la réponse de la personne revient au tour suivant
+   ([`answerPrompt()`](../../office/engine/protocol.ts)).
+6. Session perdue (`LOST_SESSION`) : nouvelle session avec l'historique de l'action
+   ([`recoveryPrompt()`](../../office/engine/protocol.ts), `runHistory`). Toute autre erreur
+   termine l'action en échec.
+
+Limites (dans [`launch()`](../../office/extension.cjs)) : 60 tours, 20 min par tour du lead,
+25 min par goldfish ; statuts `done`, `failed`, `max-turns`, `stopped`.
+
+### 3.2 Vagues de goldfish
+
+- Le lead écrit un fichier par relecteur dans `dispatch/<vague>-<clé>.json`
+  (`{"key", "title", "task"}`, tâche autonome avec chemins absolus), puis termine son tour
+  sur `EGM-OFFICE: WAIT`.
+- [`runGoldfishWave()`](../../office/engine/engine.ts) lance au plus `egmOffice.maxParallel`
+  (défaut 8) relecteurs à la fois, chacun avec [`goldfishPrompt()`](../../office/engine/protocol.ts),
+  relance une fois un relecteur en échec, et écrit chaque réponse dans `results/`.
+- Le tour suivant reçoit le statut et le chemin de chaque rapport
+  ([`resultsPrompt()`](../../office/engine/protocol.ts)) ; le lead synthétise lui-même
+  (jamais de sous-agent synthétiseur). Un relecteur « non lancé » n'a pas relu.
+
+### 3.3 Moteurs et droits
+
+[`copilot.ts`](../../office/engine/copilot.ts), choix par `egmOffice.engine` :
+
+| Moteur | Lead | Goldfish |
+| --- | --- | --- |
+| Copilot CLI (défaut) | `-p`, `--allow-all-tools --no-ask-user --deny-tool=shell`, outils de sous-agents exclus | en plus `--deny-tool=write --deny-tool=memory` ; `COPILOT_HOME` temporaire, session supprimée après |
+| Claude Code | `--permission-mode bypassPermissions --strict-mcp-config`, sans Bash, PowerShell, Task, Agent, Skill, AskUserQuestion | en plus sans Edit ni Write, `--no-session-persistence` |
+| Codex CLI | `codex exec`, bac à sable `workspace-write`, sous-agents, plugins, hooks, apps, navigateur désactivés | bac à sable `read-only`, `--ephemeral` |
+
+Sous Codex, le shell ne peut pas être retiré : une note dédiée (`codexNote`) limite son usage
+à la lecture, indique comment lire en UTF-8 sous Windows et précise qu'EGM Office remplit le
+contrôle préalable de `docs/codex.md`.
+
+### 3.4 Fichiers de travail
+
+`.egm-office/runs/<id>/` : `run.json` (`RunRecord` : session, moteur, modèles, langue,
+statut, tours), `events.jsonl` (journal des événements `OfficeEvent`), `lead-turn-NN.md`,
+`dispatch/`, `results/`. [`listRuns()`](../../office/engine/engine.ts) les liste pour la
+reprise.
+
+## 4. L'extension
+
+- **Activation** au démarrage de VS Code ; bouton « EGM Office » dans la barre d'état.
+- **Commandes** (`package.json`) : ouvrir le bureau, lancer une action, reprendre, arrêter,
+  démo, installer EGM dans le projet (`init`), changer le thème, rechercher une mise à jour.
+- **Actions** (`ACTIONS`) : `egm-brainstorm`, `egm-draft` (arguments facultatifs),
+  `egm-review`, `egm-review-loop`, `egm-resolve`, `egm-lite`, `egm-drift-report`. La cible
+  d'une revue ou d'un drift-report se choisit dans la liste des fichiers Markdown du projet
+  (hors fichiers installés par EGM) ; un brainstorm se tape dans le bureau, sur plusieurs
+  lignes ([`askInPanel()`](../../office/extension.cjs)).
+- **Modèles** : un pour l'éléphant, un pour les goldfish (« comme l'éléphant » possible) ;
+  Copilot propose les modèles de l'API de VS Code, Claude et Codex une liste dédiée et une
+  saisie libre.
+- **Langues** : `egmOffice.uiLanguage` pour l'interface (en, fr, es, de ;
+  [`i18n.js`](../../office/media/i18n.js), partagé avec le panneau) et `egmOffice.language`
+  pour les échanges et les livrables (demandée à chaque action par défaut).
+- **EGM dans le projet** : sans runtime, l'extension propose de l'installer (ouverture du
+  dossier si besoin, puis terminal lançant l'installateur de la dernière release). Si la
+  version du `manifest.json` est plus ancienne que celle de l'extension, une notification
+  propose « Mettre à jour », « Plus tard » ou « Ne plus demander pour cette version »
+  ([`offerEgmUpdate()`](../../office/extension.cjs)).
+- **Mise à jour de l'extension** : au plus une fois par jour (`egmOffice.checkUpdates`) ou
+  par commande, une notification propose la nouvelle version (notes, « ignorer cette
+  version ») ; sur accord, le VSIX de la dernière release est téléchargé, vérifié par
+  `SHA256SUMS` ([`update.cjs`](../../office/update.cjs)) puis installé, et VS Code propose
+  de recharger la fenêtre.
+- **Reprise** : une action arrêtée ou interrompue reprend sur la même session du lead avec
+  un message facultatif ([`resumeRun()`](../../office/extension.cjs)) ; à la réouverture de
+  VS Code, le panneau réaffiche la dernière action ([`restore.cjs`](../../office/restore.cjs)).
+
+## 5. Le panneau
+
+- **Bandeau** : titre, action en cours, étape, « Lancer une action », reprise, arrêt, aide.
+- **Scène** ([`scene.js`](../../office/media/scene.js), [`sprites.js`](../../office/media/sprites.js)) :
+  pixel art dessiné en code (aucun visuel repris). L'éléphant au bureau du haut, un poste par
+  lentille dans l'ordre `ORDER` (huit couleurs `LENS_COLORS`), des enveloppes de rapport sur
+  les bureaux, un personnage au bonnet d'âne qui se promène. Cliquer un goldfish ou son poste
+  ouvre ses constats.
+- **Thèmes** (`egmOffice.theme`, commande « Changer le thème du bureau ») : `classic`,
+  `forest`, `space`, `fantasy`, `fair`, `ocean`, `pirate` ([`themes.js`](../../office/media/themes.js)
+  redessine le décor, les costumes et l'objet de rapport de chaque thème) ; `random`
+  (défaut) tire une pièce à l'ouverture ; `none` masque la scène.
+- **Validations** : boutons pour les options, réponse libre (bouton désactivé tant qu'elle
+  est vide), lien « Ma réponse est en commentaires ».
+- **Journal et rapports** : texte de l'éléphant, constats par goldfish avec gravités
+  ([`summarizeReport()`](../../office/engine/protocol.ts)), fichiers lus ou écrits. Les
+  rapports s'affichent avec [`markdown.js`](../../office/media/markdown.js) (rendu sans
+  `innerHTML`) ; une sélection permet d'ajouter un commentaire `<!-- … -->` pour l'éléphant
+  dans le fichier.
+- **Aide** plein panneau sous le bandeau ; **démo** sans modèle
+  ([`demo.js`](../../office/media/demo.js) rejoue les mêmes événements qu'une vraie action) ;
+  taille du texte `egmOffice.fontSize`.
+
+## 6. Depuis le chat Copilot
+
+- **Outil `egmGoldfish`** (`egmOffice_goldfish`) : l'agent `egm` du mode classique reste
+  l'éléphant et confie chaque vague de relecteurs à EGM Office
+  ([`runChatWave()`](../../office/engine/chat.ts)) ; les goldfish apparaissent dans le
+  bureau et leurs rapports reviennent au chat. Activé dans le guide `VSCODE.md` par
+  `--with-office`.
+- **Skill `egm-office`** et outils `egmOffice_*` ([`tools.cjs`](../../office/tools.cjs)) :
+  l'action tourne dans le bureau et le chat relaie les questions de l'éléphant. Chaque appel
+  rend la main à la prochaine décision, à la fin, ou après 10 minutes (« toujours en
+  cours », l'agent rappelle `egmOffice_status`). Une seule action à la fois.
+
+## 7. Tests
+
+`npm test` dans `office/` (`node --test "engine/*.test.ts"`), sans dépendance : moteur avec
+faux CLI ([`fake-copilot.mjs`](../../office/engine/fake-copilot.mjs), `fake-claude.mjs`,
+`fake-codex.mjs`), protocole, outils, reprise, mise à jour, projet, moteurs, i18n (clés
+identiques dans les quatre langues), scène et thèmes, Markdown, démo.
+
+## 8. Limites connues
+
+- Chaque goldfish consomme des requêtes du moteur ; une revue complète en lance une dizaine.
+- Le contrôle des droits repose sur les options de chaque CLI ; sous Codex, le shell du lead
+  reste disponible en lecture.
+- Certaines questions restent en anglais quand EGM impose un texte mot pour mot.
+- L'essai de bout en bout dans le harness Copilot du skill `egm-office` n'est pas consigné
+  (voir le [remplacement du participant](egm-office-participant-migration.md)).
