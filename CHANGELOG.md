@@ -36,6 +36,12 @@
   installation du VSIX, démo, première action, personnalisation), puis renvoie au guide
   détaillé. L'ancien README devient `GUIDE.md` (et `GUIDE.en.md`) ; les fichiers
   `QUICKSTART.md` et `QUICKSTART.en.md` sont retirés.
+- **Design docs à jour du code** : `docs/designs/egm-copilot-adaptateur.md` (installateur,
+  adaptation Copilot, release, suivi de l'amont) et `docs/designs/egm-office.md` (extension,
+  moteur, panneau) décrivent le code actuel avec des liens vers les fichiers ; l'étude d'EGM
+  Office et le remplacement du participant sont marqués comme clos. Un `README.md` dans
+  `egm_copilot/`, `office/` et `office/engine/` donne le rôle de chaque fichier et les
+  invariants (utiles à `egm-lite` et `egm-drift-report`) ; ceux d'`office/` restent hors du VSIX.
 
 ## 0.11.1 — 2026-12-04
 

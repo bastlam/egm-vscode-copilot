@@ -1,11 +1,10 @@
 # EGM Office : remplacer le participant `@egm-office`
 
-Statut : **en cours** (branche `feat/office-tools`, 2026-12-03). Faits : les quatre outils
-(`office/tools.cjs`, déclarés dans `office/package.json`), le skill `egm-office` installé
-avec `--with-office`, l'aide et la documentation. Le participant est retiré (2026-12-03) : sa seule
-déclaration dans `package.json` gardait l'avertissement de migration de VS Code, et le
-skill couvre tout ce qu'il faisait. Reste : l'essai réel dans le harness Copilot (critère
-de fin ci-dessous). Reporté au 2026-12-02, repris le 2026-12-03.
+Statut : **terminé** (2026-12-03, publié dans la version 0.10.0). Les outils sont dans `office/tools.cjs`
+(`egmOffice_start`, `_answer`, `_status`, `_stop`, plus `egmOffice_resume` ajouté ensuite), le
+skill `egm-office` est installé avec `--with-office`, le participant `@egm-office` et
+`office/participant.cjs` sont retirés. L'essai réel du critère de fin dans le harness Copilot
+n'est pas consigné ici. État actuel : [egm-office.md](egm-office.md), section 6.
 
 ## Contexte
 
