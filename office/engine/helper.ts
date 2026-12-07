@@ -1,0 +1,252 @@
+// The dunce's help: during a question of the Elephant, the person asks an agent for advice. Same
+// agent CLI as the action, read-only like a Goldfish reviewer, but with a session so the person can
+// ask several messages in a row (and resume the conversation at the next question).
+// Study: docs/designs/egm-office-aide-etude.md.
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, isAbsolute } from 'node:path';
+import { randomUUID } from 'node:crypto';
+import {
+  runCopilot, goldfishFlags, claudeGoldfishFlags, codexGoldfishFlags, forgetCopilotSession, copilotSessionsDir, goldfishCopilotHome,
+} from './copilot.ts';
+import type { CopilotResult, Engine } from './copilot.ts';
+import { LOST_SESSION } from './protocol.ts';
+
+/** What the person sees during the question, read from the run's files. */
+export interface HelperContext {
+  workflow: string;
+  args: string;
+  /** The Elephant's question (a gate's or an open one). */
+  question: string;
+  /** A gate's options; absent for an open question. */
+  options?: string[];
+  /** The Elephant's last text (its last turn, without the gate block). */
+  leadText: string;
+  /** Goldfish reports of the run, relative to the project when inside it. */
+  reports: string[];
+  /** Deliverables the run wrote, relative to the project when inside it. */
+  deliverables: string[];
+}
+
+const LEAD_TEXT_MAX = 6000;
+
+function readEvents(runDir: string): Record<string, any>[] {
+  const file = join(runDir, 'events.jsonl');
+  if (!existsSync(file)) return [];
+  return readFileSync(file, 'utf8').split('\n').filter(Boolean).flatMap((line) => {
+    try { return [JSON.parse(line)]; } catch { return []; }
+  });
+}
+
+function shown(project: string, path: string): string {
+  const rel = relative(project, path);
+  return rel && !rel.startsWith('..') && !isAbsolute(rel) ? rel.replace(/\\/g, '/') : path;
+}
+
+/** The context of the current question, from `events.jsonl` and `run.json` of the run. */
+export function helperContext(runDir: string, project: string): HelperContext {
+  const events = readEvents(runDir);
+  let record: { workflow?: string; args?: string } = {};
+  try { record = JSON.parse(readFileSync(join(runDir, 'run.json'), 'utf8')); } catch { /* fresh run: events only */ }
+  const start = events.find((e) => e.type === 'run.start');
+  const asked = [...events].reverse().find((e) => e.type === 'gate' || e.type === 'question');
+  const lead = [...events].reverse().find((e) => e.type === 'lead.turn.end');
+  const unique = (paths: string[]): string[] => [...new Set(paths.map((p) => shown(project, p)))];
+  let leadText = String(lead?.output ?? '').replace(/```egm-gate[\s\S]*$/, '').replace(/EGM-OFFICE:\s*\w+\s*$/, '').trim();
+  if (leadText.length > LEAD_TEXT_MAX) leadText = `…${leadText.slice(-LEAD_TEXT_MAX)}`;
+  return {
+    workflow: record.workflow ?? start?.workflow ?? '',
+    args: record.args ?? '',
+    question: asked?.type === 'gate' ? String(asked.gate?.question ?? '') : String(asked?.question ?? ''),
+    options: asked?.type === 'gate' && Array.isArray(asked.gate?.options) ? asked.gate.options.map(String) : undefined,
+    leadText,
+    reports: unique(events.filter((e) => e.type === 'goldfish.end' && e.status === 'completed' && e.report).map((e) => e.report)),
+    deliverables: unique(events.filter((e) => e.type === 'deliverable' && e.path).map((e) => e.path)),
+  };
+}
+
+function contextText(ctx: HelperContext): string {
+  const list = (items: string[]): string => (items.length ? items.map((item) => `- ${item}`).join('\n') : '- (none)');
+  return [
+    `Workflow: ${ctx.workflow || '(unknown)'}`,
+    `Target and instructions of the action: ${ctx.args || '(none)'}`,
+    '',
+    "## The Elephant's question",
+    '',
+    ctx.question || '(none)',
+    ...(ctx.options ? ['', 'Options:', ...ctx.options.map((option, i) => `${i + 1}. ${option}`)] : ['', '(open question: the person answers in their own words)']),
+    '',
+    "## The Elephant's last message",
+    '',
+    ctx.leadText || '(none)',
+    '',
+    '## Goldfish reports of this action',
+    '',
+    list(ctx.reports),
+    '',
+    '## Documents this action wrote',
+    '',
+    list(ctx.deliverables),
+  ].join('\n');
+}
+
+/** First message of a new conversation: the role, the rules, the context, then the person's message. */
+export function helperPrompt(ctx: HelperContext, message: string, language: string): string {
+  return [
+    'You are the dunce of EGM Office: the person running an EGM workflow asks you for advice before',
+    "answering a question of the Elephant (EGM's lead agent).",
+    '',
+    'Rules:',
+    '- You only advise. You never answer the Elephant: the person decides and writes the answer.',
+    '- Read-only: read the project files and the reports listed below when useful; never write,',
+    '  edit or delete a file, never run a command that changes anything, never start a subagent.',
+    '- The Elephant may have changed the documents since the reports were written: check the files.',
+    `- Answer in ${language}, in concise Markdown, with the reasons and the trade-offs of each option`,
+    '  when there are options.',
+    '',
+    '# Context (what the person sees)',
+    '',
+    contextText(ctx),
+    '',
+    '# The person asks',
+    '',
+    message,
+  ].join('\n');
+}
+
+/** Next message of the same conversation. */
+export function helperFollowUp(message: string): string {
+  return `Next message from the person (same rules: advice only, read-only):\n\n${message}`;
+}
+
+/** First message on an earlier conversation, at a new question: the new context, then the message. */
+export function helperResumePrompt(ctx: HelperContext, message: string): string {
+  return [
+    'A new question from the Elephant: the person resumes your earlier conversation. The documents and',
+    'the reports may have changed since: read them again before relying on what you said. Same rules',
+    '(advice only, read-only, same language).',
+    '',
+    '# Context now',
+    '',
+    contextText(ctx),
+    '',
+    '# The person asks',
+    '',
+    message,
+  ].join('\n');
+}
+
+/**
+ * Flags of the help: those of a Goldfish reviewer (read-only, no shell, no subagent), but the
+ * session is kept so the conversation can go on (Claude without --no-session-persistence, Codex
+ * without --ephemeral). `dirs`: the EGM package, readable outside the project.
+ */
+export function helperFlagsFor(engine: Engine | undefined, dirs: string[] = []): string[] {
+  if (engine === 'claude') return claudeGoldfishFlags(dirs).filter((flag) => flag !== '--no-session-persistence');
+  if (engine === 'codex') return codexGoldfishFlags().filter((flag) => flag !== '--ephemeral');
+  return [...goldfishFlags(), ...dirs.flatMap((dir) => ['--add-dir', dir])];
+}
+
+/** One conversation with the dunce: its agent session and where it is written down. */
+export interface HelperConversation {
+  engine: Engine;
+  /** Agent session; empty until Codex has named it. */
+  sessionId: string;
+  /** `.egm-office/runs/<id>/help/NN.md`. */
+  file: string;
+}
+
+export interface HelperAsk {
+  engine?: Engine;
+  project: string;
+  runDir: string;
+  model: string;
+  language: string;
+  message: string;
+  /** The conversation to continue; a new one is started without it. */
+  conversation?: HelperConversation;
+  /** Continue `conversation` at a new question (its context is given again). */
+  newQuestion?: boolean;
+  /** Directories outside the project the help may read (the EGM package). */
+  readDirs?: string[];
+  timeoutMs: number;
+  signal?: AbortSignal;
+  bin?: string;
+  binArgs?: string[];
+  /** Copilot CLI home of the help (the Goldfish's, out of the person's session lists, by default). */
+  copilotHome?: string;
+}
+
+export interface HelperReply {
+  conversation: HelperConversation;
+  text?: string;
+  error?: string;
+  stopped?: boolean;
+}
+
+function newConversation(engine: Engine, runDir: string): HelperConversation {
+  const dir = join(runDir, 'help');
+  mkdirSync(dir, { recursive: true });
+  const count = readdirSync(dir).filter((name) => /^\d+\.md$/.test(name)).length;
+  const file = join(dir, `${String(count + 1).padStart(2, '0')}.md`);
+  return { engine, sessionId: engine === 'codex' ? '' : randomUUID(), file };
+}
+
+/**
+ * Sends one message to the dunce and waits for its answer. Starts a conversation (new session,
+ * with the question's context) or continues one; a session the CLI no longer knows is replaced by
+ * a new one, given the context again. Each exchange is appended to the conversation's file.
+ */
+export async function askHelper(o: HelperAsk): Promise<HelperReply> {
+  const engine = o.engine ?? 'copilot';
+  const ctx = helperContext(o.runDir, o.project);
+  let conversation = o.conversation && o.conversation.engine === engine ? { ...o.conversation } : undefined;
+  let fresh = !conversation;
+  if (!conversation) conversation = newConversation(engine, o.runDir);
+  const prompt = fresh ? helperPrompt(ctx, o.message, o.language) : o.newQuestion ? helperResumePrompt(ctx, o.message) : helperFollowUp(o.message);
+  let result = await call(o, engine, conversation, prompt, fresh);
+  if (!o.signal?.aborted && result.code !== 0 && !result.timedOut && !fresh && LOST_SESSION.test(`${result.stderr}\n${result.stdout}`)) {
+    // The session is gone (Copilot's temporary home was cleaned, for example): start again.
+    conversation = { ...conversation, sessionId: engine === 'codex' ? '' : randomUUID() };
+    fresh = true;
+    result = await call(o, engine, conversation, helperPrompt(ctx, o.message, o.language), true);
+  }
+  if (engine === 'codex' && result.sessionId) conversation.sessionId = result.sessionId;
+  if (o.signal?.aborted) return { conversation, stopped: true };
+  const ok = result.code === 0 && !result.timedOut && result.stdout.length > 0;
+  if (!existsSync(conversation.file)) {
+    mkdirSync(dirname(conversation.file), { recursive: true });
+    writeFileSync(conversation.file, `# Help from the dunce\n\n${ctx.workflow} · ${engine} · session ${conversation.sessionId || '(none)'}\n`);
+  }
+  const heading = fresh ? '## Question' : o.newQuestion ? '## New question' : '';
+  appendFileSync(conversation.file, [
+    '',
+    ...(heading ? [heading, '', ctx.question, ''] : []),
+    `### The person (${o.model})`, '', o.message, '',
+    '### The dunce', '', ok ? result.stdout : `_(no answer: ${errorOf(result)})_`, '',
+  ].join('\n'));
+  return ok ? { conversation, text: result.stdout } : { conversation, error: errorOf(result) };
+}
+
+function errorOf(result: CopilotResult): string {
+  if (result.timedOut) return 'timeout';
+  const line = (result.stderr.trim().split('\n').filter(Boolean).pop() ?? '').trim();
+  if (!line) return result.stdout.trim() ? `exit code ${result.code}` : 'empty answer';
+  return line.length > 200 ? `${line.slice(0, 197)}…` : line;
+}
+
+function call(o: HelperAsk, engine: Engine, conversation: HelperConversation, prompt: string, fresh: boolean): Promise<CopilotResult> {
+  const session = fresh
+    ? (conversation.sessionId ? { sessionId: conversation.sessionId } : {})
+    : { resume: conversation.sessionId };
+  return runCopilot({
+    engine, prompt, cwd: o.project, model: o.model, bin: o.bin, binArgs: o.binArgs,
+    flags: helperFlagsFor(engine, o.readDirs), timeoutMs: o.timeoutMs, signal: o.signal,
+    home: engine === 'copilot' ? o.copilotHome ?? goldfishCopilotHome() : undefined,
+    ...session,
+  });
+}
+
+/** Deletes a finished conversation's Copilot CLI session (nobody will resume it); others keep none to delete. */
+export function forgetHelper(conversation: HelperConversation | undefined, copilotHome = goldfishCopilotHome()): void {
+  if (conversation?.engine === 'copilot' && conversation.sessionId) forgetCopilotSession(conversation.sessionId, copilotSessionsDir(copilotHome));
+}

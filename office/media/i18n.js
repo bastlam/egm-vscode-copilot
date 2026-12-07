@@ -145,6 +145,11 @@
       // Extension: #egmGoldfish and chat tools
       'tool.costClaude': 'one Claude Code call per reviewer',
       'tool.costCopilot': 'one Copilot request per reviewer',
+      'help.costCopilot': 'one Copilot request per message',
+      'help.costClaude': 'one Claude Code call per message',
+      'help.costCodex': 'one Codex call per message',
+      'help.noQuestion': 'The dunce only helps while the Elephant waits for an answer.',
+      'help.engineError': 'The EGM Office engine could not be loaded.',
       'tool.goldfishAtWork': 'EGM Office: {count} goldfish at work…',
       'tool.goldfishTitle': 'EGM Office: start goldfish',
       'tool.goldfishMessage_one': '{count} Goldfish reviewer, in a fresh read-only {engine} process (model `{model}`, {cost}). It will appear in the EGM Office.',
@@ -392,7 +397,7 @@
 
       <h3>Approvals, pause and resume</h3>
       <ul>
-        <li>The elephant’s questions show to the right of the office (of the icon without a theme; below when the panel is narrow). EGM approvals show as buttons (default option in blue), with a text box under them for a free answer: a detail sent with the option clicked, or another choice (<kbd>Ctrl</kbd>+<kbd>Enter</kbd> to answer). “My answer is in comments” tells the elephant you answered with <code>&lt;!-- --&gt;</code> comments in its document. “Ask for help” (in the demo for now) folds the question and opens a conversation with the dunce, who stands up: pick its model, ask your question, then “Use in my answer” copies its reply into your answer, which you still send yourself. Each question starts a new conversation; “Resume the previous conversation” continues the last one.</li>
+        <li>The elephant’s questions show to the right of the office (of the icon without a theme; below when the panel is narrow). EGM approvals show as buttons (default option in blue), with a text box under them for a free answer: a detail sent with the option clicked, or another choice (<kbd>Ctrl</kbd>+<kbd>Enter</kbd> to answer). “My answer is in comments” tells the elephant you answered with <code>&lt;!-- --&gt;</code> comments in its document. “Ask for help” folds the question and opens a conversation with the dunce, who stands up: pick its model, ask your question, then “Use in my answer” copies its reply into your answer, which you still send yourself. The dunce reads the project but writes nothing, with the action’s engine; each message costs one request. Each question starts a new conversation; “Resume the previous conversation” continues the last one. Conversations are kept in the action’s <code>help/</code> folder, linked from the journal.</li>
         <li>“Stop” stops the elephant and the goldfish; reports already written stay.</li>
         <li>“Resume” restarts a paused, stopped or interrupted action on the same elephant session, with an optional message (“the changes are done”); the earlier journal is shown again.</li>
       </ul>
@@ -542,6 +547,11 @@
 
       'tool.costClaude': 'un appel Claude Code par relecteur',
       'tool.costCopilot': 'une requête Copilot par relecteur',
+      'help.costCopilot': 'une requête Copilot par message',
+      'help.costClaude': 'un appel Claude Code par message',
+      'help.costCodex': 'un appel Codex par message',
+      'help.noQuestion': 'Le bonnet d’âne n’aide que pendant une question de l’éléphant.',
+      'help.engineError': 'Le moteur d’EGM Office n’a pas pu être chargé.',
       'tool.goldfishAtWork': 'EGM Office : {count} goldfish au travail…',
       'tool.goldfishTitle': 'EGM Office : lancer des goldfish',
       'tool.goldfishMessage_one': '{count} relecteur Goldfish, dans un processus {engine} neuf, en lecture seule (modèle `{model}`, {cost}). Il apparaîtra dans le bureau EGM Office.',
@@ -786,7 +796,7 @@
 
       <h3>Validations, pause et reprise</h3>
       <ul>
-        <li>Les questions de l’éléphant s’affichent à droite du bureau (de l’icône sans thème ; en dessous si le panneau est étroit). Les validations EGM s’affichent en boutons (option par défaut en bleu), avec en dessous une zone de texte pour répondre librement : une précision envoyée avec l’option cliquée, ou un autre choix (<kbd>Ctrl</kbd>+<kbd>Entrée</kbd> pour répondre). « Ma réponse est en commentaires » dit à l’éléphant que vous avez répondu par des commentaires <code>&lt;!-- --&gt;</code> dans son document. « Demander de l’aide » (dans la démo pour l’instant) replie la question et ouvre une conversation avec le bonnet d’âne, qui se lève : choisissez son modèle, posez votre question, puis « Utiliser dans ma réponse » recopie sa réponse dans la vôtre, que vous envoyez vous-même. Chaque question ouvre une conversation neuve ; « Reprendre la conversation précédente » continue la dernière.</li>
+        <li>Les questions de l’éléphant s’affichent à droite du bureau (de l’icône sans thème ; en dessous si le panneau est étroit). Les validations EGM s’affichent en boutons (option par défaut en bleu), avec en dessous une zone de texte pour répondre librement : une précision envoyée avec l’option cliquée, ou un autre choix (<kbd>Ctrl</kbd>+<kbd>Entrée</kbd> pour répondre). « Ma réponse est en commentaires » dit à l’éléphant que vous avez répondu par des commentaires <code>&lt;!-- --&gt;</code> dans son document. « Demander de l’aide » replie la question et ouvre une conversation avec le bonnet d’âne, qui se lève : choisissez son modèle, posez votre question, puis « Utiliser dans ma réponse » recopie sa réponse dans la vôtre, que vous envoyez vous-même. Le bonnet d’âne lit le projet mais n’écrit rien, avec le moteur de l’action ; chaque message coûte une requête. Chaque question ouvre une conversation neuve ; « Reprendre la conversation précédente » continue la dernière. Les conversations sont gardées dans le dossier <code>help/</code> de l’action, avec un lien dans le journal.</li>
         <li>« Arrêter » coupe l’éléphant et les goldfish ; les rapports déjà écrits restent.</li>
         <li>« Reprendre » relance une action mise en pause, arrêtée ou interrompue sur la même session de l’éléphant, avec un message facultatif (« les modifications sont faites ») ; le journal précédent est réaffiché.</li>
       </ul>
@@ -936,6 +946,11 @@
 
       'tool.costClaude': 'una llamada a Claude Code por revisor',
       'tool.costCopilot': 'una solicitud de Copilot por revisor',
+      'help.costCopilot': 'una solicitud de Copilot por mensaje',
+      'help.costClaude': 'una llamada a Claude Code por mensaje',
+      'help.costCodex': 'una llamada a Codex por mensaje',
+      'help.noQuestion': 'El gorro de burro solo ayuda mientras el elefante espera una respuesta.',
+      'help.engineError': 'No se pudo cargar el motor de EGM Office.',
       'tool.goldfishAtWork': 'EGM Office: {count} goldfish trabajando…',
       'tool.goldfishTitle': 'EGM Office: iniciar goldfish',
       'tool.goldfishMessage_one': '{count} revisor Goldfish, en un proceso {engine} nuevo, de solo lectura (modelo `{model}`, {cost}). Aparecerá en la oficina EGM Office.',
@@ -1180,7 +1195,7 @@
 
       <h3>Validaciones, pausa y reanudación</h3>
       <ul>
-        <li>Las preguntas del elefante se muestran a la derecha de la oficina (del icono sin tema; debajo si el panel es estrecho). Las validaciones EGM se muestran como botones (opción por defecto en azul), con debajo un cuadro de texto para responder libremente: una precisión enviada con la opción pulsada, u otra elección (<kbd>Ctrl</kbd>+<kbd>Intro</kbd> para responder). «Mi respuesta está en comentarios» le dice al elefante que respondió con comentarios <code>&lt;!-- --&gt;</code> en su documento. «Pedir ayuda» (por ahora en la demo) pliega la pregunta y abre una conversación con el gorro de burro, que se levanta: elija su modelo, haga su pregunta y «Usar en mi respuesta» copia su respuesta en la suya, que usted envía. Cada pregunta abre una conversación nueva; «Retomar la conversación anterior» continúa la última.</li>
+        <li>Las preguntas del elefante se muestran a la derecha de la oficina (del icono sin tema; debajo si el panel es estrecho). Las validaciones EGM se muestran como botones (opción por defecto en azul), con debajo un cuadro de texto para responder libremente: una precisión enviada con la opción pulsada, u otra elección (<kbd>Ctrl</kbd>+<kbd>Intro</kbd> para responder). «Mi respuesta está en comentarios» le dice al elefante que respondió con comentarios <code>&lt;!-- --&gt;</code> en su documento. «Pedir ayuda» pliega la pregunta y abre una conversación con el gorro de burro, que se levanta: elija su modelo, haga su pregunta y «Usar en mi respuesta» copia su respuesta en la suya, que usted envía. El gorro de burro lee el proyecto pero no escribe nada, con el motor de la acción; cada mensaje cuesta una solicitud. Cada pregunta abre una conversación nueva; «Retomar la conversación anterior» continúa la última. Las conversaciones se guardan en la carpeta <code>help/</code> de la acción, enlazadas desde el diario.</li>
         <li>«Detener» detiene al elefante y a los goldfish; los informes ya escritos se conservan.</li>
         <li>«Reanudar» relanza una acción pausada, detenida o interrumpida en la misma sesión del elefante, con un mensaje opcional («los cambios están hechos»); se vuelve a mostrar el registro anterior.</li>
       </ul>
@@ -1330,6 +1345,11 @@
 
       'tool.costClaude': 'ein Claude-Code-Aufruf pro Prüfer',
       'tool.costCopilot': 'eine Copilot-Anfrage pro Prüfer',
+      'help.costCopilot': 'eine Copilot-Anfrage pro Nachricht',
+      'help.costClaude': 'ein Claude-Code-Aufruf pro Nachricht',
+      'help.costCodex': 'ein Codex-Aufruf pro Nachricht',
+      'help.noQuestion': 'Die Eselsmütze hilft nur, solange der Elefant auf eine Antwort wartet.',
+      'help.engineError': 'Die Engine von EGM Office konnte nicht geladen werden.',
       'tool.goldfishAtWork': 'EGM Office: {count} Goldfische bei der Arbeit…',
       'tool.goldfishTitle': 'EGM Office: Goldfische starten',
       'tool.goldfishMessage_one': '{count} Goldfish-Prüfer, in einem neuen, schreibgeschützten {engine}-Prozess (Modell `{model}`, {cost}). Er erscheint im EGM-Office-Büro.',
@@ -1574,7 +1594,7 @@
 
       <h3>Freigaben, Pause und Fortsetzung</h3>
       <ul>
-        <li>Die Fragen des Elefanten erscheinen rechts vom Büro (ohne Thema rechts vom Symbol; darunter, wenn das Panel schmal ist). EGM-Freigaben erscheinen als Schaltflächen (Standardoption in Blau), darunter ein Textfeld für eine freie Antwort: eine Präzisierung, die mit der geklickten Option gesendet wird, oder eine andere Wahl (<kbd>Strg</kbd>+<kbd>Eingabe</kbd> zum Antworten). „Meine Antwort steht in Kommentaren“ sagt dem Elefanten, dass Sie mit <code>&lt;!-- --&gt;</code>-Kommentaren in seinem Dokument geantwortet haben. „Um Hilfe bitten“ (vorerst in der Demo) klappt die Frage ein und öffnet ein Gespräch mit der Eselsmütze, die aufsteht: Modell wählen, Frage stellen, dann kopiert „In meiner Antwort verwenden“ ihre Antwort in Ihre, die Sie selbst senden. Jede Frage beginnt ein neues Gespräch; „Vorheriges Gespräch fortsetzen“ setzt das letzte fort.</li>
+        <li>Die Fragen des Elefanten erscheinen rechts vom Büro (ohne Thema rechts vom Symbol; darunter, wenn das Panel schmal ist). EGM-Freigaben erscheinen als Schaltflächen (Standardoption in Blau), darunter ein Textfeld für eine freie Antwort: eine Präzisierung, die mit der geklickten Option gesendet wird, oder eine andere Wahl (<kbd>Strg</kbd>+<kbd>Eingabe</kbd> zum Antworten). „Meine Antwort steht in Kommentaren“ sagt dem Elefanten, dass Sie mit <code>&lt;!-- --&gt;</code>-Kommentaren in seinem Dokument geantwortet haben. „Um Hilfe bitten“ klappt die Frage ein und öffnet ein Gespräch mit der Eselsmütze, die aufsteht: Modell wählen, Frage stellen, dann kopiert „In meiner Antwort verwenden“ ihre Antwort in Ihre, die Sie selbst senden. Die Eselsmütze liest das Projekt, schreibt aber nichts, mit der Engine der Aktion; jede Nachricht kostet eine Anfrage. Jede Frage beginnt ein neues Gespräch; „Vorheriges Gespräch fortsetzen“ setzt das letzte fort. Die Gespräche bleiben im Ordner <code>help/</code> der Aktion, verlinkt im Protokoll.</li>
         <li>„Stoppen“ hält den Elefanten und die Goldfische an; bereits geschriebene Berichte bleiben erhalten.</li>
         <li>„Fortsetzen“ startet eine pausierte, gestoppte oder unterbrochene Aktion in derselben Sitzung des Elefanten neu, mit einer optionalen Nachricht („die Änderungen sind erledigt“); das frühere Protokoll wird wieder angezeigt.</li>
       </ul>

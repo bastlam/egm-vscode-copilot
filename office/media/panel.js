@@ -35,7 +35,8 @@
    * `previous`: the last conversation of the action, which « Resume » continues;
    * `resume`: the next message continues `previous`; `asked`: questions shown in this action.
    */
-  const help = { extension: false, open: false, entries: [], previous: null, resume: false, busy: false, id: 0, asked: 0, question: '', options: null };
+  // extension: a real action offers the help (reset's `help`); file: where the conversation is written.
+  const help = { extension: false, open: false, entries: [], previous: null, resume: false, busy: false, id: 0, asked: 0, question: '', options: null, file: '' };
   /** Timestamp of the history event being replayed, so the journal shows its original time. */
   let replayTs;
 
@@ -202,7 +203,8 @@
     // The help's conversation stays in the journal and can be resumed at the next question.
     if (help.entries.some((e) => e.who === 'dunce')) {
       help.previous = help.entries.slice();
-      log('help', t.n('p.helperLogged', help.entries.filter((e) => e.who === 'you').length));
+      const logged = t.n('p.helperLogged', help.entries.filter((e) => e.who === 'you').length);
+      log('help', help.file ? `${logged} · ${help.file}` : logged);
     }
     hideGate();
     setStatus('p.state.working', 'run');
@@ -239,7 +241,7 @@
   function showGate(question, options) {
     chatQuestion = null;
     closeHelper();
-    Object.assign(help, { entries: [], resume: false, question, options, asked: help.asked + 1 });
+    Object.assign(help, { entries: [], resume: false, question, options, asked: help.asked + 1, file: '' });
     $('gate-helper').hidden = !helpAvailable();
     $('gate').hidden = false;
     renderMarkdown($('gate-question'), question);
@@ -1015,6 +1017,7 @@
     }
     if (data.type !== 'help.reply' || data.id !== help.id || !help.open) return;
     help.busy = false;
+    if (data.file) help.file = String(data.file);
     if (data.stopped) help.entries.push({ who: 'bad', text: t('p.helperStopped') });
     else if (data.error) help.entries.push({ who: 'bad', text: t('p.helperError', { error: data.error }) });
     else help.entries.push({ who: 'dunce', text: String(data.text ?? '') });
@@ -1117,6 +1120,7 @@
   function receive(data, restoring = false) {
     if (data.type === 'reset') {
       askInChat = !!data.askInChat;
+      help.extension = !!data.help;
       chatQuestion = null;
       Object.assign(help, { previous: null, asked: 0 });
       roster.clear();

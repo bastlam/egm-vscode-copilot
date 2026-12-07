@@ -770,7 +770,86 @@ function panelConfig() {
   return { type: 'config', fontSize: Number.isFinite(size) ? Math.min(24, Math.max(9, Math.round(size))) : 13, lang: uiLanguage(), theme: vscode.workspace.getConfiguration('egmOffice').get('theme', 'random') };
 }
 
+/**
+ * Models offered in the dunce's help, for the action's engine: the same lists as the pickers, the
+ * Goldfish's model added when typed. Selected: the last one chosen for the help, else the Goldfish's.
+ */
+async function helperModels(context, engine, goldfishModel) {
+  const t = tr();
+  const models = [];
+  const add = (id, label) => { if (id && !models.some((m) => m.id === id)) models.push({ id, label }); };
+  if (engine === 'claude') for (const m of CLAUDE_MODELS) add(m.model, `${m.model} — ${t(m.key)}`);
+  else add('auto', `auto — ${t(engine === 'codex' ? 'model.codexAuto' : 'model.copilotAuto')}`);
+  if (engine === 'copilot') {
+    try {
+      for (const m of await vscode.lm.selectChatModels({ vendor: 'copilot' })) add(m.id, m.name && m.name !== m.id ? `${m.name} (${m.id})` : m.id);
+    } catch { /* no language model access: auto and the Goldfish's model remain */ }
+  }
+  const last = context.globalState.get(`egmOffice.lastModel.${engine}.helper`);
+  add(goldfishModel, goldfishModel);
+  add(last, last);
+  const selected = models.some((m) => m.id === last) ? last : goldfishModel || models[0].id;
+  return { models, selected, cost: t({ claude: 'help.costClaude', codex: 'help.costCodex' }[engine] ?? 'help.costCopilot') };
+}
+
+/**
+ * The dunce's help during a question of the Elephant (messages `help.*` of the panel). One agent
+ * conversation per question, read-only, with the action's engine; `resume` continues the previous
+ * one at a new question. Conversations are written in the run's `help/` folder.
+ */
+async function onHelp(context, message) {
+  const live = current && !current.finished ? current : undefined;
+  const help = live?.helper;
+  const reply = (fields) => post({ type: 'help.reply', id: message.id, ...fields });
+  if (message.type === 'help.stop' || message.type === 'help.close') {
+    help?.controller?.abort();
+    return;
+  }
+  if (message.type === 'help.open') {
+    if (!live) return;
+    const o = live.run.options;
+    post({ type: 'help.models', ...await helperModels(context, o.engine ?? 'copilot', o.goldfishModel ?? o.model) });
+    return;
+  }
+  if (message.type !== 'help.send') return;
+  const t = tr();
+  if (!live?.pendingAnswer || !help) return reply({ error: t('help.noQuestion') });
+  const text = String(message.text ?? '').trim();
+  if (!text) return;
+  const mod = await engine(context).catch(() => undefined);
+  if (!mod?.askHelper) return reply({ error: t('help.engineError') });
+  help.controller?.abort();
+  const controller = new AbortController();
+  help.controller = controller;
+  const o = live.run.options;
+  const engineName = o.engine ?? 'copilot';
+  const model = String(message.model || o.goldfishModel || o.model || 'auto');
+  await context.globalState.update(`egmOffice.lastModel.${engineName}.helper`, model);
+  // A new question starts a new conversation, unless the person resumes the previous one.
+  const conversation = message.first && !message.resume ? undefined : help.last;
+  let result;
+  try {
+    result = await mod.askHelper({
+      engine: engineName, project: o.project, runDir: live.run.runDir, model, language: o.language, message: text,
+      conversation, newQuestion: !!(message.first && message.resume && conversation), readDirs: [o.runtime],
+      timeoutMs: 10 * 60_000, signal: controller.signal, bin: o.bin, binArgs: o.binArgs,
+    });
+  } catch (error) {
+    if (help.controller === controller) reply({ error: String(error?.message ?? error) });
+    return;
+  }
+  help.last = result.conversation;
+  if (!help.all.some((c) => c.file === result.conversation.file)) help.all.push(result.conversation);
+  else help.all = help.all.map((c) => (c.file === result.conversation.file ? result.conversation : c));
+  // Stopped, or replaced by a newer message: the panel already moved on.
+  if (result.stopped || help.controller !== controller) return;
+  help.controller = undefined;
+  const file = path.relative(o.project, result.conversation.file).split(path.sep).join('/');
+  reply(result.error ? { error: result.error, file } : { text: result.text, file });
+}
+
 async function onMessage(context, message) {
+  if (typeof message?.type === 'string' && message.type.startsWith('help.')) return onHelp(context, message);
   if (message?.type === 'ready') {
     panel?.webview.postMessage(panelConfig());
     panelReady = true;
@@ -870,6 +949,7 @@ function allowedFile(relativeOrAbsolute) {
 function stop() {
   if (!current) return;
   current.run.stop();
+  current.helper?.controller?.abort();
   current.pendingAnswer?.('');
 }
 
@@ -941,7 +1021,8 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
   const bin = engineBinary(engine);
   if (!bin) return undefined;
   openPanel(context);
-  const state = { finished: false, pendingAnswer: undefined };
+  // helper: the dunce's conversations during this action's questions (see onHelp).
+  const state = { finished: false, pendingAnswer: undefined, helper: { last: undefined, all: [], controller: undefined } };
   const run = new mod.OfficeRun({
     project: folder,
     runtime,
@@ -961,17 +1042,24 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
   });
   current = Object.assign(state, { run });
   shown = { folder, runDir: run.runDir };
-  post({ type: 'reset', action: label, workflow, model, goldfishModel, language, askInChat, engine: ENGINE_LABELS[engine], project: path.basename(folder), resumed: !!resume });
+  // help: the dunce's help is offered at the Elephant's questions (not when the chat asks them).
+  post({ type: 'reset', action: label, workflow, model, goldfishModel, language, askInChat, help: !askInChat, engine: ENGINE_LABELS[engine], project: path.basename(folder), resumed: !!resume });
   if (history?.length) post({ type: 'history', events: history.map((event) => relativize(event, folder)) });
   run.on('event', (event) => post({ type: 'event', event: relativize(event, folder) }));
+  const endHelp = () => {
+    state.helper.controller?.abort();
+    for (const conversation of state.helper.all) mod.forgetHelper?.(conversation);
+  };
   const done = run.start().then((status) => {
     state.finished = true;
+    endHelp();
     const notify = status === 'done' ? vscode.window.showInformationMessage : vscode.window.showWarningMessage;
     const t = tr();
     notify(t('ext.ended', { label, status: statusWord(status, t) }) + (status === 'done' ? '' : t('ext.canResume')));
     return status;
   }, (error) => {
     state.finished = true;
+    endHelp();
     post({ type: 'event', event: { type: 'lead.error', turn: 0, detail: String(error?.message ?? error) } });
     vscode.window.showErrorMessage(`EGM Office : ${error?.message ?? error}`);
     return 'failed';

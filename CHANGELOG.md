@@ -4,13 +4,18 @@
 
 ### EGM Office
 
-- **Demander de l'aide au bonnet d'âne (prototype dans la démo)** : pendant une question de
-  l'éléphant, le bouton « Demander de l'aide » replie la question façon panneau dépliable et
-  ouvre une conversation avec le bonnet d'âne, qui se lève avec un « ? » (bulle de réflexion
-  pendant la réponse, idée à l'arrivée). Choix du modèle, « Utiliser dans ma réponse »,
-  conversation neuve à chaque question avec « Reprendre la conversation précédente », trace
-  dans le journal. Pour l'instant seule la démo répond (réponses écrites d'avance) ; la
-  démo revue pose désormais deux questions pour montrer la reprise.
+- **Demander de l'aide au bonnet d'âne** : pendant une question de l'éléphant, le bouton
+  « Demander de l'aide » replie la question façon panneau dépliable et ouvre une conversation
+  avec le bonnet d'âne, qui se lève avec un « ? » (bulle de réflexion pendant la réponse, idée
+  à l'arrivée). Il tourne avec le moteur de l'action, en lecture seule comme un goldfish, sur
+  une session gardée le temps de la conversation ; il reçoit ce que la personne voit (question
+  et options, dernier texte de l'éléphant, chemins des rapports et des livrables). Choix du
+  modèle dans le panneau (dernier choix mémorisé, celui des goldfish par défaut) avec le coût
+  par message, « Utiliser dans ma réponse », conversation neuve à chaque question avec
+  « Reprendre la conversation précédente ». Les conversations sont écrites dans
+  `.egm-office/runs/<action>/help/`, avec un lien dans le journal. Pas d'aide quand l'action
+  est pilotée depuis le chat. Dans la démo, des réponses écrites d'avance ; la démo revue pose
+  désormais deux questions pour montrer la reprise.
 
 ## 0.12.1 — 2026-12-07
 

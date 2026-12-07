@@ -341,14 +341,19 @@ seule (écriture et shell refusés), leur réponse étant leur sortie standard.
 jeton n'est consommé, et il ne faut ni dossier ouvert ni EGM installé. Une vraie action
 lancée ensuite remplace la démo.
 
-**Demander de l'aide au bonnet d'âne** (dans la démo pour l'instant) : pendant une question
+**Demander de l'aide au bonnet d'âne** : pendant une question
 de l'éléphant, le bouton **Demander de l'aide** replie la question sur une ligne et ouvre une
 conversation avec le bonnet d'âne, qui se lève près de sa chaise avec un « ? ». Choisir le
 modèle, poser sa question (Ctrl+Entrée), puis **Utiliser dans ma réponse** recopie la
 réponse (ou le passage sélectionné) dans la case de réponse, sans l'envoyer. Chaque question
 ouvre une conversation neuve ; **Reprendre la conversation précédente** rappelle celle de la
-question d'avant. Dans la démo, les réponses sont écrites d'avance ; le branchement sur le
-moteur de l'action viendra ensuite (voir `docs/designs/egm-office-aide-etude.md`).
+question d'avant. Le bonnet d'âne tourne avec le moteur de l'action (Copilot CLI, Claude
+Code ou Codex), en lecture seule comme un goldfish : il lit le document, les rapports et le
+projet, n'écrit rien et ne répond jamais à l'éléphant à votre place. Chaque message coûte une
+requête du moteur (affichée sous le modèle). Les conversations sont gardées dans
+`.egm-office/runs/<action>/help/`, avec un lien dans le journal. Pas de bouton quand l'action
+est pilotée depuis le chat (le chat sert déjà d'aide). Dans la démo, les réponses sont écrites
+d'avance et ne coûtent rien.
 
 **Initialiser un projet** : sans dossier ouvert, lancer une action (ou la commande
 **EGM Office: Initialiser un projet**) propose d'en ouvrir un ; la fenêtre se recharge

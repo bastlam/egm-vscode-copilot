@@ -42,6 +42,14 @@ if (model === 'missing-model') {
   process.exit(1);
 }
 
+const helperFirst = prompt.startsWith('You are the dunce of EGM Office');
+if (helperFirst || prompt.startsWith('Next message from the person') || prompt.startsWith('A new question from the Elephant')) {
+  if (!config.includes('sandbox_mode="read-only"')) fail('the help is not read-only');
+  if (argv.includes('--ephemeral')) fail('the help keeps its session');
+  if (helperFirst === resuming) fail(helperFirst ? 'a new conversation must start a session' : 'the conversation must resume its session');
+  answer(`Aide (${model}) : ${prompt.split('\n').filter(Boolean).pop()}`);
+}
+
 if (prompt.startsWith('You are an EGM Goldfish reviewer')) {
   if (!config.includes('sandbox_mode="read-only"')) fail('goldfish is not read-only');
   if (!argv.includes('--ephemeral')) fail('goldfish sessions must not be kept');

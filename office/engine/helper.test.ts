@@ -1,0 +1,128 @@
+// The dunce's help (helper.ts): context of the question, read-only flags, one session per conversation.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { helperContext, helperPrompt, helperFlagsFor, askHelper, forgetHelper } from './helper.ts';
+import type { HelperAsk } from './helper.ts';
+import type { Engine } from './copilot.ts';
+
+const FAKES: Record<Engine, string> = {
+  copilot: resolve(import.meta.dirname, 'fake-copilot.mjs'),
+  claude: resolve(import.meta.dirname, 'fake-claude.mjs'),
+  codex: resolve(import.meta.dirname, 'fake-codex.mjs'),
+};
+
+/** A project with a run stopped on a gate: a turn of the Elephant, a Goldfish report, a deliverable. */
+function stoppedRun(): { project: string; runDir: string } {
+  const project = mkdtempSync(join(tmpdir(), 'egm-help-'));
+  const runDir = join(project, '.egm-office', 'runs', 'egm-review-1');
+  mkdirSync(join(runDir, 'results'), { recursive: true });
+  const report = join(runDir, 'results', '01-style.md');
+  writeFileSync(report, '- Major: x\n');
+  writeFileSync(join(project, 'critic_report.md'), '# Revue\n');
+  writeFileSync(join(runDir, 'run.json'), JSON.stringify({ workflow: 'egm-review', args: 'docs/design.md' }));
+  const events = [
+    { type: 'run.start', workflow: 'egm-review' },
+    { type: 'lead.turn.end', turn: 1, output: 'Premier tour.\nEGM-OFFICE: WAIT' },
+    { type: 'goldfish.end', id: '01-style', key: 'style', status: 'completed', report },
+    { type: 'goldfish.end', id: '01-zoom_out', key: 'zoom_out', status: 'not run', report: join(runDir, 'results', '01-zoom_out.md') },
+    { type: 'deliverable', path: join(project, 'critic_report.md'), turn: 2 },
+    { type: 'lead.turn.end', turn: 2, output: 'Revue écrite.\n\n```egm-gate\n{"question": "Étape 7 terminée. Suite ?", "options": ["Étape 8", "Arrêter"]}\n```\n' },
+    { type: 'gate', gate: { question: 'Étape 7 terminée. Suite ?', options: ['Étape 8', 'Arrêter'] } },
+  ];
+  writeFileSync(join(runDir, 'events.jsonl'), events.map((e) => JSON.stringify(e)).join('\n') + '\n');
+  return { project, runDir };
+}
+
+test('the context is what the person sees: question, options, last text, reports and documents', () => {
+  const { project, runDir } = stoppedRun();
+  const ctx = helperContext(runDir, project);
+  assert.equal(ctx.workflow, 'egm-review');
+  assert.equal(ctx.args, 'docs/design.md');
+  assert.equal(ctx.question, 'Étape 7 terminée. Suite ?');
+  assert.deepEqual(ctx.options, ['Étape 8', 'Arrêter']);
+  assert.equal(ctx.leadText, 'Revue écrite.', 'without the gate block');
+  assert.deepEqual(ctx.reports, ['.egm-office/runs/egm-review-1/results/01-style.md'], 'completed reports only, relative');
+  assert.deepEqual(ctx.deliverables, ['critic_report.md']);
+  const prompt = helperPrompt(ctx, 'Que choisir ?', 'French');
+  assert.match(prompt, /^You are the dunce of EGM Office/);
+  assert.match(prompt, /never answer the Elephant/i);
+  assert.match(prompt, /Answer in French/);
+  assert.match(prompt, /1\. Étape 8\n2\. Arrêter/);
+  assert.ok(prompt.endsWith('Que choisir ?'));
+});
+
+test('the help is read-only like a Goldfish, but keeps its session', () => {
+  for (const engine of ['copilot', 'claude', 'codex'] as Engine[]) {
+    const flags = helperFlagsFor(engine, ['/egm']).join(' ');
+    assert.doesNotMatch(flags, /--no-session-persistence|--ephemeral/, engine);
+  }
+  assert.match(helperFlagsFor('copilot', ['/egm']).join(' '), /--deny-tool=write.*--add-dir \/egm/);
+  assert.match(helperFlagsFor('claude').join(' '), /Edit Write/);
+  assert.match(helperFlagsFor('codex').join(' '), /sandbox_mode="read-only"/);
+});
+
+for (const engine of ['copilot', 'claude', 'codex'] as Engine[]) {
+  test(`${engine}: a conversation on one session, written down, then resumed at the next question`, async () => {
+    const { project, runDir } = stoppedRun();
+    const home = mkdtempSync(join(tmpdir(), 'egm-help-home-'));
+    const base: HelperAsk = {
+      engine, project, runDir, model: 'm1', language: 'French', message: 'Que choisir ?', timeoutMs: 20_000,
+      bin: process.execPath, binArgs: [FAKES[engine]], copilotHome: home,
+    };
+    const first = await askHelper(base);
+    assert.equal(first.error, undefined);
+    assert.match(first.text!, /Aide \(m1\).*Que choisir \?/);
+    assert.ok(first.conversation.sessionId, 'a session to continue');
+    assert.match(first.conversation.file, /help[\\/]01\.md$/);
+    const next = await askHelper({ ...base, message: 'Et la section 4 ?', model: 'm2', conversation: first.conversation });
+    assert.equal(next.error, undefined, 'the follow-up resumes the same session');
+    assert.equal(next.conversation.sessionId, first.conversation.sessionId);
+    assert.match(next.text!, /Aide \(m2\).*Et la section 4 \?/);
+    const resumed = await askHelper({ ...base, message: 'Encore ?', conversation: next.conversation, newQuestion: true });
+    assert.equal(resumed.error, undefined);
+    const file = readFileSync(first.conversation.file, 'utf8');
+    for (const text of ['Que choisir ?', 'Et la section 4 ?', 'Encore ?', '## New question', first.conversation.sessionId]) assert.ok(file.includes(text), text);
+    const other = await askHelper(base);
+    assert.match(other.conversation.file, /help[\\/]02\.md$/, 'a new conversation, a new file');
+    assert.notEqual(other.conversation.sessionId, first.conversation.sessionId);
+  });
+}
+
+test('copilot: a lost session starts again with the context; stop and errors are told apart', async () => {
+  const { project, runDir } = stoppedRun();
+  const home = mkdtempSync(join(tmpdir(), 'egm-help-home-'));
+  const base: HelperAsk = {
+    project, runDir, model: 'm1', language: 'French', message: 'Que choisir ?', timeoutMs: 20_000,
+    bin: process.execPath, binArgs: [FAKES.copilot], copilotHome: home,
+  };
+  process.env.EGM_FAKE_LOST = 'lost-session';
+  try {
+    const recovered = await askHelper({ ...base, conversation: { engine: 'copilot', sessionId: 'lost-session', file: join(runDir, 'help', '01.md') } });
+    assert.equal(recovered.error, undefined);
+    assert.match(recovered.text!, /sur « Étape 7 terminée\. Suite \? »/, 'the new session gets the context again');
+    assert.notEqual(recovered.conversation.sessionId, 'lost-session');
+  } finally {
+    delete process.env.EGM_FAKE_LOST;
+  }
+  const failed = await askHelper({ ...base, message: 'FAIL' });
+  assert.equal(failed.error, 'helper crashed');
+  const controller = new AbortController();
+  const pending = askHelper({ ...base, message: 'SLOW', signal: controller.signal });
+  setTimeout(() => controller.abort(), 300);
+  const stopped = await pending;
+  assert.equal(stopped.stopped, true);
+  assert.equal(stopped.text, undefined);
+});
+
+test('forgetting a conversation deletes its Copilot CLI session only', () => {
+  const home = mkdtempSync(join(tmpdir(), 'egm-help-home-'));
+  const id = '0f8fad5b-d9cb-469f-a165-70867728950e';
+  mkdirSync(join(home, 'session-state', id), { recursive: true });
+  forgetHelper({ engine: 'claude', sessionId: id, file: '' }, home);
+  assert.ok(existsSync(join(home, 'session-state', id)));
+  forgetHelper({ engine: 'copilot', sessionId: id, file: '' }, home);
+  assert.ok(!existsSync(join(home, 'session-state', id)));
+});
