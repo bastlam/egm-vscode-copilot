@@ -1,7 +1,7 @@
 # Étude : demander de l'aide au bonnet d'âne pendant une question de l'éléphant
 
-**Statut :** terminé : étape 1 (prototype dans la démo, #64) et étape 2 (moteur et extension)
-codées. Option A retenue (section 4) ; décisions
+**Statut :** terminé et publié dans la version 0.13.0 : étape 1 (prototype dans la démo, #64)
+et étape 2 (moteur et extension, #65). Option A retenue (section 4) ; décisions
 en section 8, intégrées aux propositions des sections 5 à 7.
 **Base :** EGM Office 0.12.0 ([egm-office.md](egm-office.md)).
 

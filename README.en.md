@@ -83,7 +83,9 @@ token.
    - for a **brainstorm**, type the idea in the office, on as many lines as needed
      (`Ctrl+Enter` to start).
 5. Follow the work in the office. When the elephant asks a question, answer with the buttons
-   or in free text; click a goldfish or its desk to read its findings.
+   or in free text; **Ask for help** opens a conversation with Willy, the dunce-cap
+   character, who reads the project and helps you answer (each message costs one request).
+   Click a goldfish or its desk to read its findings.
 
 ### 5. Make it yours
 
@@ -101,8 +103,8 @@ The [detailed guide](GUIDE.en.md) covers in particular:
 
 - [installation without the extension](GUIDE.en.md#installation-without-a-clone-releases), by script;
 - the [`egm` agent in Copilot Chat](GUIDE.en.md#in-vs-code) and its commands;
-- [EGM Office](GUIDE.en.md#egm-office-optional-experimental) in detail: resuming, comments for
-  the elephant, the `/egm-office` skill, themes;
+- [EGM Office](GUIDE.en.md#egm-office-optional-experimental) in detail: resuming, Willy's help,
+  comments for the elephant, the `/egm-office` skill, themes;
 - [choosing an engine](GUIDE.en.md#choosing-an-engine) (Copilot CLI, Claude Code, Codex CLI);
 - [updates and removal](GUIDE.en.md#version-updates-and-removal);
 - [verification and limitations](GUIDE.en.md#verification-and-limitations).
