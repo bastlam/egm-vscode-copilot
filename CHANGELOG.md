@@ -15,7 +15,6 @@
   des sept pièces ou « Aucun thème », appliqué aussitôt au bureau ; choisir à nouveau
   « Aléatoire » tire une autre pièce que celle affichée. Le choix est enregistré dans
   `egmOffice.theme` (espace de travail s'il y est déjà fixé, sinon utilisateur).
-
 - **Moteur Codex et EGM v0.2.0** : la note donnée à l'éléphant sous Codex CLI précise
   qu'EGM Office remplit le contrôle préalable de `docs/codex.md` (les goldfish sont lancés
   par le moteur, dans un contexte neuf) ; sans elle, l'éléphant pouvait arrêter le
