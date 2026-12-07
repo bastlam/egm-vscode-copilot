@@ -1,7 +1,7 @@
 # Étude : demander de l'aide au bonnet d'âne pendant une question de l'éléphant
 
-**Statut :** étude, 7 décembre 2026 ; rien n'est codé. Options en section 4, propositions en
-sections 5 à 7, questions ouvertes en section 8.
+**Statut :** étude, 7 décembre 2026 ; rien n'est codé. Option A retenue (section 4) ; décisions
+en section 8, intégrées aux propositions des sections 5 à 7.
 **Base :** EGM Office 0.12.0 ([egm-office.md](egm-office.md)).
 
 ## 1. Besoin
@@ -49,7 +49,7 @@ tourne : un agent d'aide ne gêne pas l'action.
 
 ## 4. Options
 
-### A. Aide dans le bureau, par la CLI du moteur (recommandée)
+### A. Aide dans le bureau, par la CLI du moteur (retenue)
 
 Un agent « aide » lancé par le moteur avec la même CLI que l'action (`egmOffice.engine`), en
 lecture seule, mais **avec une session** pour pouvoir enchaîner les questions.
@@ -119,8 +119,13 @@ mais à garder pour plus tard.
   - **« Fermer l'aide »** : replie l'aide et déplie la question ; la conversation reste
     jusqu'à la réponse à l'éléphant.
 - **À la réponse à l'éléphant** : l'aide se ferme, l'agent est arrêté s'il tourne, la
-  conversation est gardée dans le journal (`.egm-office/runs/<id>/help/<n>.md`) et un lien
-  apparaît dans le journal du bureau.
+  conversation est gardée dans le journal (`.egm-office/runs/<id>/help/<n>.md`, avec
+  l'identifiant de session) et un lien apparaît dans le journal du bureau.
+- **Question suivante** : « Demander de l'aide » ouvre une aide **neuve** (nouvelle session,
+  contexte à jour). Si une conversation précédente existe dans l'action, un bouton
+  **« Reprendre la conversation précédente »** la continue sur son ancienne session : le
+  premier message rappelle alors la nouvelle question et signale que le document et les
+  rapports ont pu changer depuis.
 - **Action pilotée depuis le chat** (`askInChat`) : pas de bouton, le chat sert déjà d'aide.
 
 ## 6. Animation proposée
@@ -143,29 +148,35 @@ mais à garder pour plus tard.
 ## 7. Découpage proposé
 
 1. **Moteur** : `runHelper()` dans le moteur (premier message avec contexte, messages
-   suivants sur la même session, arrêt), droits « aide » par moteur, tests avec les faux CLI.
+   suivants sur la même session, reprise d'une session précédente, arrêt), droits « aide »
+   par moteur, tests avec les faux CLI.
 2. **Extension** : messages panneau ↔ extension (`help.open`, `help.models`, `help.send`,
    `help.reply`, `help.stop`, `help.close`), liste des modèles, coût affiché, enregistrement de
    la conversation.
 3. **Panneau** : bouton, question repliable, zone d'aide, « Utiliser dans ma réponse », i18n
    (en, fr, es, de), accessibilité (focus, `aria-expanded`).
 4. **Scène** : pose debout, états de l'aide, clic pendant l'aide.
-5. **Aide et démo** : une ligne dans l'aide du bureau sur le bouton et le rôle du bonnet
-   d'âne (sans parler du clic), une aide scriptée dans la démo, GUIDE et CHANGELOG.
+5. **Aide et démo** : dans l'aide du bureau, le bonnet d'âne n'est plus « décoratif » : il
+   aide à répondre aux questions de l'éléphant (sans parler du clic) ; une ligne sur le
+   bouton ; une aide scriptée dans la démo ; GUIDE et CHANGELOG.
 
 Ordre conseillé : 4 et 3 d'abord, sans agent (réponse factice, dans l'aperçu
 `dev/preview.html`) pour valider l'ergonomie ; puis 1 et 2.
 
-## 8. Questions ouvertes
+## 8. Décisions (7 décembre 2026)
 
-1. **Moteur de l'aide** : toujours celui de l'action, ou réglable à part (par exemple Claude
-   pour l'aide pendant une action Copilot) ?
-2. **Contexte par défaut** : les rapports des goldfish et les livrables sont-ils donnés à
-   l'aide d'office, ou seulement la question et le document ciblé (moins de lecture, donc
-   plus rapide et moins cher) ?
-3. **Après la réponse** : la conversation d'aide s'efface-t-elle, ou peut-on la rouvrir à la
-   question suivante (même session, contexte mis à jour) ?
-4. **Nom affiché** : « bonnet d'âne », ou un nom de rôle (« l'assistant », « le souffleur »…) ?
-   Le personnage gagne un rôle : le paragraphe de l'aide qui le dit « décoratif » change.
-5. **Hors question** : faut-il pouvoir demander de l'aide à tout moment (par exemple en lisant
-   un rapport), ou seulement pendant une question de l'éléphant ?
+1. **Moteur** : celui de l'action (`egmOffice.engine`) ; seul le modèle se choisit dans la
+   zone d'aide. Pas de réglage de moteur propre à l'aide.
+2. **Contexte** : tout ce que la personne voit — question et options, dernier texte de
+   l'éléphant, document ciblé, chemins des rapports des goldfish et des livrables de
+   l'action ; l'aide les lit si c'est utile.
+3. **D'une question à l'autre** : une aide neuve à chaque question (contexte à jour, pas
+   d'ancrage sur les avis précédents, coût stable), avec un bouton « Reprendre la
+   conversation précédente » pour la continuité quand on la veut. Raisons : entre deux
+   questions l'éléphant modifie le document et les goldfish produisent de nouveaux rapports ;
+   une session gardée risquerait de raisonner sur une version ancienne, de s'ancrer sur ses
+   propres avis et de grossir jusqu'à saturer son contexte.
+4. **Nom** : « le bonnet d'âne » (`p.dunce`) ; il gagne un rôle, l'aide du bureau ne le dit
+   plus décoratif. Le clic reste un easter egg non documenté.
+5. **Quand** : seulement pendant une question de l'éléphant (action à l'arrêt, aucun conflit
+   avec le lead ou les goldfish). Pas d'aide à tout moment pour l'instant.
