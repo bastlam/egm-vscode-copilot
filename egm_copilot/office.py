@@ -13,7 +13,9 @@ from egm_copilot import prereqs
 from xml.sax.saxutils import escape
 
 OFFICE_DIR = Path(__file__).resolve().parents[1] / "office"
-EXCLUDED = ("dev/", "engine/cli.ts", "engine/fake-copilot.mjs", "engine/fake-claude.mjs", "engine/fake-codex.mjs")
+# The maintainers' README files stay out: VS Code would show office/README.md as the extension's page.
+EXCLUDED = ("dev/", "engine/cli.ts", "engine/fake-copilot.mjs", "engine/fake-claude.mjs", "engine/fake-codex.mjs",
+            "README.md", "engine/README.md")
 CONTENT_TYPES = {
     ".json": "application/json", ".cjs": "application/javascript", ".js": "application/javascript",
     ".ts": "text/plain", ".html": "text/html", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png",
