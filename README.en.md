@@ -20,7 +20,7 @@ on GitHub Copilot CLI, Claude Code, or Codex CLI.
 <details>
 <summary>The office during a brainstorm: the goldfish at work, the elephant walking around</summary>
 
-![EGM Office demo, brainstorm: the goldfish at their desks, the first report has arrived, and the elephant and dunce-cap character are walking around](docs/images/egm-office-brainstorm.png)
+![EGM Office demo, brainstorm: the goldfish at their desks, the first report has arrived, and the elephant and Willy, the dunce-cap character, are walking around](docs/images/egm-office-brainstorm.png)
 
 </details>
 

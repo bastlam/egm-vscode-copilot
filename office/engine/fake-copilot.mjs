@@ -23,6 +23,21 @@ if (prompt.includes('Continue the EGM workflow')) {
   process.exit(0);
 }
 
+// The dunce's help: read-only, a new session for a conversation, then the same session resumed.
+const helperFirst = prompt.startsWith('You are the dunce of EGM Office');
+if (helperFirst || prompt.startsWith('Next message from the person') || prompt.startsWith('A new question from the Elephant')) {
+  if (!has('--deny-tool=write') || !has('--deny-tool=shell')) fail('the help is not read-only');
+  if (helperFirst !== has('--session-id=')) fail(helperFirst ? 'a new conversation must start a session' : 'the conversation must resume its session');
+  if (!helperFirst && !has('--resume=')) fail('the conversation must resume its session');
+  const asked = prompt.split('\n').filter(Boolean).pop();
+  if (asked === 'FAIL') fail('helper crashed', 1);
+  if (asked === 'SLOW') await new Promise((r) => setTimeout(r, 5000));
+  const question = /## The Elephant's question\n\n(.*)/.exec(prompt)?.[1];
+  const earlier = prompt.includes('# Your earlier conversation') ? ' (avec l’historique)' : '';
+  process.stdout.write(`Aide (${model})${question ? ` sur « ${question} »` : ''}${earlier} : ${asked}\n`);
+  process.exit(0);
+}
+
 if (prompt.startsWith('You are an EGM Goldfish reviewer')) {
   if (!has('--deny-tool=write') || !has('--deny-tool=shell')) fail('goldfish is not read-only');
   // Like the real CLI: the session is saved in $COPILOT_HOME/session-state (when the test sets a home).

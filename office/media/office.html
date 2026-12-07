@@ -60,6 +60,8 @@
         </div>
         <div id="helper" class="helper" hidden aria-labelledby="helper-title">
           <p id="helper-title" class="gate-label helper-label" data-i18n="html.helperTitle"></p>
+          <button id="helper-toggle" class="gate-toggle helper-toggle" type="button" hidden aria-controls="helper-body" aria-expanded="true"></button>
+          <div id="helper-body" class="helper-body">
           <div class="helper-model">
             <label for="helper-model" data-i18n="html.helperModel"></label>
             <select id="helper-model"></select>
@@ -67,6 +69,7 @@
           </div>
           <ol id="helper-log" class="helper-log" aria-live="polite"></ol>
           <button id="helper-resume" type="button" class="link-button" hidden data-i18n="html.helperResume" data-i18n-title="html.helperResumeTitle"></button>
+          <button id="helper-fresh" type="button" class="link-button" hidden data-i18n="html.helperFresh" data-i18n-title="html.helperFreshTitle"></button>
           <form id="helper-form" class="gate-form helper-form">
             <textarea id="helper-text" rows="2" data-i18n-placeholder="html.helperPlaceholder"></textarea>
             <div class="gate-form-buttons">
@@ -75,6 +78,7 @@
               <button id="helper-close" type="button" data-i18n="html.helperClose"></button>
             </div>
           </form>
+          </div>
         </div>
       </section>
     </div>

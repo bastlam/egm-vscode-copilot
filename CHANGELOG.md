@@ -4,13 +4,28 @@
 
 ### EGM Office
 
-- **Demander de l'aide au bonnet d'âne (prototype dans la démo)** : pendant une question de
+- **Demander de l'aide à Willy**, le personnage au bonnet d'âne : pendant une question de
   l'éléphant, le bouton « Demander de l'aide » replie la question façon panneau dépliable et
-  ouvre une conversation avec le bonnet d'âne, qui se lève avec un « ? » (bulle de réflexion
-  pendant la réponse, idée à l'arrivée). Choix du modèle, « Utiliser dans ma réponse »,
-  conversation neuve à chaque question avec « Reprendre la conversation précédente », trace
-  dans le journal. Pour l'instant seule la démo répond (réponses écrites d'avance) ; la
-  démo revue pose désormais deux questions pour montrer la reprise.
+  ouvre une conversation avec Willy, qui se lève avec un « ? » (bulle de réflexion pendant la
+  réponse, idée à l'arrivée ; sans thème, l'icône le montre). Il tourne avec le moteur de l'action, en lecture seule comme un goldfish, sur
+  une session gardée le temps de la conversation ; il reçoit ce que la personne voit (question
+  et options, dernier texte de l'éléphant, chemins des rapports et des livrables). Choix du
+  modèle dans le panneau (dernier choix mémorisé, celui des goldfish par défaut) avec le coût
+  par message, « Utiliser dans ma réponse », conversation neuve à chaque question avec
+  « Reprendre la conversation précédente » (annulable tant que rien n'est envoyé, et encore
+  possible après une reprise de l'action : la conversation est relue depuis son fichier, et une
+  session disparue est remplacée par une neuve qui reçoit les échanges). Les sessions Copilot
+  et Claude de Willy sont supprimées à la fin de l'action : elles n'apparaissent pas dans
+  `claude --resume`. Les conversations sont
+  écrites dans `.egm-office/runs/<action>/help/`, avec un lien dans le journal. Pas d'aide quand l'action
+  est pilotée depuis le chat. Dans la démo, des réponses écrites d'avance ; la démo revue pose
+  désormais deux questions pour montrer la reprise.
+- **Reprise sur une question sans requête** : une action arrêtée sur une question de
+  l'éléphant (VS Code rechargé, « Arrêter » pendant la question) réaffiche cette question
+  telle quelle à la reprise, sans message de reprise ni tour de l'éléphant ; la réponse part
+  sur sa session comme si rien ne s'était arrêté. Seulement si aucun document Markdown du
+  projet n'a changé depuis la question ; sinon, la reprise habituelle (l'éléphant relit et
+  repose sa question).
 
 ## 0.12.1 — 2026-12-07
 

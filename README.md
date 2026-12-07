@@ -20,7 +20,7 @@ d'IA : elle s'appuie sur GitHub Copilot CLI, Claude Code ou Codex CLI.
 <details>
 <summary>Le bureau pendant un brainstorm : les goldfish au travail, l'éléphant qui fait le tour</summary>
 
-![Démo d'EGM Office, brainstorm : les goldfish à leur poste, le premier rapport arrivé, l'éléphant et le personnage au bonnet d'âne qui se promènent](docs/images/egm-office-brainstorm.png)
+![Démo d'EGM Office, brainstorm : les goldfish à leur poste, le premier rapport arrivé, l'éléphant et Willy, le personnage au bonnet d'âne, qui se promènent](docs/images/egm-office-brainstorm.png)
 
 </details>
 

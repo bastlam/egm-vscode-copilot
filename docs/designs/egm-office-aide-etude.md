@@ -1,6 +1,7 @@
 # Étude : demander de l'aide au bonnet d'âne pendant une question de l'éléphant
 
-**Statut :** étude, 7 décembre 2026 ; rien n'est codé. Option A retenue (section 4) ; décisions
+**Statut :** terminé : étape 1 (prototype dans la démo, #64) et étape 2 (moteur et extension)
+codées. Option A retenue (section 4) ; décisions
 en section 8, intégrées aux propositions des sections 5 à 7.
 **Base :** EGM Office 0.12.0 ([egm-office.md](egm-office.md)).
 
@@ -199,7 +200,8 @@ l'animation.
    questions l'éléphant modifie le document et les goldfish produisent de nouveaux rapports ;
    une session gardée risquerait de raisonner sur une version ancienne, de s'ancrer sur ses
    propres avis et de grossir jusqu'à saturer son contexte.
-4. **Nom** : « le bonnet d'âne » (`p.dunce`) ; il gagne un rôle, l'aide du bureau ne le dit
+4. **Nom** : « Willy », le personnage au bonnet d'âne (`p.dunce` ; « le bonnet d'âne » dans
+   le prototype) ; il gagne un rôle, l'aide du bureau ne le dit
    plus décoratif. Le clic reste un easter egg non documenté.
 5. **Quand** : seulement pendant une question de l'éléphant (action à l'arrêt, aucun conflit
    avec le lead ou les goldfish). Pas d'aide à tout moment pour l'instant.

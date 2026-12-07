@@ -13,6 +13,8 @@ import {
 import type { Dispatch, Gate, ReportSummary } from './protocol.ts';
 
 export { summarizeReport };
+export { askHelper, forgetHelper, lastHelperConversation } from './helper.ts';
+export type { HelperConversation, HelperReply } from './helper.ts';
 
 export interface RunOptions {
   project: string;
@@ -35,11 +37,41 @@ export interface RunOptions {
   answer: (prompt: { gate?: Gate; question?: string }) => Promise<string>;
   bin?: string;
   binArgs?: string[];
-  /** Continue an earlier run on the same lead session instead of starting a new one. */
-  resume?: { runDir: string; sessionId: string; message: string };
+  /**
+   * Continue an earlier run on the same lead session instead of starting a new one. `pending`: the
+   * question the run stopped on (see pendingQuestion), asked again as it was, without a lead turn.
+   */
+  resume?: { runDir: string; sessionId: string; message: string; pending?: PendingQuestion };
 }
 
 export type RunStatus = 'done' | 'failed' | 'max-turns' | 'stopped';
+
+/** A question of the Elephant left unanswered when its run stopped (VS Code reloaded, Stop). */
+export interface PendingQuestion {
+  gate?: Gate;
+  question?: string;
+}
+
+/**
+ * The question a run stopped on, when it can be asked again as it was: it is the run's last
+ * exchange (no answer and no lead turn after it) and no Markdown file of the project changed
+ * since (otherwise the Elephant must re-read them: the usual resume turn does it).
+ */
+export function pendingQuestion(runDir: string, project: string): PendingQuestion | undefined {
+  const file = join(runDir, 'events.jsonl');
+  if (!existsSync(file)) return undefined;
+  const events = readFileSync(file, 'utf8').split('\n').filter(Boolean).flatMap((line) => {
+    try { return [JSON.parse(line)]; } catch { return []; }
+  });
+  const at = events.findLastIndex((e) => e.type === 'gate' || e.type === 'question');
+  if (at < 0) return undefined;
+  if (events.slice(at + 1).some((e) => e.type === 'answer' || e.type === 'lead.turn.start' || e.type === 'lead.error')) return undefined;
+  const asked = events[at];
+  if (typeof asked.ts !== 'number' || writtenFiles(project, asked.ts).length > 0) return undefined;
+  if (asked.type === 'gate' && asked.gate?.question && Array.isArray(asked.gate.options)) return { gate: asked.gate };
+  if (asked.type === 'question' && asked.question) return { question: asked.question };
+  return undefined;
+}
 
 /** What `.egm-office/runs/<id>/run.json` keeps so a run can be listed and resumed. */
 export interface RunRecord {
@@ -209,6 +241,17 @@ export class OfficeRun extends EventEmitter {
     let prompt = o.resume
       ? resumePrompt(o.resume.message)
       : firstLeadPrompt(officeGuide(o.runtime, this.runDir, o.language, o.engine), o.workflow, o.args, gitAuthor(o.project));
+    const pending = o.resume?.pending;
+    if (pending) {
+      // The run stopped on this question: asked again as it was; the answer is the lead's next turn,
+      // on its session, as if the run had never stopped.
+      this.emitEvent(pending.gate ? { type: 'gate', gate: pending.gate } : { type: 'question', question: pending.question ?? '' });
+      const answer = await this.ask(pending);
+      if (this.stopped) return this.finish('stopped', this.turnOffset);
+      this.emitEvent({ type: 'answer', answer });
+      this.record('running', this.turnOffset);
+      prompt = answerPrompt(answer);
+    }
     for (let step = 1; step <= o.maxTurns; step += 1) {
       const turn = this.turnOffset + step;
       if (this.stopped) return this.finish('stopped', turn - 1);

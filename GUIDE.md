@@ -24,7 +24,7 @@ Il ne contient pas de modèle d'IA.
 <details>
 <summary>Le bureau pendant un brainstorm : les goldfish au travail, l'éléphant qui fait le tour</summary>
 
-![Démo d'EGM Office, brainstorm : les goldfish à leur poste, le premier rapport arrivé, l'éléphant et le personnage au bonnet d'âne qui se promènent](docs/images/egm-office-brainstorm.png)
+![Démo d'EGM Office, brainstorm : les goldfish à leur poste, le premier rapport arrivé, l'éléphant et Willy, le personnage au bonnet d'âne, qui se promènent](docs/images/egm-office-brainstorm.png)
 
 Ces captures viennent de la **démo** intégrée (en bas du menu **Lancer une action**) : aucun modèle n'y est appelé.
 
@@ -341,14 +341,20 @@ seule (écriture et shell refusés), leur réponse étant leur sortie standard.
 jeton n'est consommé, et il ne faut ni dossier ouvert ni EGM installé. Une vraie action
 lancée ensuite remplace la démo.
 
-**Demander de l'aide au bonnet d'âne** (dans la démo pour l'instant) : pendant une question
+**Demander de l'aide à Willy** : pendant une question
 de l'éléphant, le bouton **Demander de l'aide** replie la question sur une ligne et ouvre une
-conversation avec le bonnet d'âne, qui se lève près de sa chaise avec un « ? ». Choisir le
+conversation avec Willy, le personnage au bonnet d'âne, qui se lève près de sa chaise avec un « ? ». Choisir le
 modèle, poser sa question (Ctrl+Entrée), puis **Utiliser dans ma réponse** recopie la
 réponse (ou le passage sélectionné) dans la case de réponse, sans l'envoyer. Chaque question
 ouvre une conversation neuve ; **Reprendre la conversation précédente** rappelle celle de la
-question d'avant. Dans la démo, les réponses sont écrites d'avance ; le branchement sur le
-moteur de l'action viendra ensuite (voir `docs/designs/egm-office-aide-etude.md`).
+question d'avant, y compris après avoir rechargé VS Code et repris l'action ; tant que rien
+n'est envoyé, **Repartir d'une conversation neuve** annule ce choix. Willy tourne avec le moteur de l'action (Copilot CLI, Claude
+Code ou Codex), en lecture seule comme un goldfish : il lit le document, les rapports et le
+projet, n'écrit rien et ne répond jamais à l'éléphant à votre place. Chaque message coûte une
+requête du moteur (affichée sous le modèle). Les conversations sont gardées dans
+`.egm-office/runs/<action>/help/`, avec un lien dans le journal. Pas de bouton quand l'action
+est pilotée depuis le chat (le chat sert déjà d'aide). Dans la démo, les réponses sont écrites
+d'avance et ne coûtent rien.
 
 **Initialiser un projet** : sans dossier ouvert, lancer une action (ou la commande
 **EGM Office: Initialiser un projet**) propose d'en ouvrir un ; la fenêtre se recharge
@@ -407,17 +413,17 @@ goldfish) ou `pirate` (le pont d'un navire : la mer, une île et la voile derri�
 bastingage, coffres de marin où une carte au trésor s'allume pendant le travail,
 tonneaux pour chaises, lanternes de bord, tonneau d'eau pour les goldfish). Les personnages s'habillent selon le décor :
 en forêt, l'éléphant porte un chapeau à plume de hors-la-loi, les goldfish sont des
-archers en capuche (carquois au dos) et le personnage au bonnet d'âne devient un
+archers en capuche (carquois au dos) et Willy devient un
 écureuil ; dans le vaisseau, l'éléphant porte un casque de commandant à visière, les
-goldfish une combinaison et un casque de verre (un bocal), et le bonnet d'âne devient un
+goldfish une combinaison et un casque de verre (un bocal), et Willy devient un
 petit robot de maintenance à antenne conique ; au Moyen Âge, l'éléphant est couronné,
-les goldfish sont des chevaliers en armure et le bonnet d'âne un vagabond en haillons ;
-à la fête foraine, l'éléphant est un clown, les goldfish tiennent un ballon et le bonnet
-d'âne s'est renversé une glace sur la tête ; au fond marin, l'éléphant porte masque et
-tuba, les goldfish retrouvent leur queue de poisson et le bonnet d'âne est un
+les goldfish sont des chevaliers en armure et Willy un vagabond en haillons ;
+à la fête foraine, l'éléphant est un clown, les goldfish tiennent un ballon et Willy
+s'est renversé une glace sur la tête ; au fond marin, l'éléphant porte masque et
+tuba, les goldfish retrouvent leur queue de poisson et Willy est un
 bernard-l'ermite dans un coquillage conique ; sur le navire, l'éléphant est le capitaine
-(tricorne et bandeau sur l'œil), les goldfish sont des matelots en bandana et le bonnet
-d'âne le perroquet du bord, coiffé d'un chapeau de papier plié.
+(tricorne et bandeau sur l'œil), les goldfish sont des matelots en bandana et Willy
+le perroquet du bord, coiffé d'un chapeau de papier plié.
 Les goldfish gardent la couleur de leur angle de revue (tabard, tunique, plastron). Les
 rapports laissés sur les bureaux suivent aussi le thème : feuille pliée nouée d'un gland en
 forêt, tablette de données dans le vaisseau, parchemin scellé au Moyen Âge, glace à la fête
@@ -437,7 +443,7 @@ l'utilisateur).
 
 `none` (**Aucun thème**) retire la pièce animée : les listes de l'éléphant et des goldfish
 sont en haut à gauche, puis une icône qui dit ce qui se passe (tête de l'éléphant qui
-réfléchit ou pose une question, tête de goldfish quand ils travaillent, coche quand c'est
+réfléchit ou pose une question, tête de goldfish quand ils travaillent, Willy avec un « ? » quand il vous aide, coche quand c'est
 terminé), encadrée de la couleur de l'étape (violet pour le brainstorm…), jaune pour une
 question et verte à la fin ; les questions de l'éléphant sont à sa droite, et le journal occupe
 la moitié basse du panneau. Sur un
@@ -464,6 +470,12 @@ l'action, ajouter si besoin un message (« les modifications sont faites »). Le
 repart sur la même session Copilot, avec les mêmes modèles et la même langue, relit
 le document et poursuit l'étape en cours ; le journal précédent est réaffiché et
 les goldfish déjà passés ne sont pas relancés.
+Si l'action s'était arrêtée sur une question de l'éléphant (VS Code rechargé, **Arrêter**
+pendant la question) et qu'aucun document du projet n'a changé depuis, la question est
+réaffichée telle quelle, sans message de reprise : votre réponse est le premier tour de
+l'éléphant, sur sa session, comme si rien ne s'était arrêté. Aucune requête n'est consommée
+pour reprendre. Si un document a changé, la reprise habituelle s'applique (l'éléphant relit
+le document et repose sa question, ce qui coûte un tour).
 Après la réouverture de VS Code, le bureau réaffiche la dernière action du projet telle
 qu'elle a été laissée (« en pause », « arrêtée », « interrompue (VS Code fermé) »…), avec
 son journal, l'encart Éléphant et la liste Goldfish : les fichiers restent consultables

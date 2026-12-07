@@ -1,7 +1,7 @@
 // Runs the agent CLI in non-interactive mode and captures its answer: GitHub Copilot CLI
 // (`copilot -p`, the default), Claude Code (`claude -p`) or Codex CLI (`codex exec`).
 import { spawn } from 'node:child_process';
-import { rmSync } from 'node:fs';
+import { readdirSync, rmSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -31,6 +31,31 @@ export function forgetCopilotSession(id: string, root = copilotSessionsDir()): v
   try {
     rmSync(join(root, id), { recursive: true, force: true });
   } catch { /* still in use or already gone: harmless */ }
+}
+
+/** Claude Code's own folder: `CLAUDE_CONFIG_DIR`, else ~/.claude. */
+export function claudeConfigDir(env: NodeJS.ProcessEnv = process.env): string {
+  return env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude');
+}
+
+/**
+ * Deletes a finished Claude Code session that nobody will resume (one of the dunce's): its
+ * transcript in the project's folder under `projects/` and its `session-env/` folder. Without
+ * this, each help conversation shows in the person's `claude --resume` list for the project. Only
+ * a UUID is accepted; a failure is ignored.
+ */
+export function forgetClaudeSession(id: string, root = claudeConfigDir()): void {
+  if (!UUID.test(id)) return;
+  const remove = (path: string): void => {
+    try { rmSync(path, { recursive: true, force: true }); } catch { /* still in use or already gone: harmless */ }
+  };
+  let projects: string[] = [];
+  try { projects = readdirSync(join(root, 'projects')); } catch { /* no project yet */ }
+  for (const project of projects) {
+    remove(join(root, 'projects', project, `${id}.jsonl`));
+    remove(join(root, 'projects', project, id));
+  }
+  remove(join(root, 'session-env', id));
 }
 
 /** Which agent CLI runs the lead and the Goldfish reviewers. */

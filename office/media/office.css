@@ -63,14 +63,21 @@ body.no-scene .gate.ask { height: auto; }
 .gate-form { flex: 0 0 auto; display: flex; flex-direction: column; gap: 6px; }
 .gate-body { display: flex; flex-direction: column; min-height: 0; }
 /* Asking the dunce for help: the question folds into one line, the help takes the room left. */
-.gate.helping { height: var(--stage-h, auto); }
+/* Never shorter than 26rem: below a small room (narrow panel), the question and the help would
+   have no room left. */
+.gate.helping { height: max(var(--stage-h, 0px), 26rem); max-height: max(var(--stage-h, 0px), 26rem); }
 body.no-scene .gate.helping { height: auto; }
 .gate-toggle { margin: 6px 0 0; text-align: left; background: none; border: 1px dashed var(--wait); color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 0 auto; }
 .gate-toggle::before { content: '▾ '; }
 .gate-toggle[aria-expanded="false"]::before { content: '▸ '; }
-/* Question unfolded under the help's title: the column scrolls instead of squeezing them. */
-.gate.helping .gate-body { flex: 0 0 auto; }
+/* Question unfolded, help folded: the question takes the room left (its text scrolls), so the
+   help's line stays in view. */
+.gate.helping .gate-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 .helper { flex: 1 1 0; min-height: 15rem; display: flex; flex-direction: column; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
+/* One part unfolded at a time: the question unfolded, the help folds into one line (and back). */
+.helper.folded { flex: 0 0 auto; min-height: 0; }
+.helper-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.helper-toggle { margin-top: 0; border-color: var(--link); }
 .helper-label { color: var(--link); }
 .helper-model { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .helper-model select { max-width: 100%; font: inherit; padding: 3px 4px; border-radius: 3px; border: 1px solid var(--vscode-dropdown-border, var(--border)); background: var(--vscode-dropdown-background, var(--card)); color: var(--vscode-dropdown-foreground, var(--fg)); }
@@ -141,7 +148,7 @@ body.no-scene .columns > .card .log { flex: 1 1 auto; max-height: none; }
 .log li { border-left: 2px solid var(--border); padding-left: 8px; }
 .log li.lead { border-color: var(--accent); }
 .log li.ask { border-color: var(--wait); }
-.log li.help { border-color: var(--link); }
+.log li.dunce-help { border-color: var(--link); }
 .log li.bad { border-color: var(--bad); }
 .log time { color: var(--muted); font-size: 0.85rem; margin-right: 6px; }
 .log details summary { cursor: pointer; }

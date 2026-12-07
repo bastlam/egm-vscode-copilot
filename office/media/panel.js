@@ -35,7 +35,8 @@
    * `previous`: the last conversation of the action, which « Resume » continues;
    * `resume`: the next message continues `previous`; `asked`: questions shown in this action.
    */
-  const help = { extension: false, open: false, entries: [], previous: null, resume: false, busy: false, id: 0, asked: 0, question: '', options: null };
+  // extension: a real action offers the help (reset's `help`); file: where the conversation is written.
+  const help = { extension: false, open: false, entries: [], previous: null, resume: false, busy: false, id: 0, asked: 0, question: '', options: null, file: '' };
   /** Timestamp of the history event being replayed, so the journal shows its original time. */
   let replayTs;
 
@@ -202,7 +203,8 @@
     // The help's conversation stays in the journal and can be resumed at the next question.
     if (help.entries.some((e) => e.who === 'dunce')) {
       help.previous = help.entries.slice();
-      log('help', t.n('p.helperLogged', help.entries.filter((e) => e.who === 'you').length));
+      const logged = t.n('p.helperLogged', help.entries.filter((e) => e.who === 'you').length);
+      log('dunce-help', help.file ? `${logged} · ${help.file}` : logged);
     }
     hideGate();
     setStatus('p.state.working', 'run');
@@ -239,7 +241,7 @@
   function showGate(question, options) {
     chatQuestion = null;
     closeHelper();
-    Object.assign(help, { entries: [], resume: false, question, options, asked: help.asked + 1 });
+    Object.assign(help, { entries: [], resume: false, question, options, asked: help.asked + 1, file: '' });
     $('gate-helper').hidden = !helpAvailable();
     $('gate').hidden = false;
     renderMarkdown($('gate-question'), question);
@@ -900,7 +902,10 @@
     return !askInChat && (!!demoRun || help.extension);
   }
 
-  /** Folds the Elephant's question into one line while the help is shown (or unfolds it). */
+  /**
+   * Folds the Elephant's question into one line while the help is shown (or unfolds it). One part
+   * is unfolded at a time: unfolding the question folds the help, and the other way round.
+   */
   function foldQuestion(folded) {
     const toggle = $('gate-toggle');
     toggle.hidden = !help.open;
@@ -909,6 +914,26 @@
     const first = String(help.question).split('\n').find((line) => line.trim()) || '';
     toggle.textContent = help.options ? t.n('p.gateFolded', help.options.length, { question: first }) : first;
     toggle.title = first;
+    foldHelper(help.open && !folded);
+  }
+
+  /** The help folded into one line (exchanges so far, last reply) under its title, or unfolded. */
+  function foldHelper(folded) {
+    $('helper').classList.toggle('folded', folded);
+    $('helper-body').hidden = folded;
+    const toggle = $('helper-toggle');
+    toggle.hidden = !folded;
+    toggle.setAttribute('aria-expanded', String(!folded));
+    renderHelperToggle();
+  }
+
+  function renderHelperToggle() {
+    const asked = help.entries.filter((e) => e.who === 'you').length;
+    const reply = [...help.entries].reverse().find((e) => e.who !== 'you');
+    const last = String(reply?.text ?? '').split('\n').map((line) => line.replace(/[*_`#>]/g, '').trim()).find(Boolean) ?? '';
+    const text = help.busy ? t('p.helperThinking') : asked ? t.n('p.helperFolded', asked, { last }) : t('p.helperFoldedEmpty');
+    $('helper-toggle').textContent = text;
+    $('helper-toggle').title = text;
   }
 
   function openHelper() {
@@ -965,8 +990,11 @@
     list.replaceChildren(...earlier, ...help.entries.map((e) => helperEntry(e)));
     list.lastElementChild?.scrollIntoView({ block: 'nearest' });
     $('helper-resume').hidden = !help.previous || help.resume || help.entries.length > 0;
+    // Resumed by mistake: undone as long as nothing was sent on the earlier conversation.
+    $('helper-fresh').hidden = !help.resume || help.entries.length > 0;
     $('helper-send').hidden = help.busy;
     $('helper-stop').hidden = !help.busy;
+    renderHelperToggle();
     fitHelper();
   }
 
@@ -1015,6 +1043,7 @@
     }
     if (data.type !== 'help.reply' || data.id !== help.id || !help.open) return;
     help.busy = false;
+    if (data.file) help.file = String(data.file);
     if (data.stopped) help.entries.push({ who: 'bad', text: t('p.helperStopped') });
     else if (data.error) help.entries.push({ who: 'bad', text: t('p.helperError', { error: data.error }) });
     else help.entries.push({ who: 'dunce', text: String(data.text ?? '') });
@@ -1024,8 +1053,10 @@
 
   $('gate-helper').addEventListener('click', openHelper);
   $('gate-toggle').addEventListener('click', () => foldQuestion(!$('gate-body').hidden));
+  $('helper-toggle').addEventListener('click', () => { foldQuestion(true); $('helper-text').focus(); });
   $('helper-close').addEventListener('click', () => { closeHelper(); $('gate-helper').focus(); });
   $('helper-resume').addEventListener('click', () => { help.resume = true; renderHelper(); $('helper-text').focus(); });
+  $('helper-fresh').addEventListener('click', () => { help.resume = false; renderHelper(); $('helper-text').focus(); });
   $('helper-stop').addEventListener('click', () => {
     send({ type: 'help.stop', id: help.id });
     onHelper({ type: 'help.reply', id: help.id, stopped: true });
@@ -1117,6 +1148,7 @@
   function receive(data, restoring = false) {
     if (data.type === 'reset') {
       askInChat = !!data.askInChat;
+      help.extension = !!data.help;
       chatQuestion = null;
       Object.assign(help, { previous: null, asked: 0 });
       roster.clear();
@@ -1189,6 +1221,9 @@
       }
     } else if (data.type === 'help.models' || data.type === 'help.reply') {
       onHelper(data);
+    } else if (data.type === 'help.previous' && Array.isArray(data.entries)) {
+      // The latest conversation of a resumed action, offered again at its next question.
+      help.previous = data.entries.filter((e) => e && typeof e.text === 'string').map((e) => ({ who: ['you', 'dunce', 'bad'].includes(e.who) ? e.who : 'dunce', text: e.text }));
     } else if (data.type === 'event') {
       onEvent(data.event, false, restoring);
     } else if (data.type === 'restore' && Array.isArray(data.messages)) {
@@ -1235,6 +1270,8 @@
   function nowState() {
     const lead = scene.lead;
     if (scene.asleep) return 'idle';
+    // Willy helping to answer the elephant's question takes the icon.
+    if (scene.helper()) return 'helping';
     if (lead.bubble === 'question') return 'question';
     if (lead.mode === 'happy' && lead.bubble === 'ok') return 'done';
     if (lead.bubble === 'stop') return 'stopped';
@@ -1244,9 +1281,10 @@
     if (running || lead.mode === 'typing') return 'thinking';
     return 'idle';
   }
-  const NOW_COLORS = { question: '#f5b83d', done: '#3fbf6f', error: '#e5484d', stopped: '#8a8f9c', idle: '#8a8f9c' };
+  const NOW_COLORS = { question: '#f5b83d', helping: '#f5b83d', done: '#3fbf6f', error: '#e5484d', stopped: '#8a8f9c', idle: '#8a8f9c' };
   const NOW_DRAW = {
     idle: ['elephant', 'sleep', 'zzz'], thinking: ['elephant', 'typing', 'thinking'], question: ['elephant', 'waiting', 'question'],
+    helping: ['dunce', null, 'question'],
     goldfish: ['goldfish', null, 'thinking'], done: ['elephant', 'happy', 'ok'], stopped: ['elephant', 'idle', 'stop'], error: ['elephant', 'upset', 'bad'],
   };
   let nowShown = '';
@@ -1262,8 +1300,9 @@
     const S = window.EGMSprites;
     const [who, mode, bubble] = NOW_DRAW[state];
     if (who === 'goldfish') S.goldfish(ctx, 11, 19, color, 'down', false, true, time, 1);
+    else if (who === 'dunce') S.dunce(ctx, 11, 18, 'down', false, false, time);
     else S.elephant(ctx, 11, 17, mode, time);
-    S.bubble(ctx, 29, 13, bubble, time);
+    S.bubble(ctx, 29, 13, who === 'dunce' && scene.helper() === 'thinking' ? 'thinking' : bubble, time);
     $('now').style.setProperty('--now-color', color);
     // The label again when the state or the interface language changes.
     if (`${state}|${t.lang}` !== nowShown) {

@@ -52,6 +52,7 @@ validations EGM par des boutons.
 | [`engine/protocol.ts`](../../office/engine/protocol.ts) | Contrat avec le lead : guide, invites, marqueurs de fin de tour, validations, dispatch, étapes, résumé des rapports. |
 | [`engine/copilot.ts`](../../office/engine/copilot.ts) | Lancement des CLI, arguments et droits par moteur et par rôle. |
 | [`engine/chat.ts`](../../office/engine/chat.ts) | Vague de goldfish demandée par l'agent `egm` du chat (`#egmGoldfish`). |
+| [`engine/helper.ts`](../../office/engine/helper.ts) | Aide de Willy (le bonnet d'âne) pendant une question : contexte, droits, une session par conversation (`askHelper()`). |
 | [`engine/cli.ts`](../../office/engine/cli.ts) | Ligne de commande de développement (sans interface), hors VSIX. |
 | [`media/`](../../office/media/) | Panneau : `panel.js`, `scene.js`, `sprites.js`, `themes.js`, `i18n.js`, `markdown.js`, `demo.js`, `office.css`. |
 
@@ -107,12 +108,21 @@ Sous Codex, le shell ne peut pas être retiré : une note dédiée (`codexNote`)
 à la lecture, indique comment lire en UTF-8 sous Windows et précise qu'EGM Office remplit le
 contrôle préalable de `docs/codex.md`.
 
+L'aide de Willy ([`helperFlagsFor()`](../../office/engine/helper.ts)) a les droits
+d'un goldfish mais garde sa session le temps de la conversation : Copilot dans le même
+`COPILOT_HOME` temporaire, Claude sans `--no-session-persistence`, Codex sans `--ephemeral`
+puis `exec resume`. À la fin de l'action, [`forgetHelper()`](../../office/engine/helper.ts)
+supprime les sessions Copilot et Claude de Willy (pour Claude : `projects/*/<id>.jsonl` et
+`session-env/<id>` sous `CLAUDE_CONFIG_DIR` ou `~/.claude`), qui n'encombrent donc pas la
+liste `claude --resume` du projet ; une reprise ultérieure repart d'une session neuve qui
+reçoit les échanges écrits dans `help/NN.md`.
+
 ### 3.4 Fichiers de travail
 
 `.egm-office/runs/<id>/` : `run.json` (`RunRecord` : session, moteur, modèles, langue,
 statut, tours), `events.jsonl` (journal des événements `OfficeEvent`), `lead-turn-NN.md`,
-`dispatch/`, `results/`. [`listRuns()`](../../office/engine/engine.ts) les liste pour la
-reprise.
+`dispatch/`, `results/`, `help/NN.md` (une conversation avec Willy par fichier,
+avec sa session). [`listRuns()`](../../office/engine/engine.ts) les liste pour la reprise.
 
 ## 4. L'extension
 
@@ -143,6 +153,9 @@ reprise.
 - **Reprise** : une action arrêtée ou interrompue reprend sur la même session du lead avec
   un message facultatif ([`resumeRun()`](../../office/extension.cjs)) ; à la réouverture de
   VS Code, le panneau réaffiche la dernière action ([`restore.cjs`](../../office/restore.cjs)).
+  Arrêtée sur une question sans document modifié depuis
+  ([`pendingQuestion()`](../../office/engine/engine.ts)), elle repose cette question telle
+  quelle et la réponse devient le premier tour, sans tour de reprise.
 
 ## 5. Le panneau
 
@@ -150,8 +163,16 @@ reprise.
 - **Scène** ([`scene.js`](../../office/media/scene.js), [`sprites.js`](../../office/media/sprites.js)) :
   pixel art dessiné en code (aucun visuel repris). L'éléphant au bureau du haut, un poste par
   lentille dans l'ordre `ORDER` (huit couleurs `LENS_COLORS`), des enveloppes de rapport sur
-  les bureaux, un personnage au bonnet d'âne qui se promène. Cliquer un goldfish ou son poste
+  les bureaux, Willy, un personnage au bonnet d'âne qui se promène. Cliquer un goldfish ou son poste
   ouvre ses constats.
+- **Aide de Willy** pendant une question (sauf action pilotée depuis le chat) :
+  « Demander de l'aide » replie la question et ouvre une conversation (messages `help.open`,
+  `help.send`, `help.stop`, `help.close` ; réponses `help.models`, `help.reply`). L'extension
+  ([`onHelp()`](../../office/extension.cjs)) y répond avec
+  [`askHelper()`](../../office/engine/helper.ts), la démo avec des textes écrits d'avance ;
+  Willy se lève (`setHelper()` de la scène) ; sans thème, l'icône le montre avec un « ? »
+  (état `helping` de `nowState()`). Étude :
+  [egm-office-aide-etude.md](egm-office-aide-etude.md).
 - **Thèmes** (`egmOffice.theme`, commande « Changer le thème du bureau ») : `classic`,
   `forest`, `space`, `fantasy`, `fair`, `ocean`, `pirate` ([`themes.js`](../../office/media/themes.js)
   redessine le décor, les costumes et l'objet de rapport de chaque thème) ; `random`
