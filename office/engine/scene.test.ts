@@ -236,3 +236,32 @@ test('a question or the end of the action also brings the Elephant back; the nig
   run(56_050, 70_000);
   assert.equal(scene.el.state, 'seated');
 });
+
+test('asking the dunce for help: it stands by its chair with a « ? », thinks, has an idea, then sits back', () => {
+  const scene: Any = loadScene();
+  const d = scene.dunce;
+  scene.handle({ type: 'run.start' });
+  let t = 100;
+  while (d.state !== 'sit' && t < 30_000) scene.update(t += 50);
+  assert.equal(d.state, 'sit', 'woken up, it takes a chair');
+  const seat = { x: d.x, y: d.y };
+  scene.setHelper('open', t);
+  const t0 = t;
+  assert.equal(d.state, 'helping');
+  assert.equal(scene.helper(), 'open');
+  assert.equal(d.bubble, 'question');
+  assert.notDeepEqual({ x: d.x, y: d.y }, seat, 'up beside its chair');
+  run(scene, t0 + 50, t0 + 20_000);
+  assert.equal(d.state, 'helping', 'it neither wanders nor sits down while helping');
+  assert.equal(d.bubble, 'question');
+  assert.equal(scene.pokeDunce(t0 + 20_050), false, 'no click game while helping');
+  scene.setHelper('thinking', t0 + 20_100);
+  assert.equal(d.bubble, 'thinking');
+  scene.setHelper('answered', t0 + 21_000);
+  assert.equal(d.bubble, 'idea');
+  run(scene, t0 + 21_050, t0 + 23_000);
+  assert.equal(d.bubble, 'question', 'the idea, then the « ? » again');
+  scene.setHelper(null, t0 + 23_100);
+  assert.equal(scene.helper(), null);
+  assert.notEqual(d.state, 'helping');
+});

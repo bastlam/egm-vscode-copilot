@@ -341,6 +341,15 @@ seule (écriture et shell refusés), leur réponse étant leur sortie standard.
 jeton n'est consommé, et il ne faut ni dossier ouvert ni EGM installé. Une vraie action
 lancée ensuite remplace la démo.
 
+**Demander de l'aide au bonnet d'âne** (dans la démo pour l'instant) : pendant une question
+de l'éléphant, le bouton **Demander de l'aide** replie la question sur une ligne et ouvre une
+conversation avec le bonnet d'âne, qui se lève près de sa chaise avec un « ? ». Choisir le
+modèle, poser sa question (Ctrl+Entrée), puis **Utiliser dans ma réponse** recopie la
+réponse (ou le passage sélectionné) dans la case de réponse, sans l'envoyer. Chaque question
+ouvre une conversation neuve ; **Reprendre la conversation précédente** rappelle celle de la
+question d'avant. Dans la démo, les réponses sont écrites d'avance ; le branchement sur le
+moteur de l'action viendra ensuite (voir `docs/designs/egm-office-aide-etude.md`).
+
 **Initialiser un projet** : sans dossier ouvert, lancer une action (ou la commande
 **EGM Office: Initialiser un projet**) propose d'en ouvrir un ; la fenêtre se recharge
 sur ce dossier, puis la suite est proposée. Si EGM n'est installé ni pour ce projet ni

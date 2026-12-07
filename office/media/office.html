@@ -45,15 +45,37 @@
       </section>
       <section id="gate" class="gate" hidden aria-live="polite">
         <p class="gate-label" data-i18n="html.elephantAsks"></p>
-        <div id="gate-question" class="gate-question"></div>
-        <div id="gate-options" class="gate-options"></div>
-        <form id="gate-form" class="gate-form" hidden>
-          <textarea id="gate-text" rows="3" data-i18n-placeholder="html.yourAnswer"></textarea>
-          <div class="gate-form-buttons">
-            <button id="gate-send" class="primary" type="submit" disabled data-i18n="html.answer"></button>
-            <button id="gate-comments" type="button" class="link-button" data-i18n="html.answerInComments" data-i18n-title="html.answerInCommentsTitle"></button>
+        <button id="gate-toggle" class="gate-toggle" type="button" hidden aria-controls="gate-body" aria-expanded="true"></button>
+        <div id="gate-body" class="gate-body">
+          <div id="gate-question" class="gate-question"></div>
+          <div id="gate-options" class="gate-options"></div>
+          <form id="gate-form" class="gate-form" hidden>
+            <textarea id="gate-text" rows="3" data-i18n-placeholder="html.yourAnswer"></textarea>
+            <div class="gate-form-buttons">
+              <button id="gate-send" class="primary" type="submit" disabled data-i18n="html.answer"></button>
+              <button id="gate-helper" type="button" hidden aria-controls="helper" data-i18n="html.askHelp" data-i18n-title="html.askHelpTitle"></button>
+              <button id="gate-comments" type="button" class="link-button" data-i18n="html.answerInComments" data-i18n-title="html.answerInCommentsTitle"></button>
+            </div>
+          </form>
+        </div>
+        <div id="helper" class="helper" hidden aria-labelledby="helper-title">
+          <p id="helper-title" class="gate-label helper-label" data-i18n="html.helperTitle"></p>
+          <div class="helper-model">
+            <label for="helper-model" data-i18n="html.helperModel"></label>
+            <select id="helper-model"></select>
+            <span id="helper-cost" class="muted"></span>
           </div>
-        </form>
+          <ol id="helper-log" class="helper-log" aria-live="polite"></ol>
+          <button id="helper-resume" type="button" class="link-button" hidden data-i18n="html.helperResume" data-i18n-title="html.helperResumeTitle"></button>
+          <form id="helper-form" class="gate-form helper-form">
+            <textarea id="helper-text" rows="2" data-i18n-placeholder="html.helperPlaceholder"></textarea>
+            <div class="gate-form-buttons">
+              <button id="helper-send" class="primary" type="submit" disabled data-i18n="html.helperSend"></button>
+              <button id="helper-stop" type="button" hidden data-i18n="html.stop"></button>
+              <button id="helper-close" type="button" data-i18n="html.helperClose"></button>
+            </div>
+          </form>
+        </div>
       </section>
     </div>
 

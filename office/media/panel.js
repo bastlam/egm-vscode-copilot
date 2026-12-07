@@ -28,6 +28,14 @@
   let askInChat = false;
   /** Question asked in the chat and not answered yet: { question, options, link }. */
   let chatQuestion = null;
+  /**
+   * The dunce's help during a question of the Elephant (docs/designs/egm-office-aide-etude.md).
+   * `extension`: the extension answers the help messages (not yet: only the demo does);
+   * `entries`: this question's conversation ({ who: 'you' | 'dunce' | 'bad', text });
+   * `previous`: the last conversation of the action, which « Resume » continues;
+   * `resume`: the next message continues `previous`; `asked`: questions shown in this action.
+   */
+  const help = { extension: false, open: false, entries: [], previous: null, resume: false, busy: false, id: 0, asked: 0, question: '', options: null };
   /** Timestamp of the history event being replayed, so the journal shows its original time. */
   let replayTs;
 
@@ -184,12 +192,18 @@
   }
 
   function hideGate() {
+    closeHelper();
     $('gate').hidden = true;
     $('gate-options').replaceChildren();
     $('gate-form').hidden = true;
   }
 
   function answer(text, shown) {
+    // The help's conversation stays in the journal and can be resumed at the next question.
+    if (help.entries.some((e) => e.who === 'dunce')) {
+      help.previous = help.entries.slice();
+      log('help', t.n('p.helperLogged', help.entries.filter((e) => e.who === 'you').length));
+    }
     hideGate();
     setStatus('p.state.working', 'run');
     log('ask', t('p.yourAnswer', { text: shown }));
@@ -224,6 +238,9 @@
    */
   function showGate(question, options) {
     chatQuestion = null;
+    closeHelper();
+    Object.assign(help, { entries: [], resume: false, question, options, asked: help.asked + 1 });
+    $('gate-helper').hidden = !helpAvailable();
     $('gate').hidden = false;
     renderMarkdown($('gate-question'), question);
     const box = $('gate-options');
@@ -721,7 +738,12 @@
   }
   $('scene').addEventListener('click', (e) => {
     if (onDunce(e)) {
-      scene.pokeDunce();
+      if (scene.helper()) {
+        foldQuestion(true);
+        $('helper-text').focus();
+      } else {
+        scene.pokeDunce();
+      }
       return;
     }
     const item = itemAt(e);
@@ -732,7 +754,7 @@
     const dunce = onDunce(e);
     const item = dunce ? undefined : itemAt(e);
     canvas.classList.toggle('clickable', dunce || !!item);
-    canvas.title = dunce ? t('p.dunce') : !item ? '' : item.deliverable ? t('p.readDeliverable', { name: item.title }) : t('p.readReport', { name: lensName(item.key) || item.key });
+    canvas.title = dunce ? t(scene.helper() ? 'p.dunceHelping' : 'p.dunce') : !item ? '' : item.deliverable ? t('p.readDeliverable', { name: item.title }) : t('p.readReport', { name: lensName(item.key) || item.key });
   });
 
   /** Where the help starts: just below the header bar (whose height changes with its wrapping). */
@@ -873,6 +895,150 @@
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('gate-form').requestSubmit();
   });
 
+  /** The dunce's help is offered while the demo plays, or once the extension answers it. */
+  function helpAvailable() {
+    return !askInChat && (!!demoRun || help.extension);
+  }
+
+  /** Folds the Elephant's question into one line while the help is shown (or unfolds it). */
+  function foldQuestion(folded) {
+    const toggle = $('gate-toggle');
+    toggle.hidden = !help.open;
+    toggle.setAttribute('aria-expanded', String(!folded));
+    $('gate-body').hidden = folded;
+    const first = String(help.question).split('\n').find((line) => line.trim()) || '';
+    toggle.textContent = help.options ? t.n('p.gateFolded', help.options.length, { question: first }) : first;
+    toggle.title = first;
+  }
+
+  function openHelper() {
+    if (help.open || !helpAvailable()) return;
+    help.open = true;
+    $('gate').classList.add('helping');
+    $('helper').hidden = false;
+    $('gate-helper').hidden = true;
+    foldQuestion(true);
+    renderHelper();
+    scene.setHelper('open');
+    send({ type: 'help.open' });
+    $('helper-text').focus();
+  }
+
+  /** Closes the help (answer sent, question gone, or « Close the help »); its conversation stays. */
+  function closeHelper() {
+    if (!help.open) return;
+    if (help.busy) send({ type: 'help.stop', id: help.id });
+    help.open = false;
+    help.busy = false;
+    $('gate').classList.remove('helping');
+    $('helper').hidden = true;
+    $('gate-helper').hidden = !helpAvailable() || $('gate').hidden;
+    foldQuestion(false);
+    scene.setHelper(null);
+    send({ type: 'help.close' });
+  }
+
+  function helperEntry(entry, earlier = false) {
+    const li = document.createElement('li');
+    li.className = `${entry.who}${earlier ? ' earlier' : ''}`;
+    const who = document.createElement('span');
+    who.className = 'who';
+    who.textContent = entry.who === 'you' ? t('p.helperYou') : t('p.helperDunce');
+    const body = document.createElement('div');
+    body.className = 'helper-md';
+    renderMarkdown(body, entry.text);
+    li.append(who, body);
+    if (entry.who === 'dunce' && !earlier) {
+      const use = document.createElement('button');
+      use.type = 'button';
+      use.className = 'use link-button';
+      use.textContent = t('p.helperUse');
+      use.addEventListener('click', () => useInAnswer(entry.text));
+      li.append(use);
+    }
+    return li;
+  }
+
+  function renderHelper() {
+    const list = $('helper-log');
+    const earlier = help.resume && help.previous ? help.previous.map((e) => helperEntry(e, true)) : [];
+    list.replaceChildren(...earlier, ...help.entries.map((e) => helperEntry(e)));
+    list.lastElementChild?.scrollIntoView({ block: 'nearest' });
+    $('helper-resume').hidden = !help.previous || help.resume || help.entries.length > 0;
+    $('helper-send').hidden = help.busy;
+    $('helper-stop').hidden = !help.busy;
+    fitHelper();
+  }
+
+  function fitHelper() {
+    $('helper-send').disabled = help.busy || !$('helper-text').value.trim();
+  }
+
+  /** « Use in my answer »: the dunce's reply (or the part selected in it) goes into the answer box, unsent. */
+  function useInAnswer(text) {
+    const selected = String(window.getSelection?.() ?? '').trim();
+    const area = $('gate-text');
+    const add = selected && text.includes(selected) ? selected : text;
+    area.value = area.value.trim() ? `${area.value.trim()}\n${add}` : add;
+    fitSend();
+    foldQuestion(false);
+    area.focus();
+  }
+
+  function sendToHelper() {
+    const text = $('helper-text').value.trim();
+    if (!text || help.busy) return;
+    const first = help.entries.length === 0;
+    help.entries.push({ who: 'you', text });
+    help.busy = true;
+    help.id += 1;
+    $('helper-text').value = '';
+    renderHelper();
+    scene.setHelper('thinking');
+    send({ type: 'help.send', id: help.id, text, model: $('helper-model').value, first, resume: first && help.resume, question: help.asked - 1 });
+  }
+
+  /** The extension's (or the demo's) side of the help: the models, then each reply. */
+  function onHelper(data) {
+    if (data.type === 'help.models') {
+      const select = $('helper-model');
+      const models = Array.isArray(data.models) ? data.models : [];
+      select.replaceChildren(...models.map((m) => {
+        const option = document.createElement('option');
+        option.value = m.id;
+        option.textContent = m.label || m.id;
+        return option;
+      }));
+      if (data.selected) select.value = data.selected;
+      $('helper-cost').textContent = data.cost || '';
+      return;
+    }
+    if (data.type !== 'help.reply' || data.id !== help.id || !help.open) return;
+    help.busy = false;
+    if (data.stopped) help.entries.push({ who: 'bad', text: t('p.helperStopped') });
+    else if (data.error) help.entries.push({ who: 'bad', text: t('p.helperError', { error: data.error }) });
+    else help.entries.push({ who: 'dunce', text: String(data.text ?? '') });
+    renderHelper();
+    scene.setHelper(data.error || data.stopped ? 'error' : 'answered');
+  }
+
+  $('gate-helper').addEventListener('click', openHelper);
+  $('gate-toggle').addEventListener('click', () => foldQuestion(!$('gate-body').hidden));
+  $('helper-close').addEventListener('click', () => { closeHelper(); $('gate-helper').focus(); });
+  $('helper-resume').addEventListener('click', () => { help.resume = true; renderHelper(); $('helper-text').focus(); });
+  $('helper-stop').addEventListener('click', () => {
+    send({ type: 'help.stop', id: help.id });
+    onHelper({ type: 'help.reply', id: help.id, stopped: true });
+  });
+  $('helper-text').addEventListener('input', fitHelper);
+  $('helper-text').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('helper-form').requestSubmit();
+  });
+  $('helper-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    sendToHelper();
+  });
+
   /**
    * Plays a demo (window.EGMDemo): the same events as a real action, timed here, with made-up
    * reports. Nothing reaches the extension, so no model runs and no token is spent.
@@ -880,7 +1046,7 @@
   function playDemo(name) {
     stopDemo();
     const demo = window.EGMDemo.demo(name, t.lang);
-    const me = { cancelled: false, answer: null };
+    const me = { cancelled: false, answer: null, name, helpTimer: null };
     demoRun = me;
     receive(demo.reset);
     demoFiles = demo.files;
@@ -924,6 +1090,17 @@
       return true;
     }
     if (!demoRun) return false;
+    if (String(message.type).startsWith('help.')) {
+      // The demo plays the extension's part: made-up replies, after a short think.
+      const run = demoRun;
+      clearTimeout(run.helpTimer);
+      if (message.type === 'help.open') setTimeout(() => receive({ type: 'help.models', ...window.EGMDemo.helpModels(t.lang) }), 50);
+      if (message.type === 'help.send') {
+        const text = window.EGMDemo.helpReply(run.name, t.lang, { question: message.question, first: message.first, resumed: message.resume });
+        run.helpTimer = setTimeout(() => receive({ type: 'help.reply', id: message.id, text }), 1800);
+      }
+      return true;
+    }
     if (message.type === 'answer') {
       receive({ type: 'event', event: { type: 'answer', answer: message.text } });
       demoRun.answer?.();
@@ -941,6 +1118,7 @@
     if (data.type === 'reset') {
       askInChat = !!data.askInChat;
       chatQuestion = null;
+      Object.assign(help, { previous: null, asked: 0 });
       roster.clear();
       reports.clear();
       deliverables.length = 0;
@@ -1009,6 +1187,8 @@
         setStatus('p.state.working', 'run');
         log('ask', t('p.yourChatAnswer', { text: String(data.text ?? '').replace(/^option \d+: /, '') }));
       }
+    } else if (data.type === 'help.models' || data.type === 'help.reply') {
+      onHelper(data);
     } else if (data.type === 'event') {
       onEvent(data.event, false, restoring);
     } else if (data.type === 'restore' && Array.isArray(data.messages)) {

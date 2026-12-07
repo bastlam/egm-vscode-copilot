@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Demander de l'aide au bonnet d'âne (prototype dans la démo)** : pendant une question de
+  l'éléphant, le bouton « Demander de l'aide » replie la question façon panneau dépliable et
+  ouvre une conversation avec le bonnet d'âne, qui se lève avec un « ? » (bulle de réflexion
+  pendant la réponse, idée à l'arrivée). Choix du modèle, « Utiliser dans ma réponse »,
+  conversation neuve à chaque question avec « Reprendre la conversation précédente », trace
+  dans le journal. Pour l'instant seule la démo répond (réponses écrites d'avance) ; la
+  démo revue pose désormais deux questions pour montrer la reprise.
+
 ## 0.12.1 — 2026-12-07
 
 ### EGM Office (extension 0.12.1)
