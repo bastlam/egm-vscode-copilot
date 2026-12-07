@@ -58,8 +58,9 @@ Puis mettre à jour l'épinglage :
 
 - `REVISION` dans `egm_copilot/__main__.py` : SHA complet du commit (pour un tag
   annoté, le commit pointé, pas l'objet tag) ;
-- `README.md`, section « Version, Mise À Jour Et Suppression » : SHA et tag ;
-- `README.md`, lien vers `docs/copilot.md` : même SHA.
+- `GUIDE.md` (guide détaillé), section « Version, Mise À Jour Et Suppression » : SHA et tag ;
+- `GUIDE.md`, lien vers `docs/copilot.md` : même SHA ;
+- `GUIDE.en.md` : les mêmes, en anglais (« Version, Updates, and Removal »).
 
 ## 4. Vérifier
 

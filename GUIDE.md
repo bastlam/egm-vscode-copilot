@@ -1,6 +1,6 @@
 <div align="right">
 
-[English](README.en.md) | **Français**
+[English](GUIDE.en.md) | **Français**
 
 </div>
 
@@ -19,8 +19,7 @@ Il ne contient pas de modèle d'IA.
 
 ![Démo d'EGM Office, revue : l'éléphant attend la validation de l'étape 7, les goldfish ont laissé leurs constats et leurs enveloppes](docs/images/egm-office-review.png)
 
-> **Nouveau ? Commencez par le [Quickstart EGM Office sur une page](QUICKSTART.md).**
-> Il couvre l'installation, le lancement et la première revue sans parcourir toute la documentation.
+> **Guide détaillé.** Pour démarrer en quelques minutes, voir le [démarrage rapide](README.md).
 
 <details>
 <summary>Le bureau pendant un brainstorm : les goldfish au travail, l'éléphant qui fait le tour</summary>
@@ -408,6 +407,12 @@ dans chaque thème, qui s'applique aussitôt au bureau ouvert.
 `random` (**Aléatoire**, par défaut) tire une de ces pièces au hasard à chaque ouverture de
 la fenêtre EGM Office, puis la garde tant que la fenêtre reste ouverte ; il ne choisit
 jamais « Aucun thème ».
+
+La commande **EGM Office: Changer le thème du bureau** (palette) propose « Aléatoire », les
+sept pièces et « Aucun thème », puis l'applique aussitôt au bureau ; choisir à nouveau
+« Aléatoire » tire une autre pièce que celle affichée. Le choix est enregistré dans le
+réglage `egmOffice.theme` (de l'espace de travail s'il y est déjà fixé, sinon de
+l'utilisateur).
 
 `none` (**Aucun thème**) retire la pièce animée : les listes de l'éléphant et des goldfish
 sont en haut à gauche, puis une icône qui dit ce qui se passe (tête de l'éléphant qui

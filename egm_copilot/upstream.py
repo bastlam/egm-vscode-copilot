@@ -16,7 +16,7 @@ from egm_copilot.__main__ import REVISION, REVIEWERS, RUNTIME_DIRS, RUNTIME_FILE
 UPDATE_AVAILABLE = 10
 # Upstream files the adapter text or EGM Office behaviour depends on: review them by hand on change.
 WATCHED = {
-    "docs/copilot.md": "adaptateur Copilot amont (lien du README, guide VSCODE.md)",
+    "docs/copilot.md": "adaptateur Copilot amont (lien du GUIDE, guide VSCODE.md)",
     "docs/harnesses.md": "capacités attendues des harnais (délégation, sous-agents)",
     "resources/execution_instructions.md": "règles de délégation Goldfish et d'isolation",
     "agents/synthesizer.md": "liste des lentilles du brainstorm, format des rapports (EGM Office)",

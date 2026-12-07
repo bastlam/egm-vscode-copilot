@@ -1,5 +1,22 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Commande « Changer le thème du bureau »** : depuis la palette, choisir « Aléatoire », une
+  des sept pièces ou « Aucun thème », appliqué aussitôt au bureau ; choisir à nouveau
+  « Aléatoire » tire une autre pièce que celle affichée. Le choix est enregistré dans
+  `egmOffice.theme` (espace de travail s'il y est déjà fixé, sinon utilisateur).
+
+### Documentation
+
+- **README = démarrage rapide** : le README (français, et sa version anglaise
+  `README.en.md`) présente EGM Office avec ses captures et le démarrage rapide (prérequis,
+  installation du VSIX, démo, première action, personnalisation), puis renvoie au guide
+  détaillé. L'ancien README devient `GUIDE.md` (et `GUIDE.en.md`) ; les fichiers
+  `QUICKSTART.md` et `QUICKSTART.en.md` sont retirés.
+
 ## 0.11.1 — 2026-12-04
 
 ### EGM Office (extension 0.11.1)

@@ -1,6 +1,6 @@
 <div align="right">
 
-**English** | [Français](README.md)
+**English** | [Français](GUIDE.md)
 
 </div>
 
@@ -18,8 +18,7 @@ eight read-only review profiles. It does not contain an AI model.
 
 ![EGM Office demo, review: the elephant waits for step 7 approval while the goldfish have left their findings and envelopes](docs/images/egm-office-review.png)
 
-> **New here? Start with the [one-page EGM Office quickstart](QUICKSTART.en.md).**
-> It covers installation, startup, and your first review without requiring the full documentation.
+> **Detailed guide.** To get started in a few minutes, see the [quickstart](README.en.md).
 
 <details>
 <summary>The office during a brainstorm: the goldfish at their desks, with the elephant and the dunce-cap character walking around</summary>
@@ -330,6 +329,11 @@ responses and deliverables.
 The `egmOffice.theme` setting changes the room: `classic`, `forest`, `space`, `fantasy`,
 `fair`, `ocean`, or `pirate`. `random` (the default) chooses a theme for each office
 window. `none` removes the animated room and shows compact status lists and icons.
+
+The **EGM Office: Change the office theme** command (palette) offers Random, the seven rooms,
+and No theme, and applies the choice at once to the office; picking Random again draws
+another room than the one shown. The choice is saved in the `egmOffice.theme` setting (in
+the workspace if it is already set there, otherwise in the user settings).
 
 The theme applies immediately to an open office. Character clothing, desk reports, and
 stage movements follow the selected theme.
