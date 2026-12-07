@@ -15,7 +15,7 @@ from egm_copilot import prereqs
 
 
 UPSTREAM = "https://github.com/google/elephant-goldfish-model.git"
-REVISION = "7d57f8a1a64677669c3c56fe70155f3ecd9e2cd8"
+REVISION = "95a088f4348798a1e0053d026d27d9b4b81ec613"
 SKILLS = (
     "egm-brainstorm", "egm-draft", "egm-lite", "egm-review", "egm-review-loop",
     "egm-resolve", "egm-bootstrap", "egm-drift-report",

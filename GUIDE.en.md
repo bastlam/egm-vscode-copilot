@@ -446,7 +446,7 @@ Copilot profiles, `plugin.json`, `README.md`, and `LICENSE`.
 ## Version, Updates, and Removal
 
 The download is pinned to EGM commit
-`7d57f8a1a64677669c3c56fe70155f3ecd9e2cd8` (tag `v0.2.0`), not the upstream `main`
+`95a088f4348798a1e0053d026d27d9b4b81ec613` (tag `v0.2.0`), not the upstream `main`
 branch. Git verifies the downloaded commit, and the local manifest records the revision
 and SHA-256 fingerprints. The pinned SHA is not an editor signature.
 
@@ -539,7 +539,7 @@ do not replace tests or human approval.
 EGM is distributed upstream under Apache-2.0. See the
 [VS Code documentation](https://code.visualstudio.com/docs/copilot/customization/custom-agents),
 [agent skills documentation](https://code.visualstudio.com/docs/copilot/customization/agent-skills),
-and the [upstream adapter limitations](https://github.com/google/elephant-goldfish-model/blob/7d57f8a1a64677669c3c56fe70155f3ecd9e2cd8/docs/copilot.md).
+and the [upstream adapter limitations](https://github.com/google/elephant-goldfish-model/blob/95a088f4348798a1e0053d026d27d9b4b81ec613/docs/copilot.md).
 
 ## License
 

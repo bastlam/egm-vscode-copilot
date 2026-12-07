@@ -16,6 +16,19 @@
   « Aléatoire » tire une autre pièce que celle affichée. Le choix est enregistré dans
   `egmOffice.theme` (espace de travail s'il y est déjà fixé, sinon utilisateur).
 
+- **Moteur Codex et EGM v0.2.0** : la note donnée à l'éléphant sous Codex CLI précise
+  qu'EGM Office remplit le contrôle préalable de `docs/codex.md` (les goldfish sont lancés
+  par le moteur, dans un contexte neuf) ; sans elle, l'éléphant pouvait arrêter le
+  workflow faute d'outil de sous-agent natif.
+
+### Installateur
+
+- EGM épinglé sur la révision finale du tag amont **v0.2.0**
+  (`95a088f4348798a1e0053d026d27d9b4b81ec613`) : le tag a été déplacé en amont depuis
+  `7d57f8a`. Skills, personas et normes de documents inchangés ; les skills référencent
+  le logo `assets/icon.svg` (déjà copié) et appliquent sous Codex le contrôle préalable
+  de `docs/codex.md` avant chaque phase.
+
 ### Documentation
 
 - **README = démarrage rapide** : le README (français, et sa version anglaise
