@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.12.0 — 2026-12-07
 
-### EGM Office
+### EGM Office (extension 0.12.0)
 
 - **Mise à jour d'EGM proposée** : à l'ouverture d'un projet et avant de lancer une action,
   EGM Office lit la version du `manifest.json` de l'installation d'EGM trouvée (projet,
