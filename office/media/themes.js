@@ -1,6 +1,7 @@
-// EGM Office room themes other than the classic office (egmOffice.theme): forest, spaceship and fantasy. Each theme redraws the
-// decor with the footprints of sprites.js (same desks, chairs, door and lamps positions), so the
-// scene and its characters do not change.
+// EGM Office room themes other than the classic office (egmOffice.theme): forest, space, fantasy,
+// fair, ocean and pirate. Each theme redraws the decor with the footprints of sprites.js (same
+// desks, chairs, door and lamps positions), dresses the characters and draws its own report on the
+// desks, so the scene's layout does not change.
 (function () {
   'use strict';
   const S = window.EGMSprites;

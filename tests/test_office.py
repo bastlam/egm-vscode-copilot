@@ -32,6 +32,7 @@ class OfficePackagingTests(unittest.TestCase):
         self.assertNotIn("extension/engine/fake-copilot.mjs", names)
         self.assertNotIn("extension/engine/fake-claude.mjs", names)
         self.assertNotIn("extension/engine/fake-codex.mjs", names)
+        self.assertFalse([n for n in names if n.endswith("README.md")])
         self.assertIn(f'Version="{package["version"]}"', manifest)
         self.assertIn('Path="extension/package.json"', manifest)
         self.assertIn(f"<Icon>extension/{package['icon']}</Icon>", manifest)
