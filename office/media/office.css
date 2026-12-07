@@ -25,7 +25,7 @@ body { margin: 0; padding: 12px 16px 24px; background: var(--bg); color: var(--f
 button { font: inherit; border: 0; border-radius: 3px; padding: 5px 12px; cursor: pointer; background: var(--button2); color: var(--button2-fg); }
 button.primary { background: var(--accent); color: var(--accent-fg); }
 button:disabled { opacity: 0.45; cursor: default; }
-button:focus-visible, textarea:focus-visible, a:focus-visible { outline: 1px solid var(--vscode-focusBorder, var(--accent)); outline-offset: 2px; }
+button:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible { outline: 1px solid var(--vscode-focusBorder, var(--accent)); outline-offset: 2px; }
 a { color: var(--link); cursor: pointer; }
 h2 { font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
 .muted { color: var(--muted); }
@@ -48,11 +48,11 @@ h2 { font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; colo
 /* The text an action needs (a brainstorm's idea, a draft's instructions), typed here on several
    lines: shown like the Elephant's questions, framed in the accent colour. */
 /* As tall as the room (--stage-h, set by the scene), the text area taking the room left. */
-.ask { border-color: var(--accent); height: var(--stage-h, auto); }
-.ask .gate-form { flex: 1 1 auto; min-height: 0; }
-.ask textarea { flex: 1 1 auto; min-height: 5rem; resize: none; }
-body.no-scene .ask { height: auto; }
-.ask .gate-label { color: var(--link); }
+.gate.ask { border-color: var(--accent); height: var(--stage-h, auto); }
+.gate.ask .gate-form { flex: 1 1 auto; min-height: 0; }
+.gate.ask textarea { flex: 1 1 auto; min-height: 5rem; resize: none; }
+body.no-scene .gate.ask { height: auto; }
+.gate.ask .gate-label { color: var(--link); }
 .ask-prompt { margin: 6px 0 2px; }
 .ask-hint { margin: 0; font-size: 0.85rem; }
 .gate-label { margin: 0; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--wait); }
@@ -61,6 +61,29 @@ body.no-scene .ask { height: auto; }
 .gate-options { flex: 0 0 auto; display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
 .gate-options button { text-align: left; }
 .gate-form { flex: 0 0 auto; display: flex; flex-direction: column; gap: 6px; }
+.gate-body { display: flex; flex-direction: column; min-height: 0; }
+/* Asking the dunce for help: the question folds into one line, the help takes the room left. */
+.gate.helping { height: var(--stage-h, auto); }
+body.no-scene .gate.helping { height: auto; }
+.gate-toggle { margin: 6px 0 0; text-align: left; background: none; border: 1px dashed var(--wait); color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 0 auto; }
+.gate-toggle::before { content: '▾ '; }
+.gate-toggle[aria-expanded="false"]::before { content: '▸ '; }
+/* Question unfolded under the help's title: the column scrolls instead of squeezing them. */
+.gate.helping .gate-body { flex: 0 0 auto; }
+.helper { flex: 1 1 0; min-height: 15rem; display: flex; flex-direction: column; gap: 6px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
+.helper-label { color: var(--link); }
+.helper-model { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.helper-model select { max-width: 100%; font: inherit; padding: 3px 4px; border-radius: 3px; border: 1px solid var(--vscode-dropdown-border, var(--border)); background: var(--vscode-dropdown-background, var(--card)); color: var(--vscode-dropdown-foreground, var(--fg)); }
+.helper-log { flex: 1 1 auto; min-height: 4rem; overflow-y: auto; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.helper-log li { padding: 6px 8px; border-radius: 4px; border-left: 3px solid var(--border); }
+.helper-log li.you { border-color: var(--accent); }
+.helper-log li.dunce { border-color: var(--link); background: var(--vscode-textBlockQuote-background, rgba(127, 127, 127, 0.08)); }
+.helper-log li.earlier { opacity: 0.6; }
+.helper-log li.bad { border-color: var(--bad); }
+.helper-log .who { display: block; font-size: 0.8rem; opacity: 0.75; }
+.helper-log .use { margin-top: 4px; }
+.helper-log .helper-md > :first-child { margin-top: 0; } .helper-log .helper-md p { margin: 4px 0; } .helper-log .helper-md ul, .helper-log .helper-md ol { margin: 4px 0; padding-left: 20px; }
+.helper-form textarea { resize: vertical; min-height: 3rem; }
 textarea { width: 100%; resize: vertical; font: inherit; color: var(--fg); background: var(--vscode-input-background, #2b2a33); border: 1px solid var(--vscode-input-border, var(--border)); border-radius: 3px; padding: 6px; }
 
 .columns { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 12px; margin-top: 12px; }
@@ -86,7 +109,7 @@ body.no-scene .now {
 #now-icon { width: 144px; height: 120px; image-rendering: pixelated; image-rendering: crisp-edges; }
 .now-label { text-align: center; font-size: 0.9rem; color: var(--now-color, var(--fg)); }
 body.no-scene .stack { grid-area: lists; overflow-y: auto; min-height: 0; }
-body.no-scene .ask, body.no-scene .gate { grid-area: gate; max-height: none; min-height: 0; min-width: 0; }
+body.no-scene .gate.ask, body.no-scene .gate { grid-area: gate; max-height: none; min-height: 0; min-width: 0; }
 body.no-scene .columns > .card { grid-area: log; display: flex; flex-direction: column; min-height: 0; }
 body.no-scene .columns > .card .log { flex: 1 1 auto; max-height: none; }
 @media (min-width: 641px) {
@@ -118,6 +141,7 @@ body.no-scene .columns > .card .log { flex: 1 1 auto; max-height: none; }
 .log li { border-left: 2px solid var(--border); padding-left: 8px; }
 .log li.lead { border-color: var(--accent); }
 .log li.ask { border-color: var(--wait); }
+.log li.help { border-color: var(--link); }
 .log li.bad { border-color: var(--bad); }
 .log time { color: var(--muted); font-size: 0.85rem; margin-right: 6px; }
 .log details summary { cursor: pointer; }

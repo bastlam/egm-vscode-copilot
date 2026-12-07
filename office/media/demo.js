@@ -20,7 +20,22 @@
       rTurn2: 'Synthèse écrite dans docs/critic_report.md.',
       rGate: 'Étape 7 (revue critique) terminée : 3 bloquants, 9 majeurs, 7 mineurs dans critic_report.md. Comment poursuivre ?',
       rOptions: ['Passer à l’étape 8 : revue de la vue d’ensemble', 'Résoudre les constats avec l’agent', 'Mettre la revue en pause'],
-      rTurn3: 'Constats enregistrés. La démo s’arrête ici : avec une vraie action, l’éléphant continuerait le workflow.\n\nEGM-OFFICE: DONE',
+      rTurn3: 'Constats enregistrés. Avant de continuer, une dernière question.',
+      rGate2: 'Les 3 bloquants de critic_report.md restent ouverts. Les garder pour la prochaine revue ?',
+      rOptions2: ['Oui, les garder ouverts', 'Non, les marquer comme acceptés'],
+      rTurn4: 'Noté. La démo s’arrête ici : avec une vraie action, l’éléphant continuerait le workflow.\n\nEGM-OFFICE: DONE',
+      helpModel: 'démo, aucun jeton',
+      helpCost: 'aucune requête en démo',
+      helpIntro: 'Démo : je ne lis rien, cette réponse est écrite d’avance.\n\n',
+      help: {
+        brainstorm: ['Avant de **valider le brief**, regardez les 3 bloquants : s’ils touchent au périmètre (les commandes remboursées, par exemple), mieux vaut **retravailler le brief** maintenant ; sinon la conception partirait d’une hypothèse fausse.\n\nSuggestion de réponse : *Retravailler le brief : préciser le sort des commandes remboursées et le fuseau horaire avant la conception.*'],
+        review: [
+          'Les bloquants de critic_report.md sont de deux sortes : l’autorisation manquante est un défaut de conception, la section absente un défaut de forme. Les **résoudre avec l’agent** maintenant évite de les retrouver à l’étape 8.\n\nSuggestion de réponse : *Résoudre d’abord le bloquant d’autorisation, puis passer à l’étape 8.*',
+          'Gardez-les **ouverts** : un constat marqué accepté sans correction ne sera plus relu par les goldfish suivants.\n\nSuggestion de réponse : *Oui, les garder ouverts.*',
+        ],
+      },
+      helpResumed: 'Je reprends notre conversation précédente. Attention : le document et les rapports ont pu changer depuis ; avec une vraie action, je les relirais.\n\n',
+      helpMore: 'En démo, je ne réfléchis pas vraiment : avec une vraie action, je lirais la question, le document et les rapports des goldfish pour vous répondre.',
       excerpts: {
         zoom_out: 'Le vrai besoin est la clôture mensuelle : un export planifié suffit peut-être.',
         inventive_catalyst: 'Faux compromis : export rapide ou export sûr ? Les deux, en flux.',
@@ -65,7 +80,22 @@
       rTurn2: 'Synthesis written to docs/critic_report.md.',
       rGate: 'Step 7 (critical review) done: 3 blockers, 9 major, 7 minor in critic_report.md. How to go on?',
       rOptions: ['Go on to step 8: big-picture review', 'Resolve the findings with the agent', 'Pause the review'],
-      rTurn3: 'Findings recorded. The demo stops here: in a real action the elephant would go on with the workflow.\n\nEGM-OFFICE: DONE',
+      rTurn3: 'Findings recorded. One last question before going on.',
+      rGate2: 'The 3 blockers of critic_report.md are still open. Keep them for the next review?',
+      rOptions2: ['Yes, keep them open', 'No, mark them as accepted'],
+      rTurn4: 'Noted. The demo stops here: in a real action the elephant would go on with the workflow.\n\nEGM-OFFICE: DONE',
+      helpModel: 'demo, no token',
+      helpCost: 'no request in the demo',
+      helpIntro: 'Demo: I read nothing, this answer is written in advance.\n\n',
+      help: {
+        brainstorm: ['Before you **approve the brief**, look at the 3 blockers: if they touch the scope (refunded orders, for instance), better **rework the brief** now; otherwise the design would start from a wrong assumption.\n\nSuggested answer: *Rework the brief: settle refunded orders and the time zone before the design.*'],
+        review: [
+          'The blockers of critic_report.md are of two kinds: the missing authorization is a design flaw, the missing section a matter of form. **Resolving them with the agent** now avoids meeting them again at step 8.\n\nSuggested answer: *Resolve the authorization blocker first, then go on to step 8.*',
+          'Keep them **open**: a finding marked as accepted without a fix is no longer read by the next goldfish.\n\nSuggested answer: *Yes, keep them open.*',
+        ],
+      },
+      helpResumed: 'Resuming our previous conversation. Mind that the document and the reports may have changed since; in a real action I would read them again.\n\n',
+      helpMore: 'In the demo I do not really think: in a real action I would read the question, the document and the goldfish reports to answer you.',
       excerpts: {
         zoom_out: 'The real need is the monthly closing: a scheduled export may be enough.',
         inventive_catalyst: 'False trade-off: fast export or safe export? Both, as a stream.',
@@ -156,8 +186,18 @@ ${items.join('\n')}
       [100, { type: 'gate', gate: { question: review ? x.rGate : x.bGate, options: review ? x.rOptions : x.bOptions } }],
       { waitAnswer: true },
       [300, { type: 'lead.turn.start', turn: 3 }],
-      [2500, { type: 'lead.turn.end', turn: 3, ms: 2500, end: 'done', output: review ? x.rTurn3 : x.bTurn3 }],
-      [200, { type: 'run.end', status: 'done', turns: 3 }],
+      ...(review ? [
+        // A second question, so that « Resume the previous conversation » of the dunce's help shows.
+        [2500, { type: 'lead.turn.end', turn: 3, ms: 2500, end: 'gate', output: x.rTurn3 }],
+        [100, { type: 'gate', gate: { question: x.rGate2, options: x.rOptions2 } }],
+        { waitAnswer: true },
+        [300, { type: 'lead.turn.start', turn: 4 }],
+        [2000, { type: 'lead.turn.end', turn: 4, ms: 2000, end: 'done', output: x.rTurn4 }],
+        [200, { type: 'run.end', status: 'done', turns: 4 }],
+      ] : [
+        [2500, { type: 'lead.turn.end', turn: 3, ms: 2500, end: 'done', output: x.bTurn3 }],
+        [200, { type: 'run.end', status: 'done', turns: 3 }],
+      ]),
     ];
     return {
       reset: { type: 'reset', action: review ? x.review : x.brainstorm, workflow, model: x.model, project: x.project },
@@ -166,5 +206,23 @@ ${items.join('\n')}
     };
   }
 
-  window.EGMDemo = { demo, names: ['brainstorm', 'review'] };
+  /**
+   * The dunce's help in the demo (it plays the extension's part, see panel.js demoAnswers):
+   * `question` counts the demo's questions from 0, `first` is the conversation's first message,
+   * `resumed` the first message of a resumed conversation. Written in advance: no model reads.
+   */
+  function helpReply(name, lang, { question = 0, first = true, resumed = false } = {}) {
+    const x = TEXT[String(lang || '').slice(0, 2)] || TEXT.en;
+    const own = x.help[name]?.[question];
+    if (resumed) return x.helpIntro + x.helpResumed + (own || x.helpMore);
+    return x.helpIntro + (first && own ? own : x.helpMore);
+  }
+
+  /** The model list and cost the demo shows in the help. */
+  function helpModels(lang) {
+    const x = TEXT[String(lang || '').slice(0, 2)] || TEXT.en;
+    return { models: [{ id: 'demo', label: x.helpModel }], selected: 'demo', cost: x.helpCost };
+  }
+
+  window.EGMDemo = { demo, helpReply, helpModels, names: ['brainstorm', 'review'] };
 }());

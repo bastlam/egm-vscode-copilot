@@ -201,6 +201,16 @@
       'p.readDeliverable': 'Read the deliverable: {name}',
       'p.file': 'file',
       'p.wave': 'wave {n}',
+      'p.helperYou': 'You',
+      'p.helperDunce': 'The dunce',
+      'p.helperUse': 'Use in my answer',
+      'p.helperStopped': 'Stopped.',
+      'p.helperError': 'The dunce could not answer: {error}',
+      'p.helperLogged_one': 'Help from the dunce: {n} exchange',
+      'p.helperLogged_other': 'Help from the dunce: {n} exchanges',
+      'p.gateFolded_one': '{question} ({n} option)',
+      'p.gateFolded_other': '{question} ({n} options)',
+      'p.dunceHelping': 'The dunce is helping you: click to show the help',
       'p.previousWave': 'earlier wave',
       'p.earlierReports': 'Earlier reports ({n})',
       'p.yourAnswer': 'Your answer: {text}',
@@ -309,6 +319,15 @@
       'html.elephantAsks': 'The elephant asks you',
       'html.yourAnswer': 'Your answer',
       'html.answer': 'Answer',
+      'html.askHelp': 'Ask for help',
+      'html.askHelpTitle': 'Ask the dunce for help to answer the elephant; your answer stays yours to send',
+      'html.helperTitle': 'The dunce helps you',
+      'html.helperModel': 'Model',
+      'html.helperPlaceholder': 'Your question to the dunce (Ctrl+Enter to send)',
+      'html.helperSend': 'Send',
+      'html.helperClose': 'Close the help',
+      'html.helperResume': 'Resume the previous conversation',
+      'html.helperResumeTitle': 'Continue the help given for the previous question (the document and the reports may have changed since)',
       'html.askStart': 'Start',
       'html.askHint': 'Enter goes to a new line; Ctrl+Enter starts the action.',
       'html.findings': 'Findings',
@@ -360,7 +379,7 @@
         <li><strong>The goldfish</strong>: the reviewers, one desk and one colour per lens. Each arrives with a fresh context, read-only, reviews, shows its findings in a bubble then leaves an envelope on its desk (closed until the report is read). Only the latest wave’s envelopes stay on the desks. Click a goldfish or its desk, its bubble or its name in the list to read its findings full-panel (“Close” or <kbd>Esc</kbd> to go back); “file” in the list, or “Open in the editor”, opens the report. Reports of earlier waves are under “Earlier reports”, with their wave number. After VS Code is reopened, the last action is shown as it was left (paused, stopped…). The files the elephant wrote are in the “Elephant” card above.</li>
         <li><strong>The elephant’s deliverables</strong>: when the elephant writes a document (summary, report, brief…), an envelope appears on its desk. Click its desk, or “read” in the journal, to read it here; with several, the list at the top of the viewer switches between them.</li>
         <li><strong>Comments</strong>: in the viewer, select lines then “Comment” to leave the elephant a note under them (a <code>&lt;!-- --&gt;</code> comment written in the file). Comments in the file show in green, with “Edit” and “Delete”.</li>
-        <li><strong>The dunce</strong>: decorative. It takes the free chairs (at most 7 goldfish work at once, for 8 desks) and, like the others, dresses for the room’s theme.</li>
+        <li><strong>The dunce</strong>: helps you answer the elephant’s questions (see below). Otherwise it takes the free chairs (at most 7 goldfish work at once, for 8 desks) and, like the others, dresses for the room’s theme.</li>
         <li><strong>Idle</strong>: with no action running, or a few seconds after an action ends or is stopped, the elephant and the dunce fall asleep (“zzz”) and night falls on the office (dimmed room, lamps off, starry sky in the windows); day comes back with the next action.</li>
       </ul>
       <ul class="lenses" id="help-lenses"></ul>
@@ -373,7 +392,7 @@
 
       <h3>Approvals, pause and resume</h3>
       <ul>
-        <li>The elephant’s questions show to the right of the office (of the icon without a theme; below when the panel is narrow). EGM approvals show as buttons (default option in blue), with a text box under them for a free answer: a detail sent with the option clicked, or another choice (<kbd>Ctrl</kbd>+<kbd>Enter</kbd> to answer). “My answer is in comments” tells the elephant you answered with <code>&lt;!-- --&gt;</code> comments in its document.</li>
+        <li>The elephant’s questions show to the right of the office (of the icon without a theme; below when the panel is narrow). EGM approvals show as buttons (default option in blue), with a text box under them for a free answer: a detail sent with the option clicked, or another choice (<kbd>Ctrl</kbd>+<kbd>Enter</kbd> to answer). “My answer is in comments” tells the elephant you answered with <code>&lt;!-- --&gt;</code> comments in its document. “Ask for help” (in the demo for now) folds the question and opens a conversation with the dunce, who stands up: pick its model, ask your question, then “Use in my answer” copies its reply into your answer, which you still send yourself. Each question starts a new conversation; “Resume the previous conversation” continues the last one.</li>
         <li>“Stop” stops the elephant and the goldfish; reports already written stay.</li>
         <li>“Resume” restarts a paused, stopped or interrupted action on the same elephant session, with an optional message (“the changes are done”); the earlier journal is shown again.</li>
       </ul>
@@ -577,6 +596,16 @@
       'p.readDeliverable': 'Lire le livrable : {name}',
       'p.file': 'fichier',
       'p.wave': 'vague {n}',
+      'p.helperYou': 'Vous',
+      'p.helperDunce': 'Le bonnet d’âne',
+      'p.helperUse': 'Utiliser dans ma réponse',
+      'p.helperStopped': 'Arrêté.',
+      'p.helperError': 'Le bonnet d’âne n’a pas pu répondre : {error}',
+      'p.helperLogged_one': 'Aide du bonnet d’âne : {n} échange',
+      'p.helperLogged_other': 'Aide du bonnet d’âne : {n} échanges',
+      'p.gateFolded_one': '{question} ({n} option)',
+      'p.gateFolded_other': '{question} ({n} options)',
+      'p.dunceHelping': 'Le bonnet d’âne vous aide : cliquez pour afficher l’aide',
       'p.previousWave': 'vague précédente',
       'p.earlierReports': 'Rapports précédents ({n})',
       'p.yourAnswer': 'Votre réponse : {text}',
@@ -684,6 +713,15 @@
       'html.elephantAsks': 'L’éléphant vous demande',
       'html.yourAnswer': 'Votre réponse',
       'html.answer': 'Répondre',
+      'html.askHelp': 'Demander de l’aide',
+      'html.askHelpTitle': 'Demander au bonnet d’âne de vous aider à répondre à l’éléphant ; la réponse reste la vôtre',
+      'html.helperTitle': 'Le bonnet d’âne vous aide',
+      'html.helperModel': 'Modèle',
+      'html.helperPlaceholder': 'Votre question au bonnet d’âne (Ctrl+Entrée pour envoyer)',
+      'html.helperSend': 'Envoyer',
+      'html.helperClose': 'Fermer l’aide',
+      'html.helperResume': 'Reprendre la conversation précédente',
+      'html.helperResumeTitle': 'Continuer l’aide donnée à la question précédente (le document et les rapports ont pu changer depuis)',
       'html.askStart': 'Lancer',
       'html.askHint': 'Entrée va à la ligne ; Ctrl+Entrée lance l’action.',
       'html.findings': 'Constats',
@@ -735,7 +773,7 @@
         <li><strong>Les goldfish</strong> : les relecteurs, un poste et une couleur par lentille. Chacun arrive avec un contexte neuf, en lecture seule, relit, affiche ses constats en bulle puis repart en laissant une enveloppe sur son bureau (fermée tant que le rapport n’est pas lu). Seules les enveloppes de la dernière vague restent sur les bureaux. Cliquez sur un goldfish ou son poste, sa bulle ou son nom dans la liste pour lire ses constats sur tout le bureau (« Fermer » ou <kbd>Échap</kbd> pour revenir) ; « fichier » dans la liste, ou « Ouvrir dans l’éditeur », ouvre le rapport. Les rapports des vagues précédentes sont dans « Rapports précédents », avec leur numéro de vague. Après la réouverture de VS Code, la dernière action est réaffichée telle qu’elle a été laissée (en pause, arrêtée…). Les fichiers écrits par l’éléphant sont dans l’encart « Éléphant », au-dessus.</li>
         <li><strong>Les livrables de l’éléphant</strong> : quand l’éléphant écrit un document (synthèse, rapport, brief…), une enveloppe apparaît sur son bureau. Cliquez sur son bureau, ou sur « lire » dans le journal, pour le lire ici ; s’il y en a plusieurs, la liste en haut du lecteur permet de passer de l’un à l’autre.</li>
         <li><strong>Commentaires</strong> : dans le lecteur, sélectionnez des lignes puis « Commenter » pour laisser une note à l’éléphant en dessous (un commentaire <code>&lt;!-- --&gt;</code> écrit dans le fichier). Les commentaires du fichier s’affichent en vert, avec « Modifier » et « Supprimer ».</li>
-        <li><strong>Le personnage au bonnet d’âne</strong> : décoratif. Il occupe les chaises libres (7 goldfish au plus travaillent en même temps, pour 8 postes) et, comme les autres, s’habille selon le thème de la pièce.</li>
+        <li><strong>Le personnage au bonnet d’âne</strong> : il vous aide à répondre aux questions de l’éléphant (voir plus bas). Le reste du temps, il occupe les chaises libres (7 goldfish au plus travaillent en même temps, pour 8 postes) et, comme les autres, s’habille selon le thème de la pièce.</li>
         <li><strong>Au repos</strong> : sans action en cours, ou quelques secondes après la fin ou l’arrêt d’une action, l’éléphant et le personnage au bonnet d’âne s’endorment (« zzz ») et la nuit tombe sur le bureau (pièce assombrie, lampes éteintes, ciel étoilé aux fenêtres) ; le jour revient au lancement suivant.</li>
       </ul>
       <ul class="lenses" id="help-lenses"></ul>
@@ -748,7 +786,7 @@
 
       <h3>Validations, pause et reprise</h3>
       <ul>
-        <li>Les questions de l’éléphant s’affichent à droite du bureau (de l’icône sans thème ; en dessous si le panneau est étroit). Les validations EGM s’affichent en boutons (option par défaut en bleu), avec en dessous une zone de texte pour répondre librement : une précision envoyée avec l’option cliquée, ou un autre choix (<kbd>Ctrl</kbd>+<kbd>Entrée</kbd> pour répondre). « Ma réponse est en commentaires » dit à l’éléphant que vous avez répondu par des commentaires <code>&lt;!-- --&gt;</code> dans son document.</li>
+        <li>Les questions de l’éléphant s’affichent à droite du bureau (de l’icône sans thème ; en dessous si le panneau est étroit). Les validations EGM s’affichent en boutons (option par défaut en bleu), avec en dessous une zone de texte pour répondre librement : une précision envoyée avec l’option cliquée, ou un autre choix (<kbd>Ctrl</kbd>+<kbd>Entrée</kbd> pour répondre). « Ma réponse est en commentaires » dit à l’éléphant que vous avez répondu par des commentaires <code>&lt;!-- --&gt;</code> dans son document. « Demander de l’aide » (dans la démo pour l’instant) replie la question et ouvre une conversation avec le bonnet d’âne, qui se lève : choisissez son modèle, posez votre question, puis « Utiliser dans ma réponse » recopie sa réponse dans la vôtre, que vous envoyez vous-même. Chaque question ouvre une conversation neuve ; « Reprendre la conversation précédente » continue la dernière.</li>
         <li>« Arrêter » coupe l’éléphant et les goldfish ; les rapports déjà écrits restent.</li>
         <li>« Reprendre » relance une action mise en pause, arrêtée ou interrompue sur la même session de l’éléphant, avec un message facultatif (« les modifications sont faites ») ; le journal précédent est réaffiché.</li>
       </ul>
@@ -952,6 +990,16 @@
       'p.readDeliverable': 'Leer el entregable: {name}',
       'p.file': 'archivo',
       'p.wave': 'oleada {n}',
+      'p.helperYou': 'Usted',
+      'p.helperDunce': 'El gorro de burro',
+      'p.helperUse': 'Usar en mi respuesta',
+      'p.helperStopped': 'Detenido.',
+      'p.helperError': 'El gorro de burro no pudo responder: {error}',
+      'p.helperLogged_one': 'Ayuda del gorro de burro: {n} intercambio',
+      'p.helperLogged_other': 'Ayuda del gorro de burro: {n} intercambios',
+      'p.gateFolded_one': '{question} ({n} opción)',
+      'p.gateFolded_other': '{question} ({n} opciones)',
+      'p.dunceHelping': 'El gorro de burro le está ayudando: haga clic para mostrar la ayuda',
       'p.previousWave': 'oleada anterior',
       'p.earlierReports': 'Informes anteriores ({n})',
       'p.yourAnswer': 'Su respuesta: {text}',
@@ -1059,6 +1107,15 @@
       'html.elephantAsks': 'El elefante le pregunta',
       'html.yourAnswer': 'Su respuesta',
       'html.answer': 'Responder',
+      'html.askHelp': 'Pedir ayuda',
+      'html.askHelpTitle': 'Pedir al gorro de burro que le ayude a responder al elefante; la respuesta sigue siendo suya',
+      'html.helperTitle': 'El gorro de burro le ayuda',
+      'html.helperModel': 'Modelo',
+      'html.helperPlaceholder': 'Su pregunta al gorro de burro (Ctrl+Intro para enviar)',
+      'html.helperSend': 'Enviar',
+      'html.helperClose': 'Cerrar la ayuda',
+      'html.helperResume': 'Retomar la conversación anterior',
+      'html.helperResumeTitle': 'Continuar la ayuda dada a la pregunta anterior (el documento y los informes pueden haber cambiado desde entonces)',
       'html.askStart': 'Iniciar',
       'html.askHint': 'Intro pasa a la línea siguiente; Ctrl+Intro inicia la acción.',
       'html.findings': 'Hallazgos',
@@ -1110,7 +1167,7 @@
         <li><strong>Los goldfish</strong>: los revisores, un puesto y un color por lente. Cada uno llega con un contexto nuevo, de solo lectura, revisa, muestra sus hallazgos en una burbuja y se va dejando un sobre en su escritorio (cerrado mientras no se lea el informe). Solo los sobres de la última oleada quedan en los escritorios. Haga clic en un goldfish o su puesto, su burbuja o su nombre en la lista para leer sus hallazgos en toda la oficina («Cerrar» o <kbd>Esc</kbd> para volver); «archivo» en la lista, o «Abrir en el editor», abre el informe. Los informes de oleadas anteriores están en «Informes anteriores», con su número de oleada. Al reabrir VS Code, la última acción se muestra tal como quedó (en pausa, detenida…). Los archivos escritos por el elefante están en el recuadro «Elefante», arriba.</li>
         <li><strong>Los entregables del elefante</strong>: cuando el elefante escribe un documento (síntesis, informe, brief…), aparece un sobre en su escritorio. Haga clic en su escritorio, o en «leer» en el registro, para leerlo aquí; si hay varios, la lista de arriba del lector permite pasar de uno a otro.</li>
         <li><strong>Comentarios</strong>: en el visor, seleccione líneas y luego «Comentar» para dejarle una nota al elefante debajo (un comentario <code>&lt;!-- --&gt;</code> escrito en el archivo). Los comentarios del archivo se muestran en verde, con «Editar» y «Eliminar».</li>
-        <li><strong>El personaje del gorro de burro</strong>: decorativo. Ocupa las sillas libres (como mucho 7 goldfish trabajan a la vez, para 8 puestos) y, como los demás, se viste según el tema de la sala.</li>
+        <li><strong>El personaje del gorro de burro</strong>: le ayuda a responder a las preguntas del elefante (ver más abajo). El resto del tiempo ocupa las sillas libres (como mucho 7 goldfish trabajan a la vez, para 8 puestos) y, como los demás, se viste según el tema de la sala.</li>
         <li><strong>En reposo</strong>: sin acción en curso, o unos segundos después del final o la detención de una acción, el elefante y el personaje del gorro de burro se duermen («zzz») y cae la noche en la oficina (sala oscura, lámparas apagadas, cielo estrellado en las ventanas); el día vuelve con la siguiente acción.</li>
       </ul>
       <ul class="lenses" id="help-lenses"></ul>
@@ -1123,7 +1180,7 @@
 
       <h3>Validaciones, pausa y reanudación</h3>
       <ul>
-        <li>Las preguntas del elefante se muestran a la derecha de la oficina (del icono sin tema; debajo si el panel es estrecho). Las validaciones EGM se muestran como botones (opción por defecto en azul), con debajo un cuadro de texto para responder libremente: una precisión enviada con la opción pulsada, u otra elección (<kbd>Ctrl</kbd>+<kbd>Intro</kbd> para responder). «Mi respuesta está en comentarios» le dice al elefante que respondió con comentarios <code>&lt;!-- --&gt;</code> en su documento.</li>
+        <li>Las preguntas del elefante se muestran a la derecha de la oficina (del icono sin tema; debajo si el panel es estrecho). Las validaciones EGM se muestran como botones (opción por defecto en azul), con debajo un cuadro de texto para responder libremente: una precisión enviada con la opción pulsada, u otra elección (<kbd>Ctrl</kbd>+<kbd>Intro</kbd> para responder). «Mi respuesta está en comentarios» le dice al elefante que respondió con comentarios <code>&lt;!-- --&gt;</code> en su documento. «Pedir ayuda» (por ahora en la demo) pliega la pregunta y abre una conversación con el gorro de burro, que se levanta: elija su modelo, haga su pregunta y «Usar en mi respuesta» copia su respuesta en la suya, que usted envía. Cada pregunta abre una conversación nueva; «Retomar la conversación anterior» continúa la última.</li>
         <li>«Detener» detiene al elefante y a los goldfish; los informes ya escritos se conservan.</li>
         <li>«Reanudar» relanza una acción pausada, detenida o interrumpida en la misma sesión del elefante, con un mensaje opcional («los cambios están hechos»); se vuelve a mostrar el registro anterior.</li>
       </ul>
@@ -1327,6 +1384,16 @@
       'p.readDeliverable': 'Ergebnis lesen: {name}',
       'p.file': 'Datei',
       'p.wave': 'Welle {n}',
+      'p.helperYou': 'Sie',
+      'p.helperDunce': 'Die Eselsmütze',
+      'p.helperUse': 'In meiner Antwort verwenden',
+      'p.helperStopped': 'Angehalten.',
+      'p.helperError': 'Die Eselsmütze konnte nicht antworten: {error}',
+      'p.helperLogged_one': 'Hilfe der Eselsmütze: {n} Austausch',
+      'p.helperLogged_other': 'Hilfe der Eselsmütze: {n} Austausche',
+      'p.gateFolded_one': '{question} ({n} Option)',
+      'p.gateFolded_other': '{question} ({n} Optionen)',
+      'p.dunceHelping': 'Die Eselsmütze hilft Ihnen: klicken, um die Hilfe anzuzeigen',
       'p.previousWave': 'frühere Welle',
       'p.earlierReports': 'Frühere Berichte ({n})',
       'p.yourAnswer': 'Ihre Antwort: {text}',
@@ -1434,6 +1501,15 @@
       'html.elephantAsks': 'Der Elefant fragt Sie',
       'html.yourAnswer': 'Ihre Antwort',
       'html.answer': 'Antworten',
+      'html.askHelp': 'Um Hilfe bitten',
+      'html.askHelpTitle': 'Die Eselsmütze bitten, Ihnen beim Antworten zu helfen; die Antwort an den Elefanten bleibt Ihre',
+      'html.helperTitle': 'Die Eselsmütze hilft Ihnen',
+      'html.helperModel': 'Modell',
+      'html.helperPlaceholder': 'Ihre Frage an die Eselsmütze (Strg+Eingabe zum Senden)',
+      'html.helperSend': 'Senden',
+      'html.helperClose': 'Hilfe schließen',
+      'html.helperResume': 'Vorheriges Gespräch fortsetzen',
+      'html.helperResumeTitle': 'Die Hilfe zur vorherigen Frage fortsetzen (Dokument und Berichte können sich seitdem geändert haben)',
       'html.askStart': 'Starten',
       'html.askHint': 'Eingabe beginnt eine neue Zeile; Strg+Eingabe startet die Aktion.',
       'html.findings': 'Befunde',
@@ -1485,7 +1561,7 @@
         <li><strong>Die Goldfische</strong>: die Prüfer, ein Platz und eine Farbe pro Linse. Jeder kommt mit frischem Kontext, schreibgeschützt, prüft, zeigt seine Befunde in einer Blase und geht wieder, wobei er einen Umschlag auf seinem Schreibtisch lässt (geschlossen, solange der Bericht nicht gelesen ist). Nur die Umschläge der letzten Welle bleiben auf den Schreibtischen. Klicken Sie auf einen Goldfisch oder seinen Platz, seine Blase oder seinen Namen in der Liste, um seine Befunde im ganzen Büro zu lesen („Schließen“ oder <kbd>Esc</kbd> zum Zurückkehren); „Datei“ in der Liste oder „Im Editor öffnen“ öffnet den Bericht. Berichte früherer Wellen stehen unter „Frühere Berichte“, mit ihrer Wellennummer. Nach dem erneuten Öffnen von VS Code wird die letzte Aktion so angezeigt, wie sie verlassen wurde (pausiert, gestoppt…). Die vom Elefanten geschriebenen Dateien stehen oben im Kasten „Elefant“.</li>
         <li><strong>Die Ergebnisse des Elefanten</strong>: Wenn der Elefant ein Dokument schreibt (Zusammenfassung, Bericht, Briefing…), erscheint ein Umschlag auf seinem Schreibtisch. Klicken Sie auf seinen Schreibtisch oder auf „lesen“ im Protokoll, um es hier zu lesen; bei mehreren wechselt die Liste oben im Leser zwischen ihnen.</li>
         <li><strong>Kommentare</strong>: Im Betrachter Zeilen markieren, dann „Kommentieren“, um dem Elefanten darunter eine Notiz zu hinterlassen (ein <code>&lt;!-- --&gt;</code>-Kommentar, in die Datei geschrieben). Kommentare der Datei erscheinen grün, mit „Bearbeiten“ und „Löschen“.</li>
-        <li><strong>Die Figur mit der Eselsmütze</strong>: dekorativ. Sie besetzt die freien Stühle (höchstens 7 Goldfische arbeiten gleichzeitig, für 8 Plätze) und kleidet sich wie die anderen passend zum Thema des Raums.</li>
+        <li><strong>Die Figur mit der Eselsmütze</strong>: hilft Ihnen, die Fragen des Elefanten zu beantworten (siehe unten). Sonst besetzt sie die freien Stühle (höchstens 7 Goldfische arbeiten gleichzeitig, für 8 Plätze) und kleidet sich wie die anderen passend zum Thema des Raums.</li>
         <li><strong>In Ruhe</strong>: Ohne laufende Aktion, oder einige Sekunden nach dem Ende oder Stoppen einer Aktion, schlafen der Elefant und die Figur mit der Eselsmütze ein („zzz“) und es wird Nacht im Büro (abgedunkelter Raum, Lampen aus, Sternenhimmel in den Fenstern); der Tag kehrt mit der nächsten Aktion zurück.</li>
       </ul>
       <ul class="lenses" id="help-lenses"></ul>
@@ -1498,7 +1574,7 @@
 
       <h3>Freigaben, Pause und Fortsetzung</h3>
       <ul>
-        <li>Die Fragen des Elefanten erscheinen rechts vom Büro (ohne Thema rechts vom Symbol; darunter, wenn das Panel schmal ist). EGM-Freigaben erscheinen als Schaltflächen (Standardoption in Blau), darunter ein Textfeld für eine freie Antwort: eine Präzisierung, die mit der geklickten Option gesendet wird, oder eine andere Wahl (<kbd>Strg</kbd>+<kbd>Eingabe</kbd> zum Antworten). „Meine Antwort steht in Kommentaren“ sagt dem Elefanten, dass Sie mit <code>&lt;!-- --&gt;</code>-Kommentaren in seinem Dokument geantwortet haben.</li>
+        <li>Die Fragen des Elefanten erscheinen rechts vom Büro (ohne Thema rechts vom Symbol; darunter, wenn das Panel schmal ist). EGM-Freigaben erscheinen als Schaltflächen (Standardoption in Blau), darunter ein Textfeld für eine freie Antwort: eine Präzisierung, die mit der geklickten Option gesendet wird, oder eine andere Wahl (<kbd>Strg</kbd>+<kbd>Eingabe</kbd> zum Antworten). „Meine Antwort steht in Kommentaren“ sagt dem Elefanten, dass Sie mit <code>&lt;!-- --&gt;</code>-Kommentaren in seinem Dokument geantwortet haben. „Um Hilfe bitten“ (vorerst in der Demo) klappt die Frage ein und öffnet ein Gespräch mit der Eselsmütze, die aufsteht: Modell wählen, Frage stellen, dann kopiert „In meiner Antwort verwenden“ ihre Antwort in Ihre, die Sie selbst senden. Jede Frage beginnt ein neues Gespräch; „Vorheriges Gespräch fortsetzen“ setzt das letzte fort.</li>
         <li>„Stoppen“ hält den Elefanten und die Goldfische an; bereits geschriebene Berichte bleiben erhalten.</li>
         <li>„Fortsetzen“ startet eine pausierte, gestoppte oder unterbrochene Aktion in derselben Sitzung des Elefanten neu, mit einer optionalen Nachricht („die Änderungen sind erledigt“); das frühere Protokoll wird wieder angezeigt.</li>
       </ul>

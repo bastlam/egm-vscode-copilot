@@ -21,6 +21,8 @@
     return choices[Math.floor(Math.random() * choices.length)];
   };
   const AISLE = 160;
+  /** Where the dunce stands to help: this far right of its chair, between two desks. */
+  const HELP_SIDE = 18;
   /**
    * The Elephant's stroll, in the same ground coordinates as the Goldfish (feet 10 px below):
    * its seat behind the lead desk, the gap right of the desk where it gets up, and the places it
@@ -94,9 +96,9 @@
     }
 
     /**
-     * The dunce: decorative only. It sits on a free chair, moves to another one from time to time,
-     * gives its chair up as soon as a Goldfish heads there, and shows an emoticon now and then.
-     * It also reacts to clicks (pokeDunce).
+     * The dunce. It sits on a free chair, moves to another one from time to time, gives its chair
+     * up as soon as a Goldfish heads there, and shows an emoticon now and then. It also reacts to
+     * clicks (pokeDunce). While the person asks it for help (setHelper), it stands by its chair.
      */
     makeDunce() {
       const st = STATIONS[3];
@@ -121,7 +123,7 @@
      */
     pokeDunce(t = this.now()) {
       const d = this.dunce;
-      if (d.state === 'fall' || d.state === 'grumble') return false;
+      if (d.state === 'fall' || d.state === 'grumble' || d.state === 'helping') return false;
       d.awakeUntil = t + 25_000;
       d.sleeping = false;
       if (d.state === 'sit') {
@@ -134,6 +136,43 @@
       d.falls.push(t);
       Object.assign(d, { resume: d.state, state: 'fall', until: t + 1400, bubble: 'dizzy', bubbleUntil: t + 1400 });
       return true;
+    }
+
+    /**
+     * The person asks the dunce for help during a question of the Elephant. `state`: 'open' (a « ? »
+     * while the help is shown), 'thinking' (an answer is on its way), 'answered' (an idea, then
+     * the « ? » again), 'error' (a drop of sweat, then the « ? ») or null (help closed: it sits
+     * down again, or walks to a free chair). Standing, it neither wanders nor falls.
+     */
+    setHelper(state, t = this.now()) {
+      const d = this.dunce;
+      if (!state) {
+        if (d.state !== 'helping') return;
+        d.help = null;
+        d.bubble = null;
+        d.nextBubble = t + 6000;
+        if (d.st && !this.claimed(d.st)) Object.assign(d, { state: 'sit', x: d.st.x, y: d.st.seat, dir: 'down', until: t + 12000 });
+        else this.dunceLeave(true);
+        return;
+      }
+      if (d.state !== 'helping') {
+        // Up from its chair (beside it, between the desks), or stopped where it walks.
+        const seated = d.state === 'sit' && d.st;
+        Object.assign(d, {
+          state: 'helping', path: [], target: null, dir: 'down', falls: [], sleeping: false,
+          x: seated ? d.st.x + HELP_SIDE : d.x, y: seated ? d.st.seat + 2 : d.y,
+        });
+        if (!seated) d.st = null;
+      }
+      d.help = state;
+      const brief = { answered: 'idea', error: 'sweat' }[state];
+      d.bubble = brief ?? (state === 'thinking' ? 'thinking' : 'question');
+      d.bubbleUntil = brief ? t + 1600 : Infinity;
+    }
+
+    /** The help shown: 'open', 'thinking'…, or null. */
+    helper() {
+      return this.dunce.state === 'helping' ? this.dunce.help : null;
     }
 
     /**
@@ -270,6 +309,11 @@
 
     updateDunce(t, dt) {
       const d = this.dunce;
+      if (d.state === 'helping') {
+        // Standing by for the person: back to its « ? » after an idea or a drop of sweat.
+        if (t > d.bubbleUntil) Object.assign(d, { bubble: d.help === 'thinking' ? 'thinking' : 'question', bubbleUntil: Infinity });
+        return;
+      }
       // A click wakes it for a while, even when the office sleeps.
       d.sleeping = this.asleep && d.state === 'sit' && t >= d.awakeUntil;
       if (d.sleeping) {

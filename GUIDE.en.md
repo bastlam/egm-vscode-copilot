@@ -312,6 +312,14 @@ and the goldfish in read-only mode. Writes and shell access are refused.
 tokens)**, play a simulated brainstorm or review. No model is called and no tokens are
 consumed.
 
+**Ask the dunce for help** (in the demo for now): during an elephant question, **Ask for
+help** folds the question into one line and opens a conversation with the dunce, who stands
+up by its chair with a "?". Pick the model, ask (Ctrl+Enter), then **Use in my answer**
+copies the reply (or the selected part) into the answer box without sending it. Each
+question starts a new conversation; **Resume the previous conversation** brings back the one
+from the question before. In the demo the replies are written in advance; the action's
+engine will be wired in later (see `docs/designs/egm-office-aide-etude.md`).
+
 **Initialize a project:** launch an action or the initialization command. If no folder is
 open, EGM Office asks to open one. It then offers to install EGM for the project or for
 all projects.

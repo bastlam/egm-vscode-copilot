@@ -7,9 +7,15 @@ import vm from 'node:vm';
 
 type Step = [number, Record<string, any>] | { waitAnswer: true };
 type Demo = { reset: Record<string, string>; steps: Step[]; files: Record<string, string> };
-const window: { EGMDemo?: { demo(name: string, lang: string): Demo; names: string[] } } = {};
+type Help = { models: { id: string; label: string }[]; selected: string; cost: string };
+const window: { EGMDemo?: {
+  demo(name: string, lang: string): Demo;
+  helpReply(name: string, lang: string, o?: { question?: number; first?: boolean; resumed?: boolean }): string;
+  helpModels(lang: string): Help;
+  names: string[];
+} } = {};
 vm.runInNewContext(readFileSync(resolve(import.meta.dirname, '..', 'media', 'demo.js'), 'utf8'), { window });
-const { demo, names } = window.EGMDemo!;
+const { demo, helpReply, helpModels, names } = window.EGMDemo!;
 
 for (const name of names) {
   for (const lang of ['fr', 'en', 'de']) {
@@ -19,8 +25,9 @@ for (const name of names) {
       const events = d.steps.filter((s): s is [number, Record<string, any>] => Array.isArray(s)).map((s) => s[1]);
       assert.equal(events[0].type, 'run.start');
       assert.equal(events.at(-1)!.type, 'run.end');
-      const gate = d.steps.findIndex((s) => Array.isArray(s) && s[1].type === 'gate');
-      assert.ok(!Array.isArray(d.steps[gate + 1]), 'the demo waits for the answer right after its question');
+      d.steps.forEach((s, i) => {
+        if (Array.isArray(s) && s[1].type === 'gate') assert.ok(!Array.isArray(d.steps[i + 1]), 'the demo waits for the answer right after each question');
+      });
       const started = events.filter((e) => e.type === 'goldfish.start').map((e) => e.id);
       const ended = events.filter((e) => e.type === 'goldfish.end');
       assert.deepEqual(ended.map((e) => e.id).sort(), [...started].sort());
@@ -36,6 +43,28 @@ for (const name of names) {
       const question = events.find((e) => e.type === 'gate')!.gate.question;
       for (const n of totals) assert.match(question, new RegExp(`\\b${n}\\b`));
       for (const e of events.filter((e) => e.type === 'deliverable')) assert.ok(d.files[e.path], e.path);
+    });
+  }
+}
+
+for (const name of names) {
+  for (const lang of ['fr', 'en', 'de']) {
+    test(`demo ${name} (${lang}): the dunce's canned help, one reply per question`, () => {
+      const d: Demo = JSON.parse(JSON.stringify(demo(name, lang)));
+      const gates = d.steps.filter((s) => Array.isArray(s) && s[1].type === 'gate').length;
+      const replies = new Set<string>();
+      for (let question = 0; question < gates; question++) {
+        const first = helpReply(name, lang, { question, first: true });
+        assert.ok(first.length > 40);
+        replies.add(first);
+        assert.notEqual(helpReply(name, lang, { question, first: false }), first, 'a follow-up gets the generic answer');
+        assert.notEqual(helpReply(name, lang, { question, resumed: true }), first, 'a resumed conversation says so');
+      }
+      assert.equal(replies.size, gates, 'each question has its own reply');
+      const models = JSON.parse(JSON.stringify(helpModels(lang)));
+      assert.equal(models.models.length, 1);
+      assert.equal(models.selected, models.models[0].id);
+      assert.ok(models.cost);
     });
   }
 }
