@@ -11,8 +11,15 @@
   conversation neuve à chaque question avec « Reprendre la conversation précédente », trace
   dans le journal. Pour l'instant seule la démo répond (réponses écrites d'avance) ; la
   démo revue pose désormais deux questions pour montrer la reprise.
-- Correction : la pastille d'état « attend votre réponse » ne prend plus la hauteur du
-  bureau quand une action demande un texte.
+
+## 0.12.1 — 2026-12-07
+
+### EGM Office (extension 0.12.1)
+
+- **Correction de la mise en page pendant une question** : quand l'éléphant attendait une
+  réponse, la pastille « attend votre réponse » prenait la hauteur du bureau et étirait la
+  barre du haut (régression de la 0.11.0). Le style des questions qui demandent un texte
+  ne s'applique plus qu'à la question elle-même.
 
 ## 0.12.0 — 2026-12-07
 
