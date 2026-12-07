@@ -204,7 +204,7 @@
     if (help.entries.some((e) => e.who === 'dunce')) {
       help.previous = help.entries.slice();
       const logged = t.n('p.helperLogged', help.entries.filter((e) => e.who === 'you').length);
-      log('help', help.file ? `${logged} · ${help.file}` : logged);
+      log('dunce-help', help.file ? `${logged} · ${help.file}` : logged);
     }
     hideGate();
     setStatus('p.state.working', 'run');

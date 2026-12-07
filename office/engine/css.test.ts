@@ -13,3 +13,16 @@ test('the "ask" class is styled per element: the status pill and the log never t
   const bare = selectors.map((s) => s.trim()).filter((s) => /(^|[\s>+~])\.ask(?![\w-])/.test(s));
   assert.deepEqual(bare, []);
 });
+
+test('a journal line is styled under .log only: its kind never matches a rule of another part of the panel', () => {
+  // `help` (a line about the dunce's help) once matched the full-panel help page's `.help` rule:
+  // the line covered the whole panel, with no way out.
+  const panel = readFileSync(resolve(import.meta.dirname, '..', 'media', 'panel.js'), 'utf8');
+  const kinds = new Set([...panel.matchAll(/\blog\(\s*(?:[^,()]*\?\s*)?'([\w-]+)'(?:\s*:\s*'([\w-]+)')?/g)].flatMap((m) => [m[1], m[2]]).filter(Boolean));
+  assert.ok(kinds.has('dunce-help') && kinds.has('lead'), [...kinds].join(' '));
+  const selectors = css.split('}').map((rule) => rule.split('{')[0]).flatMap((s) => s.split(',')).map((s) => s.trim()).filter(Boolean);
+  for (const kind of kinds) {
+    const clash = selectors.filter((s) => new RegExp(`^\.${kind}(?![\w-])`).test(s));
+    assert.deepEqual(clash, [], `log kind "${kind}"`);
+  }
+});
