@@ -469,6 +469,12 @@ l'action, ajouter si besoin un message (« les modifications sont faites »). Le
 repart sur la même session Copilot, avec les mêmes modèles et la même langue, relit
 le document et poursuit l'étape en cours ; le journal précédent est réaffiché et
 les goldfish déjà passés ne sont pas relancés.
+Si l'action s'était arrêtée sur une question de l'éléphant (VS Code rechargé, **Arrêter**
+pendant la question) et qu'aucun document du projet n'a changé depuis, la question est
+réaffichée telle quelle, sans message de reprise : votre réponse est le premier tour de
+l'éléphant, sur sa session, comme si rien ne s'était arrêté. Aucune requête n'est consommée
+pour reprendre. Si un document a changé, la reprise habituelle s'applique (l'éléphant relit
+le document et repose sa question, ce qui coûte un tour).
 Après la réouverture de VS Code, le bureau réaffiche la dernière action du projet telle
 qu'elle a été laissée (« en pause », « arrêtée », « interrompue (VS Code fermé) »…), avec
 son journal, l'encart Éléphant et la liste Goldfish : les fichiers restent consultables

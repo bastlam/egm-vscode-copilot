@@ -16,6 +16,12 @@
   `.egm-office/runs/<action>/help/`, avec un lien dans le journal. Pas d'aide quand l'action
   est pilotée depuis le chat. Dans la démo, des réponses écrites d'avance ; la démo revue pose
   désormais deux questions pour montrer la reprise.
+- **Reprise sur une question sans requête** : une action arrêtée sur une question de
+  l'éléphant (VS Code rechargé, « Arrêter » pendant la question) réaffiche cette question
+  telle quelle à la reprise, sans message de reprise ni tour de l'éléphant ; la réponse part
+  sur sa session comme si rien ne s'était arrêté. Seulement si aucun document Markdown du
+  projet n'a changé depuis la question ; sinon, la reprise habituelle (l'éléphant relit et
+  repose sa question).
 
 ## 0.12.1 — 2026-12-07
 

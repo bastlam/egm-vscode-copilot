@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, readFileSync, existsSync, readdirSync } from 'node:fs';
+import { mkdtempSync, rmSync, readFileSync, existsSync, readdirSync, writeFileSync, utimesSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
-import { OfficeRun, listRuns } from './engine.ts';
+import { OfficeRun, listRuns, pendingQuestion } from './engine.ts';
 import type { OfficeEvent, RunOptions } from './engine.ts';
 
 const fake = resolve(import.meta.dirname, 'fake-copilot.mjs');
@@ -76,6 +76,42 @@ test('stop while waiting for the person ends the run as stopped', () =>
     run.on('event', (event: OfficeEvent) => { if (event.type === 'gate') setTimeout(() => run.stop(), 10); });
     assert.equal(await run.start(), 'stopped');
     release('trop tard');
+  }));
+
+test('a run stopped on a question resumes on that question, with no lead turn before the answer', () =>
+  withProject(async (project) => {
+    const first = new OfficeRun(options(project, { answer: () => new Promise(() => {}) }));
+    first.on('event', (event: OfficeEvent) => { if (event.type === 'gate') setTimeout(() => first.stop(), 10); });
+    assert.equal(await first.start(), 'stopped');
+    const record = listRuns(project)[0];
+    const pending = pendingQuestion(record.runDir, project);
+    assert.equal(pending?.gate?.question, 'Étape 7 terminée. Suite ?');
+    const events: OfficeEvent[] = [];
+    const asked: string[] = [];
+    const resumed = new OfficeRun(options(project, {
+      resume: { runDir: record.runDir, sessionId: record.sessionId, message: '', pending },
+      answer: async ({ gate }) => { asked.push(gate?.question ?? ''); return gate?.options[1] ?? ''; },
+    }));
+    resumed.on('event', (event: OfficeEvent) => events.push(event));
+    assert.equal(await resumed.start(), 'done');
+    assert.deepEqual(asked, ['Étape 7 terminée. Suite ?'], 'the same question, asked at once');
+    const types = events.map((e) => e.type);
+    assert.deepEqual(types.slice(0, 4), ['run.start', 'gate', 'answer', 'lead.turn.start'], 'the answer is the first lead turn');
+    const turn = events.find((e) => e.type === 'lead.turn.end');
+    assert.match(turn?.type === 'lead.turn.end' ? turn.output : '', /The person answered: Arrêter/, 'sent on the same session, as an answer');
+    assert.equal(pendingQuestion(record.runDir, project), undefined, 'answered: nothing pending any more');
+  }));
+
+test('no question is pending once a project document changed since it was asked', () =>
+  withProject(async (project) => {
+    const run = new OfficeRun(options(project, { answer: () => new Promise(() => {}) }));
+    run.on('event', (event: OfficeEvent) => { if (event.type === 'gate') setTimeout(() => run.stop(), 10); });
+    assert.equal(await run.start(), 'stopped');
+    assert.ok(pendingQuestion(run.runDir, project));
+    writeFileSync(join(project, 'docs.md'), '# Modifié pendant la pause\n');
+    const later = (Date.now() + 5000) / 1000;
+    utimesSync(join(project, 'docs.md'), later, later);
+    assert.equal(pendingQuestion(run.runDir, project), undefined, 'the usual resume turn re-reads the documents');
   }));
 
 test('the Goldfish run on their own model when one is given, and the run records it', () =>

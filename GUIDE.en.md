@@ -369,6 +369,11 @@ envelopes, and pending approval.
 
 Paused, stopped, or interrupted actions can be resumed with **EGM Office: Resume an EGM
 action**. The lead continues in the same Copilot session with the same models and language.
+If the action stopped on an elephant question (VS Code reloaded, or **Stop** during the
+question) and no project document changed since, the question is shown again as it was, with
+no resume message: your answer is the elephant's next turn on its session, as if nothing had
+stopped, so resuming costs no request. If a document changed, the usual resume applies (the
+elephant re-reads it and asks again, which costs one turn).
 
 ### From Copilot Chat
 

@@ -1108,7 +1108,10 @@ async function resumeRun(context, { askInChat = false, message: given } = {}) {
     run,
   })), { title: t('resume.title'), placeHolder: t('resume.placeholder'), matchOnDetail: true });
   if (!picked) return;
-  const message = typeof given === 'string' ? given : await vscode.window.showInputBox({
+  // Stopped on a question of the Elephant, nothing changed since: the question is asked again as it
+  // was, without a lead turn (no request); what the person wants to say goes into their answer.
+  const pending = given ? undefined : mod.pendingQuestion?.(picked.run.runDir, folder);
+  const message = pending ? '' : typeof given === 'string' ? given : await vscode.window.showInputBox({
     title: t('resume.messageTitle'),
     prompt: t('resume.messagePrompt'),
     placeHolder: t('resume.messagePlaceholder'),
@@ -1121,7 +1124,7 @@ async function resumeRun(context, { askInChat = false, message: given } = {}) {
     folder, runtime, engine: run.engine ?? 'copilot', workflow: run.workflow, args: run.args, model: run.model,
     goldfishModel: run.goldfishModel ?? run.model, language: run.language,
     label: labelOf(run.workflow, t),
-    resume: { runDir: run.runDir, sessionId: run.sessionId, message },
+    resume: { runDir: run.runDir, sessionId: run.sessionId, message, pending },
     history: readHistory(run.runDir),
     askInChat,
   });

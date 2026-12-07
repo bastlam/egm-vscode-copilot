@@ -149,6 +149,9 @@ avec sa session). [`listRuns()`](../../office/engine/engine.ts) les liste pour l
 - **Reprise** : une action arrêtée ou interrompue reprend sur la même session du lead avec
   un message facultatif ([`resumeRun()`](../../office/extension.cjs)) ; à la réouverture de
   VS Code, le panneau réaffiche la dernière action ([`restore.cjs`](../../office/restore.cjs)).
+  Arrêtée sur une question sans document modifié depuis
+  ([`pendingQuestion()`](../../office/engine/engine.ts)), elle repose cette question telle
+  quelle et la réponse devient le premier tour, sans tour de reprise.
 
 ## 5. Le panneau
 
