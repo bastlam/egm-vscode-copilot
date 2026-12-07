@@ -635,7 +635,7 @@ déplacement du projet. Ne pas ignorer le runtime si l'installation projet doit
 ## Version, Mise À Jour Et Suppression
 
 Le téléchargement est fixé au commit EGM
-`7d57f8a1a64677669c3c56fe70155f3ecd9e2cd8` (tag `v0.2.0`), et non à la branche `main`.
+`95a088f4348798a1e0053d026d27d9b4b81ec613` (tag `v0.2.0`), et non à la branche `main`.
 Git vérifie le commit obtenu ; le manifeste local enregistre la révision et
 les empreintes SHA-256 des fichiers. Le SHA choisi n'est pas une signature de
 l'éditeur. Examiner une nouvelle révision avant de l'utiliser :
@@ -747,7 +747,7 @@ EGM est distribué en amont sous Apache-2.0 ; sa licence accompagne chaque
 runtime installé. Ce projet d'intégration n'est pas un produit officiel Google,
 GitHub ou Microsoft. Voir les [instructions VS Code](https://code.visualstudio.com/docs/copilot/customization/custom-agents),
 les [skills](https://code.visualstudio.com/docs/copilot/customization/agent-skills)
-et les [limites de l'adaptateur amont](https://github.com/google/elephant-goldfish-model/blob/7d57f8a1a64677669c3c56fe70155f3ecd9e2cd8/docs/copilot.md).
+et les [limites de l'adaptateur amont](https://github.com/google/elephant-goldfish-model/blob/95a088f4348798a1e0053d026d27d9b4b81ec613/docs/copilot.md).
 
 ## Licence
 

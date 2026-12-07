@@ -138,6 +138,11 @@ subagents and cannot ask questions with a tool. When you suggest a next step, na
 EGM workflow to launch from EGM Office (for example egm-draft or egm-review) and the
 file it applies to.
 
+EGM Office meets the Codex integration preflight (docs/codex.md): the bundled resources are
+readable under EGM_ROOT, you write artifacts with apply_patch, and the engine starts every
+Goldfish in a fresh context through the direct dispatch below, which stands in for the native
+subagent tool. Do not stop a workflow for a missing subagent tool and do not offer egm-in-chat.
+
 `;
 
 /**

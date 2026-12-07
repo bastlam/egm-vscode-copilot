@@ -71,6 +71,9 @@ test('only the Codex lead gets the Codex note; a lost Codex session is recognise
   assert.ok(codex.startsWith('# Codex note'));
   assert.ok(codex.endsWith(copilot));
   assert.match(codex, /only to read/);
+  // EGM v0.2.0: the skills run docs/codex.md's preflight, which stops without a native subagent tool.
+  assert.match(codex, /meets the Codex integration preflight/);
+  assert.doesNotMatch(copilot, /preflight/);
   assert.ok(LOST_SESSION.test('thread/resume failed: no rollout found for thread id 6f1b (code -32600)'));
 });
 
