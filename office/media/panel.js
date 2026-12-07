@@ -990,6 +990,8 @@
     list.replaceChildren(...earlier, ...help.entries.map((e) => helperEntry(e)));
     list.lastElementChild?.scrollIntoView({ block: 'nearest' });
     $('helper-resume').hidden = !help.previous || help.resume || help.entries.length > 0;
+    // Resumed by mistake: undone as long as nothing was sent on the earlier conversation.
+    $('helper-fresh').hidden = !help.resume || help.entries.length > 0;
     $('helper-send').hidden = help.busy;
     $('helper-stop').hidden = !help.busy;
     renderHelperToggle();
@@ -1054,6 +1056,7 @@
   $('helper-toggle').addEventListener('click', () => { foldQuestion(true); $('helper-text').focus(); });
   $('helper-close').addEventListener('click', () => { closeHelper(); $('gate-helper').focus(); });
   $('helper-resume').addEventListener('click', () => { help.resume = true; renderHelper(); $('helper-text').focus(); });
+  $('helper-fresh').addEventListener('click', () => { help.resume = false; renderHelper(); $('helper-text').focus(); });
   $('helper-stop').addEventListener('click', () => {
     send({ type: 'help.stop', id: help.id });
     onHelper({ type: 'help.reply', id: help.id, stopped: true });
