@@ -1221,6 +1221,9 @@
       }
     } else if (data.type === 'help.models' || data.type === 'help.reply') {
       onHelper(data);
+    } else if (data.type === 'help.previous' && Array.isArray(data.entries)) {
+      // The latest conversation of a resumed action, offered again at its next question.
+      help.previous = data.entries.filter((e) => e && typeof e.text === 'string').map((e) => ({ who: ['you', 'dunce', 'bad'].includes(e.who) ? e.who : 'dunce', text: e.text }));
     } else if (data.type === 'event') {
       onEvent(data.event, false, restoring);
     } else if (data.type === 'restore' && Array.isArray(data.messages)) {

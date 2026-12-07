@@ -347,7 +347,8 @@ conversation avec le bonnet d'âne, qui se lève près de sa chaise avec un « ?
 modèle, poser sa question (Ctrl+Entrée), puis **Utiliser dans ma réponse** recopie la
 réponse (ou le passage sélectionné) dans la case de réponse, sans l'envoyer. Chaque question
 ouvre une conversation neuve ; **Reprendre la conversation précédente** rappelle celle de la
-question d'avant. Le bonnet d'âne tourne avec le moteur de l'action (Copilot CLI, Claude
+question d'avant, y compris après avoir rechargé VS Code et repris l'action ; tant que rien
+n'est envoyé, **Repartir d'une conversation neuve** annule ce choix. Le bonnet d'âne tourne avec le moteur de l'action (Copilot CLI, Claude
 Code ou Codex), en lecture seule comme un goldfish : il lit le document, les rapports et le
 projet, n'écrit rien et ne répond jamais à l'éléphant à votre place. Chaque message coûte une
 requête du moteur (affichée sous le modèle). Les conversations sont gardées dans

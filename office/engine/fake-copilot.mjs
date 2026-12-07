@@ -33,7 +33,8 @@ if (helperFirst || prompt.startsWith('Next message from the person') || prompt.s
   if (asked === 'FAIL') fail('helper crashed', 1);
   if (asked === 'SLOW') await new Promise((r) => setTimeout(r, 5000));
   const question = /## The Elephant's question\n\n(.*)/.exec(prompt)?.[1];
-  process.stdout.write(`Aide (${model})${question ? ` sur « ${question} »` : ''} : ${asked}\n`);
+  const earlier = prompt.includes('# Your earlier conversation') ? ' (avec l’historique)' : '';
+  process.stdout.write(`Aide (${model})${question ? ` sur « ${question} »` : ''}${earlier} : ${asked}\n`);
   process.exit(0);
 }
 

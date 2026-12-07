@@ -656,7 +656,7 @@ let transcript = [];
 let panelReady = false;
 /** The project and run folder of the action shown (running, or restored from its files). */
 let shown;
-const KEPT = new Set(['reset', 'history', 'event', 'answered']);
+const KEPT = new Set(['reset', 'history', 'event', 'answered', 'help.previous']);
 
 function post(message) {
   if (message.type === 'reset') transcript = [];
@@ -1045,6 +1045,14 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
   // help: the dunce's help is offered at the Elephant's questions (not when the chat asks them).
   post({ type: 'reset', action: label, workflow, model, goldfishModel, language, askInChat, help: !askInChat, engine: ENGINE_LABELS[engine], project: path.basename(folder), resumed: !!resume });
   if (history?.length) post({ type: 'history', events: history.map((event) => relativize(event, folder)) });
+  // A resumed action keeps its latest conversation with the dunce (read back from help/NN.md):
+  // « Resume the previous conversation » still works after VS Code was reloaded.
+  const previousHelp = resume && !askInChat ? mod.lastHelperConversation?.(run.runDir) : undefined;
+  if (previousHelp) {
+    state.helper.last = previousHelp.conversation;
+    state.helper.all.push(previousHelp.conversation);
+    post({ type: 'help.previous', entries: previousHelp.entries });
+  }
   run.on('event', (event) => post({ type: 'event', event: relativize(event, folder) }));
   const endHelp = () => {
     state.helper.controller?.abort();

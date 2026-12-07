@@ -317,7 +317,8 @@ help** folds the question into one line and opens a conversation with the dunce,
 up by its chair with a "?". Pick the model, ask (Ctrl+Enter), then **Use in my answer**
 copies the reply (or the selected part) into the answer box without sending it. Each
 question starts a new conversation; **Resume the previous conversation** brings back the one
-from the question before. The dunce runs on the action's engine (Copilot CLI, Claude Code or
+from the question before, even after VS Code was reloaded and the action resumed; until you
+send something, **Start a new conversation instead** undoes that choice. The dunce runs on the action's engine (Copilot CLI, Claude Code or
 Codex), read-only like a goldfish: it reads the document, the reports and the project, writes
 nothing and never answers the elephant for you. Each message costs one engine request (shown
 under the model). Conversations are kept in `.egm-office/runs/<action>/help/`, linked from the

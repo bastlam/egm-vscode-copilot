@@ -135,6 +135,65 @@ export function helperResumePrompt(ctx: HelperContext, message: string): string 
   ].join('\n');
 }
 
+/** One message of a conversation, as the panel shows it. */
+export interface HelperEntry {
+  who: 'you' | 'dunce' | 'bad';
+  text: string;
+}
+
+/** The exchanges written in a conversation's file (`help/NN.md`). */
+export function helperEntries(file: string): HelperEntry[] {
+  if (!existsSync(file)) return [];
+  const entries: HelperEntry[] = [];
+  let current: HelperEntry | null = null;
+  const close = (): void => {
+    if (current) {
+      current.text = current.text.trim();
+      if (current.who === 'dunce' && /^_\(no answer: .*\)_$/s.test(current.text)) current.who = 'bad';
+      if (current.text) entries.push(current);
+    }
+    current = null;
+  };
+  for (const line of readFileSync(file, 'utf8').split(/\r?\n/)) {
+    if (/^### The person \(/.test(line)) { close(); current = { who: 'you', text: '' }; continue; }
+    if (line === '### The dunce') { close(); current = { who: 'dunce', text: '' }; continue; }
+    if (line === '## Question' || line === '## New question' || /^<!-- session: /.test(line)) { close(); continue; }
+    if (current) current.text += `${line}\n`;
+  }
+  close();
+  return entries;
+}
+
+/**
+ * The run's latest conversation with the dunce, read back from its file: after VS Code was
+ * reloaded, the person can still resume it at the next question.
+ */
+export function lastHelperConversation(runDir: string): { conversation: HelperConversation; entries: HelperEntry[] } | undefined {
+  const dir = join(runDir, 'help');
+  if (!existsSync(dir)) return undefined;
+  const name = readdirSync(dir).filter((n) => /^\d+\.md$/.test(n)).sort().pop();
+  if (!name) return undefined;
+  const file = join(dir, name);
+  const text = readFileSync(file, 'utf8');
+  // The first files (before these markers) said it on their third line: "<workflow> · <engine> · session <id>".
+  const older = /^.* · (copilot|claude|codex) · session ([\w-]+)$/m.exec(text);
+  const engine = (/<!-- engine: (copilot|claude|codex) -->/.exec(text)?.[1] ?? older?.[1]) as Engine | undefined;
+  const sessions = [...text.matchAll(/<!-- session: ([\w-]*) -->/g)];
+  const entries = helperEntries(file);
+  if (!engine || entries.length === 0) return undefined;
+  const sessionId = sessions.at(-1)?.[1] ?? (older?.[2] === '(none)' ? '' : older?.[2] ?? '');
+  return { conversation: { engine, sessionId, file }, entries };
+}
+
+/** A new session for a conversation whose own is gone: the context now, the exchanges so far, the message. */
+function recoveredPrompt(ctx: HelperContext, o: HelperAsk, file: string): string {
+  const earlier = helperEntries(file).map((e) => `### ${e.who === 'you' ? 'The person' : 'You'}\n\n${e.text}`).join('\n\n');
+  const prompt = helperPrompt(ctx, o.message, o.language);
+  if (!earlier) return prompt;
+  const at = prompt.lastIndexOf('# The person asks');
+  return `${prompt.slice(0, at)}# Your earlier conversation with the person (for an earlier question; the documents may have changed since)\n\n${earlier}\n\n${prompt.slice(at)}`;
+}
+
 /**
  * Flags of the help: those of a Goldfish reviewer (read-only, no shell, no subagent), but the
  * session is kept so the conversation can go on (Claude without --no-session-persistence, Codex
@@ -200,22 +259,29 @@ export async function askHelper(o: HelperAsk): Promise<HelperReply> {
   const engine = o.engine ?? 'copilot';
   const ctx = helperContext(o.runDir, o.project);
   let conversation = o.conversation && o.conversation.engine === engine ? { ...o.conversation } : undefined;
-  let fresh = !conversation;
+  // An earlier conversation whose session never got an id (Codex failed at once) cannot be resumed.
+  const earlier = conversation && !conversation.sessionId ? conversation : undefined;
+  if (earlier) conversation = { ...earlier, sessionId: engine === 'codex' ? '' : randomUUID() };
+  let fresh = !conversation || !!earlier;
   if (!conversation) conversation = newConversation(engine, o.runDir);
-  const prompt = fresh ? helperPrompt(ctx, o.message, o.language) : o.newQuestion ? helperResumePrompt(ctx, o.message) : helperFollowUp(o.message);
+  const prompt = earlier ? recoveredPrompt(ctx, o, conversation.file)
+    : fresh ? helperPrompt(ctx, o.message, o.language) : o.newQuestion ? helperResumePrompt(ctx, o.message) : helperFollowUp(o.message);
   let result = await call(o, engine, conversation, prompt, fresh);
   if (!o.signal?.aborted && result.code !== 0 && !result.timedOut && !fresh && LOST_SESSION.test(`${result.stderr}\n${result.stdout}`)) {
-    // The session is gone (Copilot's temporary home was cleaned, for example): start again.
+    // The session is gone (Copilot's temporary home cleaned, the action ended): a new session gets
+    // the context and the conversation so far, from its file.
     conversation = { ...conversation, sessionId: engine === 'codex' ? '' : randomUUID() };
     fresh = true;
-    result = await call(o, engine, conversation, helperPrompt(ctx, o.message, o.language), true);
+    result = await call(o, engine, conversation, recoveredPrompt(ctx, o, conversation.file), true);
   }
   if (engine === 'codex' && result.sessionId) conversation.sessionId = result.sessionId;
   if (o.signal?.aborted) return { conversation, stopped: true };
   const ok = result.code === 0 && !result.timedOut && result.stdout.length > 0;
   if (!existsSync(conversation.file)) {
     mkdirSync(dirname(conversation.file), { recursive: true });
-    writeFileSync(conversation.file, `# Help from the dunce\n\n${ctx.workflow} · ${engine} · session ${conversation.sessionId || '(none)'}\n`);
+    writeFileSync(conversation.file, `# Help from the dunce\n\n${ctx.workflow} · ${engine}\n\n<!-- engine: ${engine} -->\n<!-- session: ${conversation.sessionId} -->\n`);
+  } else if (conversation.sessionId !== o.conversation?.sessionId) {
+    appendFileSync(conversation.file, `\n<!-- session: ${conversation.sessionId} -->\n`);
   }
   const heading = fresh ? '## Question' : o.newQuestion ? '## New question' : '';
   appendFileSync(conversation.file, [

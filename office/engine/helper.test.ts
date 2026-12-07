@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { helperContext, helperPrompt, helperFlagsFor, askHelper, forgetHelper } from './helper.ts';
+import { helperContext, helperPrompt, helperFlagsFor, askHelper, forgetHelper, lastHelperConversation } from './helper.ts';
 import type { HelperAsk } from './helper.ts';
 import type { Engine } from './copilot.ts';
 
@@ -115,6 +115,46 @@ test('copilot: a lost session starts again with the context; stop and errors are
   const stopped = await pending;
   assert.equal(stopped.stopped, true);
   assert.equal(stopped.text, undefined);
+});
+
+test('the latest conversation is read back from its file, and a lost session gets its exchanges', async () => {
+  const { project, runDir } = stoppedRun();
+  const home = mkdtempSync(join(tmpdir(), 'egm-help-home-'));
+  const base: HelperAsk = {
+    project, runDir, model: 'm1', language: 'French', message: 'Que choisir ?', timeoutMs: 20_000,
+    bin: process.execPath, binArgs: [FAKES.copilot], copilotHome: home,
+  };
+  assert.equal(lastHelperConversation(runDir), undefined, 'no conversation yet');
+  const first = await askHelper(base);
+  const next = await askHelper({ ...base, message: 'Et la section 4 ?', conversation: first.conversation });
+  const failed = await askHelper({ ...base, message: 'FAIL', conversation: next.conversation });
+  assert.equal(failed.error, 'helper crashed');
+  // As after VS Code was reloaded: only the files are left.
+  const last = lastHelperConversation(runDir)!;
+  assert.deepEqual(last.conversation, first.conversation);
+  assert.deepEqual(last.entries.map((e) => [e.who, e.text.split('\n')[0]]), [
+    ['you', 'Que choisir ?'], ['dunce', first.text!.trim()],
+    ['you', 'Et la section 4 ?'], ['dunce', next.text!.trim()],
+    ['you', 'FAIL'], ['bad', '_(no answer: helper crashed)_'],
+  ]);
+  process.env.EGM_FAKE_LOST = first.conversation.sessionId;
+  try {
+    const resumed = await askHelper({ ...base, message: 'Encore ?', conversation: last.conversation, newQuestion: true });
+    assert.match(resumed.text!, /\(avec l’historique\) : Encore \?/, 'the new session knows the exchanges so far');
+    assert.notEqual(resumed.conversation.sessionId, first.conversation.sessionId);
+    assert.equal(lastHelperConversation(runDir)!.conversation.sessionId, resumed.conversation.sessionId, 'the new session is written down');
+  } finally {
+    delete process.env.EGM_FAKE_LOST;
+  }
+});
+
+test('a conversation file of the first version (session on its header line) is read back too', () => {
+  const { runDir } = stoppedRun();
+  mkdirSync(join(runDir, 'help'));
+  writeFileSync(join(runDir, 'help', '01.md'), '# Help from the dunce\n\negm-review · claude · session 6c1eb444-dcfa-4515-bd43-cb5431a90dd6\n\n## Question\n\nSuite ?\n\n### The person (m)\n\nQue faire ?\n\n### The dunce\n\n**Option 1.**\n');
+  const last = lastHelperConversation(runDir)!;
+  assert.deepEqual(last.conversation, { engine: 'claude', sessionId: '6c1eb444-dcfa-4515-bd43-cb5431a90dd6', file: join(runDir, 'help', '01.md') });
+  assert.deepEqual(last.entries, [{ who: 'you', text: 'Que faire ?' }, { who: 'dunce', text: '**Option 1.**' }]);
 });
 
 test('forgetting a conversation deletes its Copilot CLI session only', () => {

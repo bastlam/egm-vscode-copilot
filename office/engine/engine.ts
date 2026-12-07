@@ -13,7 +13,7 @@ import {
 import type { Dispatch, Gate, ReportSummary } from './protocol.ts';
 
 export { summarizeReport };
-export { askHelper, forgetHelper } from './helper.ts';
+export { askHelper, forgetHelper, lastHelperConversation } from './helper.ts';
 export type { HelperConversation, HelperReply } from './helper.ts';
 
 export interface RunOptions {

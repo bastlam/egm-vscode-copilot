@@ -12,8 +12,10 @@
   et options, dernier texte de l'éléphant, chemins des rapports et des livrables). Choix du
   modèle dans le panneau (dernier choix mémorisé, celui des goldfish par défaut) avec le coût
   par message, « Utiliser dans ma réponse », conversation neuve à chaque question avec
-  « Reprendre la conversation précédente ». Les conversations sont écrites dans
-  `.egm-office/runs/<action>/help/`, avec un lien dans le journal. Pas d'aide quand l'action
+  « Reprendre la conversation précédente » (annulable tant que rien n'est envoyé, et encore
+  possible après une reprise de l'action : la conversation est relue depuis son fichier, et une
+  session disparue est remplacée par une neuve qui reçoit les échanges). Les conversations sont
+  écrites dans `.egm-office/runs/<action>/help/`, avec un lien dans le journal. Pas d'aide quand l'action
   est pilotée depuis le chat. Dans la démo, des réponses écrites d'avance ; la démo revue pose
   désormais deux questions pour montrer la reprise.
 - **Reprise sur une question sans requête** : une action arrêtée sur une question de
