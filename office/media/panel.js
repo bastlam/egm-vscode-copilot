@@ -902,7 +902,10 @@
     return !askInChat && (!!demoRun || help.extension);
   }
 
-  /** Folds the Elephant's question into one line while the help is shown (or unfolds it). */
+  /**
+   * Folds the Elephant's question into one line while the help is shown (or unfolds it). One part
+   * is unfolded at a time: unfolding the question folds the help, and the other way round.
+   */
   function foldQuestion(folded) {
     const toggle = $('gate-toggle');
     toggle.hidden = !help.open;
@@ -911,6 +914,26 @@
     const first = String(help.question).split('\n').find((line) => line.trim()) || '';
     toggle.textContent = help.options ? t.n('p.gateFolded', help.options.length, { question: first }) : first;
     toggle.title = first;
+    foldHelper(help.open && !folded);
+  }
+
+  /** The help folded into one line (exchanges so far, last reply) under its title, or unfolded. */
+  function foldHelper(folded) {
+    $('helper').classList.toggle('folded', folded);
+    $('helper-body').hidden = folded;
+    const toggle = $('helper-toggle');
+    toggle.hidden = !folded;
+    toggle.setAttribute('aria-expanded', String(!folded));
+    renderHelperToggle();
+  }
+
+  function renderHelperToggle() {
+    const asked = help.entries.filter((e) => e.who === 'you').length;
+    const reply = [...help.entries].reverse().find((e) => e.who !== 'you');
+    const last = String(reply?.text ?? '').split('\n').map((line) => line.replace(/[*_`#>]/g, '').trim()).find(Boolean) ?? '';
+    const text = help.busy ? t('p.helperThinking') : asked ? t.n('p.helperFolded', asked, { last }) : t('p.helperFoldedEmpty');
+    $('helper-toggle').textContent = text;
+    $('helper-toggle').title = text;
   }
 
   function openHelper() {
@@ -969,6 +992,7 @@
     $('helper-resume').hidden = !help.previous || help.resume || help.entries.length > 0;
     $('helper-send').hidden = help.busy;
     $('helper-stop').hidden = !help.busy;
+    renderHelperToggle();
     fitHelper();
   }
 
@@ -1027,6 +1051,7 @@
 
   $('gate-helper').addEventListener('click', openHelper);
   $('gate-toggle').addEventListener('click', () => foldQuestion(!$('gate-body').hidden));
+  $('helper-toggle').addEventListener('click', () => { foldQuestion(true); $('helper-text').focus(); });
   $('helper-close').addEventListener('click', () => { closeHelper(); $('gate-helper').focus(); });
   $('helper-resume').addEventListener('click', () => { help.resume = true; renderHelper(); $('helper-text').focus(); });
   $('helper-stop').addEventListener('click', () => {
