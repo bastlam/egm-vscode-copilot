@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.12.0 — 2026-12-07
 
-### EGM Office
+### EGM Office (extension 0.12.0)
 
 - **Mise à jour d'EGM proposée** : à l'ouverture d'un projet et avant de lancer une action,
   EGM Office lit la version du `manifest.json` de l'installation d'EGM trouvée (projet,
@@ -15,7 +15,6 @@
   des sept pièces ou « Aucun thème », appliqué aussitôt au bureau ; choisir à nouveau
   « Aléatoire » tire une autre pièce que celle affichée. Le choix est enregistré dans
   `egmOffice.theme` (espace de travail s'il y est déjà fixé, sinon utilisateur).
-
 - **Moteur Codex et EGM v0.2.0** : la note donnée à l'éléphant sous Codex CLI précise
   qu'EGM Office remplit le contrôle préalable de `docs/codex.md` (les goldfish sont lancés
   par le moteur, dans un contexte neuf) ; sans elle, l'éléphant pouvait arrêter le
