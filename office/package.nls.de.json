@@ -2,6 +2,7 @@
   "description": "Animiertes Büro zur Steuerung von EGM (Elephant-Goldfish Model) mit GitHub Copilot CLI, Claude Code oder Codex CLI.",
   "command.open": "Büro öffnen",
   "command.start": "EGM-Aktion starten",
+  "command.chooseTheme": "Thema des Büros ändern",
   "command.demo": "Demo (kein Modell, keine Tokens)",
   "command.checkUpdate": "Nach Updates suchen",
   "command.init": "Projekt initialisieren",

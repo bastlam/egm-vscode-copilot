@@ -25,7 +25,7 @@ from egm_copilot import __version__, office  # noqa: E402
 from egm_copilot.__main__ import REVISION, fetch_source  # noqa: E402
 
 # Files of this repository shipped in the archive (tests, CI and dev tools stay out).
-INCLUDED = ("egm_copilot", "office", "install.ps1", "install.sh", "README.md", "CHANGELOG.md", "LICENSE", "NOTICE", "pyproject.toml")
+INCLUDED = ("egm_copilot", "office", "install.ps1", "install.sh", "README.md", "README.en.md", "GUIDE.md", "GUIDE.en.md", "CHANGELOG.md", "LICENSE", "NOTICE", "pyproject.toml")
 EXCLUDED_PARTS = {"__pycache__", "dev", ".egm-office"}
 FIXED_TIME = (2020, 1, 1, 0, 0, 0)  # reproducible archives
 

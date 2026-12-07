@@ -40,6 +40,11 @@
         "category": "EGM Office"
       },
       {
+        "command": "egmOffice.chooseTheme",
+        "title": "%command.chooseTheme%",
+        "category": "EGM Office"
+      },
+      {
         "command": "egmOffice.demo",
         "title": "%command.demo%",
         "category": "EGM Office"
