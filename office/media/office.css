@@ -232,6 +232,9 @@ html.help-open, html.help-open body { overflow: hidden; }
 /* Report viewer: a Goldfish's findings, shown in the panel. */
 /* Full panel: the report covers the whole EGM Office view until it is closed (Fermer or Échap). */
 .report { position: fixed; inset: 0; z-index: 20; margin: 0; padding: 12px 16px 24px; overflow: auto; border: 0; border-top: 2px solid var(--accent); border-radius: 0; background: var(--bg); }
+/* While a document is read, what lies behind it is not shown, so that Ctrl+F only finds its text
+   (visibility keeps the journal's scroll position, unlike display: none). */
+body:has(#report:not([hidden])) > :not(main), main:has(> #report:not([hidden])) > :not(#report) { visibility: hidden; }
 .report-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: sticky; top: -12px; z-index: 2; background: var(--bg); padding: 4px 0 8px; }
 .report-head h2 { margin: 0; text-transform: none; letter-spacing: 0; font-size: 1rem; color: var(--fg); }
 .report-head .spacer { flex: 1; }
