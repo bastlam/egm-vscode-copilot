@@ -7,6 +7,8 @@
 - **Rechercher dans un document** : Ctrl+F ouvre la recherche de VS Code dans l'aperçu d'un
   fichier (livrable de l'éléphant ou rapport d'un goldfish) ; le reste du panneau est masqué
   pendant la lecture, la recherche ne trouve donc que le texte du document.
+- **Onglet normal** : l'onglet EGM Office ne reste plus en aperçu (titre en italique, remplacé
+  par le prochain fichier ouvert) ; s'il s'ouvre ou se déplace ainsi, il est aussitôt épinglé.
 - **Reprendre une action terminée** : EGM Office demande s'il faut la consulter seulement
   (journal, goldfish et documents réaffichés, bureau endormi, aucune requête) ou la compléter
   (l'éléphant reprend sa session, comme avant), y compris quand la reprise est demandée depuis
