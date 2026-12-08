@@ -183,9 +183,9 @@ sur un canal à part (`run.on('activity')`, type `LiveActivity`), hors de `event
 - **Bandeau** : titre, action en cours, étape, « Lancer une action », reprise, arrêt, aide.
 - **Suivi en direct** : l'extension garde l'activité en mémoire (5 000 lignes au plus, vidée à
   chaque action) et l'envoie par lots (`{type: 'activity', items}`), renvoyée à la réouverture
-  du panneau. Le panneau la range par tour de l'éléphant et par essai de goldfish ; « voir »
-  dans le journal et dans la liste des goldfish ouvre `#activity`, qui suit les dernières
-  lignes. La démo en joue une inventée (`EGMDemo.activity()`).
+  du panneau. Le panneau la range par tour de l'éléphant et par essai de goldfish ; la ligne
+  du tour dans le journal (`logTurn()`) et « voir » dans la liste des goldfish la déplient
+  sur place (`activityBlock()`), en suivant les dernières lignes. La démo en joue une inventée (`EGMDemo.activity()`).
 - **Consommation** : chaque appel d'une CLI (tour du lead, essai d'un goldfish) émet un
   événement `usage` (`usageEvent()` dans [`engine.ts`](../../office/engine/engine.ts)) lu par
   [`runCopilot()`](../../office/engine/copilot.ts) : `--usage-output-file` de Copilot CLI

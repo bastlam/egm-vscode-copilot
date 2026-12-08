@@ -4,8 +4,8 @@
 
 ### EGM Office
 
-- **Suivi en direct** : « voir », dans le journal à côté d'un tour de l'éléphant ou dans la
-  liste des goldfish, montre ce que fait l'agent au fil de l'eau : sa réflexion quand le modèle
+- **Suivi en direct** : la ligne d'un tour de l'éléphant dans le journal se déplie, et « voir »
+  dans la liste des goldfish aussi, pour montrer ce que fait l'agent au fil de l'eau : sa réflexion quand le modèle
   la montre, les fichiers lus ou écrits, les recherches et commandes, leurs résultats et ses
   messages. Rien n'est enregistré : c'est gardé en mémoire tant que VS Code est ouvert.
 - **Reprendre une action terminée** : EGM Office demande s'il faut la consulter seulement

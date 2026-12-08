@@ -407,8 +407,9 @@ the action shown**), saves the action's journal as a Markdown file where you cho
 their reports, documents written and consumption, with links to the files. To keep it in git,
 save it outside `.egm-office/`.
 
-**Live activity**: “see”, beside “The elephant is thinking (turn N)…” in the journal or beside a
-goldfish in its list, opens a window showing what it is actually doing, as it happens: its
+**Live activity**: the line “The elephant is thinking (turn N)…” in the journal unfolds, like a
+turn's summary, and “see” beside a goldfish in its list unfolds a block under it. They show what
+it is actually doing, as it happens: its
 thoughts when the model shows them (some give only a summary, others nothing), the files read
 or written, searches and commands, their results (folded) and its messages. EGM Office saves
 none of it: it stays in memory while VS Code is open, and does not exist for the turns played
