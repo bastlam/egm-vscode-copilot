@@ -94,9 +94,12 @@ function contextText(ctx: HelperContext): string {
  * an `answer` block, which « Use in my answer » takes alone (the rest stays in the conversation).
  */
 const ANSWER_FORMAT = [
-  'Be pragmatic: help the person decide and answer quickly. Answer in concise Markdown (about',
-  '150 words unless the person asks for more), in this order:',
-  '1. Your recommendation, in one sentence: the option you would pick, or what to answer.',
+  'Be pragmatic: your job is to help the person make the choice, not to describe it. They already',
+  "see the Elephant's question and options: never restate or paraphrase them, never list the",
+  'options back; bring what they do not have (what the files say, what each choice leads to).',
+  'Answer in concise Markdown (about 150 words unless the person asks for more), in this order:',
+  '1. Your recommendation, in one sentence: the option you would pick, or what to answer. Take a',
+  '   side; « it depends » only with what it depends on and how to settle it.',
   '2. Why, in 2 or 3 bullet points, naming the files you relied on.',
   '3. Other options, one line each, only when they are close calls or the person asks to compare.',
   '4. Last, the reply the person could send to the Elephant as it is, in its language, in a',
