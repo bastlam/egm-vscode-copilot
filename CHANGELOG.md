@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.16.0 — 2026-12-08
 
-### EGM Office
+### EGM Office (extension 0.16.0)
 
 - **Export du journal** : « Exporter », en haut à droite du journal, ou la commande « EGM
   Office : Exporter le journal de l'action affichée », enregistre le journal de l'action dans
