@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.13.1 — 2026-12-08
 
-### EGM Office
+### EGM Office (extension 0.13.1)
 
 - **Démo brainstorm plus fidèle** : elle commence comme une vraie action, par le cadre de
   saisie avec l'idée déjà remplie (« Lancer » pour démarrer, « Annuler » ne lance rien) ;

@@ -1,6 +1,6 @@
 # EGM Office : l'extension VS Code et son moteur
 
-**Statut :** à jour du code (extension 0.13.0), 7 décembre 2026.
+**Statut :** à jour du code (extension 0.13.1), 8 décembre 2026.
 **Portée :** le dossier [`office/`](../../office/). Origine et décisions : [étude](egm-office-etude.md)
 (choix de l'option B) et [remplacement du participant](egm-office-participant-migration.md).
 L'installateur qui construit et installe l'extension est décrit dans
@@ -165,6 +165,11 @@ avec sa session). [`listRuns()`](../../office/engine/engine.ts) les liste pour l
   lentille dans l'ordre `ORDER` (huit couleurs `LENS_COLORS`), des enveloppes de rapport sur
   les bureaux, Willy, un personnage au bonnet d'âne qui se promène. Cliquer un goldfish ou son poste
   ouvre ses constats.
+- **Taille** ([`fit()`](../../office/media/scene.js)) : la scène prend l'échelle entière la plus
+  grande qui tient (55 % de la hauteur de la fenêtre), puis la partie haute gagne 10 % : la
+  scène elle-même quand la question est dessous, ou à côté avec de la place ; sinon la
+  scène garde sa taille et la question à côté devient 10 % plus haute (`--question-h`), sans
+  perdre de largeur.
 - **Aide de Willy** pendant une question (sauf action pilotée depuis le chat) :
   « Demander de l'aide » replie la question et ouvre une conversation (messages `help.open`,
   `help.send`, `help.stop`, `help.close` ; réponses `help.models`, `help.reply`, et
