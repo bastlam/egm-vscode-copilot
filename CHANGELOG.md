@@ -4,6 +4,8 @@
 
 ### EGM Office
 
+- **Onglet normal** : l'onglet EGM Office ne reste plus en aperçu (titre en italique, remplacé
+  par le prochain fichier ouvert) ; s'il s'ouvre ou se déplace ainsi, il est aussitôt épinglé.
 - **Reprendre une action terminée** : EGM Office demande s'il faut la consulter seulement
   (journal, goldfish et documents réaffichés, bureau endormi, aucune requête) ou la compléter
   (l'éléphant reprend sa session, comme avant), y compris quand la reprise est demandée depuis
