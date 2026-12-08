@@ -163,7 +163,10 @@ avec sa session). [`listRuns()`](../../office/engine/engine.ts) les liste pour l
   quelle et la réponse devient le premier tour, sans tour de reprise. Des commentaires
   `<!-- -->` ajoutés aux documents de l'éléphant ne comptent pas : chaque question garde
   (`docs` de l'événement) l'empreinte de ces documents sans leurs commentaires
-  ([`documentPrint()`](../../office/engine/engine.ts)), comparée à la reprise.
+  ([`documentPrint()`](../../office/engine/engine.ts)), comparée à la reprise. Arrêtée
+  pendant le tour qui traitait une réponse ([`interruptedAnswer()`](../../office/engine/engine.ts) :
+  dernière `answer` suivie d'un `lead.turn.start` sans `lead.turn.end`), le message de reprise
+  ([`resumePrompt()`](../../office/engine/protocol.ts)) redonne cette réponse au lead.
 
 ## 5. Le panneau
 

@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, rmSync, readFileSync, existsSync, readdirSync, writeFileSync, utimesSync } from 'node:fs';
+import { appendFileSync, mkdtempSync, mkdirSync, rmSync, readFileSync, existsSync, readdirSync, writeFileSync, utimesSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
-import { OfficeRun, ignoreWorkFolder, listRuns, pendingQuestion, sourceDocument } from './engine.ts';
+import { OfficeRun, ignoreWorkFolder, interruptedAnswer, listRuns, pendingQuestion, sourceDocument } from './engine.ts';
 import type { OfficeEvent, RunOptions } from './engine.ts';
 
 const fake = resolve(import.meta.dirname, 'fake-copilot.mjs');
@@ -112,6 +112,29 @@ test('no question is pending once a project document changed since it was asked'
     const later = (Date.now() + 5000) / 1000;
     utimesSync(join(project, 'docs.md'), later, later);
     assert.equal(pendingQuestion(run.runDir, project), undefined, 'the usual resume turn re-reads the documents');
+  }));
+
+test('an answer the Elephant was still working on when the run stopped is given again on resume', () =>
+  withProject(async (project) => {
+    const first = new OfficeRun(options(project, {}));
+    assert.equal(await first.start(), 'done');
+    assert.equal(interruptedAnswer(first.runDir), undefined, 'every answer was handled');
+    const [record] = listRuns(project);
+    const append = (...events: object[]) => appendFileSync(join(first.runDir, 'events.jsonl'),
+      events.map((e) => JSON.stringify({ ts: Date.now(), ...e }) + '\n').join(''));
+    // Stopped while the lead worked on the answer, then interrupted again on the resume turn.
+    append({ type: 'answer', answer: 'Option B, sans les documents' }, { type: 'lead.turn.start', turn: 3 },
+      { type: 'run.end', status: 'stopped', turns: 3 }, { type: 'run.start', resumed: true }, { type: 'lead.turn.start', turn: 3 });
+    assert.equal(interruptedAnswer(first.runDir), 'Option B, sans les documents');
+    assert.equal(pendingQuestion(first.runDir, project), undefined, 'no question pending: the Elephant had the turn');
+    const asked: string[] = [];
+    const resumed = new OfficeRun(options(project, {
+      resume: { runDir: record.runDir, sessionId: record.sessionId, message: '' },
+      answer: async ({ gate }) => { asked.push(gate?.question ?? ''); return gate?.options[0] ?? ''; },
+    }));
+    assert.equal(await resumed.start(), 'done');
+    assert.match(asked[0], /\(réponse redonnée : Option B, sans les documents\)$/);
+    assert.equal(interruptedAnswer(first.runDir), undefined, 'handled once the resume turn ended');
   }));
 
 test('a draft starts from the document named in its arguments, else the brief egm-draft finds', () =>

@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Réponse redonnée à la reprise** : une action arrêtée (« Arrêter », VS Code fermé) pendant
+  que l'éléphant traitait votre réponse reprend avec cette réponse rappelée dans le message
+  de reprise : elle n'est plus perdue si le tour coupé n'avait pas atteint sa session. La
+  reprise sans réflexion reste réservée aux actions arrêtées pendant une question.
+
 ## 0.14.2 — 2026-12-08
 
 ### Installateur

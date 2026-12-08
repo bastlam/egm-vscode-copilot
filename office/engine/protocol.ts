@@ -202,9 +202,15 @@ Continue the workflow.`;
 }
 
 /** First prompt of a resumed run: same lead session, after a pause, a stop or a closed editor. */
-export function resumePrompt(message: string): string {
+export function resumePrompt(message: string, interruptedAnswer?: string): string {
+  const answer = interruptedAnswer?.trim()
+    ? `The run stopped while you were working on the person's last answer, given again here in case
+it did not reach you: ${interruptedAnswer.trim()}
+Finish handling it; do not ask that question again.
+`
+    : '';
   return `The person resumes this EGM Office run (it was paused, stopped or interrupted).
-Their message: ${message.trim() || 'Continue where you stopped.'}
+${answer}Their message: ${message.trim() || 'Continue where you stopped.'}
 The EGM Office adapter rules given at the start of this session still apply: dispatch
 files for every reviewer, egm-gate blocks or plain questions for the person, the
 EGM-OFFICE markers, and the working language. If the workflow was paused for manual
