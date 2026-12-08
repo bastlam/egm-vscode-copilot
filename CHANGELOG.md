@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.18.0 — 2026-12-08
 
-### EGM Office
+### EGM Office (extension 0.18.0)
 
 - **Rechercher dans un document** : Ctrl+F ouvre la recherche de VS Code dans l'aperçu d'un
   fichier (livrable de l'éléphant ou rapport d'un goldfish) ; le reste du panneau est masqué
