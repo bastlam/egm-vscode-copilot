@@ -44,11 +44,11 @@ h2 { font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; colo
 .stage { position: relative; flex: 0 0 auto; display: flex; justify-content: center; background: #17161c; border: 1px solid var(--border); border-radius: 4px; padding: 8px; }
 #scene { image-rendering: pixelated; image-rendering: crisp-edges; max-width: 100%; }
 
-.gate { flex: 1 1 260px; min-width: 240px; margin: 0; padding: 12px; border: 1px solid var(--wait); border-radius: 4px; background: var(--card); display: flex; flex-direction: column; max-height: var(--stage-h, 60vh); overflow-y: auto; }
+.gate { flex: 1 1 260px; min-width: 240px; margin: 0; padding: 12px; border: 1px solid var(--wait); border-radius: 4px; background: var(--card); display: flex; flex-direction: column; max-height: var(--question-h, var(--stage-h, 60vh)); overflow-y: auto; }
 /* The text an action needs (a brainstorm's idea, a draft's instructions), typed here on several
    lines: shown like the Elephant's questions, framed in the accent colour. */
-/* As tall as the room (--stage-h, set by the scene), the text area taking the room left. */
-.gate.ask { border-color: var(--accent); height: var(--stage-h, auto); }
+/* As tall as the top part (--question-h, set by the scene), the text area taking the room left. */
+.gate.ask { border-color: var(--accent); height: var(--question-h, var(--stage-h, auto)); }
 .gate.ask .gate-form { flex: 1 1 auto; min-height: 0; }
 .gate.ask textarea { flex: 1 1 auto; min-height: 5rem; resize: none; }
 body.no-scene .gate.ask { height: auto; }
@@ -65,7 +65,7 @@ body.no-scene .gate.ask { height: auto; }
 /* Asking the dunce for help: the question folds into one line, the help takes the room left. */
 /* Never shorter than 26rem: below a small room (narrow panel), the question and the help would
    have no room left. */
-.gate.helping { height: max(var(--stage-h, 0px), 26rem); max-height: max(var(--stage-h, 0px), 26rem); }
+.gate.helping { height: max(var(--question-h, 0px), 26rem); max-height: max(var(--question-h, 0px), 26rem); }
 body.no-scene .gate.helping { height: auto; }
 .gate-toggle { margin: 6px 0 0; text-align: left; background: none; border: 1px dashed var(--wait); color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 0 auto; }
 .gate-toggle::before { content: '▾ '; }

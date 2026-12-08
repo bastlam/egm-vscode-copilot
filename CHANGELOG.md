@@ -8,6 +8,9 @@
   saisie avec l'idée déjà remplie (« Lancer » pour démarrer, « Annuler » ne lance rien) ;
   l'éléphant réfléchit puis appelle les goldfish, et pose deux questions, comme la démo
   revue, pour montrer l'aide de Willy et « Reprendre la conversation précédente ».
+- **Partie haute 10 % plus haute** : quand la question de l'éléphant est sous le bureau, ou à
+  côté dans un panneau large, la scène grandit de 10 % ; quand la place manque à côté, la
+  scène garde sa taille (la question garde sa largeur) et la question gagne 10 % de hauteur.
 
 ## 0.13.0 — 2026-12-07
 
