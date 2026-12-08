@@ -31,8 +31,8 @@ function withProject(body: (project: string) => Promise<void>): Promise<void> {
 
 test('Claude arguments: prompt first, auto leaves the model to Claude Code, session then resume, flags last', () => {
   const base = { engine: 'claude' as const, prompt: 'p', cwd: '.', model: 'auto', flags: ['--disallowedTools', 'Bash'], timeoutMs: 1 };
-  assert.deepEqual(claudeArgs({ ...base, sessionId: 'abc' }), ['-p', 'p', '--session-id', 'abc', '--disallowedTools', 'Bash']);
-  assert.deepEqual(claudeArgs({ ...base, model: 'opus', resume: 'abc' }), ['-p', 'p', '--model', 'opus', '--resume', 'abc', '--disallowedTools', 'Bash']);
+  assert.deepEqual(claudeArgs({ ...base, sessionId: 'abc' }), ['-p', 'p', '--output-format', 'stream-json', '--verbose', '--session-id', 'abc', '--disallowedTools', 'Bash']);
+  assert.deepEqual(claudeArgs({ ...base, model: 'opus', resume: 'abc' }), ['-p', 'p', '--output-format', 'stream-json', '--verbose', '--model', 'opus', '--resume', 'abc', '--disallowedTools', 'Bash']);
   assert.deepEqual(engineArgs(base), claudeArgs(base));
   assert.deepEqual(engineArgs({ ...base, engine: undefined }), copilotArgs(base), 'Copilot stays the default engine');
 });
@@ -82,6 +82,10 @@ test('a Claude run dispatches, retries a failing Goldfish, ends on DONE and reco
       assert.equal(record.engine, 'claude');
       const argvs = readFileSync(log, 'utf8').trim().split('\n').map((line) => JSON.parse(line) as string[]);
       assert.ok(argvs.every((argv) => argv.includes(join(project, 'runtime'))), 'every process may read the EGM package');
+      const usage = events.find((e) => e.type === 'usage' && e.who === 'lead');
+      assert.ok(usage && usage.type === 'usage');
+      assert.deepEqual(usage.usage, { inputTokens: 1150, outputTokens: 40, cachedTokens: 1000, costUsd: 0.25 });
+      assert.deepEqual(usage.limit, { status: 'allowed_warning', kind: 'five_hour', utilization: 0.82, resetsAt: 1796400000000 });
     } finally {
       delete process.env.EGM_FAKE_CLAUDE_LOG;
     }

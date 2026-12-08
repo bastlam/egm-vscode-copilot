@@ -10,7 +10,7 @@ const event = (value) => process.stdout.write(JSON.stringify(value) + '\n');
 /** The agent's answer, as Codex reports it: its last message, then the end of the turn. */
 const answer = (text) => {
   event({ type: 'item.completed', item: { id: 'item_1', type: 'agent_message', text } });
-  event({ type: 'turn.completed', usage: {} });
+  event({ type: 'turn.completed', usage: { input_tokens: 500, cached_input_tokens: 300, output_tokens: 20 } });
   process.exit(0);
 };
 

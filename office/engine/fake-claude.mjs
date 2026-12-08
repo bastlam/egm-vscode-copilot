@@ -7,6 +7,18 @@ const fail = (message, code = 2) => { process.stderr.write(message); process.exi
 if (argv[0] !== '-p' || argv[1] === undefined) fail('the prompt must follow -p first');
 const prompt = argv[1];
 const value = (flag) => (argv.includes(flag) ? argv[argv.indexOf(flag) + 1] : undefined);
+// Claude Code's stream-json: an init event, the account limit, then the result with its usage.
+const say = (text) => {
+  if (value('--output-format') !== 'stream-json' || !argv.includes('--verbose')) fail('stream-json output expected');
+  const events = [
+    { type: 'system', subtype: 'init', session_id: value('--session-id') ?? value('--resume') ?? 'none' },
+    { type: 'rate_limit_event', rate_limit_info: { status: 'allowed_warning', rateLimitType: 'five_hour', utilization: 0.82, resetsAt: 1796400000 } },
+    { type: 'result', subtype: 'success', is_error: false, result: text, total_cost_usd: 0.25,
+      usage: { input_tokens: 100, cache_creation_input_tokens: 50, cache_read_input_tokens: 1000, output_tokens: 40 } },
+  ];
+  process.stdout.write(events.map((e) => `${JSON.stringify(e)}\n`).join(''));
+  process.exit(0);
+};
 // Every word after --disallowedTools up to the next option (variadic, as in Claude Code).
 const disallowed = (() => {
   const start = argv.indexOf('--disallowedTools');
@@ -26,8 +38,7 @@ if (helperFirst || prompt.startsWith('Next message from the person') || prompt.s
   if (!disallowed.includes('Write') || !disallowed.includes('Edit')) fail('the help is not read-only');
   if (argv.includes('--no-session-persistence')) fail('the help keeps its session');
   if (helperFirst ? !value('--session-id') : !value('--resume')) fail('session expected');
-  process.stdout.write(`Aide (${model}) : ${prompt.split('\n').filter(Boolean).pop()}\n`);
-  process.exit(0);
+  say(`Aide (${model}) : ${prompt.split('\n').filter(Boolean).pop()}\n`);
 }
 
 if (prompt.startsWith('You are an EGM Goldfish reviewer')) {
@@ -35,8 +46,7 @@ if (prompt.startsWith('You are an EGM Goldfish reviewer')) {
   if (!argv.includes('--no-session-persistence')) fail('goldfish sessions must not be kept');
   if (prompt.includes('ALWAYS-FAIL')) fail('reviewer crashed', 1);
   if (prompt.includes('SLOW')) await new Promise((r) => setTimeout(r, 5000));
-  process.stdout.write(`- Major: constat du relecteur (${model}).\n`);
-  process.exit(0);
+  say(`- Major: constat du relecteur (${model}).\n`);
 }
 
 if (disallowed.includes('Write')) fail('the lead must be able to write');
@@ -49,24 +59,20 @@ if (prompt.includes('Run the EGM workflow')) {
   mkdirSync(dispatch, { recursive: true });
   writeFileSync(join(dispatch, '01-style.json'), JSON.stringify({ key: 'style', title: 'Style', task: 'Relire.' }));
   writeFileSync(join(dispatch, '01-zoom_out.json'), JSON.stringify({ key: 'zoom_out', title: 'Zoom Out', task: 'ALWAYS-FAIL' }));
-  process.stdout.write('Relecteurs lancés.\nEGM-OFFICE: WAIT\n');
-  process.exit(0);
+  say('Relecteurs lancés.\nEGM-OFFICE: WAIT\n');
 }
 
 if (!value('--resume') || argv.includes('--session-id')) fail('later lead turns must resume the session');
 if (prompt.startsWith('Goldfish results')) {
   const ok = prompt.includes('01-style (style): completed') && prompt.includes('01-zoom_out (zoom_out): not run (failed twice)');
   if (!ok) fail(`unexpected results prompt: ${prompt}`);
-  process.stdout.write('Synthèse écrite.\n\n```egm-gate\n{"question": "Étape 7 terminée. Suite ?", "options": ["Passer à l’étape 8", "Arrêter"]}\n```\n');
-  process.exit(0);
+  say('Synthèse écrite.\n\n```egm-gate\n{"question": "Étape 7 terminée. Suite ?", "options": ["Passer à l’étape 8", "Arrêter"]}\n```\n');
 }
 if (prompt.startsWith('The person resumes')) {
   const message = /Their message: (.*)/.exec(prompt)?.[1] ?? '';
-  process.stdout.write(`Reprise.\n\n\`\`\`egm-gate\n{"question": "Reprise : ${message}", "options": ["Continuer"]}\n\`\`\`\n`);
-  process.exit(0);
+  say(`Reprise.\n\n\`\`\`egm-gate\n{"question": "Reprise : ${message}", "options": ["Continuer"]}\n\`\`\`\n`);
 }
 if (prompt.startsWith('The person answered:')) {
-  process.stdout.write(`Réponse reçue : ${prompt.split('\n')[0]}\nEGM-OFFICE: DONE\n`);
-  process.exit(0);
+  say(`Réponse reçue : ${prompt.split('\n')[0]}\nEGM-OFFICE: DONE\n`);
 }
 fail(`unexpected prompt: ${prompt}`);

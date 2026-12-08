@@ -59,7 +59,7 @@ test('Codex events give the session, the last agent message and the errors', () 
     { type: 'item.completed', item: { type: 'agent_message', text: 'last' } },
     { type: 'turn.completed' },
   ].map((e) => JSON.stringify(e)).join('\n');
-  assert.deepEqual(codexOutput(events), { sessionId: 't-1', text: 'last', errors: [], failed: false });
+  assert.deepEqual(codexOutput(events), { sessionId: 't-1', text: 'last', errors: [], failed: false, usage: undefined });
   const failed = codexOutput(`${JSON.stringify({ type: 'turn.failed', error: { message: 'boom' } })}\nnot json`);
   assert.equal(failed.failed, true);
   assert.deepEqual(failed.errors, ['boom', 'not json']);

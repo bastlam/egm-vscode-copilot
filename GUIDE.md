@@ -480,6 +480,15 @@ Les fichiers de travail (requêtes, réponses des goldfish, journal) vont dans
 sont écrits dans le projet comme en mode classique. Chaque goldfish consomme des
 requêtes Copilot : un brainstorm en lance 7, une revue complète une dizaine.
 
+Une ligne en bas du panneau totalise ce que l'action a consommé, d'après la
+CLI du moteur : tokens (entrée et sortie), plus les requêtes premium et crédits IA avec
+Copilot CLI, ou un coût estimé en dollars avec Claude Code. Le survol détaille l'éléphant et
+les goldfish (dont la part servie par le cache). Avec Claude Code, cette ligne montre aussi la
+limite du compte (5 h, hebdomadaire) quand elle est bientôt atteinte (orange) ou atteinte
+(rouge), avec l'heure de réinitialisation au survol. Le quota mensuel de Copilot et les
+limites de Codex ne sont pas fournis par leur CLI : voir `/usage` dans Copilot CLI ou les
+réglages du compte. L'aide de Willy n'est pas comptée.
+
 Une action mise en pause (« Pause Review », « je modifie le document moi-même »),
 arrêtée ou interrompue par la fermeture de VS Code se reprend avec le bouton
 **Reprendre** ou la commande **EGM Office: Reprendre une action EGM** : choisir

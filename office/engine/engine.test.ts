@@ -50,6 +50,22 @@ test('a run dispatches, retries a failing Goldfish once, holds back an early que
     assert.deepEqual(deliverables.map((e) => (e.type === 'deliverable' ? [e.path, e.turn] : [])), [[join(project, 'synthesis_report.md'), 2]]);
   }));
 
+test('each lead turn and each Goldfish attempt records what it consumed', () =>
+  withProject(async (project) => {
+    const events: OfficeEvent[] = [];
+    const run = new OfficeRun(options(project, {}));
+    run.on('event', (event: OfficeEvent) => events.push(event));
+    assert.equal(await run.start(), 'done');
+    const usages = events.filter((e) => e.type === 'usage');
+    const lead = usages.filter((e) => e.type === 'usage' && e.who === 'lead');
+    assert.equal(lead.length, events.filter((e) => e.type === 'lead.turn.end').length, 'one per lead turn');
+    assert.ok(usages.some((e) => e.type === 'usage' && e.who === 'goldfish' && e.key === 'style'));
+    assert.deepEqual(lead[0].type === 'usage' ? lead[0].usage : undefined,
+      { inputTokens: 1200, outputTokens: 80, cachedTokens: 900, premiumRequests: 1, aiCredits: 2.5 });
+    const recorded = readFileSync(join(run.runDir, 'events.jsonl'), 'utf8');
+    assert.match(recorded, /"type":"usage"/, 'kept in the journal, so a reopened office shows it again');
+  }));
+
 test('an unknown model fails the run on the first lead turn with Copilot\'s message', () =>
   withProject(async (project) => {
     const events: OfficeEvent[] = [];
