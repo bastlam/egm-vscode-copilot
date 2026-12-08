@@ -336,14 +336,16 @@ shows reports from earlier waves.
 
 ### Comments for the Elephant
 
-In a report or document shown in the office, select one or more lines. A **💬 Comment**
+In one of the elephant's documents shown in the office (not in the goldfish's reports,
+which stay read-only), select one or more lines. A **💬 Comment**
 bubble appears. Comments are saved as `<!-- ... -->` HTML comments below the selected
 lines. The elephant reads them in a later step. Comments appear in green with **Edit** and
 **Delete** actions.
 
 The elephant's questions appear to the right of the animation, or below it on a narrow
-panel. A free-text field accompanies suggested choices. The **My response is in comments**
-link directs the elephant to comments left in the most recently read file.
+panel. A free-text field accompanies suggested choices. The **My answer is in comments**
+link directs the elephant to comments left in the latest document it wrote; it only shows
+once such a document exists.
 
 The EGM Office interface—desk, log, help, choices, and notifications—is available in
 English, French, Spanish, and German. `egmOffice.uiLanguage` selects it and defaults to the

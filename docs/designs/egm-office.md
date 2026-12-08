@@ -189,12 +189,15 @@ avec sa session). [`listRuns()`](../../office/engine/engine.ts) les liste pour l
   redessine le décor, les costumes et l'objet de rapport de chaque thème) ; `random`
   (défaut) tire une pièce à l'ouverture ; `none` masque la scène.
 - **Validations** : boutons pour les options, réponse libre (bouton désactivé tant qu'elle
-  est vide), lien « Ma réponse est en commentaires ».
+  est vide), lien « Ma réponse est en commentaires » (dernier livrable de l'éléphant, masqué
+  tant qu'il n'en a écrit aucun).
 - **Journal et rapports** : texte de l'éléphant, constats par goldfish avec gravités
   ([`summarizeReport()`](../../office/engine/protocol.ts)), fichiers lus ou écrits. Les
   rapports s'affichent avec [`markdown.js`](../../office/media/markdown.js) (rendu sans
-  `innerHTML`) ; une sélection permet d'ajouter un commentaire `<!-- … -->` pour l'éléphant
-  dans le fichier.
+  `innerHTML`) ; dans un document de l'éléphant seulement (ses livrables, pas les rapports des
+  goldfish), une sélection permet d'ajouter un commentaire `<!-- … -->` pour lui dans le
+  fichier. L'extension le vérifie aussi : elle n'écrit que dans un fichier annoncé par un
+  événement `deliverable` de l'action affichée ([`isLeadDocument()`](../../office/extension.cjs)).
 - **Aide** plein panneau sous le bandeau ; **démo** sans modèle
   ([`demo.js`](../../office/media/demo.js) rejoue les mêmes événements qu'une vraie action ;
   le brainstorm part de son idée pré-remplie dans le cadre de saisie, et chaque démo pose

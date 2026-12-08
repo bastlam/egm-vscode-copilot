@@ -418,6 +418,8 @@
       return li;
     }));
     $('lead-empty').hidden = deliverables.length > 0;
+    // « My answer is in comments » names the latest document the Elephant wrote: none, no link.
+    $('gate-comments').hidden = deliverables.length === 0;
   }
 
   /** A document the Elephant wrote: listed, logged with a link to read it here, envelope on its desk. */
@@ -1198,7 +1200,8 @@
         // The same file again (a comment was added): stay where the person was.
         const again = $('report-body').dataset.path === data.path;
         const scroll = $('report').scrollTop;
-        if (data.found && data.text) renderMarkdown($('report-body'), data.text, true);
+        // Comments for the Elephant go in its own documents only, not in the Goldfish's reports.
+        if (data.found && data.text) renderMarkdown($('report-body'), data.text, !!shownReport.deliverable);
         else $('report-body').textContent = t('p.notFound');
         $('report-body').dataset.path = data.path;
         if (again) $('report').scrollTop = scroll;

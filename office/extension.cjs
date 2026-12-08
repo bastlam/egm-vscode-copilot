@@ -927,9 +927,14 @@ async function onMessage(context, message) {
     await sendFile(context, message);
   }
   if (message?.type === 'comment' && typeof message.path === 'string') {
-    // A comment for the Elephant (<!-- -->) added, changed or removed in the viewer.
+    // A comment for the Elephant (<!-- -->) added, changed or removed in the viewer: in one of
+    // the documents it wrote only.
     const target = allowedFile(message.path);
     let notice;
+    if (!isLeadDocument(message.path)) {
+      await sendFile(context, message, 'notLead');
+      return undefined;
+    }
     try {
       const done = EGMMarkdown.editComment(fs.readFileSync(target, 'utf8'), message);
       if (done.error) notice = done.error;
@@ -940,6 +945,12 @@ async function onMessage(context, message) {
     await sendFile(context, message, notice);
   }
   return undefined;
+}
+
+/** A document the Elephant wrote in the action shown (a `deliverable` event the panel was sent). */
+function isLeadDocument(file) {
+  return transcript.some((message) => (message.type === 'event' ? [message.event] : message.type === 'history' ? message.events ?? [] : [])
+    .some((event) => event?.type === 'deliverable' && event.path === file));
 }
 
 /** The file asked by the viewer, read again (with `notice` when a comment could not be saved). */

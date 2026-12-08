@@ -10,6 +10,12 @@
   projet ou pour l'utilisateur, et un moteur introuvable est proposé à l'installation.
 - **Commande « EGM Office: Changer le moteur »** : la même liste, à tout moment, sans
   passer par les paramètres de VS Code.
+- **« Ma réponse est en commentaires » seulement avec un document** : le lien n'apparaît
+  plus tant que l'éléphant n'a écrit aucun fichier, puisqu'il n'y aurait aucun document où
+  laisser des commentaires.
+- **Commentaires seulement dans les documents de l'éléphant** : les rapports des goldfish
+  s'affichent en lecture seule (ni bulle « Commenter », ni Modifier/Supprimer), et
+  l'extension refuse d'écrire un commentaire ailleurs que dans un livrable de l'action.
 
 ## 0.13.1 — 2026-12-08
 
