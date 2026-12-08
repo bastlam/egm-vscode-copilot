@@ -345,9 +345,9 @@ lines. The elephant reads them in a later step. Comments appear in green with **
 The elephant's questions appear to the right of the animation, or below it on a narrow
 panel. A free-text field accompanies suggested choices. The **My answer is in comments**
 link directs the elephant to comments left in the latest document it wrote; it only shows
-once such a document exists. With a theme, **More room** folds the Elephant, Goldfish,
+once such a document exists. With a theme, the enlarge icon (top right of the question) folds the Elephant, Goldfish,
 and Journal blocks so the question takes the panel's full height while the animation stays
-in view; **Show the blocks** (or a click on a block's title) unfolds them, and the choice
+in view; the reduce icon (or a click on a block's title) unfolds them, and the choice
 is kept for the next questions.
 
 The EGM Office interface—desk, log, help, choices, and notifications—is available in

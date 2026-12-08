@@ -190,7 +190,7 @@ avec sa session). [`listRuns()`](../../office/engine/engine.ts) les liste pour l
   (défaut) tire une pièce à l'ouverture ; `none` masque la scène.
 - **Validations** : boutons pour les options, réponse libre (bouton désactivé tant qu'elle
   est vide), lien « Ma réponse est en commentaires » (dernier livrable de l'éléphant, masqué
-  tant qu'il n'en a écrit aucun). « Plus de place » (avec un thème) replie les blocs
+  tant qu'il n'en a écrit aucun). L'icône d'agrandissement (avec un thème ; libellés « Plus de place » / « Afficher les blocs » en infobulle et pour les lecteurs d'écran) replie les blocs
   Éléphant, Goldfish et Journal en une ligne chacun (classe `roomy` sur `body`, active seulement
   pendant une question) ; la question descend jusqu'à eux (`--room-h`, calculé par `fitRoom()`
   dans [`panel.js`](../../office/media/panel.js)). Le choix est gardé dans l'état du webview.

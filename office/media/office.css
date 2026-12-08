@@ -57,7 +57,10 @@ body.no-scene .gate.ask { height: auto; }
 .ask-hint { margin: 0; font-size: 0.85rem; }
 .gate-head { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 .gate-head .gate-label { flex: 1 1 auto; }
-.gate-room { flex: 0 0 auto; font-size: 0.85rem; white-space: nowrap; }
+.gate-room { flex: 0 0 auto; display: inline-flex; padding: 3px; background: none; color: var(--link); }
+.gate-room:hover { color: var(--fg); background: var(--button2); }
+.gate-room svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.gate-room[aria-pressed="true"] .icon-expand, .gate-room[aria-pressed="false"] .icon-shrink { display: none; }
 body.no-scene .gate-room { display: none; }
 /* « More room » while the Elephant asks: the Elephant, Goldfish and journal blocks fold into their
    titles and the question takes the window's height left (the office stays in view). */

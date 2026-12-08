@@ -201,9 +201,10 @@
     document.body.classList.toggle('roomy', on);
     const button = $('gate-room');
     button.setAttribute('aria-pressed', String(on));
-    button.dataset.i18n = on ? 'html.roomyOff' : 'html.roomyOn';
+    // An icon (enlarge / reduce, CSS on aria-pressed): the words go to the tooltip and screen readers.
+    button.dataset.i18nAriaLabel = on ? 'html.roomyOff' : 'html.roomyOn';
     button.dataset.i18nTitle = on ? 'html.roomyOffTitle' : 'html.roomyOnTitle';
-    button.textContent = t(button.dataset.i18n);
+    button.setAttribute('aria-label', t(button.dataset.i18nAriaLabel));
     button.title = t(button.dataset.i18nTitle);
     vscode?.setState({ ...(vscode.getState() || {}), roomy: on });
     fitRoom();
