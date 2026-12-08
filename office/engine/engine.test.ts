@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, rmSync, readFileSync, existsSync, readdirSync, writeFileSync, utimesSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
-import { OfficeRun, listRuns, pendingQuestion, sourceDocument } from './engine.ts';
+import { OfficeRun, ignoreWorkFolder, listRuns, pendingQuestion, sourceDocument } from './engine.ts';
 import type { OfficeEvent, RunOptions } from './engine.ts';
 
 const fake = resolve(import.meta.dirname, 'fake-copilot.mjs');
@@ -297,3 +297,17 @@ test('a failed reviewer says why, in one line', async () => {
   assert.equal(failureDetail({ timedOut: false, stderr: '', stdout: '', code: 0 }), 'empty answer');
 });
 
+test('the .egm-office work folder ignores itself in git, without touching a .gitignore already there', () => {
+  const project = mkdtempSync(join(tmpdir(), 'egm-ignore-'));
+  try {
+    ignoreWorkFolder(project);
+    const file = join(project, '.egm-office', '.gitignore');
+    assert.match(readFileSync(file, 'utf8'), /^\*$/m);
+    writeFileSync(file, 'custom\n');
+    ignoreWorkFolder(project);
+    assert.equal(readFileSync(file, 'utf8'), 'custom\n');
+    assert.equal(existsSync(join(project, '.gitignore')), false, 'the project .gitignore is left to the installer');
+  } finally {
+    rmSync(project, { recursive: true, force: true });
+  }
+});

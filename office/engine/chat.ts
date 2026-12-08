@@ -2,7 +2,7 @@
 // the chat stays the Elephant, EGM Office runs each reviewer as a fresh process, visibly.
 import { appendFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { runGoldfishWave } from './engine.ts';
+import { runGoldfishWave, ignoreWorkFolder } from './engine.ts';
 import type { GoldfishOutcome, OfficeEvent } from './engine.ts';
 import type { Dispatch } from './protocol.ts';
 import { ENGINE_NAMES } from './copilot.ts';
@@ -58,6 +58,7 @@ export function checkReviewers(reviewers: unknown): string | undefined {
 export async function runChatWave(o: ChatWaveOptions): Promise<ChatWaveResult> {
   const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
   const dir = resolve(o.project, '.egm-office', 'chat', stamp);
+  ignoreWorkFolder(o.project);
   mkdirSync(dir, { recursive: true });
   const emit = (event: OfficeEvent): void => {
     appendFileSync(join(dir, 'events.jsonl'), JSON.stringify({ ts: Date.now(), ...event }) + '\n');

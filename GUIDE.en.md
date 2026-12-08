@@ -179,6 +179,12 @@ py -3 -m egm_copilot install --scope project --project "C:\Projects\my-project"
 ```
 
 Without `--project`, project scope uses the current directory, not the script directory.
+
+With project scope, when the project is a git working tree, installation adds a marked
+`# >>> EGM (egm-copilot)` block to its `.gitignore` that keeps the installed files
+(`.github/egm-copilot/`, `.github/agents/egm*.agent.md`, `.github/skills/egm-*/`) and the
+EGM Office work folder (`.egm-office/`) out of git. The rest of the file, including
+`.github/copilot-instructions.md`, is left alone; `uninstall` removes the block.
 `EGM_PYTHON` selects the Python executable used by the installers. If this variable is set,
 a missing or incompatible executable produces an error rather than using a fallback
 download.
@@ -373,7 +379,7 @@ The theme applies immediately to an open office. Character clothing, desk report
 stage movements follow the selected theme.
 
 Working files—prompts, goldfish responses, and logs—go into `.egm-office/` at the project
-root and should be added to `.gitignore`. EGM deliverables are written to the project
+root, which keeps itself out of git (it holds its own `.gitignore`). EGM deliverables are written to the project
 as in chat mode.
 
 Closing the office tab does not stop the action. Reopening it restores the log, goldfish,
