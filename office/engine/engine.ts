@@ -119,6 +119,21 @@ export function pendingQuestion(runDir: string, project: string): PendingQuestio
 }
 
 /**
+ * The person's last answer when the run stopped before the lead finished the turn that handled it
+ * (stopped or VS Code closed while the Elephant was working on it, possibly more than once): the
+ * resume turn gives it again, so it is not lost when that turn never reached the session.
+ */
+export function interruptedAnswer(runDir: string): string | undefined {
+  const events = readEvents(runDir);
+  const at = events.findLastIndex((e) => e.type === 'answer');
+  if (at < 0 || typeof events[at].answer !== 'string') return undefined;
+  const after = events.slice(at + 1);
+  if (!after.some((e) => e.type === 'lead.turn.start')) return undefined;
+  if (after.some((e) => e.type === 'lead.turn.end' || e.type === 'gate' || e.type === 'question')) return undefined;
+  return events[at].answer;
+}
+
+/**
  * The open question of the lead's last turn, read again from its output (`lead-turn-NN.md`):
  * questions recorded by older versions may miss the first ones of a series (see questionText).
  */
@@ -318,6 +333,7 @@ export class OfficeRun extends EventEmitter {
 
   async start(): Promise<RunStatus> {
     const o = this.options;
+    const interrupted = o.resume && !o.resume.pending ? interruptedAnswer(this.runDir) : undefined;
     ignoreWorkFolder(o.project);
     mkdirSync(join(this.runDir, 'dispatch'), { recursive: true });
     mkdirSync(join(this.runDir, 'results'), { recursive: true });
@@ -327,7 +343,7 @@ export class OfficeRun extends EventEmitter {
     const source = sourceDocument(o.project, o.workflow, o.args);
     if (source) this.emitEvent({ type: 'source', path: source });
     let prompt = o.resume
-      ? resumePrompt(o.resume.message)
+      ? resumePrompt(o.resume.message, interrupted)
       : firstLeadPrompt(officeGuide(o.runtime, this.runDir, o.language, o.engine), o.workflow, o.args, gitAuthor(o.project));
     const pending = o.resume?.pending;
     if (pending) {

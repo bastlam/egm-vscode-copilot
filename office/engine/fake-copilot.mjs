@@ -78,7 +78,9 @@ if (prompt.startsWith('Goldfish results')) {
 }
 if (prompt.startsWith('The person resumes')) {
   const message = /Their message: (.*)/.exec(prompt)?.[1] ?? '';
-  process.stdout.write(`Reprise.\n\n\`\`\`egm-gate\n{"question": "Reprise : ${message}", "options": ["Continuer"]}\n\`\`\`\n`);
+  const again = /it did not reach you: (.*)/.exec(prompt)?.[1];
+  const question = `Reprise : ${message}${again ? ` (réponse redonnée : ${again})` : ''}`;
+  process.stdout.write(`Reprise.\n\n\`\`\`egm-gate\n{"question": "${question}", "options": ["Continuer"]}\n\`\`\`\n`);
   process.exit(0);
 }
 if (prompt.startsWith('The person answered:')) {

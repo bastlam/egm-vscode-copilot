@@ -495,6 +495,9 @@ pour reprendre. Des commentaires `<!-- -->` ajoutés entre-temps dans les docume
 l'éléphant ne comptent pas comme un changement : la question revient, et « Ma réponse est en
 commentaires » lui dit de les lire. Si un document a changé autrement, la reprise habituelle
 s'applique (l'éléphant relit le document et repose sa question, ce qui coûte un tour).
+Si l'action s'est arrêtée après votre réponse, pendant que l'éléphant y travaillait, la
+reprise relance son tour (il réfléchit, c'est normal) et lui redonne cette réponse, pour
+qu'elle ne soit pas perdue.
 Après la réouverture de VS Code, le bureau réaffiche la dernière action du projet telle
 qu'elle a été laissée (« en pause », « arrêtée », « interrompue (VS Code fermé) »…), avec
 son journal, l'encart Éléphant et la liste Goldfish : les fichiers restent consultables

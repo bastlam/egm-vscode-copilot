@@ -393,7 +393,9 @@ no resume message: your answer is the elephant's next turn on its session, as if
 stopped, so resuming costs no request. `<!-- -->` comments added meanwhile to the
 elephant's documents do not count as a change: the question comes back, and **My answer is in
 comments** tells the elephant to read them. If a document changed otherwise, the usual resume
-applies (the elephant re-reads it and asks again, which costs one turn).
+applies (the elephant re-reads it and asks again, which costs one turn). If the action
+stopped after your answer, while the elephant was working on it, resuming starts its turn
+again (it thinks, as expected) and gives it that answer again, so it is not lost.
 
 ### From Copilot Chat
 
