@@ -9,6 +9,7 @@
   "command.init": "Initialize a project",
   "command.resume": "Resume an EGM action",
   "command.stop": "Stop the current action",
+  "command.exportJournal": "Export the journal of the action shown",
   "tool.goldfish.name": "EGM Office: goldfish",
   "tool.goldfish.description": "Starts EGM Goldfish reviewers, each in a fresh read-only Copilot CLI (or Claude Code or Codex CLI, depending on egmOffice.engine) process, shown in the EGM Office.",
   "tool.start.name": "EGM Office: start an action",

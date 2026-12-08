@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Export du journal** : « Exporter », en haut à droite du journal, ou la commande « EGM
+  Office : Exporter le journal de l'action affichée », enregistre le journal de l'action dans
+  un fichier Markdown, à l'endroit choisi : tours de l'éléphant, questions et réponses,
+  goldfish et leurs rapports, documents écrits et consommation, avec des liens vers les
+  fichiers. Il est écrit depuis les fichiers de l'action, donc aussi pour une action terminée
+  ou reprise.
+
 ## 0.15.1 — 2026-12-08
 
 ### EGM Office (extension 0.15.1)

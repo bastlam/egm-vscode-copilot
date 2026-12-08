@@ -946,6 +946,7 @@
 
   $('start').addEventListener('click', () => send({ type: 'start' }));
   $('resume').addEventListener('click', () => send({ type: 'resume' }));
+  $('export-log').addEventListener('click', () => send({ type: 'export' }));
   $('stop').addEventListener('click', () => { send({ type: 'stop' }); setStatus('p.state.stopping', 'bad'); });
   /**
    * The text an action needs (a brainstorm's idea, a draft's instructions…), asked by the extension
@@ -1304,6 +1305,8 @@
       meta = data;
       $('meta').removeAttribute('data-i18n');
       $('meta').textContent = metaText(data);
+      // Export: a real action only (the demo and the chat's Goldfish keep no run files).
+      $('export-log').hidden = !!demoRun || data.workflow === 'chat';
       setStatus('p.state.starting', 'run');
       setRunning(true);
     } else if (data.type === 'history' && Array.isArray(data.events)) {

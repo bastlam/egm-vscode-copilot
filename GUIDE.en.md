@@ -394,6 +394,12 @@ counted.
 Closing the office tab does not stop the action. Reopening it restores the log, goldfish,
 envelopes, and pending approval.
 
+**Export**, at the top right of the journal (or the command **EGM Office: Export the journal of
+the action shown**), saves the action's journal as a Markdown file where you choose (by default
+`journal.md` in the action's folder): the elephant's turns, questions and answers, goldfish and
+their reports, documents written and consumption, with links to the files. To keep it in git,
+save it outside `.egm-office/`.
+
 Paused, stopped, or interrupted actions can be resumed with **EGM Office: Resume an EGM
 action**. The lead continues in the same Copilot session with the same models and language.
 If the action stopped on an elephant question (VS Code reloaded, or **Stop** during the
