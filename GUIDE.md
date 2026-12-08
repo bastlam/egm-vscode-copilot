@@ -374,7 +374,8 @@ mes projets**, puis demande le moteur (voir « Choisir le moteur ») : le script
 lancé dans un terminal de VS Code, où l'on voit ce qui s'exécute et où l'on répond aux
 questions sur les prérequis. Sous Windows, il tourne dans Windows PowerShell avec
 `-ExecutionPolicy Bypass` pour ce seul processus (une stratégie imposée par
-l'organisation reste appliquée). Une fois EGM détecté, EGM Office propose de lancer
+l'organisation reste appliquée). Ce terminal n'est pas restauré au redémarrage de VS Code,
+qui relancerait sinon l'installation. Une fois EGM détecté, EGM Office propose de lancer
 une action.
 
 Quand un goldfish repart, il laisse une enveloppe sur son bureau, fermée tant que

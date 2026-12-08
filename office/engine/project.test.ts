@@ -84,6 +84,12 @@ test('Windows: the release script runs in PowerShell with the scope and a quoted
   assert.match(installTerminal('user', folder, 'win32').script, /& \$file '--scope' 'user' \}/);
 });
 
+test('the install terminal is never restored by VS Code, which would run the installer again at the next start', () => {
+  for (const platform of ['win32', 'linux']) {
+    assert.equal(installTerminal('project', '/p', platform).isTransient, true, platform);
+  }
+});
+
 test('Linux and macOS: the release script runs in bash, the folder quoted for the shell', () => {
   const terminal = installTerminal('project', "/home/me/l'appli", 'linux');
   assert.equal(terminal.shellPath, 'bash');

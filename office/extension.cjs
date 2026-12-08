@@ -151,8 +151,8 @@ async function offerEgmInstall(context, folder) {
   const target = runtimeFor(scope, folder);
   if (installing.has(target)) return;
   installing.add(target);
-  const { shellPath, shellArgs } = installTerminal(scope, folder);
-  const terminal = vscode.window.createTerminal({ name: t('ext.installTerminal'), shellPath, shellArgs, cwd: folder });
+  const { shellPath, shellArgs, isTransient } = installTerminal(scope, folder);
+  const terminal = vscode.window.createTerminal({ name: t('ext.installTerminal'), shellPath, shellArgs, cwd: folder, isTransient });
   terminal.show();
   // Wait for the runtime (at most 15 minutes), then offer to start an action.
   const started = Date.now();
@@ -209,8 +209,8 @@ async function offerEgmUpdate(context, folder, runtime) {
   }
   if (installing.has(runtime)) return;
   installing.add(runtime);
-  const { shellPath, shellArgs } = installTerminal(outdated.scope, folder);
-  const terminal = vscode.window.createTerminal({ name: t('ext.egmUpdateTerminal'), shellPath, shellArgs, cwd: folder });
+  const { shellPath, shellArgs, isTransient } = installTerminal(outdated.scope, folder);
+  const terminal = vscode.window.createTerminal({ name: t('ext.egmUpdateTerminal'), shellPath, shellArgs, cwd: folder, isTransient });
   terminal.show();
   // Wait for the manifest's new version (at most 15 minutes), then say so.
   const started = Date.now();
