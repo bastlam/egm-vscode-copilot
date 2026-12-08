@@ -1251,14 +1251,18 @@ async function resumeRun(context, { askInChat = false, message: given } = {}) {
   })), { title: t('resume.title'), placeHolder: t('resume.placeholder'), matchOnDetail: true });
   if (!picked) return;
   // A finished action (not paused): complete it with the Elephant, or only look at it, asleep,
-  // its journal and files in reach, as after VS Code is reopened (no request).
-  if (!given && isFinished(picked.run, readHistory(picked.run.runDir))) {
+  // its journal and files in reach, as after VS Code is reopened (no request). Asked from the chat
+  // too: a message written by the agent does not mean the person wants to go on.
+  if (isFinished(picked.run, readHistory(picked.run.runDir))) {
     const choice = await vscode.window.showQuickPick([
       { label: t('resume.consult'), detail: t('resume.consultDetail'), complete: false },
       { label: t('resume.complete'), detail: t('resume.completeDetail'), complete: true },
-    ], { title: t('resume.finishedTitle', { label: picked.label }), placeHolder: t('resume.finishedPlaceholder') });
+    ], { title: t('resume.finishedTitle', { label: picked.label }), placeHolder: t('resume.finishedPlaceholder'), ignoreFocusOut: true });
     if (!choice) return;
-    if (!choice.complete) return showRun(context, picked.run, folder);
+    if (!choice.complete) {
+      showRun(context, picked.run, folder);
+      return askInChat ? 'The person chose to only look at this finished action: it is shown in the EGM Office panel and nothing was run. Do not resume it again unless they ask.' : undefined;
+    }
   }
   // Stopped on a question of the Elephant, nothing changed since: the question is asked again as it
   // was, without a lead turn (no request); what the person wants to say goes into their answer.
