@@ -37,7 +37,7 @@ if (prompt.includes('Continue the EGM workflow')) {
 }
 
 // The dunce's help: read-only, a new session for a conversation, then the same session resumed.
-const helperFirst = prompt.startsWith('You are the dunce of EGM Office');
+const helperFirst = prompt.startsWith('You are Willy, the dunce of EGM Office');
 if (helperFirst || prompt.startsWith('Next message from the person') || prompt.startsWith('A new question from the Elephant')) {
   if (!has('--deny-tool=write') || !has('--deny-tool=shell')) fail('the help is not read-only');
   if (helperFirst !== has('--session-id=')) fail(helperFirst ? 'a new conversation must start a session' : 'the conversation must resume its session');

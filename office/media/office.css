@@ -107,6 +107,9 @@ body.no-scene .gate.helping { height: auto; }
 .helper-log li.you { border-color: var(--accent); }
 .helper-log li.dunce { border-color: var(--link); background: var(--vscode-textBlockQuote-background, rgba(127, 127, 127, 0.08)); }
 .helper-log li.earlier { opacity: 0.6; }
+/* The reply Willy suggests sending, set apart from his advice (« Use in my answer » takes it). */
+.helper-answer { margin: 6px 0 2px; padding: 4px 8px; border: 1px dashed var(--link); border-radius: 3px; }
+.helper-answer-label { display: block; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--link); }
 .helper-log li.bad { border-color: var(--bad); }
 .helper-log .who { display: block; font-size: 0.8rem; opacity: 0.75; }
 .helper-log .use { margin-top: 4px; }

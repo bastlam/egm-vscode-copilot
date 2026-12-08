@@ -195,7 +195,12 @@ avec sa session). [`listRuns()`](../../office/engine/engine.ts) les liste pour l
   ([`onHelp()`](../../office/extension.cjs)) y répond avec
   [`askHelper()`](../../office/engine/helper.ts), la démo avec des textes écrits d'avance ;
   Willy se lève (`setHelper()` de la scène) ; sans thème, l'icône le montre avec un « ? »
-  (état `helping` de `nowState()`). Étude :
+  (état `helping` de `nowState()`). Ses consignes
+  ([`helperPrompt()`](../../office/engine/helper.ts), jamais montrées dans la zone de saisie)
+  lui demandent une aide pragmatique : recommandation d'abord, raisons courtes, puis la réponse
+  à envoyer dans un bloc ```` ```answer ````, que le panneau affiche à part (`splitReply()`) et
+  que « Utiliser dans ma réponse » recopie seul ; il lit `EGM_ROOT/skills/<workflow>/SKILL.md`
+  pour savoir où mène une option. Étude :
   [egm-office-aide-etude.md](egm-office-aide-etude.md).
 - **Thèmes** (`egmOffice.theme`, commande « Changer le thème du bureau ») : `classic`,
   `forest`, `space`, `fantasy`, `fair`, `ocean`, `pirate` ([`themes.js`](../../office/media/themes.js)
