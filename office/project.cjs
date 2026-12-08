@@ -62,7 +62,9 @@ const shQuote = (text) => `'${String(text).replace(/'/g, `'\\''`)}'`;
  * The terminal that installs EGM: the release's script, downloaded to a temporary file, run with
  * the scope (and project folder), then removed. Its arguments go straight to the shell's process
  * (no shell parses them), so a folder with spaces or quotes is safe. The terminal stays open to
- * read the output and answer the prerequisite questions.
+ * read the output and answer the prerequisite questions. `isTransient`: VS Code does not restore it
+ * on the next start; it would run its process again with the same arguments, which reinstalled EGM
+ * in the project at every restart, unasked.
  */
 function installTerminal(scope, folder, platform = process.platform) {
   const options = scope === 'user' ? ['--scope', 'user'] : ['--scope', 'project', '--project', folder];
@@ -79,6 +81,7 @@ function installTerminal(scope, folder, platform = process.platform) {
       shellPath: 'powershell.exe',
       shellArgs: ['-NoProfile', '-NoExit', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', Buffer.from(script, 'utf16le').toString('base64')],
       script,
+      isTransient: true,
     };
   }
   const script = [
@@ -87,7 +90,7 @@ function installTerminal(scope, folder, platform = process.platform) {
     'rm -f "$file"',
     'exec bash',
   ].join('\n');
-  return { shellPath: 'bash', shellArgs: ['-c', script], script };
+  return { shellPath: 'bash', shellArgs: ['-c', script], script, isTransient: true };
 }
 
 module.exports = { RELEASES, findRuntime, runtimeFor, installedVersion, scopeOf, outdatedEgm, installTerminal };

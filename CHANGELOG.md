@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Plus de réinstallation au redémarrage** : le terminal où EGM Office installe ou met à jour
+  EGM n'est plus restauré par VS Code. Restauré, il relançait l'installateur avec les mêmes
+  arguments à chaque redémarrage, et réinstallait EGM dans le projet sans rien demander. Les
+  terminaux « EGM Office : installer EGM » ou « … mettre à jour EGM » ouverts avec une version
+  précédente se relancent encore : fermez-les une fois.
+
 ## 0.15.0 — 2026-12-08
 
 ### EGM Office (extension 0.15.0)
