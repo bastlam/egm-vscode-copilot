@@ -161,13 +161,23 @@ const CODEX_SHELL = (project: string, platform = process.platform): string =>
  */
 const CODEX_WINDOWS_READ = 'On Windows, read files with `cmd /c type "<path>"` or `rg -n "<pattern>" "<path>"`, which keep UTF-8 accents; never with Get-Content or cat, which break them.';
 
-export function firstLeadPrompt(guide: string, workflow: string, args: string, author: string): string {
+/**
+ * The lead's first prompt. `source` is the document the action starts from, as EGM Office found
+ * it (sourceDocument): named so the lead reads it instead of asking for it, which smaller models
+ * do rather than search the project themselves.
+ */
+export function firstLeadPrompt(guide: string, workflow: string, args: string, author: string, source?: string): string {
+  const start = source
+    ? `
+Starting document (the Context File, found by EGM Office): ${source}
+Read it and start from it; do not ask the person for a brief or notes.`
+    : '';
   return `${guide}
 ---
 
 Run the EGM workflow \`${workflow}\` now: read EGM_ROOT/skills/${workflow}/SKILL.md and execute it.
 Author (from git config user.name; you cannot run commands): ${author || '(not set: ask the person)'}
-Workflow arguments from the person: ${args || '(none)'}`;
+Workflow arguments from the person: ${args || '(none)'}${start}`;
 }
 
 /**

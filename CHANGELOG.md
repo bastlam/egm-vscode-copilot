@@ -1,14 +1,17 @@
 # Journal des modifications
 
-## Non publié
+## 0.15.1 — 2026-12-08
 
-### EGM Office
+### EGM Office (extension 0.15.1)
 
 - **Plus de réinstallation au redémarrage** : le terminal où EGM Office installe ou met à jour
   EGM n'est plus restauré par VS Code. Restauré, il relançait l'installateur avec les mêmes
   arguments à chaque redémarrage, et réinstallait EGM dans le projet sans rien demander. Les
   terminaux « EGM Office : installer EGM » ou « … mettre à jour EGM » ouverts avec une version
   précédente se relancent encore : fermez-les une fois.
+- **Document de départ transmis à l'éléphant** : le brief trouvé par EGM Office pour une
+  rédaction (`concepts_brief.md` ou le document choisi) est nommé dans la première consigne de
+  l'éléphant. Un modèle local (Codex avec LM Studio) ne le cherchait pas et le redemandait.
 
 ## 0.15.0 — 2026-12-08
 
