@@ -233,6 +233,23 @@ html.help-open, html.help-open body { overflow: hidden; }
 /* Full panel: the report covers the whole EGM Office view until it is closed (Fermer or Échap). */
 .report { position: fixed; inset: 0; z-index: 20; margin: 0; padding: 12px 16px 24px; overflow: auto; border: 0; border-top: 2px solid var(--accent); border-radius: 0; background: var(--bg); }
 .report-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: sticky; top: -12px; z-index: 2; background: var(--bg); padding: 4px 0 8px; }
+/* Live activity of the Elephant or a Goldfish (thoughts, tools, results, messages). */
+.activity-note { margin: 0 0 8px; font-size: 0.85rem; color: var(--muted); }
+.activity-empty { color: var(--muted); font-style: italic; }
+.activity-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.activity-list li { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; padding: 4px 6px; border-left: 3px solid var(--border); font-size: 0.9rem; }
+.activity-list .act-kind { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; color: var(--muted); white-space: nowrap; padding-top: 2px; }
+.activity-list .act-text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; font: inherit; }
+.activity-list li.thought { border-left-color: #b35fe0; }
+.activity-list li.thought .act-text { font-style: italic; color: var(--muted); }
+.activity-list li.tool { border-left-color: var(--accent); }
+.activity-list li.tool .act-text { font-family: var(--vscode-editor-font-family, monospace); font-size: 0.85rem; }
+.activity-list li.output { border-left-color: var(--border); }
+.activity-list li.output details { min-width: 0; }
+.activity-list li.output pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 240px; overflow: auto; margin: 4px 0 0; font-size: 0.8rem; }
+.activity-list li.output.bad { border-left-color: var(--bad); }
+.activity-list li.text { border-left-color: var(--ok); }
+.live-link { margin-left: 6px; font-size: 0.85em; }
 .report-head h2 { margin: 0; text-transform: none; letter-spacing: 0; font-size: 1rem; color: var(--fg); }
 .report-head .spacer { flex: 1; }
 .report-counts { display: flex; gap: 6px; font-size: 0.85rem; font-weight: 600; }

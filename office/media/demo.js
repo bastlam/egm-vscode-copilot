@@ -29,6 +29,16 @@
       rOptions2: ['Oui, les garder ouverts', 'Non, les marquer comme acceptés'],
       rTurn4: 'Noté. La démo s’arrête ici : avec une vraie action, l’éléphant continuerait le workflow.\n\nEGM-OFFICE: DONE',
       helpModel: 'démo, aucun jeton',
+      activity: {
+        leadThought: 'Je relis le document et les consignes de l’étape avant de choisir les relecteurs.',
+        leadThought2: 'Trois lentilles suffisent ici : conception, structure, style. J’écris leurs consignes.',
+        leadMessage: 'Les relecteurs sont lancés ; j’attends leurs rapports.',
+        fishThought: 'Je commence par lire le document en entier, puis je vérifie ce qu’il affirme dans le code.',
+        fishThought2: 'Le module d’export PDF n’existe pas encore : le document le présente pourtant comme acquis.',
+        excerpt: '# Export des commandes\n\n## Objectif\nPermettre d’exporter les commandes en CSV et en PDF…',
+        written: 'Fichier écrit.',
+        missing: 'Fichier introuvable : src/export/pdf.ts',
+      },
       helpCost: 'aucune requête en démo',
       helpIntro: 'Démo : je ne lis rien, cette réponse est écrite d’avance.\n\n',
       help: {
@@ -96,6 +106,16 @@
       rOptions2: ['Yes, keep them open', 'No, mark them as accepted'],
       rTurn4: 'Noted. The demo stops here: in a real action the elephant would go on with the workflow.\n\nEGM-OFFICE: DONE',
       helpModel: 'demo, no token',
+      activity: {
+        leadThought: 'I read the document and the step’s instructions again before choosing the reviewers.',
+        leadThought2: 'Three lenses are enough here: design, structure, style. I write their instructions.',
+        leadMessage: 'The reviewers are on their way; I wait for their reports.',
+        fishThought: 'I start by reading the whole document, then I check what it claims in the code.',
+        fishThought2: 'The PDF export module does not exist yet, though the document takes it for granted.',
+        excerpt: '# Order export\n\n## Goal\nLet orders be exported as CSV and PDF…',
+        written: 'File written.',
+        missing: 'File not found: src/export/pdf.ts',
+      },
       helpCost: 'no request in the demo',
       helpIntro: 'Demo: I read nothing, this answer is written in advance.\n\n',
       help: {
@@ -236,5 +256,39 @@ ${items.join('\n')}
     return { models: [{ id: 'demo', label: x.helpModel }], selected: 'demo', cost: x.helpCost };
   }
 
-  window.EGMDemo = { demo, helpReply, helpModels, names: ['brainstorm', 'review'] };
+  /**
+   * What the Elephant (a turn) or a Goldfish (a review) does in the demo's live activity: made-up
+   * thoughts, tools and results, played one by one by panel.js. Written in advance: no model runs.
+   */
+  function activity(event, lang) {
+    const a = (TEXT[String(lang || '').slice(0, 2)] || TEXT.en).activity;
+    if (event.type === 'lead.turn.start') {
+      return [
+        { kind: 'thought', text: a.leadThought },
+        { kind: 'tool', tool: 'Read', text: 'docs/design-export.md' },
+        { kind: 'output', text: a.excerpt },
+        { kind: 'tool', tool: 'Grep', text: 'export  (src)' },
+        { kind: 'output', text: 'src/export/csv.ts:12: export function exportCsv(rows)\nsrc/orders/order.ts:4: export interface Order' },
+        { kind: 'thought', text: a.leadThought2 },
+        { kind: 'tool', tool: 'Write', text: `.egm-office/runs/demo/dispatch/0${event.turn}-design_critic.json` },
+        { kind: 'output', text: a.written },
+        { kind: 'text', text: a.leadMessage },
+      ];
+    }
+    if (event.type === 'goldfish.start') {
+      return [
+        { kind: 'thought', text: a.fishThought },
+        { kind: 'tool', tool: 'Read', text: 'docs/design-export.md' },
+        { kind: 'output', text: a.excerpt },
+        { kind: 'tool', tool: 'Glob', text: 'src/**/*.ts' },
+        { kind: 'output', text: 'src/export/csv.ts\nsrc/orders/order.ts' },
+        { kind: 'tool', tool: 'Read', text: 'src/export/pdf.ts' },
+        { kind: 'output', text: a.missing, error: true },
+        { kind: 'thought', text: a.fishThought2 },
+      ];
+    }
+    return [];
+  }
+
+  window.EGMDemo = { demo, activity, helpReply, helpModels, names: ['brainstorm', 'review'] };
 }());

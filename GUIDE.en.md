@@ -407,6 +407,13 @@ the action shown**), saves the action's journal as a Markdown file where you cho
 their reports, documents written and consumption, with links to the files. To keep it in git,
 save it outside `.egm-office/`.
 
+**Live activity**: “see”, beside “The elephant is thinking (turn N)…” in the journal or beside a
+goldfish in its list, opens a window showing what it is actually doing, as it happens: its
+thoughts when the model shows them (some give only a summary, others nothing), the files read
+or written, searches and commands, their results (folded) and its messages. EGM Office saves
+none of it: it stays in memory while VS Code is open, and does not exist for the turns played
+before an action was resumed.
+
 Paused, stopped, or interrupted actions can be resumed with **EGM Office: Resume an EGM
 action**. The lead continues in the same Copilot session with the same models and language.
 A **finished** action (a completed brainstorm, say) can be resumed too: EGM Office then asks
