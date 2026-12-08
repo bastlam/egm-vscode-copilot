@@ -409,6 +409,10 @@ save it outside `.egm-office/`.
 
 Paused, stopped, or interrupted actions can be resumed with **EGM Office: Resume an EGM
 action**. The lead continues in the same Copilot session with the same models and language.
+A **finished** action (a completed brainstorm, say) can be resumed too: EGM Office then asks
+whether to **only look at it** (journal, goldfish and documents shown again, office asleep,
+nothing runs, no request) or to **complete it** (the elephant picks up its session with your
+message, as an ordinary resume).
 If the action stopped on an elephant question (VS Code reloaded, or **Stop** during the
 question) and no project document changed since, the question is shown again as it was, with
 no resume message: your answer is the elephant's next turn on its session, as if nothing had

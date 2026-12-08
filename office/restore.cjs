@@ -47,4 +47,15 @@ function restoreMessages(record, events, folder, { label, engine }) {
   return messages;
 }
 
-module.exports = { readHistory, relativize, restoreMessages };
+/**
+ * True when the run ended on its own (`done`) and was not paused by the person (their last answer
+ * asks for a pause, as the panel reads it): resuming it means adding to finished work, so the
+ * person is asked whether to complete it or only look at it.
+ */
+function isFinished(record, events) {
+  if (record?.status !== 'done') return false;
+  const last = events.filter((e) => e.type === 'answer').at(-1);
+  return !/\b(pause|pausa)\b/i.test(String(last?.answer ?? ''));
+}
+
+module.exports = { readHistory, relativize, restoreMessages, isFinished };

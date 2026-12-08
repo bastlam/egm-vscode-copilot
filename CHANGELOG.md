@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Reprendre une action terminée** : EGM Office demande s'il faut la consulter seulement
+  (journal, goldfish et documents réaffichés, bureau endormi, aucune requête) ou la compléter
+  (l'éléphant reprend sa session, comme avant), y compris quand la reprise est demandée depuis
+  Copilot Chat. Une action mise en pause reprend directement.
+
 ## 0.17.1 — 2026-12-08
 
 ### EGM Office (extension 0.17.1)

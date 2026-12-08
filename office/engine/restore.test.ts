@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { readHistory, restoreMessages } = require('../restore.cjs');
+const { readHistory, restoreMessages, isFinished } = require('../restore.cjs');
 
 const folder = join(tmpdir(), 'projet');
 const record = { workflow: 'egm-review', model: 'auto', language: 'French', turns: 12 };
@@ -47,4 +47,13 @@ test('the history skips a line cut short and a missing file reads as empty', () 
   writeFileSync(join(dir, 'events.jsonl'), '{"type":"run.start"}\n{"type":"stage","label":"Ét\n');
   assert.deepEqual(readHistory(dir), [{ type: 'run.start' }]);
   assert.deepEqual(readHistory(join(dir, 'absent')), []);
+});
+
+test('a finished run is told apart from a paused, stopped or interrupted one', () => {
+  const answered = (answer: string) => [{ type: 'question', question: 'Suite ?' }, { type: 'answer', answer }];
+  assert.equal(isFinished({ status: 'done' }, answered('option 0: Valider le brief')), true);
+  assert.equal(isFinished({ status: 'done' }, []), true);
+  assert.equal(isFinished({ status: 'done' }, answered('option 2: Mettre la revue en pause')), false, 'paused: resumed as before');
+  assert.equal(isFinished({ status: 'done' }, answered('Pausa, por favor')), false);
+  for (const status of ['stopped', 'failed', 'max-turns', 'running']) assert.equal(isFinished({ status }, []), false, status);
 });

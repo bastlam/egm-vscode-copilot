@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { pathToFileURL } = require('node:url');
-const { readHistory, relativize, restoreMessages } = require('./restore.cjs');
+const { readHistory, relativize, restoreMessages, isFinished } = require('./restore.cjs');
 const { transcriptMarkdown, helpFiles } = require('./transcript.cjs');
 const i18n = require('./media/i18n.js');
 
@@ -1204,6 +1204,22 @@ function answerCurrent(text, shown) {
   return true;
 }
 
+/**
+ * Shows an earlier run as it was left, without running anything: journal, Goldfish, documents,
+ * the office asleep (as lastRun does when VS Code is reopened).
+ */
+function showRun(context, run, folder) {
+  shown = { folder, runDir: run.runDir };
+  transcript = restoreMessages(run, readHistory(run.runDir), folder, {
+    label: labelOf(run.workflow),
+    engine: ENGINE_LABELS[run.engine ?? 'copilot'],
+  });
+  const ready = panelReady;
+  openPanel(context);
+  // A panel still loading gets the transcript on its 'ready'.
+  if (ready && panel) panel.webview.postMessage({ type: 'restore', messages: transcript, running: false });
+}
+
 /** Lists the project's earlier runs and continues the chosen one on its own lead session. */
 /**
  * `message`: the note for the Elephant when it is already known (egmOffice_resume); otherwise
@@ -1234,6 +1250,20 @@ async function resumeRun(context, { askInChat = false, message: given } = {}) {
     run,
   })), { title: t('resume.title'), placeHolder: t('resume.placeholder'), matchOnDetail: true });
   if (!picked) return;
+  // A finished action (not paused): complete it with the Elephant, or only look at it, asleep,
+  // its journal and files in reach, as after VS Code is reopened (no request). Asked from the chat
+  // too: a message written by the agent does not mean the person wants to go on.
+  if (isFinished(picked.run, readHistory(picked.run.runDir))) {
+    const choice = await vscode.window.showQuickPick([
+      { label: t('resume.consult'), detail: t('resume.consultDetail'), complete: false },
+      { label: t('resume.complete'), detail: t('resume.completeDetail'), complete: true },
+    ], { title: t('resume.finishedTitle', { label: picked.label }), placeHolder: t('resume.finishedPlaceholder'), ignoreFocusOut: true });
+    if (!choice) return;
+    if (!choice.complete) {
+      showRun(context, picked.run, folder);
+      return askInChat ? 'The person chose to only look at this finished action: it is shown in the EGM Office panel and nothing was run. Do not resume it again unless they ask.' : undefined;
+    }
+  }
   // Stopped on a question of the Elephant, nothing changed since: the question is asked again as it
   // was, without a lead turn (no request); what the person wants to say goes into their answer.
   const pending = given ? undefined : mod.pendingQuestion?.(picked.run.runDir, folder);
