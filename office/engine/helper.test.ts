@@ -59,7 +59,8 @@ test('the help answers pragmatically: a recommendation first, the reply to send 
   const ctx = helperContext(runDir, project);
   const prompt = helperPrompt(ctx, 'Que choisir ?', 'French', 'C:\\egm');
   assert.match(prompt, /1\. Your recommendation, in one sentence/);
-  assert.match(prompt, /never restate or paraphrase them/, 'help to choose, not the question again');
+  assert.match(prompt, /do not restate or paraphrase them/, 'help to choose, not the question again');
+  assert.match(prompt, /when the person says they do not understand the question, explain it first/);
   assert.match(prompt, /```answer/);
   assert.match(prompt, /never invent/);
   assert.match(prompt, /C:\/egm\/skills\/egm-review\/SKILL\.md/, 'what an option leads to is read in the workflow');

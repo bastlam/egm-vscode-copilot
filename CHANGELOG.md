@@ -4,7 +4,8 @@
 
 ### EGM Office
 
-- **Willy plus pragmatique** : il aide à choisir sans répéter la question de l'éléphant. Il
+- **Willy plus pragmatique** : il aide à choisir sans répéter la question de l'éléphant (il
+  l'explique simplement si vous lui dites ne pas la comprendre). Il
   donne d'abord sa recommandation, ses raisons en quelques points, puis la réponse qu'il
   propose d'envoyer, à part, dans un encadré « Réponse proposée à l'éléphant ». « Utiliser
   dans ma réponse » ne recopie plus que cette réponse (ou le passage sélectionné). Pour savoir où mène une option, il lit le skill EGM du workflow en cours au lieu

@@ -95,8 +95,11 @@ function contextText(ctx: HelperContext): string {
  */
 const ANSWER_FORMAT = [
   'Be pragmatic: your job is to help the person make the choice, not to describe it. They already',
-  "see the Elephant's question and options: never restate or paraphrase them, never list the",
+  "see the Elephant's question and options: do not restate or paraphrase them, do not list the",
   'options back; bring what they do not have (what the files say, what each choice leads to).',
+  'Exception: when the person says they do not understand the question, explain it first, in plain',
+  "words: what the Elephant is asking, why now, and what is at stake (EGM's jargon spelled out).",
+  'Then still help them choose.',
   'Answer in concise Markdown (about 150 words unless the person asks for more), in this order:',
   '1. Your recommendation, in one sentence: the option you would pick, or what to answer. Take a',
   '   side; « it depends » only with what it depends on and how to settle it.',
