@@ -125,6 +125,13 @@ statut, tours), `events.jsonl` (journal des événements `OfficeEvent`), `lead-t
 `dispatch/`, `results/`, `help/NN.md` (une conversation avec Willy par fichier,
 avec sa session). [`listRuns()`](../../office/engine/engine.ts) les liste pour la reprise.
 
+L'activité en direct (pensées, outils, résultats, messages) n'y est jamais écrite :
+[`runCopilot()`](../../office/engine/copilot.ts) la lit pendant l'appel (`onActivity`), dans
+la sortie JSON de Claude Code et de Codex, et dans le fichier de session que Copilot CLI tient
+de toute façon (`session-state/<id>/events.jsonl`, suivi à partir de sa taille au départ) ; les
+conversions sont dans [`activity.ts`](../../office/engine/activity.ts). `OfficeRun` l'émet
+sur un canal à part (`run.on('activity')`, type `LiveActivity`), hors de `events.jsonl`.
+
 ## 4. L'extension
 
 - **Activation** au démarrage de VS Code ; bouton « EGM Office » dans la barre d'état.
@@ -174,6 +181,11 @@ avec sa session). [`listRuns()`](../../office/engine/engine.ts) les liste pour l
 ## 5. Le panneau
 
 - **Bandeau** : titre, action en cours, étape, « Lancer une action », reprise, arrêt, aide.
+- **Suivi en direct** : l'extension garde l'activité en mémoire (5 000 lignes au plus, vidée à
+  chaque action) et l'envoie par lots (`{type: 'activity', items}`), renvoyée à la réouverture
+  du panneau. Le panneau la range par tour de l'éléphant et par essai de goldfish ; la ligne
+  du tour dans le journal (`logTurn()`) et « voir » dans la liste des goldfish la déplient
+  sur place (`activityBlock()`), en suivant les dernières lignes. La démo en joue une inventée (`EGMDemo.activity()`).
 - **Consommation** : chaque appel d'une CLI (tour du lead, essai d'un goldfish) émet un
   événement `usage` (`usageEvent()` dans [`engine.ts`](../../office/engine/engine.ts)) lu par
   [`runCopilot()`](../../office/engine/copilot.ts) : `--usage-output-file` de Copilot CLI

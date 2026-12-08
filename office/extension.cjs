@@ -685,8 +685,33 @@ let panelReady = false;
 let shown;
 const KEPT = new Set(['reset', 'history', 'event', 'answered', 'help.previous']);
 
+/**
+ * What the Elephant and the Goldfish do as they work (thoughts, tools, messages): kept in memory
+ * for a reopened panel, never written to disk, gone when VS Code closes. Sent in small batches.
+ */
+const ACTIVITY_KEPT = 5000;
+let activity = [];
+let activityQueue = [];
+let activityTimer;
+
+function postActivity(item) {
+  activity.push(item);
+  if (activity.length > ACTIVITY_KEPT) activity = activity.slice(-ACTIVITY_KEPT);
+  activityQueue.push(item);
+  activityTimer ??= setTimeout(() => {
+    activityTimer = undefined;
+    const items = activityQueue;
+    activityQueue = [];
+    if (panelReady) panel?.webview.postMessage({ type: 'activity', items });
+  }, 200);
+}
+
 function post(message) {
-  if (message.type === 'reset') transcript = [];
+  if (message.type === 'reset') {
+    transcript = [];
+    activity = [];
+    activityQueue = [];
+  }
   if (KEPT.has(message.type)) {
     transcript.push(message.type === 'event' && message.event.ts === undefined
       ? { ...message, event: { ts: Date.now(), ...message.event } } : message);
@@ -968,6 +993,7 @@ async function onMessage(context, message) {
     panelReady = true;
     if (!transcript.length && !current) transcript = await lastRun(context);
     if (transcript.length) panel?.webview.postMessage({ type: 'restore', messages: transcript, running: !!current && !current.finished });
+    if (transcript.length && activity.length) panel?.webview.postMessage({ type: 'activity', items: activity });
     if (pendingDemo) panel?.webview.postMessage({ type: 'demo', name: pendingDemo });
     pendingDemo = undefined;
     if (pendingAsk) panel?.webview.postMessage(pendingAsk.message);
@@ -1213,6 +1239,7 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
     post({ type: 'help.previous', entries: previousHelp.entries });
   }
   run.on('event', (event) => post({ type: 'event', event: relativize(event, folder) }));
+  run.on('activity', (item) => postActivity({ ...item, ts: Date.now() }));
   const endHelp = () => {
     state.helper.controller?.abort();
     for (const conversation of state.helper.all) mod.forgetHelper?.(conversation);
@@ -1251,6 +1278,7 @@ function answerCurrent(text, shown) {
  */
 function showRun(context, run, folder) {
   shown = { folder, runDir: run.runDir };
+  activity = []; // another run's
   transcript = restoreMessages(run, readHistory(run.runDir), folder, {
     label: labelOf(run.workflow),
     engine: ENGINE_LABELS[run.engine ?? 'copilot'],

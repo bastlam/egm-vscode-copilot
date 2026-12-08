@@ -280,6 +280,21 @@
       'p.resumedSession': 'Resumed on the same session ({models}).',
       'p.interrupted': 'Action interrupted ({status}).',
       'p.thinking': 'The elephant is thinking (turn {turn})…',
+      'p.activityLink': 'see',
+      'p.activityHide': 'hide',
+      'p.activitySee': 'see what it is doing',
+      'p.activityLinkTitle': 'See what it is doing, live',
+      'p.activityNote': 'Live, kept in memory only: nothing is saved, and it is gone when VS Code closes. Thoughts depend on the model: some show only a summary, others nothing.',
+      'p.activityWaiting': 'Nothing yet: the agent is starting.',
+      'p.activityNone': 'No activity in memory: it is only kept while VS Code stays open.',
+      'p.act.thought': 'Thought',
+      'p.act.text': 'Message',
+      'p.act.tool': 'Tool',
+      'p.act.output': 'Result',
+      'p.act.error': 'Error',
+      'p.act.empty': '(empty)',
+      'p.act.lines_one': '{n} line',
+      'p.act.lines_other': '{n} lines',
       'p.turnDone': 'Turn {turn} done in {time}',
       'p.newAttempt': 'retrying…',
       'p.atWork': 'at work…',
@@ -460,6 +475,7 @@
         <li><strong>The goldfish</strong>: the reviewers, one desk and one colour per lens. Each arrives with a fresh context, read-only, reviews, shows its findings in a bubble then leaves an envelope on its desk (closed until the report is read). Only the latest wave’s envelopes stay on the desks. Click a goldfish or its desk, its bubble or its name in the list to read its findings full-panel (“Close” or <kbd>Esc</kbd> to go back); “file” in the list, or “Open in the editor”, opens the report. Reports of earlier waves are under “Earlier reports”, with their wave number. After VS Code is reopened, the last action is shown as it was left (paused, stopped…). The files the elephant wrote are in the “Elephant” card above.</li>
         <li><strong>The elephant’s deliverables</strong>: when the elephant writes a document (summary, report, brief…), an envelope appears on its desk. Click its desk, or “read” in the journal, to read it here; with several, the list at the top of the viewer switches between them. While the elephant waits for your answer, its question stays at the top of the document, even when you scroll, so you can read it with the question in mind (and answer with comments); “Answer” closes the document and goes to the question. Ctrl+F searches the document being read.</li>
         <li><strong>Comments</strong>: in one of the elephant’s documents (not in the goldfish’s reports), select lines then “Comment” to leave the elephant a note under them (a <code>&lt;!-- --&gt;</code> comment written in the file). Comments in the file show in green, with “Edit” and “Delete”.</li>
+        <li><strong>Live activity</strong>: the line “The elephant is thinking (turn N)…” in the journal unfolds (like a turn’s summary), and so does “see” beside a goldfish in its list, to show what it is actually doing: its thoughts when the model shows them, the files read or written, the searches, the results and its messages. Nothing is saved: it is kept in memory while VS Code stays open.</li>
         <li><strong>Willy</strong>, the character in the dunce cap: helps you answer the elephant’s questions (see below). Otherwise he takes the free chairs (at most 7 goldfish work at once, for 8 desks) and, like the others, dresses for the room’s theme.</li>
         <li><strong>Idle</strong>: with no action running, or a few seconds after an action ends or is stopped, the elephant and Willy fall asleep (“zzz”) and night falls on the office (dimmed room, lamps off, starry sky in the windows); day comes back with the next action.</li>
       </ul>
@@ -757,6 +773,21 @@
       'p.resumedSession': 'Reprise sur la même session ({models}).',
       'p.interrupted': 'Action interrompue ({status}).',
       'p.thinking': 'L’éléphant réfléchit (tour {turn})…',
+      'p.activityLink': 'voir',
+      'p.activityHide': 'masquer',
+      'p.activitySee': 'voir ce qu’il fait',
+      'p.activityLinkTitle': 'Voir ce qu’il fait, en direct',
+      'p.activityNote': 'En direct, gardé en mémoire seulement : rien n’est enregistré, et tout disparaît à la fermeture de VS Code. La réflexion dépend du modèle : certains n’en montrent qu’un résumé, d’autres rien.',
+      'p.activityWaiting': 'Rien pour l’instant : l’agent démarre.',
+      'p.activityNone': 'Aucune activité en mémoire : elle n’est gardée que tant que VS Code reste ouvert.',
+      'p.act.thought': 'Réflexion',
+      'p.act.text': 'Message',
+      'p.act.tool': 'Outil',
+      'p.act.output': 'Résultat',
+      'p.act.error': 'Erreur',
+      'p.act.empty': '(vide)',
+      'p.act.lines_one': '{n} ligne',
+      'p.act.lines_other': '{n} lignes',
       'p.turnDone': 'Tour {turn} terminé en {time}',
       'p.newAttempt': 'nouvel essai…',
       'p.atWork': 'au travail…',
@@ -936,6 +967,7 @@
         <li><strong>Les goldfish</strong> : les relecteurs, un poste et une couleur par lentille. Chacun arrive avec un contexte neuf, en lecture seule, relit, affiche ses constats en bulle puis repart en laissant une enveloppe sur son bureau (fermée tant que le rapport n’est pas lu). Seules les enveloppes de la dernière vague restent sur les bureaux. Cliquez sur un goldfish ou son poste, sa bulle ou son nom dans la liste pour lire ses constats sur tout le bureau (« Fermer » ou <kbd>Échap</kbd> pour revenir) ; « fichier » dans la liste, ou « Ouvrir dans l’éditeur », ouvre le rapport. Les rapports des vagues précédentes sont dans « Rapports précédents », avec leur numéro de vague. Après la réouverture de VS Code, la dernière action est réaffichée telle qu’elle a été laissée (en pause, arrêtée…). Les fichiers écrits par l’éléphant sont dans l’encart « Éléphant », au-dessus.</li>
         <li><strong>Les livrables de l’éléphant</strong> : quand l’éléphant écrit un document (synthèse, rapport, brief…), une enveloppe apparaît sur son bureau. Cliquez sur son bureau, ou sur « lire » dans le journal, pour le lire ici ; s’il y en a plusieurs, la liste en haut du lecteur permet de passer de l’un à l’autre. Quand l’éléphant attend votre réponse, sa question reste en haut du document, même en le faisant défiler, pour le lire en l’ayant en tête (et y répondre par des commentaires) ; « Répondre » ferme le document et va à la question. Ctrl+F cherche dans le document affiché.</li>
         <li><strong>Commentaires</strong> : dans un document de l’éléphant (pas dans les rapports des goldfish), sélectionnez des lignes puis « Commenter » pour laisser une note à l’éléphant en dessous (un commentaire <code>&lt;!-- --&gt;</code> écrit dans le fichier). Les commentaires du fichier s’affichent en vert, avec « Modifier » et « Supprimer ».</li>
+        <li><strong>Suivi en direct</strong> : la ligne « L’éléphant réfléchit (tour N)… » du journal se déplie (comme le récapitulatif d’un tour), et « voir » à côté d’un goldfish dans sa liste aussi, pour montrer ce qu’il fait concrètement : sa réflexion quand le modèle la montre, les fichiers lus ou écrits, les recherches, les résultats et ses messages. Rien n’est enregistré : c’est gardé en mémoire tant que VS Code reste ouvert.</li>
         <li><strong>Willy</strong>, le personnage au bonnet d’âne : il vous aide à répondre aux questions de l’éléphant (voir plus bas). Le reste du temps, il occupe les chaises libres (7 goldfish au plus travaillent en même temps, pour 8 postes) et, comme les autres, s’habille selon le thème de la pièce.</li>
         <li><strong>Au repos</strong> : sans action en cours, ou quelques secondes après la fin ou l’arrêt d’une action, l’éléphant et Willy s’endorment (« zzz ») et la nuit tombe sur le bureau (pièce assombrie, lampes éteintes, ciel étoilé aux fenêtres) ; le jour revient au lancement suivant.</li>
       </ul>
@@ -1233,6 +1265,21 @@
       'p.resumedSession': 'Reanudada en la misma sesión ({models}).',
       'p.interrupted': 'Acción interrumpida ({status}).',
       'p.thinking': 'El elefante piensa (turno {turn})…',
+      'p.activityLink': 'ver',
+      'p.activityHide': 'ocultar',
+      'p.activitySee': 'ver lo que hace',
+      'p.activityLinkTitle': 'Ver lo que hace, en directo',
+      'p.activityNote': 'En directo, solo en memoria: no se guarda nada y todo desaparece al cerrar VS Code. El razonamiento depende del modelo: algunos solo muestran un resumen, otros nada.',
+      'p.activityWaiting': 'Nada por ahora: el agente arranca.',
+      'p.activityNone': 'No hay actividad en memoria: solo se guarda mientras VS Code sigue abierto.',
+      'p.act.thought': 'Razonamiento',
+      'p.act.text': 'Mensaje',
+      'p.act.tool': 'Herramienta',
+      'p.act.output': 'Resultado',
+      'p.act.error': 'Error',
+      'p.act.empty': '(vacío)',
+      'p.act.lines_one': '{n} línea',
+      'p.act.lines_other': '{n} líneas',
       'p.turnDone': 'Turno {turn} terminado en {time}',
       'p.newAttempt': 'nuevo intento…',
       'p.atWork': 'trabajando…',
@@ -1412,6 +1459,7 @@
         <li><strong>Los goldfish</strong>: los revisores, un puesto y un color por lente. Cada uno llega con un contexto nuevo, de solo lectura, revisa, muestra sus hallazgos en una burbuja y se va dejando un sobre en su escritorio (cerrado mientras no se lea el informe). Solo los sobres de la última oleada quedan en los escritorios. Haga clic en un goldfish o su puesto, su burbuja o su nombre en la lista para leer sus hallazgos en toda la oficina («Cerrar» o <kbd>Esc</kbd> para volver); «archivo» en la lista, o «Abrir en el editor», abre el informe. Los informes de oleadas anteriores están en «Informes anteriores», con su número de oleada. Al reabrir VS Code, la última acción se muestra tal como quedó (en pausa, detenida…). Los archivos escritos por el elefante están en el recuadro «Elefante», arriba.</li>
         <li><strong>Los entregables del elefante</strong>: cuando el elefante escribe un documento (síntesis, informe, brief…), aparece un sobre en su escritorio. Haga clic en su escritorio, o en «leer» en el registro, para leerlo aquí; si hay varios, la lista de arriba del lector permite pasar de uno a otro. Cuando el elefante espera tu respuesta, su pregunta queda arriba del documento, aunque te desplaces, para leerlo con ella en mente (y responder con comentarios); «Responder» cierra el documento y va a la pregunta. Ctrl+F busca en el documento mostrado.</li>
         <li><strong>Comentarios</strong>: en un documento del elefante (no en los informes de los goldfish), seleccione líneas y luego «Comentar» para dejarle una nota al elefante debajo (un comentario <code>&lt;!-- --&gt;</code> escrito en el archivo). Los comentarios del archivo se muestran en verde, con «Editar» y «Eliminar».</li>
+        <li><strong>Seguimiento en directo</strong>: la línea «El elefante piensa (turno N)…» del registro se despliega (como el resumen de un turno), igual que «ver» junto a un goldfish en su lista, para mostrar lo que hace realmente: su razonamiento cuando el modelo lo muestra, los archivos leídos o escritos, las búsquedas, los resultados y sus mensajes. No se guarda nada: se mantiene en memoria mientras VS Code sigue abierto.</li>
         <li><strong>Willy</strong>, el personaje del gorro de burro: le ayuda a responder a las preguntas del elefante (ver más abajo). El resto del tiempo ocupa las sillas libres (como mucho 7 goldfish trabajan a la vez, para 8 puestos) y, como los demás, se viste según el tema de la sala.</li>
         <li><strong>En reposo</strong>: sin acción en curso, o unos segundos después del final o la detención de una acción, el elefante y Willy se duermen («zzz») y cae la noche en la oficina (sala oscura, lámparas apagadas, cielo estrellado en las ventanas); el día vuelve con la siguiente acción.</li>
       </ul>
@@ -1709,6 +1757,21 @@
       'p.resumedSession': 'In derselben Sitzung fortgesetzt ({models}).',
       'p.interrupted': 'Aktion unterbrochen ({status}).',
       'p.thinking': 'Der Elefant denkt nach (Runde {turn})…',
+      'p.activityLink': 'ansehen',
+      'p.activityHide': 'ausblenden',
+      'p.activitySee': 'ansehen, was er tut',
+      'p.activityLinkTitle': 'Live sehen, was er gerade tut',
+      'p.activityNote': 'Live, nur im Speicher: Nichts wird gespeichert, alles verschwindet beim Schließen von VS Code. Die Überlegungen hängen vom Modell ab: Manche zeigen nur eine Zusammenfassung, andere gar nichts.',
+      'p.activityWaiting': 'Noch nichts: Der Agent startet.',
+      'p.activityNone': 'Keine Aktivität im Speicher: Sie wird nur gehalten, solange VS Code geöffnet bleibt.',
+      'p.act.thought': 'Überlegung',
+      'p.act.text': 'Nachricht',
+      'p.act.tool': 'Werkzeug',
+      'p.act.output': 'Ergebnis',
+      'p.act.error': 'Fehler',
+      'p.act.empty': '(leer)',
+      'p.act.lines_one': '{n} Zeile',
+      'p.act.lines_other': '{n} Zeilen',
       'p.turnDone': 'Runde {turn} beendet in {time}',
       'p.newAttempt': 'neuer Versuch…',
       'p.atWork': 'bei der Arbeit…',
@@ -1888,6 +1951,7 @@
         <li><strong>Die Goldfische</strong>: die Prüfer, ein Platz und eine Farbe pro Linse. Jeder kommt mit frischem Kontext, schreibgeschützt, prüft, zeigt seine Befunde in einer Blase und geht wieder, wobei er einen Umschlag auf seinem Schreibtisch lässt (geschlossen, solange der Bericht nicht gelesen ist). Nur die Umschläge der letzten Welle bleiben auf den Schreibtischen. Klicken Sie auf einen Goldfisch oder seinen Platz, seine Blase oder seinen Namen in der Liste, um seine Befunde im ganzen Büro zu lesen („Schließen“ oder <kbd>Esc</kbd> zum Zurückkehren); „Datei“ in der Liste oder „Im Editor öffnen“ öffnet den Bericht. Berichte früherer Wellen stehen unter „Frühere Berichte“, mit ihrer Wellennummer. Nach dem erneuten Öffnen von VS Code wird die letzte Aktion so angezeigt, wie sie verlassen wurde (pausiert, gestoppt…). Die vom Elefanten geschriebenen Dateien stehen oben im Kasten „Elefant“.</li>
         <li><strong>Die Ergebnisse des Elefanten</strong>: Wenn der Elefant ein Dokument schreibt (Zusammenfassung, Bericht, Briefing…), erscheint ein Umschlag auf seinem Schreibtisch. Klicken Sie auf seinen Schreibtisch oder auf „lesen“ im Protokoll, um es hier zu lesen; bei mehreren wechselt die Liste oben im Leser zwischen ihnen. Wartet der Elefant auf Ihre Antwort, bleibt seine Frage oben über dem Dokument, auch beim Scrollen, damit Sie es mit der Frage im Kopf lesen (und mit Kommentaren antworten); „Antworten“ schließt das Dokument und geht zur Frage. Strg+F sucht im angezeigten Dokument.</li>
         <li><strong>Kommentare</strong>: In einem Dokument des Elefanten (nicht in den Berichten der Goldfische) Zeilen markieren, dann „Kommentieren“, um dem Elefanten darunter eine Notiz zu hinterlassen (ein <code>&lt;!-- --&gt;</code>-Kommentar, in die Datei geschrieben). Kommentare der Datei erscheinen grün, mit „Bearbeiten“ und „Löschen“.</li>
+        <li><strong>Live-Verfolgung</strong>: Die Zeile „Der Elefant denkt nach (Runde N)…“ im Protokoll klappt auf (wie die Zusammenfassung einer Runde), ebenso „ansehen“ neben einem Goldfisch in seiner Liste, und zeigt, was er tatsächlich tut: seine Überlegungen, wenn das Modell sie zeigt, gelesene oder geschriebene Dateien, Suchen, Ergebnisse und seine Nachrichten. Nichts wird gespeichert: Es bleibt im Speicher, solange VS Code geöffnet ist.</li>
         <li><strong>Willy</strong>, die Figur mit der Eselsmütze: hilft Ihnen, die Fragen des Elefanten zu beantworten (siehe unten). Sonst besetzt er die freien Stühle (höchstens 7 Goldfische arbeiten gleichzeitig, für 8 Plätze) und kleidet sich wie die anderen passend zum Thema des Raums.</li>
         <li><strong>In Ruhe</strong>: Ohne laufende Aktion, oder einige Sekunden nach dem Ende oder Stoppen einer Aktion, schlafen der Elefant und Willy ein („zzz“) und es wird Nacht im Büro (abgedunkelter Raum, Lampen aus, Sternenhimmel in den Fenstern); der Tag kehrt mit der nächsten Aktion zurück.</li>
       </ul>

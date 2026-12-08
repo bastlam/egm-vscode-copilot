@@ -6,6 +6,7 @@ import { randomUUID, createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { runCopilot, leadFlagsFor, goldfishFlagsFor, forgetCopilotSession, copilotSessionsDir, goldfishCopilotHome } from './copilot.ts';
 import type { CopilotResult, Engine, Usage, UsageLimit } from './copilot.ts';
+import type { Activity } from './activity.ts';
 import {
   officeGuide, firstLeadPrompt, goldfishPrompt, resultsPrompt, answerPrompt, resumePrompt, recoveryPrompt, runHistory, LOST_SESSION,
   parseTurnEnd, readDispatches, summarizeReport, detectStage, STAGES,
@@ -203,6 +204,12 @@ export function listRuns(project: string): RunRecord[] {
   return records.sort((a, b) => b.updated.localeCompare(a.updated));
 }
 
+/**
+ * What the lead (in a turn) or a reviewer (in an attempt) does as it works: shown live in the
+ * panel, kept in memory only, never in events.jsonl.
+ */
+export type LiveActivity = Activity & ({ who: 'lead'; turn: number } | { who: 'goldfish'; id: string; attempt: number });
+
 export type OfficeEvent =
   | { type: 'run.start'; runId: string; runDir: string; workflow: string; model: string; goldfishModel: string; resumed: boolean }
   | { type: 'lead.turn.start'; turn: number }
@@ -289,6 +296,8 @@ export class OfficeRun extends EventEmitter {
   private readonly abort = new AbortController();
   /** Lead turns already played by an earlier part of this run (resume). */
   private readonly turnOffset: number;
+  /** The lead turn under way, for its live activity. */
+  private turn = 0;
   private readonly created: string;
 
   constructor(options: RunOptions) {
@@ -331,6 +340,11 @@ export class OfficeRun extends EventEmitter {
     return this.abort.signal.aborted;
   }
 
+  /** Live only, never written to events.jsonl (listeners: `run.on('activity', …)`). */
+  private emitActivity(activity: LiveActivity): void {
+    this.emit('activity', activity);
+  }
+
   private emitEvent(event: OfficeEvent): void {
     appendFileSync(join(this.runDir, 'events.jsonl'), JSON.stringify({ ts: Date.now(), ...event }) + '\n');
     this.emit('event', event);
@@ -371,6 +385,7 @@ export class OfficeRun extends EventEmitter {
       const turn = this.turnOffset + step;
       if (this.stopped) return this.finish('stopped', turn - 1);
       this.emitEvent({ type: 'lead.turn.start', turn });
+      this.turn = turn;
       const turnStarted = Date.now() - 1000;
       let result = await this.lead(prompt, step === 1 && !o.resume);
       if (this.stopped) return this.finish('stopped', turn);
@@ -483,6 +498,7 @@ export class OfficeRun extends EventEmitter {
       flags: leadFlagsFor(o.engine, [o.runtime]),
       timeoutMs: o.leadTimeoutMs, signal: this.abort.signal,
       ...(first ? { sessionId: this.sessionId } : { resume: this.sessionId }),
+      onActivity: (activity) => this.emitActivity({ who: 'lead', turn: this.turn, ...activity }),
     });
     const usage = usageEvent('lead', result);
     if (usage) this.emitEvent(usage);
@@ -502,6 +518,7 @@ export class OfficeRun extends EventEmitter {
       project: o.project, resultsDir: join(this.runDir, 'results'), model: o.goldfishModel ?? o.model, language: o.language,
       maxParallel: o.maxParallel, timeoutMs: o.goldfishTimeoutMs, bin: o.bin, binArgs: o.binArgs,
       engine: o.engine, readDirs: [o.runtime], signal: this.abort.signal, emit: (event) => this.emitEvent(event),
+      activity: (activity) => this.emitActivity(activity),
     });
     return outcomes.map(outcomeLine).sort();
   }
@@ -525,6 +542,8 @@ export interface WaveContext {
   copilotHome?: string;
   signal: AbortSignal;
   emit: (event: OfficeEvent) => void;
+  /** What each reviewer does as it works (live, not saved). */
+  activity?: (activity: LiveActivity) => void;
 }
 
 export interface GoldfishOutcome {
@@ -587,6 +606,7 @@ async function runGoldfish(dispatch: Dispatch, ctx: WaveContext): Promise<Goldfi
       result = await runCopilot({
         prompt: goldfishPrompt(dispatch.task, ctx.language, ctx.engine === 'codex' ? ctx.project : undefined), cwd: ctx.project, model: ctx.model, bin: ctx.bin, binArgs: ctx.binArgs,
         engine: ctx.engine, flags: goldfishFlagsFor(ctx.engine, ctx.readDirs), timeoutMs: ctx.timeoutMs, signal: ctx.signal, sessionId, home,
+        ...(ctx.activity ? { onActivity: (activity: Activity) => ctx.activity!({ who: 'goldfish', id: dispatch.id, attempt, ...activity }) } : {}),
       });
     } finally {
       if (sessionId && home) forgetCopilotSession(sessionId, copilotSessionsDir(home));

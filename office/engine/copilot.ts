@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 import { readdirSync, readFileSync, rmSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { type Activity, activityLines, claudeActivity, codexActivity, copilotActivity, followFile, lineReader } from './activity.ts';
 
 /** Where Copilot CLI saves its sessions, one folder per session id. */
 export function copilotSessionsDir(home = join(homedir(), '.copilot')): string {
@@ -89,6 +90,11 @@ export interface CopilotRun {
   signal?: AbortSignal;
   /** Copilot CLI home (COPILOT_HOME) for this run; the person's own by default. */
   home?: string;
+  /**
+   * What the agent does while it works (thoughts, tools, messages), as it happens: read from the
+   * JSON events of Claude Code and Codex, and from the session file Copilot CLI keeps anyway.
+   */
+  onActivity?: (activity: Activity) => void;
 }
 
 /**
@@ -267,6 +273,26 @@ export function codexOutput(events: string): { sessionId?: string; text: string;
   return { sessionId, text, errors, failed, usage };
 }
 
+/**
+ * Reads what the agent does as it works: Claude Code and Codex write it on stdout (JSON lines),
+ * Copilot CLI in its session's events file, followed from where it stands. An error in `on` is
+ * ignored: watching never stops the run.
+ */
+function liveActivity(run: CopilotRun, codex: boolean, claude: boolean, on: (activity: Activity) => void): { stdout(chunk: string): void; stop(): void } {
+  const safe = (activity: Activity): void => { try { on(activity); } catch { /* the watcher's problem */ } };
+  let stopped = false;
+  if (codex || claude) {
+    const lines = lineReader();
+    const handle = activityLines(codex ? codexActivity : claudeActivity, safe);
+    return { stdout: (chunk) => handle(lines.push(chunk)), stop: () => { if (!stopped) { stopped = true; handle(lines.end()); } } };
+  }
+  const id = run.sessionId ?? run.resume;
+  if (!id) return { stdout: () => {}, stop: () => {} };
+  const home = run.home ?? process.env.COPILOT_HOME ?? join(homedir(), '.copilot');
+  const follower = followFile(join(copilotSessionsDir(home), id, 'events.jsonl'), activityLines(copilotActivity, safe));
+  return { stdout: () => {}, stop: () => { if (!stopped) { stopped = true; follower.stop(); } } };
+}
+
 export function runCopilot(run: CopilotRun): Promise<CopilotResult> {
   const started = Date.now();
   return new Promise((resolve) => {
@@ -291,12 +317,14 @@ export function runCopilot(run: CopilotRun): Promise<CopilotResult> {
     let stdout = '';
     let stderr = '';
     let timedOut = false;
-    child.stdout.setEncoding('utf8').on('data', (chunk: string) => { stdout += chunk; });
+    const live = run.onActivity ? liveActivity(run, codex, claude, run.onActivity) : undefined;
+    child.stdout.setEncoding('utf8').on('data', (chunk: string) => { stdout += chunk; live?.stdout(chunk); });
     child.stderr.setEncoding('utf8').on('data', (chunk: string) => { stderr += chunk; });
     const stop = (): void => { child.kill(); };
     const timer = setTimeout(() => { timedOut = true; stop(); }, run.timeoutMs);
     run.signal?.addEventListener('abort', stop, { once: true });
     const finish = (code: number | null): void => {
+      live?.stop();
       clearTimeout(timer);
       run.signal?.removeEventListener('abort', stop);
       const ms = Date.now() - started;

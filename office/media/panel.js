@@ -163,6 +163,136 @@
     }
     $('log').append(li);
     li.scrollIntoView({ block: 'nearest' });
+    return li;
+  }
+
+  /**
+   * Live activity: what the Elephant does in each turn and each Goldfish in each attempt
+   * (thoughts, tools, results, messages), received from the extension and kept in memory only.
+   * It unfolds under its journal line (the Elephant's turn) or its row in the Goldfish list.
+   * `liveKeys`: the turns and reviews still under way; `activityViews`: the blocks shown, by key;
+   * `openFish`: the Goldfish unfolded in the list (kept when the list is drawn again).
+   */
+  const activity = new Map();
+  const liveKeys = new Set();
+  const activityViews = new Map();
+  const openFish = new Set();
+  const ACTIVITY_PER_KEY = 2000;
+  const leadKey = (turn) => `lead:${turn}`;
+  const fishKey = (id, attempt) => `fish:${id}:${attempt ?? 1}`;
+  const activityKey = (item) => (item.who === 'lead' ? leadKey(item.turn) : fishKey(item.id, item.attempt));
+
+  function addActivity(items) {
+    for (const item of items) {
+      if (!item || typeof item.text !== 'string' || !['thought', 'text', 'tool', 'output'].includes(item.kind)) continue;
+      const key = activityKey(item);
+      const first = !activity.has(key);
+      const list = activity.get(key) ?? [];
+      list.push(item);
+      if (list.length > ACTIVITY_PER_KEY) list.splice(0, list.length - ACTIVITY_PER_KEY);
+      activity.set(key, list);
+      const view = activityViews.get(key);
+      if (view && document.contains(view.box)) appendActivity(view, item);
+      else if (view) activityViews.delete(key);
+      // A Goldfish's « see » link shows once it has something to show.
+      if (first && item.who === 'goldfish') renderRoster();
+    }
+  }
+
+  function activityRow(item) {
+    const li = document.createElement('li');
+    li.className = item.kind + (item.error ? ' bad' : '');
+    const kind = document.createElement('span');
+    kind.className = 'act-kind';
+    kind.textContent = item.kind === 'tool' && item.tool ? item.tool : t(`p.act.${item.error ? 'error' : item.kind}`);
+    let body;
+    if (item.kind === 'output' && item.text) {
+      // Results can be long: folded, their size in the summary.
+      body = document.createElement('details');
+      const summary = document.createElement('summary');
+      summary.textContent = t.n('p.act.lines', item.text.split('\n').length);
+      const pre = document.createElement('pre');
+      pre.textContent = item.text;
+      body.append(summary, pre);
+    } else {
+      body = document.createElement('p');
+      body.className = 'act-text';
+      body.textContent = item.text || t('p.act.empty');
+    }
+    li.append(kind, body);
+    return li;
+  }
+
+  /** The block that shows a key's activity, filled with what is already known. */
+  function activityBlock(key) {
+    const box = document.createElement('div');
+    box.className = 'activity-box';
+    const note = document.createElement('p');
+    note.className = 'activity-note';
+    const empty = document.createElement('p');
+    empty.className = 'activity-empty';
+    const list = document.createElement('ol');
+    list.className = 'activity-list';
+    box.append(note, empty, list);
+    const view = { key, box, note, empty, list };
+    activityViews.set(key, view);
+    fillActivity(view);
+    return box;
+  }
+
+  function fillActivity(view) {
+    view.note.textContent = t('p.activityNote');
+    view.list.replaceChildren(...(activity.get(view.key) ?? []).map(activityRow));
+    renderActivityState(view);
+    view.box.scrollTop = view.box.scrollHeight;
+  }
+
+  /** « Nothing yet » while the agent starts, « nothing in memory » once it is over. */
+  function renderActivityState(view) {
+    const empty = !(activity.get(view.key)?.length);
+    view.empty.hidden = !empty;
+    view.empty.textContent = t(liveKeys.has(view.key) ? 'p.activityWaiting' : 'p.activityNone');
+  }
+
+  function refreshActivityStates() {
+    for (const [key, view] of activityViews) {
+      if (document.contains(view.box)) renderActivityState(view);
+      else activityViews.delete(key);
+    }
+  }
+
+  /** A new line in a block; it follows the newest lines unless scrolled up. */
+  function appendActivity(view, item) {
+    const box = view.box;
+    const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+    view.list.append(activityRow(item));
+    renderActivityState(view);
+    if (atBottom) box.scrollTop = box.scrollHeight;
+  }
+
+  /** The journal line of an Elephant's turn: it unfolds into what the Elephant is doing. */
+  function logTurn(turn) {
+    const key = leadKey(turn);
+    const li = document.createElement('li');
+    li.className = 'lead';
+    const time = document.createElement('time');
+    time.textContent = replayTs ? clock(replayTs) : clock();
+    const details = document.createElement('details');
+    details.className = 'activity-details';
+    const summary = document.createElement('summary');
+    summary.title = t('p.activityLinkTitle');
+    const hint = document.createElement('span');
+    hint.className = 'live-hint';
+    hint.textContent = t('p.activitySee');
+    summary.append(time, t('p.thinking', { turn }), hint);
+    const box = activityBlock(key);
+    details.append(summary, box);
+    // Unfolded: shown at its newest lines.
+    details.addEventListener('toggle', () => { if (details.open) box.scrollTop = box.scrollHeight; });
+    li.append(details);
+    $('log').append(li);
+    li.scrollIntoView({ block: 'nearest' });
+    return li;
   }
 
 
@@ -240,7 +370,26 @@
       a.addEventListener('click', () => send({ type: 'open', path: item.report }));
       open.append(a);
     }
+    // Its live activity, while it works and afterwards (as long as the panel keeps it): unfolds
+    // under its row.
+    const key = item.id ? fishKey(item.id, item.attempt) : null;
+    const watchable = key && (liveKeys.has(key) || activity.has(key));
+    if (watchable) {
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'link-button live-link';
+      toggle.textContent = t(openFish.has(key) ? 'p.activityHide' : 'p.activityLink');
+      toggle.title = t('p.activityLinkTitle');
+      toggle.setAttribute('aria-expanded', String(openFish.has(key)));
+      toggle.addEventListener('click', () => {
+        if (openFish.has(key)) openFish.delete(key);
+        else openFish.add(key);
+        renderRoster();
+      });
+      open.append(toggle);
+    }
     li.append(swatch, name, state, open);
+    if (watchable && openFish.has(key)) li.append(activityBlock(key));
     return li;
   }
 
@@ -421,22 +570,33 @@
         setStatus('p.state.working', 'run');
         log('lead', t(event.resumed ? 'p.resumedSession' : 'p.launched', { models: models(event.model, event.goldfishModel) }));
         break;
-      case 'lead.turn.start':
-        log('lead', t('p.thinking', { turn: event.turn }));
+      case 'lead.turn.start': {
+        // Not for the turns of an earlier part (history): their activity was never kept.
+        if (replay) log('lead', t('p.thinking', { turn: event.turn }));
+        else {
+          liveKeys.add(leadKey(event.turn));
+          logTurn(event.turn);
+        }
         break;
+      }
       case 'lead.turn.end':
+        liveKeys.delete(leadKey(event.turn));
+        refreshActivityStates();
         log('lead', t('p.turnDone', { turn: event.turn, time: seconds(event.ms) }), event.output);
         break;
       case 'goldfish.start':
         // A new wave (no Goldfish still at work, not a retry): the list shows only the new ones.
         // Earlier reports stay readable from the desks' envelopes and the journal.
         if (!(event.attempt > 1) && ![...roster.values()].some((item) => !item.kind)) roster.clear();
-        roster.set(event.id, { key: event.key, title: event.title, attempt: event.attempt });
+        roster.set(event.id, { id: event.id, key: event.key, title: event.title, attempt: event.attempt });
+        if (!replay) liveKeys.add(fishKey(event.id, event.attempt));
         renderRoster();
         break;
       case 'goldfish.end': {
         const item = roster.get(event.id) || { key: event.key };
         item.id = event.id;
+        liveKeys.delete(fishKey(event.id, event.attempt));
+        refreshActivityStates();
         const ok = event.status === 'completed';
         Object.assign(item, { kind: ok ? 'ok' : 'bad', ms: event.ms, report: ok ? event.report : undefined, summary: event.summary });
         roster.set(event.id, item);
@@ -473,6 +633,9 @@
         break;
       case 'run.end': {
         hideGate();
+        // Nothing works any more: the activity windows say so.
+        liveKeys.clear();
+        refreshActivityStates();
         chatQuestion?.link.remove();
         chatQuestion = null;
         setRunning(false);
@@ -967,6 +1130,7 @@
     for (const node of document.querySelectorAll('[data-i18n-aria-label]')) node.setAttribute('aria-label', t(node.dataset.i18nAriaLabel));
     // Our own static help (no outside text): headings, lists and tables.
     for (const node of document.querySelectorAll('[data-i18n-html]')) node.innerHTML = t(node.dataset.i18nHtml);
+    for (const view of activityViews.values()) if (document.contains(view.box)) fillActivity(view);
     for (const key of LENSES) {
       const li = document.createElement('li');
       const dot = document.createElement('span');
@@ -1294,10 +1458,25 @@
           await new Promise((resolve) => setTimeout(resolve, step[0]));
         }
         if (me.cancelled) return;
-        if (!step.waitAnswer) receive({ type: 'event', event: { ts: Date.now(), ...step[1] } });
+        if (!step.waitAnswer) {
+          receive({ type: 'event', event: { ts: Date.now(), ...step[1] } });
+          playDemoActivity(step[1], me);
+        }
       }
       if (demoRun === me) demoRun = null;
     })();
+  }
+
+  /** The demo's made-up activity of a turn or a review, one line at a time. */
+  async function playDemoActivity(event, me) {
+    const who = event.type === 'lead.turn.start' ? { who: 'lead', turn: event.turn }
+      : event.type === 'goldfish.start' ? { who: 'goldfish', id: event.id, attempt: event.attempt } : null;
+    if (!who) return;
+    for (const item of window.EGMDemo.activity(event, t.lang)) {
+      await new Promise((resolve) => setTimeout(resolve, 300 + Math.random() * 500));
+      if (me.cancelled) return;
+      addActivity([{ ...item, ...who }]);
+    }
   }
 
   /** Ends the demo being played; `status` (stopped) shows it ended like a real action would. */
@@ -1363,6 +1542,10 @@
       Object.assign(help, { previous: null, asked: 0 });
       roster.clear();
       reports.clear();
+      activity.clear();
+      liveKeys.clear();
+      activityViews.clear();
+      openFish.clear();
       deliverables.length = 0;
       sourceDoc = null;
       Object.assign(usage, { lead: null, goldfish: null, limit: null });
@@ -1442,6 +1625,8 @@
       help.previous = data.entries.filter((e) => e && typeof e.text === 'string').map((e) => ({ who: ['you', 'dunce', 'bad'].includes(e.who) ? e.who : 'dunce', text: e.text }));
     } else if (data.type === 'event') {
       onEvent(data.event, false, restoring);
+    } else if (data.type === 'activity' && Array.isArray(data.items)) {
+      addActivity(data.items);
     } else if (data.type === 'restore' && Array.isArray(data.messages)) {
       for (const item of data.messages) receive(item, true);
       // Lets the walks finish at once: Goldfish at their desks, or gone when their wave is over.

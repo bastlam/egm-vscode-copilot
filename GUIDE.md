@@ -488,6 +488,13 @@ l'endroit choisi (par défaut `journal.md` dans le dossier de l'action) : tours 
 questions et réponses, goldfish et leurs rapports, documents écrits et consommation, avec des
 liens vers les fichiers. Pour le garder dans git, enregistrez-le hors de `.egm-office/`.
 
+**Suivi en direct** : la ligne « L'éléphant réfléchit (tour N)… » du journal se déplie, comme
+le récapitulatif d'un tour, et « voir » à côté d'un goldfish dans sa liste déplie de même un
+bloc sous lui. On y voit ce qu'il fait concrètement, au fil de l'eau : sa réflexion quand le modèle la montre (certains n'en donnent qu'un résumé, d'autres
+rien), les fichiers lus ou écrits, les recherches et commandes, leurs résultats (repliés) et
+ses messages. Rien n'est enregistré par EGM Office : ce suivi reste en mémoire tant que VS Code
+est ouvert, et n'existe pas pour les tours d'une partie de l'action jouée avant sa reprise.
+
 Les fichiers de travail (requêtes, réponses des goldfish, journal) vont dans
 `.egm-office/` à la racine du projet, qui s'exclut lui-même de git (il contient son propre
 `.gitignore`). Les livrables EGM

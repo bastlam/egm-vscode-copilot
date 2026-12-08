@@ -9,6 +9,7 @@ TypeScript sans dépendance, chargé directement par Node (celui de VS Code dans
 | [`helper.ts`](helper.ts) | Aide de Willy pendant une question : contexte (`helperContext()`), invites, droits d'un goldfish avec une session gardée (`helperFlagsFor()`), `askHelper()`, conversations `help/NN.md` relues à la reprise (`lastHelperConversation()`), sessions supprimées en fin d'action (`forgetHelper()`). |
 | [`protocol.ts`](protocol.ts) | Contrat avec le lead : guide `officeGuide()` (et notes Claude et Codex), invites, marqueurs `EGM-OFFICE: WAIT` / `DONE`, blocs `egm-gate`, lecture des dispatch, étapes (`STAGES`), résumé des rapports. |
 | [`copilot.ts`](copilot.ts) | Lancement d'une CLI (`copilot -p`, `claude -p`, `codex exec`), consommation de chaque appel (`Usage`, `copilotUsage()`, `claudeOutput()`, `codexOutput()`), droits du lead et des goldfish pour chaque moteur, suppression des sessions Copilot et Claude qui ne serviront plus. |
+| [`activity.ts`](activity.ts) | Ce que fait un agent pendant un appel, lu au fil de l'eau (`Activity`) : sortie JSON de Claude Code (`claudeActivity()`) et de Codex (`codexActivity()`), fichier de session de Copilot CLI suivi sans rien écrire (`copilotActivity()`, `followFile()`). Montré en direct, jamais enregistré. |
 | [`chat.ts`](chat.ts) | Vague de goldfish demandée par l'agent `egm` du chat (`#egmGoldfish`). |
 | [`cli.ts`](cli.ts) | Ligne de commande de développement, sans interface (hors VSIX). |
 | `fake-*.mjs` | Faux `copilot`, `claude`, `codex` pour les tests (hors VSIX). |
