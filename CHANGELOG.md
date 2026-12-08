@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Question rappelée au-dessus des documents de l'éléphant** : quand l'éléphant attend une
+  réponse, sa question (et ses options) est rappelée dans un encart au-dessus de ses
+  documents dans le lecteur, pour les lire en sachant ce qu'il demande et y répondre par des
+  commentaires. « Répondre » ferme le document et va à la question. Aussi dans la démo.
+
 ## 0.16.0 — 2026-12-08
 
 ### EGM Office (extension 0.16.0)

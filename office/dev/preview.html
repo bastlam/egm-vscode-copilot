@@ -108,6 +108,11 @@
         <button id="report-close" type="button" data-i18n="html.close" data-i18n-aria-label="html.closeFindings"></button>
       </div>
       <div id="report-files" class="report-files" hidden></div>
+      <details id="report-question" class="report-question" hidden open>
+        <summary><span data-i18n="html.pendingQuestion"></span><button id="report-answer" class="link-button" type="button" data-i18n="html.answerNow" data-i18n-title="html.answerNowTitle"></button></summary>
+        <div id="report-question-text" class="report-question-text"></div>
+        <ul id="report-question-options" class="report-question-options" hidden></ul>
+      </details>
       <p id="report-notice" class="report-notice" hidden></p>
       <div id="report-body" class="report-body"></div>
       <button id="comment-add" class="comment-add" type="button" hidden data-i18n="p.addComment" data-i18n-title="p.addCommentTitle"></button>

@@ -290,6 +290,33 @@
     $('gate').hidden = true;
     $('gate-options').replaceChildren();
     $('gate-form').hidden = true;
+    renderReportQuestion();
+  }
+
+  /** The Elephant's question waiting for an answer (in the office or in the chat), or null. */
+  function pendingQuestion() {
+    if (!$('gate').hidden && help.question) return { question: help.question, options: help.options };
+    return chatQuestion ? { question: chatQuestion.question, options: chatQuestion.options } : null;
+  }
+
+  /**
+   * Over one of the Elephant's documents in the viewer, the question it is waiting on: the person
+   * reads the document with what the Elephant asks in mind (comments, answer). « Answer » closes
+   * the viewer and goes to the question.
+   */
+  function renderReportQuestion() {
+    const box = $('report-question');
+    const pending = shownReport?.deliverable ? pendingQuestion() : null;
+    box.hidden = !pending;
+    if (!pending) return;
+    renderMarkdown($('report-question-text'), pending.question);
+    const list = $('report-question-options');
+    list.replaceChildren(...(pending.options || []).map((option) => {
+      const li = document.createElement('li');
+      li.textContent = option;
+      return li;
+    }));
+    list.hidden = !pending.options?.length;
   }
 
   function answer(text, shown) {
@@ -325,6 +352,7 @@
     li.scrollIntoView({ block: 'nearest' });
     chatQuestion = { question, options, link };
     setStatus('p.state.chatQuestion', 'ask');
+    renderReportQuestion();
   }
 
   /**
@@ -363,6 +391,7 @@
     }
     fitRoom();
     setStatus('p.state.waiting', 'ask');
+    renderReportQuestion();
   }
 
   /**
@@ -796,6 +825,7 @@
     $('report-body').textContent = t('p.loading');
     delete $('report-body').dataset.path;
     $('report-notice').hidden = true;
+    renderReportQuestion();
     if ($('report').hidden) reportReturn = document.activeElement;
     $('report').hidden = false;
     $('report').scrollTop = 0;
@@ -821,6 +851,18 @@
   }
 
   $('report-close').addEventListener('click', closeReport);
+  $('report-answer').addEventListener('click', (event) => {
+    event.preventDefault(); // in the summary: would fold the box
+    const chat = !!chatQuestion && $('gate').hidden;
+    closeReport();
+    if (chat) {
+      // Asked in the chat: shown in the office, as « answer here » in the journal does.
+      const { question, options, link } = chatQuestion;
+      link.remove();
+      showGate(question, options);
+    }
+    ($('gate-options').querySelector('button') || $('gate-text')).focus();
+  });
   document.addEventListener('selectionchange', () => requestAnimationFrame(placeCommentBubble));
   $('report').addEventListener('scroll', hideCommentBubble);
   // mousedown would clear the selection before the click reads it.
