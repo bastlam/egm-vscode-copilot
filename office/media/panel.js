@@ -1085,19 +1085,44 @@
     const who = document.createElement('span');
     who.className = 'who';
     who.textContent = entry.who === 'you' ? t('p.helperYou') : t('p.helperDunce');
+    const reply = entry.who === 'dunce' ? splitReply(entry.text) : { advice: entry.text, answer: '' };
     const body = document.createElement('div');
     body.className = 'helper-md';
-    renderMarkdown(body, entry.text);
+    renderMarkdown(body, reply.advice);
     li.append(who, body);
+    if (reply.answer) {
+      // The reply Willy suggests sending, set apart: « Use in my answer » takes it alone.
+      const box = document.createElement('div');
+      box.className = 'helper-answer';
+      const label = document.createElement('span');
+      label.className = 'helper-answer-label';
+      label.textContent = t('p.helperProposed');
+      const text = document.createElement('div');
+      text.className = 'helper-md';
+      renderMarkdown(text, reply.answer);
+      box.append(label, text);
+      li.append(box);
+    }
     if (entry.who === 'dunce' && !earlier) {
       const use = document.createElement('button');
       use.type = 'button';
       use.className = 'use link-button';
       use.textContent = t('p.helperUse');
-      use.addEventListener('click', () => useInAnswer(entry.text));
+      use.addEventListener('click', () => useInAnswer(entry.text, reply.answer));
       li.append(use);
     }
     return li;
+  }
+
+  /**
+   * Willy's reply split in two: his advice, and the reply he suggests sending (his last
+   * ```answer block, see helper.ts), empty when he suggests none.
+   */
+  function splitReply(text) {
+    const value = String(text ?? '');
+    const last = [...value.matchAll(/^[ \t]*```answer[^\n]*\n([\s\S]*?)\n?[ \t]*```[ \t]*$/gm)].at(-1);
+    if (!last) return { advice: value, answer: '' };
+    return { advice: `${value.slice(0, last.index)}${value.slice(last.index + last[0].length)}`.trim(), answer: last[1].trim() };
   }
 
   function renderHelper() {
@@ -1118,11 +1143,14 @@
     $('helper-send').disabled = help.busy || !$('helper-text').value.trim();
   }
 
-  /** « Use in my answer »: the dunce's reply (or the part selected in it) goes into the answer box, unsent. */
-  function useInAnswer(text) {
+  /**
+   * « Use in my answer »: the part selected in the dunce's reply, otherwise the reply he suggests
+   * sending (`answer`), otherwise his whole reply, goes into the answer box, unsent.
+   */
+  function useInAnswer(text, answer = '') {
     const selected = String(window.getSelection?.() ?? '').trim();
     const area = $('gate-text');
-    const add = selected && text.includes(selected) ? selected : text;
+    const add = selected && text.includes(selected) ? selected : answer || text;
     area.value = area.value.trim() ? `${area.value.trim()}\n${add}` : add;
     fitSend();
     foldQuestion(false);

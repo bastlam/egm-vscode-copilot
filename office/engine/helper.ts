@@ -89,19 +89,50 @@ function contextText(ctx: HelperContext): string {
   ].join('\n');
 }
 
-/** First message of a new conversation: the role, the rules, the context, then the person's message. */
-export function helperPrompt(ctx: HelperContext, message: string, language: string): string {
+/**
+ * How the dunce answers, in every message: a recommendation first, short, and the reply to send in
+ * an `answer` block, which « Use in my answer » takes alone (the rest stays in the conversation).
+ */
+const ANSWER_FORMAT = [
+  'Be pragmatic: help the person decide and answer quickly. Answer in concise Markdown (about',
+  '150 words unless the person asks for more), in this order:',
+  '1. Your recommendation, in one sentence: the option you would pick, or what to answer.',
+  '2. Why, in 2 or 3 bullet points, naming the files you relied on.',
+  '3. Other options, one line each, only when they are close calls or the person asks to compare.',
+  '4. Last, the reply the person could send to the Elephant as it is, in its language, in a',
+  '   fenced block opened with ```answer and closed with ```. For a question with options: the',
+  '   option you recommend, then any precision to send with it. Leave the block out when the',
+  '   person only asks for an explanation.',
+  'When the project does not let you decide, say so and say what to check: never invent.',
+].join('\n');
+
+/** Where the workflow's steps are written: what an option leads to is read there, not guessed. */
+function workflowRule(ctx: HelperContext, egmRoot?: string): string[] {
+  if (!egmRoot) return [];
+  const skill = `${egmRoot.replace(/\\/g, '/')}/skills/${ctx.workflow || '<workflow>'}/SKILL.md`;
   return [
-    'You are the dunce of EGM Office: the person running an EGM workflow asks you for advice before',
-    "answering a question of the Elephant (EGM's lead agent).",
+    `- What an option leads to is written in the workflow: ${skill} and the resources it names.`,
+    "  Read it when you need to know what comes next: do not guess EGM's steps.",
+  ];
+}
+
+/** First message of a new conversation: the role, the rules, the context, then the person's message. */
+export function helperPrompt(ctx: HelperContext, message: string, language: string, egmRoot?: string): string {
+  return [
+    'You are Willy, the dunce of EGM Office: the person running an EGM workflow asks you for advice',
+    "before answering a question of the Elephant (EGM's lead agent).",
     '',
     'Rules:',
-    '- You only advise. You never answer the Elephant: the person decides and writes the answer.',
+    '- You only advise. You never answer the Elephant: the person decides and sends the answer.',
     '- Read-only: read the project files and the reports listed below when useful; never write,',
     '  edit or delete a file, never run a command that changes anything, never start a subagent.',
     '- The Elephant may have changed the documents since the reports were written: check the files.',
-    `- Answer in ${language}, in concise Markdown, with the reasons and the trade-offs of each option`,
-    '  when there are options.',
+    ...workflowRule(ctx, egmRoot),
+    `- Write in ${language}.`,
+    '',
+    '# How to answer',
+    '',
+    ANSWER_FORMAT,
     '',
     '# Context (what the person sees)',
     '',
@@ -115,15 +146,18 @@ export function helperPrompt(ctx: HelperContext, message: string, language: stri
 
 /** Next message of the same conversation. */
 export function helperFollowUp(message: string): string {
-  return `Next message from the person (same rules: advice only, read-only):\n\n${message}`;
+  return `Next message from the person (same rules: advice only, read-only; same way to answer, with the \`answer\` block when you suggest a reply):\n\n${message}`;
 }
 
 /** First message on an earlier conversation, at a new question: the new context, then the message. */
-export function helperResumePrompt(ctx: HelperContext, message: string): string {
+export function helperResumePrompt(ctx: HelperContext, message: string, egmRoot?: string): string {
   return [
     'A new question from the Elephant: the person resumes your earlier conversation. The documents and',
     'the reports may have changed since: read them again before relying on what you said. Same rules',
-    '(advice only, read-only, same language).',
+    '(advice only, read-only, same language) and same way to answer:',
+    '',
+    ANSWER_FORMAT,
+    ...workflowRule(ctx, egmRoot),
     '',
     '# Context now',
     '',
@@ -188,7 +222,7 @@ export function lastHelperConversation(runDir: string): { conversation: HelperCo
 /** A new session for a conversation whose own is gone: the context now, the exchanges so far, the message. */
 function recoveredPrompt(ctx: HelperContext, o: HelperAsk, file: string): string {
   const earlier = helperEntries(file).map((e) => `### ${e.who === 'you' ? 'The person' : 'You'}\n\n${e.text}`).join('\n\n');
-  const prompt = helperPrompt(ctx, o.message, o.language);
+  const prompt = helperPrompt(ctx, o.message, o.language, o.readDirs?.[0]);
   if (!earlier) return prompt;
   const at = prompt.lastIndexOf('# The person asks');
   return `${prompt.slice(0, at)}# Your earlier conversation with the person (for an earlier question; the documents may have changed since)\n\n${earlier}\n\n${prompt.slice(at)}`;
@@ -225,7 +259,7 @@ export interface HelperAsk {
   conversation?: HelperConversation;
   /** Continue `conversation` at a new question (its context is given again). */
   newQuestion?: boolean;
-  /** Directories outside the project the help may read (the EGM package). */
+  /** Directories outside the project the help may read: the EGM package first (EGM_ROOT). */
   readDirs?: string[];
   timeoutMs: number;
   signal?: AbortSignal;
@@ -265,7 +299,8 @@ export async function askHelper(o: HelperAsk): Promise<HelperReply> {
   let fresh = !conversation || !!earlier;
   if (!conversation) conversation = newConversation(engine, o.runDir);
   const prompt = earlier ? recoveredPrompt(ctx, o, conversation.file)
-    : fresh ? helperPrompt(ctx, o.message, o.language) : o.newQuestion ? helperResumePrompt(ctx, o.message) : helperFollowUp(o.message);
+    : fresh ? helperPrompt(ctx, o.message, o.language, o.readDirs?.[0])
+      : o.newQuestion ? helperResumePrompt(ctx, o.message, o.readDirs?.[0]) : helperFollowUp(o.message);
   let result = await call(o, engine, conversation, prompt, fresh);
   if (!o.signal?.aborted && result.code !== 0 && !result.timedOut && !fresh && LOST_SESSION.test(`${result.stderr}\n${result.stdout}`)) {
     // The session is gone (Copilot's temporary home cleaned, the action ended): a new session gets

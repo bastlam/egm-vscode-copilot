@@ -42,7 +42,7 @@ if (model === 'missing-model') {
   process.exit(1);
 }
 
-const helperFirst = prompt.startsWith('You are the dunce of EGM Office');
+const helperFirst = prompt.startsWith('You are Willy, the dunce of EGM Office');
 if (helperFirst || prompt.startsWith('Next message from the person') || prompt.startsWith('A new question from the Elephant')) {
   if (!config.includes('sandbox_mode="read-only"')) fail('the help is not read-only');
   if (argv.includes('--ephemeral')) fail('the help keeps its session');

@@ -354,8 +354,12 @@ lancée ensuite remplace la démo.
 **Demander de l'aide à Willy** : pendant une question
 de l'éléphant, le bouton **Demander de l'aide** replie la question sur une ligne et ouvre une
 conversation avec Willy, le personnage au bonnet d'âne, qui se lève près de sa chaise avec un « ? ». Choisir le
-modèle, poser sa question (Ctrl+Entrée), puis **Utiliser dans ma réponse** recopie la
-réponse (ou le passage sélectionné) dans la case de réponse, sans l'envoyer. Chaque question
+modèle, poser sa question (Ctrl+Entrée). Willy répond de façon pragmatique : sa
+recommandation d'abord, ses raisons en quelques points, puis, dans un encadré **Réponse
+proposée à l'éléphant**, la réponse qu'il propose d'envoyer. **Utiliser dans ma réponse**
+recopie cette réponse (ou le passage sélectionné, ou tout son message s'il n'en propose pas)
+dans la case de réponse, sans l'envoyer. Pour savoir où mène une option, il lit le skill EGM du
+workflow en cours plutôt que de deviner. Chaque question
 ouvre une conversation neuve ; **Reprendre la conversation précédente** rappelle celle de la
 question d'avant, y compris après avoir rechargé VS Code et repris l'action ; tant que rien
 n'est envoyé, **Repartir d'une conversation neuve** annule ce choix. Willy tourne avec le moteur de l'action (Copilot CLI, Claude

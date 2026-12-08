@@ -33,12 +33,12 @@
       helpIntro: 'Démo : je ne lis rien, cette réponse est écrite d’avance.\n\n',
       help: {
         brainstorm: [
-          'Les 3 bloquants portent sur la conception (autorisation, section absente), pas sur le besoin lui-même : vous pouvez **valider le brief**. Gardez en tête le point ouvert des commandes remboursées : il faudra le trancher avant la conception.\n\nSuggestion de réponse : *Valider le brief et traiter d’abord le point des commandes remboursées.*',
-          'Pour la comptabilité, un remboursement est une écriture à part entière : les **inclure avec une colonne** garde l’export fidèle aux comptes, et le lecteur filtre s’il le souhaite.\n\nSuggestion de réponse : *Oui, avec une colonne « remboursée » et la date du remboursement.*',
+          'Les 3 bloquants portent sur la conception (autorisation, section absente), pas sur le besoin lui-même : vous pouvez **valider le brief**. Gardez en tête le point ouvert des commandes remboursées : il faudra le trancher avant la conception.\n\n```answer\nValider le brief et traiter d’abord le point des commandes remboursées.\n```',
+          'Pour la comptabilité, un remboursement est une écriture à part entière : les **inclure avec une colonne** garde l’export fidèle aux comptes, et le lecteur filtre s’il le souhaite.\n\n```answer\nOui, avec une colonne « remboursée » et la date du remboursement.\n```',
         ],
         review: [
-          'Les bloquants de critic_report.md sont de deux sortes : l’autorisation manquante est un défaut de conception, la section absente un défaut de forme. Les **résoudre avec l’agent** maintenant évite de les retrouver à l’étape 8.\n\nSuggestion de réponse : *Résoudre d’abord le bloquant d’autorisation, puis passer à l’étape 8.*',
-          'Gardez-les **ouverts** : un constat marqué accepté sans correction ne sera plus relu par les goldfish suivants.\n\nSuggestion de réponse : *Oui, les garder ouverts.*',
+          'Les bloquants de critic_report.md sont de deux sortes : l’autorisation manquante est un défaut de conception, la section absente un défaut de forme. Les **résoudre avec l’agent** maintenant évite de les retrouver à l’étape 8.\n\n```answer\nRésoudre d’abord le bloquant d’autorisation, puis passer à l’étape 8.\n```',
+          'Gardez-les **ouverts** : un constat marqué accepté sans correction ne sera plus relu par les goldfish suivants.\n\n```answer\nOui, les garder ouverts.\n```',
         ],
       },
       helpResumed: 'Je reprends notre conversation précédente. Attention : le document et les rapports ont pu changer depuis ; avec une vraie action, je les relirais.\n\n',
@@ -100,12 +100,12 @@
       helpIntro: 'Demo: I read nothing, this answer is written in advance.\n\n',
       help: {
         brainstorm: [
-          'The 3 blockers are about the design (authorization, a missing section), not the need itself: you can **approve the brief**. Keep the open point of refunded orders in mind: it must be settled before the design.\n\nSuggested answer: *Approve the brief and settle refunded orders first.*',
-          'For accounting, a refund is an entry of its own: **including them with a column** keeps the export true to the books, and the reader filters if needed.\n\nSuggested answer: *Yes, with a “refunded” column and the refund date.*',
+          'The 3 blockers are about the design (authorization, a missing section), not the need itself: you can **approve the brief**. Keep the open point of refunded orders in mind: it must be settled before the design.\n\n```answer\nApprove the brief and settle refunded orders first.\n```',
+          'For accounting, a refund is an entry of its own: **including them with a column** keeps the export true to the books, and the reader filters if needed.\n\n```answer\nYes, with a “refunded” column and the refund date.\n```',
         ],
         review: [
-          'The blockers of critic_report.md are of two kinds: the missing authorization is a design flaw, the missing section a matter of form. **Resolving them with the agent** now avoids meeting them again at step 8.\n\nSuggested answer: *Resolve the authorization blocker first, then go on to step 8.*',
-          'Keep them **open**: a finding marked as accepted without a fix is no longer read by the next goldfish.\n\nSuggested answer: *Yes, keep them open.*',
+          'The blockers of critic_report.md are of two kinds: the missing authorization is a design flaw, the missing section a matter of form. **Resolving them with the agent** now avoids meeting them again at step 8.\n\n```answer\nResolve the authorization blocker first, then go on to step 8.\n```',
+          'Keep them **open**: a finding marked as accepted without a fix is no longer read by the next goldfish.\n\n```answer\nYes, keep them open.\n```',
         ],
       },
       helpResumed: 'Resuming our previous conversation. Mind that the document and the reports may have changed since; in a real action I would read them again.\n\n',

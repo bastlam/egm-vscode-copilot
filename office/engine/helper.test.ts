@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { helperContext, helperPrompt, helperFlagsFor, askHelper, forgetHelper, lastHelperConversation } from './helper.ts';
+import { helperContext, helperPrompt, helperResumePrompt, helperFollowUp, helperFlagsFor, askHelper, forgetHelper, lastHelperConversation } from './helper.ts';
 import type { HelperAsk } from './helper.ts';
 import type { Engine } from './copilot.ts';
 
@@ -46,12 +46,27 @@ test('the context is what the person sees: question, options, last text, reports
   assert.equal(ctx.leadText, 'Revue écrite.', 'without the gate block');
   assert.deepEqual(ctx.reports, ['.egm-office/runs/egm-review-1/results/01-style.md'], 'completed reports only, relative');
   assert.deepEqual(ctx.deliverables, ['critic_report.md']);
-  const prompt = helperPrompt(ctx, 'Que choisir ?', 'French');
-  assert.match(prompt, /^You are the dunce of EGM Office/);
+  const prompt = helperPrompt(ctx, 'Que choisir ?', 'French', 'C:\\egm');
+  assert.match(prompt, /^You are Willy, the dunce of EGM Office/);
   assert.match(prompt, /never answer the Elephant/i);
-  assert.match(prompt, /Answer in French/);
+  assert.match(prompt, /Write in French/);
   assert.match(prompt, /1\. Étape 8\n2\. Arrêter/);
   assert.ok(prompt.endsWith('Que choisir ?'));
+});
+
+test('the help answers pragmatically: a recommendation first, the reply to send apart', () => {
+  const { project, runDir } = stoppedRun();
+  const ctx = helperContext(runDir, project);
+  const prompt = helperPrompt(ctx, 'Que choisir ?', 'French', 'C:\\egm');
+  assert.match(prompt, /1\. Your recommendation, in one sentence/);
+  assert.match(prompt, /```answer/);
+  assert.match(prompt, /never invent/);
+  assert.match(prompt, /C:\/egm\/skills\/egm-review\/SKILL\.md/, 'what an option leads to is read in the workflow');
+  assert.doesNotMatch(helperPrompt(ctx, 'Que choisir ?', 'French'), /SKILL\.md/, 'no EGM package known: no path');
+  const resumed = helperResumePrompt(ctx, 'Et maintenant ?', '/egm');
+  assert.match(resumed, /```answer/);
+  assert.match(resumed, /\/egm\/skills\/egm-review\/SKILL\.md/);
+  assert.match(helperFollowUp('Pourquoi ?'), /`answer` block/);
 });
 
 test('the help is read-only like a Goldfish, but keeps its session', () => {

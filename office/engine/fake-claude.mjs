@@ -33,7 +33,7 @@ if (process.env.EGM_FAKE_CLAUDE_LOG) appendFileSync(process.env.EGM_FAKE_CLAUDE_
 if (value('--permission-mode') !== 'bypassPermissions') fail('no permission prompt can be answered in -p');
 if (!disallowed.includes('Bash') || !disallowed.includes('PowerShell') || !disallowed.includes('Agent')) fail('shell or subagents allowed');
 
-const helperFirst = prompt.startsWith('You are the dunce of EGM Office');
+const helperFirst = prompt.startsWith('You are Willy, the dunce of EGM Office');
 if (helperFirst || prompt.startsWith('Next message from the person') || prompt.startsWith('A new question from the Elephant')) {
   if (!disallowed.includes('Write') || !disallowed.includes('Edit')) fail('the help is not read-only');
   if (argv.includes('--no-session-persistence')) fail('the help keeps its session');
