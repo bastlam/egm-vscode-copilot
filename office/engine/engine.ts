@@ -226,8 +226,11 @@ export type OfficeEvent =
 
 /** The `usage` event of a CLI call, when the CLI reported anything. */
 export function usageEvent(who: 'lead' | 'goldfish', result: CopilotResult, key?: string): OfficeEvent | undefined {
-  if (!result.usage && !result.limit) return undefined;
-  return { type: 'usage', who, ...(key ? { key } : {}), ...(result.usage ? { usage: result.usage } : {}), ...(result.limit ? { limit: result.limit } : {}) };
+  // A call that failed before the model answered reports zeros (Copilot CLI): nothing consumed.
+  const u = result.usage;
+  const usage = u && (u.inputTokens || u.outputTokens || u.premiumRequests || u.aiCredits || u.costUsd) ? u : undefined;
+  if (!usage && !result.limit) return undefined;
+  return { type: 'usage', who, ...(key ? { key } : {}), ...(usage ? { usage } : {}), ...(result.limit ? { limit: result.limit } : {}) };
 }
 
 // Tool folders: EGM itself is installed under .github, and its files are not deliverables.

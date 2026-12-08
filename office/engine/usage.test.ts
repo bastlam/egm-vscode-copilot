@@ -43,3 +43,10 @@ test('Codex turn usage is summed; usages add up, optional amounts only when give
     { inputTokens: 4, outputTokens: 6, cachedTokens: 1, premiumRequests: 1, aiCredits: undefined, costUsd: undefined });
   assert.equal(addUsage(undefined, undefined), undefined);
 });
+
+test('a call that consumed nothing records no usage; a limit alone is kept', async () => {
+  const { usageEvent } = await import('./engine.ts');
+  const base = { code: 1, stdout: '', stderr: '', ms: 1, timedOut: false };
+  assert.equal(usageEvent('lead', { ...base, usage: { inputTokens: 0, outputTokens: 0, cachedTokens: 0, premiumRequests: 0 } }), undefined);
+  assert.deepEqual(usageEvent('goldfish', { ...base, limit: { status: 'rejected' } }, 'style'), { type: 'usage', who: 'goldfish', key: 'style', limit: { status: 'rejected' } });
+});
