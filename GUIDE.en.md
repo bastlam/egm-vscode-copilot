@@ -347,7 +347,9 @@ When a goldfish leaves, it places an envelope on its desk until the report is re
 Select the goldfish, desk, speech bubble, or name to open the report. **Previous reports**
 shows reports from earlier waves. The **Elephant** block lists the documents the elephant
 wrote and, for a draft, the document it starts from, marked **start** and read-only (no
-comments).
+comments). While the elephant waits for your answer, its question is recalled in a box above
+its document, so you read it knowing what it asks and can answer with comments. **Answer**
+closes the document and goes to the question.
 
 ### Comments for the Elephant
 

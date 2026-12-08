@@ -4,13 +4,18 @@
 
 ### EGM Office
 
+- **Question rappelée au-dessus des documents de l'éléphant** : quand l'éléphant attend une
+  réponse, sa question (et ses options) est rappelée dans un encart au-dessus de ses
+  documents dans le lecteur, pour les lire en sachant ce qu'il demande et y répondre par des
+  commentaires. « Répondre » ferme le document et va à la question. Aussi dans la démo.
 - **Willy plus pragmatique** : il aide à choisir sans répéter la question de l'éléphant (il
-  l'explique simplement si vous lui dites ne pas la comprendre). Il
-  donne d'abord sa recommandation, ses raisons en quelques points, puis la réponse qu'il
-  propose d'envoyer, à part, dans un encadré « Réponse proposée à l'éléphant ». « Utiliser
-  dans ma réponse » ne recopie plus que cette réponse (ou le passage sélectionné). Pour savoir où mène une option, il lit le skill EGM du workflow en cours au lieu
-  de deviner. Ces consignes restent internes : elles n'apparaissent pas dans la zone de saisie.
-  La démo suit le même format.
+  l'explique d'abord, simplement, si vous lui dites ne pas la comprendre), et vous vouvoie. Il
+  donne sa recommandation, ses raisons en quelques points, puis la réponse qu'il propose
+  d'envoyer, à part, dans un encadré « Réponse proposée à l'éléphant », limitée à ce que
+  l'éléphant demande. « Utiliser dans ma réponse » ne recopie plus que cette réponse (ou le
+  passage sélectionné). Pour savoir où mène une option, il lit le skill EGM du workflow en
+  cours au lieu de deviner. Ces consignes restent internes : elles n'apparaissent pas dans la
+  zone de saisie. La démo suit le même format.
 
 ## 0.16.0 — 2026-12-08
 

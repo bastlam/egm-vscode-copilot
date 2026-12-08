@@ -225,6 +225,10 @@ avec sa session). [`listRuns()`](../../office/engine/engine.ts) les liste pour l
   goldfish), une sélection permet d'ajouter un commentaire `<!-- … -->` pour lui dans le
   fichier. L'extension le vérifie aussi : elle n'écrit que dans un fichier annoncé par un
   événement `deliverable` de l'action affichée ([`isLeadDocument()`](../../office/extension.cjs)).
+  Au-dessus d'un document de l'éléphant, la question en attente (dans le bureau ou le chat) est
+  rappelée dans un encart repliable (`renderReportQuestion()` dans
+  [`panel.js`](../../office/media/panel.js)), mis à jour quand une question arrive ou reçoit sa
+  réponse ; « Répondre » ferme le lecteur et va à la question.
 - **Document de départ** (rédaction) : [`pickDraft()`](../../office/extension.cjs) propose le
   document dont part egm-draft (« Automatique » : `concepts_brief.md`, sinon
   `discussion_summary.md`), placé en tête des arguments ; le moteur le retrouve
