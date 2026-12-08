@@ -161,7 +161,7 @@ class InstallationTests(unittest.TestCase):
         self.assertEqual(ignore.read_bytes(), b"node_modules/\r\n.github/copilot-instructions.md.bak\r\n")
 
     def test_gitignore_block_is_only_written_in_a_git_tree_and_removed_with_its_file(self):
-        project = self.base / "plain"
+        project = (self.base / "plain").resolve()  # Windows CI: RUNNER~1 short names resolve to the long path
         project.mkdir()
         self.assertIsNone(update_gitignore(project), "not a git working tree: nothing written")
         self.assertFalse((project / ".gitignore").exists())
