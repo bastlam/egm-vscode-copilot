@@ -75,6 +75,7 @@ body.roomy:not(.no-scene):has(#gate:not([hidden])) .columns .card { padding: 6px
 body.roomy:not(.no-scene):has(#gate:not([hidden])) .columns .card > :not(h2) { display: none; }
 body.roomy:not(.no-scene):has(#gate:not([hidden])) .columns .card > h2 { margin: 0; }
 body.roomy:not(.no-scene):has(#gate:not([hidden])) .columns .card > h2::before { content: '▸ '; }
+body.roomy:not(.no-scene):has(#gate:not([hidden])) .log-export { display: none; }
 .gate-label { margin: 0; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--wait); }
 .gate-question { margin: 6px 0 10px; flex: 0 1 auto; min-height: 3rem; overflow-y: auto; }
 .gate-question > :first-child { margin-top: 0; } .gate-question p { margin: 4px 0; } .gate-question ul, .gate-question ol { margin: 4px 0; padding-left: 20px; }
@@ -266,3 +267,5 @@ li > .md-comment { margin-left: 0; }
 .comment-add::before { content: "💬 "; }
 .report-notice { margin: 0 0 8px; padding: 4px 8px; border-left: 3px solid var(--wait); color: var(--wait); }
 .link-button { background: none; color: var(--link); padding: 2px 4px; text-decoration: underline; }
+/* « Export » on the journal's title line, at its right. */
+.log-export { float: right; font-size: 0.8rem; padding: 0 4px; text-transform: none; letter-spacing: 0; }

@@ -7,6 +7,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { pathToFileURL } = require('node:url');
 const { readHistory, relativize, restoreMessages } = require('./restore.cjs');
+const { transcriptMarkdown, helpFiles } = require('./transcript.cjs');
 const i18n = require('./media/i18n.js');
 
 /** Interface language: egmOffice.uiLanguage, or VS Code's when it is "auto". */
@@ -938,6 +939,7 @@ async function onMessage(context, message) {
   if (message?.type === 'start') return start(context);
   if (message?.type === 'resume') return resumeRun(context);
   if (message?.type === 'stop') return stop();
+  if (message?.type === 'export') return exportJournal();
   if (message?.type === 'answer') answerCurrent(String(message.text ?? ''));
   if (message?.type === 'open' && typeof message.path === 'string') {
     const target = allowedFile(message.path);
@@ -1013,6 +1015,40 @@ async function lastRun(context) {
     label: labelOf(run.workflow),
     engine: ENGINE_LABELS[run.engine ?? 'copilot'],
   });
+}
+
+/**
+ * « Export »: the journal of the action shown, written as a Markdown file where the person
+ * chooses (by default `journal.md` in the run's folder), then opened.
+ */
+async function exportJournal() {
+  const t = tr();
+  const runDir = shown?.runDir;
+  let record;
+  try {
+    record = runDir && JSON.parse(fs.readFileSync(path.join(runDir, 'run.json'), 'utf8'));
+  } catch { /* no run file: nothing to export */ }
+  if (!record) {
+    vscode.window.showInformationMessage(t('ext.exportNone'));
+    return;
+  }
+  const uri = await vscode.window.showSaveDialog({
+    defaultUri: vscode.Uri.file(path.join(runDir, 'journal.md')),
+    filters: { Markdown: ['md'] },
+    saveLabel: t('ext.exportSave'),
+    title: t('ext.exportSave'),
+  });
+  if (!uri) return;
+  try {
+    const text = transcriptMarkdown({
+      record, events: readHistory(runDir), folder: shown.folder, target: uri.fsPath, t,
+      label: labelOf(record.workflow, t), engine: ENGINE_LABELS[record.engine ?? 'copilot'], help: helpFiles(runDir),
+    });
+    fs.writeFileSync(uri.fsPath, text, 'utf8');
+    await vscode.window.showTextDocument(uri, { preview: true, viewColumn: vscode.ViewColumn.One });
+  } catch (error) {
+    vscode.window.showErrorMessage(t('ext.exportFailed', { error: error?.message ?? String(error) }));
+  }
 }
 
 /** A file the panel may show or open: inside the shown project or run folder only. */
@@ -1262,6 +1298,7 @@ function goldfishTool(context) {
       const state = { finished: false, pendingAnswer: undefined, run: { stop: () => abort.abort(), options: { project: folder }, runDir: path.join(folder, '.egm-office') } };
       current = state;
       openPanel(context);
+      shown = { folder }; // no run of its own: nothing to export
       post({ type: 'reset', action: tr()('action.chat'), workflow: 'chat', model, language, engine: ENGINE_LABELS[engine], project: path.basename(folder) });
       post({ type: 'event', event: { type: 'chat.start', count: input.reviewers.length, model, engine: ENGINE_LABELS[engine] } });
       try {
@@ -1365,6 +1402,7 @@ function activate(context) {
     vscode.commands.registerCommand('egmOffice.checkUpdate', () => checkForUpdate(context, { manual: true })),
     vscode.commands.registerCommand('egmOffice.resume', () => resumeRun(context)),
     vscode.commands.registerCommand('egmOffice.stop', () => stop()),
+    vscode.commands.registerCommand('egmOffice.exportJournal', () => exportJournal()),
     vscode.commands.registerCommand('egmOffice.answer', (text, shown) => {
       if (!answerCurrent(text, shown)) vscode.window.showInformationMessage(tr()('ext.noQuestion'));
     }),

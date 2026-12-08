@@ -63,6 +63,11 @@
         "command": "egmOffice.stop",
         "title": "%command.stop%",
         "category": "EGM Office"
+      },
+      {
+        "command": "egmOffice.exportJournal",
+        "title": "%command.exportJournal%",
+        "category": "EGM Office"
       }
     ],
     "languageModelTools": [

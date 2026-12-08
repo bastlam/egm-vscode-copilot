@@ -299,6 +299,28 @@
       'p.notFound': 'Report not found (moved or deleted?).',
       'p.dunce': 'Willy',
       'p.resumeSeparator': '— Resumed —',
+      'md.title': '{action} — EGM Office journal',
+      'md.project': 'Project',
+      'md.engine': 'Engine',
+      'md.models': 'Models',
+      'md.language': 'Language',
+      'md.started': 'Started',
+      'md.args': 'Arguments',
+      'md.source': 'Starting document',
+      'md.journal': 'Journal',
+      'md.turn': 'Elephant, turn {turn} ({time})',
+      'md.question': 'Question from the elephant',
+      'md.answer': 'Your answer',
+      'md.goldfishDone': '{lens}: report in {time}',
+      'md.deliverable': 'Document written: {file}',
+      'md.usage': 'Consumption',
+      'md.help': 'Conversations with Willy',
+      'md.exported': 'Exported from EGM Office on {date}.',
+      'html.exportJournal': 'Export',
+      'html.exportJournalTitle': 'Save this action’s journal as a Markdown file',
+      'ext.exportNone': 'EGM Office: no action to export. Start or resume one first.',
+      'ext.exportSave': 'Export the journal',
+      'ext.exportFailed': 'EGM Office: the journal could not be written ({error}).',
       'p.language': 'language {language}',
 
       // Panel page
@@ -442,6 +464,7 @@
       <h3>Approvals, pause and resume</h3>
       <ul>
         <li>The elephant’s questions show to the right of the office (of the icon without a theme; below when the panel is narrow). EGM approvals show as buttons (default option in blue), with a text box under them for a free answer: a detail sent with the option clicked, or another choice (<kbd>Ctrl</kbd>+<kbd>Enter</kbd> to answer). “My answer is in comments” (once the elephant has written a document) tells it you answered with <code>&lt;!-- --&gt;</code> comments in that document. The enlarge icon at the top right of the question (with a theme) folds the Elephant, Goldfish and Journal blocks so the question gets the panel’s height, office still in view; the reduce icon or a click on a block’s title unfolds them. The choice is kept for the next questions. “Ask for help” folds the question and opens a conversation with Willy, who stands up: pick his model, ask your question, then “Use in my answer” copies his reply into your answer, which you still send yourself. Willy reads the project but writes nothing, with the action’s engine; each message costs one request. Each question starts a new conversation; “Resume the previous conversation” continues the last one. Conversations are kept in the action’s <code>help/</code> folder, linked from the journal. Without a theme, the icon shows Willy while he helps.</li>
+        <li>“Export” at the top right of the journal saves the action’s journal as a Markdown file, where you choose (by default <code>journal.md</code> in the action’s folder): the elephant’s turns, its questions and your answers, the goldfish and their reports, the documents written and what the action consumed, with links to the files. Also with the command <strong>EGM Office: Export the journal of the action shown</strong>.</li>
         <li>“Stop” stops the elephant and the goldfish; reports already written stay.</li>
         <li>“Resume” restarts a paused, stopped or interrupted action on the same elephant session, with an optional message (“the changes are done”); the earlier journal is shown again. An action stopped on a question of the elephant, with no document changed since, shows that question again at once: your answer goes to the elephant as if nothing had stopped, with no extra request. Comments added to the elephant’s documents meanwhile do not count as a change. An action stopped while the elephant was working on your answer resumes its turn and gives it that answer again.</li>
       </ul>
@@ -743,6 +766,28 @@
       'p.notFound': 'Rapport introuvable (déplacé ou supprimé ?).',
       'p.dunce': 'Willy',
       'p.resumeSeparator': '— Reprise —',
+      'md.title': '{action} — journal EGM Office',
+      'md.project': 'Projet',
+      'md.engine': 'Moteur',
+      'md.models': 'Modèles',
+      'md.language': 'Langue',
+      'md.started': 'Lancée',
+      'md.args': 'Arguments',
+      'md.source': 'Document de départ',
+      'md.journal': 'Journal',
+      'md.turn': 'Éléphant, tour {turn} ({time})',
+      'md.question': 'Question de l’éléphant',
+      'md.answer': 'Votre réponse',
+      'md.goldfishDone': '{lens} : rapport en {time}',
+      'md.deliverable': 'Document écrit : {file}',
+      'md.usage': 'Consommation',
+      'md.help': 'Conversations avec Willy',
+      'md.exported': 'Exporté d’EGM Office le {date}.',
+      'html.exportJournal': 'Exporter',
+      'html.exportJournalTitle': 'Enregistrer le journal de cette action dans un fichier Markdown',
+      'ext.exportNone': 'EGM Office : aucune action à exporter. Lancez ou reprenez-en une d’abord.',
+      'ext.exportSave': 'Exporter le journal',
+      'ext.exportFailed': 'EGM Office : le journal n’a pas pu être écrit ({error}).',
       'p.language': 'langue {language}',
 
       'html.noAction': 'Aucune action en cours : cliquez sur « Lancer une action », ou demandez une revue à l’agent egm du chat Copilot (outil #egmGoldfish).',
@@ -885,6 +930,7 @@
       <h3>Validations, pause et reprise</h3>
       <ul>
         <li>Les questions de l’éléphant s’affichent à droite du bureau (de l’icône sans thème ; en dessous si le panneau est étroit). Les validations EGM s’affichent en boutons (option par défaut en bleu), avec en dessous une zone de texte pour répondre librement : une précision envoyée avec l’option cliquée, ou un autre choix (<kbd>Ctrl</kbd>+<kbd>Entrée</kbd> pour répondre). « Ma réponse est en commentaires » (une fois que l’éléphant a écrit un document) lui dit que vous avez répondu par des commentaires <code>&lt;!-- --&gt;</code> dans ce document. L’icône d’agrandissement en haut à droite de la question (avec un thème) replie les blocs Éléphant, Goldfish et Journal pour donner toute la hauteur du panneau à la question, le bureau restant visible ; l’icône de réduction ou un clic sur le titre d’un bloc les déplie. Le choix est gardé pour les questions suivantes. « Demander de l’aide » replie la question et ouvre une conversation avec Willy, qui se lève : choisissez son modèle, posez votre question, puis « Utiliser dans ma réponse » recopie sa réponse dans la vôtre, que vous envoyez vous-même. Willy lit le projet mais n’écrit rien, avec le moteur de l’action ; chaque message coûte une requête. Chaque question ouvre une conversation neuve ; « Reprendre la conversation précédente » continue la dernière. Les conversations sont gardées dans le dossier <code>help/</code> de l’action, avec un lien dans le journal. Sans thème, l’icône montre Willy pendant qu’il vous aide.</li>
+        <li>« Exporter », en haut à droite du journal, enregistre le journal de l’action dans un fichier Markdown, où vous voulez (par défaut <code>journal.md</code> dans le dossier de l’action) : les tours de l’éléphant, ses questions et vos réponses, les goldfish et leurs rapports, les documents écrits et la consommation, avec des liens vers les fichiers. Aussi par la commande <strong>EGM Office : Exporter le journal de l’action affichée</strong>.</li>
         <li>« Arrêter » coupe l’éléphant et les goldfish ; les rapports déjà écrits restent.</li>
         <li>« Reprendre » relance une action mise en pause, arrêtée ou interrompue sur la même session de l’éléphant, avec un message facultatif (« les modifications sont faites ») ; le journal précédent est réaffiché. Une action arrêtée sur une question de l’éléphant, sans document modifié depuis, réaffiche aussitôt cette question : votre réponse part à l’éléphant comme si rien ne s’était arrêté, sans requête de plus. Des commentaires ajoutés entre-temps aux documents de l’éléphant ne comptent pas comme une modification. Une action arrêtée pendant que l’éléphant traitait votre réponse reprend son tour en lui redonnant cette réponse.</li>
       </ul>
@@ -1186,6 +1232,28 @@
       'p.notFound': 'Informe no encontrado (¿movido o eliminado?).',
       'p.dunce': 'Willy',
       'p.resumeSeparator': '— Reanudación —',
+      'md.title': '{action} — diario de EGM Office',
+      'md.project': 'Proyecto',
+      'md.engine': 'Motor',
+      'md.models': 'Modelos',
+      'md.language': 'Idioma',
+      'md.started': 'Iniciada',
+      'md.args': 'Argumentos',
+      'md.source': 'Documento de partida',
+      'md.journal': 'Diario',
+      'md.turn': 'Elefante, turno {turn} ({time})',
+      'md.question': 'Pregunta del elefante',
+      'md.answer': 'Tu respuesta',
+      'md.goldfishDone': '{lens}: informe en {time}',
+      'md.deliverable': 'Documento escrito: {file}',
+      'md.usage': 'Consumo',
+      'md.help': 'Conversaciones con Willy',
+      'md.exported': 'Exportado desde EGM Office el {date}.',
+      'html.exportJournal': 'Exportar',
+      'html.exportJournalTitle': 'Guardar el diario de esta acción en un archivo Markdown',
+      'ext.exportNone': 'EGM Office: ninguna acción que exportar. Inicia o reanuda una primero.',
+      'ext.exportSave': 'Exportar el diario',
+      'ext.exportFailed': 'EGM Office: no se pudo escribir el diario ({error}).',
       'p.language': 'idioma {language}',
 
       'html.noAction': 'Ninguna acción en curso: haga clic en «Iniciar una acción», o pida una revisión al agente egm del chat de Copilot (herramienta #egmGoldfish).',
@@ -1328,6 +1396,7 @@
       <h3>Validaciones, pausa y reanudación</h3>
       <ul>
         <li>Las preguntas del elefante se muestran a la derecha de la oficina (del icono sin tema; debajo si el panel es estrecho). Las validaciones EGM se muestran como botones (opción por defecto en azul), con debajo un cuadro de texto para responder libremente: una precisión enviada con la opción pulsada, u otra elección (<kbd>Ctrl</kbd>+<kbd>Intro</kbd> para responder). «Mi respuesta está en comentarios» (cuando el elefante ya ha escrito un documento) le dice que respondió con comentarios <code>&lt;!-- --&gt;</code> en ese documento. El icono de ampliar arriba a la derecha de la pregunta (con un tema) pliega los bloques Elefante, Goldfish y Registro para dar a la pregunta toda la altura del panel, con la oficina siempre visible; el icono de reducir o un clic en el título de un bloque los despliega. La elección se mantiene para las siguientes preguntas. «Pedir ayuda» pliega la pregunta y abre una conversación con Willy, que se levanta: elija su modelo, haga su pregunta y «Usar en mi respuesta» copia su respuesta en la suya, que usted envía. Willy lee el proyecto pero no escribe nada, con el motor de la acción; cada mensaje cuesta una solicitud. Cada pregunta abre una conversación nueva; «Retomar la conversación anterior» continúa la última. Las conversaciones se guardan en la carpeta <code>help/</code> de la acción, enlazadas desde el diario. Sin tema, el icono muestra a Willy mientras le ayuda.</li>
+        <li>«Exportar», arriba a la derecha del diario, guarda el diario de la acción en un archivo Markdown, donde elijas (por defecto <code>journal.md</code> en la carpeta de la acción): los turnos del elefante, sus preguntas y tus respuestas, los goldfish y sus informes, los documentos escritos y el consumo, con enlaces a los archivos. También con el comando <strong>EGM Office: Exportar el diario de la acción mostrada</strong>.</li>
         <li>«Detener» detiene al elefante y a los goldfish; los informes ya escritos se conservan.</li>
         <li>«Reanudar» relanza una acción pausada, detenida o interrumpida en la misma sesión del elefante, con un mensaje opcional («los cambios están hechos»); se vuelve a mostrar el registro anterior. Una acción detenida en una pregunta del elefante, sin documentos modificados desde entonces, vuelve a mostrar esa pregunta de inmediato: su respuesta va al elefante como si nada se hubiera detenido, sin solicitud adicional. Los comentarios añadidos mientras tanto a los documentos del elefante no cuentan como un cambio. Una acción detenida mientras el elefante trabajaba en su respuesta reanuda su turno y le vuelve a dar esa respuesta.</li>
       </ul>
@@ -1629,6 +1698,28 @@
       'p.notFound': 'Bericht nicht gefunden (verschoben oder gelöscht?).',
       'p.dunce': 'Willy',
       'p.resumeSeparator': '— Fortsetzung —',
+      'md.title': '{action} — EGM-Office-Journal',
+      'md.project': 'Projekt',
+      'md.engine': 'Engine',
+      'md.models': 'Modelle',
+      'md.language': 'Sprache',
+      'md.started': 'Gestartet',
+      'md.args': 'Argumente',
+      'md.source': 'Ausgangsdokument',
+      'md.journal': 'Journal',
+      'md.turn': 'Elefant, Runde {turn} ({time})',
+      'md.question': 'Frage des Elefanten',
+      'md.answer': 'Ihre Antwort',
+      'md.goldfishDone': '{lens}: Bericht in {time}',
+      'md.deliverable': 'Dokument geschrieben: {file}',
+      'md.usage': 'Verbrauch',
+      'md.help': 'Gespräche mit Willy',
+      'md.exported': 'Aus EGM Office exportiert am {date}.',
+      'html.exportJournal': 'Exportieren',
+      'html.exportJournalTitle': 'Das Journal dieser Aktion als Markdown-Datei speichern',
+      'ext.exportNone': 'EGM Office: keine Aktion zum Exportieren. Starten oder setzen Sie zuerst eine fort.',
+      'ext.exportSave': 'Journal exportieren',
+      'ext.exportFailed': 'EGM Office: Das Journal konnte nicht geschrieben werden ({error}).',
       'p.language': 'Sprache {language}',
 
       'html.noAction': 'Keine Aktion läuft: Klicken Sie auf „Aktion starten“, oder bitten Sie den egm-Agenten im Copilot-Chat um ein Review (Werkzeug #egmGoldfish).',
@@ -1771,6 +1862,7 @@
       <h3>Freigaben, Pause und Fortsetzung</h3>
       <ul>
         <li>Die Fragen des Elefanten erscheinen rechts vom Büro (ohne Thema rechts vom Symbol; darunter, wenn das Panel schmal ist). EGM-Freigaben erscheinen als Schaltflächen (Standardoption in Blau), darunter ein Textfeld für eine freie Antwort: eine Präzisierung, die mit der geklickten Option gesendet wird, oder eine andere Wahl (<kbd>Strg</kbd>+<kbd>Eingabe</kbd> zum Antworten). „Meine Antwort steht in Kommentaren“ (sobald der Elefant ein Dokument geschrieben hat) sagt ihm, dass Sie mit <code>&lt;!-- --&gt;</code>-Kommentaren in diesem Dokument geantwortet haben. Das Vergrößern-Symbol oben rechts in der Frage (mit Thema) klappt die Blöcke Elefant, Goldfish und Protokoll ein, damit die Frage die ganze Höhe des Panels erhält, das Büro bleibt sichtbar; das Verkleinern-Symbol oder ein Klick auf den Titel eines Blocks klappt sie wieder aus. Die Wahl bleibt für die nächsten Fragen erhalten. „Um Hilfe bitten“ klappt die Frage ein und öffnet ein Gespräch mit Willy, der aufsteht: Modell wählen, Frage stellen, dann kopiert „In meiner Antwort verwenden“ seine Antwort in Ihre, die Sie selbst senden. Willy liest das Projekt, schreibt aber nichts, mit der Engine der Aktion; jede Nachricht kostet eine Anfrage. Jede Frage beginnt ein neues Gespräch; „Vorheriges Gespräch fortsetzen“ setzt das letzte fort. Die Gespräche bleiben im Ordner <code>help/</code> der Aktion, verlinkt im Protokoll. Ohne Thema zeigt das Symbol Willy, solange er hilft.</li>
+        <li>„Exportieren“ oben rechts im Journal speichert das Journal der Aktion als Markdown-Datei, wo Sie möchten (standardmäßig <code>journal.md</code> im Ordner der Aktion): die Runden des Elefanten, seine Fragen und Ihre Antworten, die Goldfische und ihre Berichte, die geschriebenen Dokumente und den Verbrauch, mit Links zu den Dateien. Auch mit dem Befehl <strong>EGM Office: Journal der angezeigten Aktion exportieren</strong>.</li>
         <li>„Stoppen“ hält den Elefanten und die Goldfische an; bereits geschriebene Berichte bleiben erhalten.</li>
         <li>„Fortsetzen“ startet eine pausierte, gestoppte oder unterbrochene Aktion in derselben Sitzung des Elefanten neu, mit einer optionalen Nachricht („die Änderungen sind erledigt“); das frühere Protokoll wird wieder angezeigt. Eine Aktion, die bei einer Frage des Elefanten angehalten wurde und deren Dokumente seitdem unverändert sind, zeigt diese Frage sofort wieder an: Ihre Antwort geht an den Elefanten, als wäre nichts unterbrochen worden, ohne zusätzliche Anfrage. Kommentare, die inzwischen in den Dokumenten des Elefanten hinzugefügt wurden, zählen nicht als Änderung. Eine Aktion, die gestoppt wurde, während der Elefant Ihre Antwort bearbeitete, setzt seinen Zug fort und gibt ihm diese Antwort erneut.</li>
       </ul>

@@ -475,6 +475,12 @@ liste pour passer de l'un à l'autre.
 Fermer l'onglet du bureau n'arrête pas l'action : en le rouvrant, le journal, les
 goldfish, les enveloppes et la validation en attente sont rétablis.
 
+« Exporter », en haut à droite du journal (ou la commande **EGM Office : Exporter le journal
+de l'action affichée**), enregistre le journal de l'action dans un fichier Markdown, à
+l'endroit choisi (par défaut `journal.md` dans le dossier de l'action) : tours de l'éléphant,
+questions et réponses, goldfish et leurs rapports, documents écrits et consommation, avec des
+liens vers les fichiers. Pour le garder dans git, enregistrez-le hors de `.egm-office/`.
+
 Les fichiers de travail (requêtes, réponses des goldfish, journal) vont dans
 `.egm-office/` à la racine du projet, qui s'exclut lui-même de git (il contient son propre
 `.gitignore`). Les livrables EGM

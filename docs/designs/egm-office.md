@@ -207,6 +207,12 @@ avec sa session). [`listRuns()`](../../office/engine/engine.ts) les liste pour l
   Éléphant, Goldfish et Journal en une ligne chacun (classe `roomy` sur `body`, active seulement
   pendant une question) ; la question descend jusqu'à eux (`--room-h`, calculé par `fitRoom()`
   dans [`panel.js`](../../office/media/panel.js)). Le choix est gardé dans l'état du webview.
+- **Export du journal** : « Exporter » (bouton du journal, message `export`) ou la commande
+  `egmOffice.exportJournal` écrit le journal de l'action affichée en Markdown, à l'endroit
+  choisi ([`transcript.cjs`](../../office/transcript.cjs), `transcriptMarkdown()`), à partir de
+  `run.json`, `events.jsonl` et `help/` : tours de l'éléphant sans les marqueurs ni le bloc
+  `egm-gate`, questions et réponses, goldfish, livrables, consommation, liens relatifs au
+  fichier écrit. Pas de bouton pour la démo ni pour les goldfish du chat (pas de run).
 - **Journal et rapports** : texte de l'éléphant, constats par goldfish avec gravités
   ([`summarizeReport()`](../../office/engine/protocol.ts)), fichiers lus ou écrits. Les
   rapports s'affichent avec [`markdown.js`](../../office/media/markdown.js) (rendu sans
