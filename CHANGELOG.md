@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.17.1 — 2026-12-08
 
-### EGM Office
+### EGM Office (extension 0.17.1)
 
 - **Question de l'éléphant toujours visible** : dans le lecteur, l'encart de la question en
   attente reste en haut du document quand on le fait défiler.
