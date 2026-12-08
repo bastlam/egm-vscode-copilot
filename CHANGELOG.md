@@ -1,5 +1,32 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Choix du moteur à l'installation** : quand EGM Office installe EGM dans un projet, il
+  demande le moteur après la portée (GitHub Copilot CLI, Claude Code ou Codex CLI). La
+  liste dit pour chacun s'il est installé sur la machine ; le choix est enregistré pour le
+  projet ou pour l'utilisateur, et un moteur introuvable est proposé à l'installation.
+- **Commande « EGM Office: Changer le moteur »** : la même liste, à tout moment, sans
+  passer par les paramètres de VS Code.
+- **« Ma réponse est en commentaires » seulement avec un document** : le lien n'apparaît
+  plus tant que l'éléphant n'a écrit aucun fichier, puisqu'il n'y aurait aucun document où
+  laisser des commentaires.
+- **Commentaires seulement dans les documents de l'éléphant** : les rapports des goldfish
+  s'affichent en lecture seule (ni bulle « Commenter », ni Modifier/Supprimer), et
+  l'extension refuse d'écrire un commentaire ailleurs que dans un livrable de l'action.
+- **Plus de place pour les questions de l'éléphant** : une icône d'agrandissement en haut à
+  droite de la question replie les blocs Éléphant, Goldfish et Journal ; la question prend alors toute la
+  hauteur du panneau (et sa zone de réponse libre la place restante), le bureau restant
+  visible. L'icône de réduction ou un clic sur un titre les déplie ; le choix est gardé
+  pour les questions suivantes.
+- **Plus de défilement de la fenêtre avec un long journal** : la colonne de gauche
+  (éléphant, goldfish) s'étirait à la hauteur du journal, qui se calait ensuite sur elle et
+  ne raccourcissait plus. Le journal s'arrête maintenant au bas du panneau et défile à
+  l'intérieur, y compris après avoir réduit la fenêtre. Il descend aussi jusqu'au bas du
+  panneau quand la colonne de gauche est plus courte, au lieu de s'arrêter plus haut.
+
 ## 0.13.1 — 2026-12-08
 
 ### EGM Office (extension 0.13.1)

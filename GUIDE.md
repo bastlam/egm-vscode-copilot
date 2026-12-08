@@ -361,7 +361,7 @@ d'avance et ne coûtent rien.
 **EGM Office: Initialiser un projet**) propose d'en ouvrir un ; la fenêtre se recharge
 sur ce dossier, puis la suite est proposée. Si EGM n'est installé ni pour ce projet ni
 pour l'utilisateur, EGM Office propose de l'installer **pour ce projet** ou **pour tous
-mes projets** : le script de la dernière release (voir « Installation Sans Clone ») est
+mes projets**, puis demande le moteur (voir « Choisir le moteur ») : le script de la dernière release (voir « Installation Sans Clone ») est
 lancé dans un terminal de VS Code, où l'on voit ce qui s'exécute et où l'on répond aux
 questions sur les prérequis. Sous Windows, il tourne dans Windows PowerShell avec
 `-ExecutionPolicy Bypass` pour ce seul processus (une stratégie imposée par
@@ -379,8 +379,8 @@ restent consultables en dessous, dans « Rapports précédents » (numéro de va
 au-dessus, dans l'encart « Éléphant » (vide tant qu'il n'en a écrit aucun) : un clic sur le nom les lit
 dans le bureau, « fichier » les ouvre dans l'éditeur.
 
-**Commentaires pour l'éléphant** : dans un rapport ou un document affiché dans le
-bureau, sélectionnez une ou plusieurs lignes ; une bulle « 💬 Commenter » apparaît.
+**Commentaires pour l'éléphant** : dans un document de l'éléphant affiché dans le
+bureau (pas dans les rapports des goldfish, qui restent en lecture seule), sélectionnez une ou plusieurs lignes ; une bulle « 💬 Commenter » apparaît.
 Elle ouvre une zone de saisie (Ctrl+Entrée pour enregistrer, Échap pour annuler) et
 ajoute dans le fichier, sous la dernière ligne sélectionnée, un commentaire
 `<!-- … -->` que l'éléphant lira. Les commentaires s'affichent en vert, avec
@@ -391,7 +391,11 @@ Les questions de l'éléphant s'affichent à droite de l'animation (en dessous s
 panneau est étroit). Une zone de texte libre accompagne toujours les choix
 proposés : remplie, elle part avec l'option cliquée comme précision, ou seule avec
 « Répondre ». Le lien « Ma réponse est en commentaires » y écrit une phrase qui
-renvoie l'éléphant aux commentaires laissés dans le dernier fichier lu. Le réglage `egmOffice.fontSize` (9 à 24 px) change la taille du
+renvoie l'éléphant aux commentaires laissés dans le dernier document qu'il a écrit ; il
+n'apparaît qu'une fois ce document écrit. Avec un thème, l'icône d'agrandissement (en haut à droite de la question) replie les
+blocs Éléphant, Goldfish et Journal : la question prend toute la hauteur du panneau,
+l'animation restant visible ; l'icône de réduction (ou un clic sur le titre d'un bloc)
+les déplie, et le choix est gardé pour les questions suivantes. Le réglage `egmOffice.fontSize` (9 à 24 px) change la taille du
 texte du bureau ; l'animation garde la sienne.
 
 L'interface d'EGM Office (bureau, journal, aide, choix et notifications) existe en
@@ -537,7 +541,13 @@ réinstallations. L'installeur vérifie la ligne de commande du moteur choisi, e
 seule, et propose de l'installer si elle manque. Sans `--office-engine`, une
 réinstallation ne touche pas au réglage.
 
-Le moteur se change ensuite dans les paramètres de VS Code (**EGM Office › Engine**) ; il
+Quand EGM Office installe EGM dans un projet (offre à l'ouverture, ou **EGM Office:
+Initialiser un projet**), il demande aussi le moteur, après la portée : une liste indique
+pour chacun s'il est installé sur la machine, le moteur actuel est présélectionné, et le
+choix est enregistré pour le projet ou pour l'utilisateur selon la portée choisie.
+
+Le moteur se change ensuite avec la commande **EGM Office: Changer le moteur** (même liste),
+ou dans les paramètres de VS Code (**EGM Office › Engine**) ; il
 vaut pour la prochaine action (une action reprise garde le sien). Une installation pour un
 projet écrit le réglage dans `.vscode/settings.json`, qui l'emporte sur vos réglages
 utilisateur : changez-le alors dans l'onglet **Espace de travail**. Quand la ligne de

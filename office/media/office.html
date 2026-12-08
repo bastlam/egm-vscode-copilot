@@ -44,7 +44,10 @@
         </form>
       </section>
       <section id="gate" class="gate" hidden aria-live="polite">
-        <p class="gate-label" data-i18n="html.elephantAsks"></p>
+        <div class="gate-head">
+          <p class="gate-label" data-i18n="html.elephantAsks"></p>
+          <button id="gate-room" class="gate-room" type="button" aria-pressed="false" data-i18n-aria-label="html.roomyOn" data-i18n-title="html.roomyOnTitle"><svg class="icon-expand" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4M2 2l4 4M14 2l-4 4M14 14l-4-4M2 14l4-4"/></svg><svg class="icon-shrink" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4M2 2l4 4M14 2l-4 4M14 14l-4-4M2 14l4-4"/></svg></button>
+        </div>
         <button id="gate-toggle" class="gate-toggle" type="button" hidden aria-controls="gate-body" aria-expanded="true"></button>
         <div id="gate-body" class="gate-body">
           <div id="gate-question" class="gate-question"></div>

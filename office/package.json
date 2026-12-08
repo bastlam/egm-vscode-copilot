@@ -45,6 +45,11 @@
         "category": "EGM Office"
       },
       {
+        "command": "egmOffice.chooseEngine",
+        "title": "%command.chooseEngine%",
+        "category": "EGM Office"
+      },
+      {
         "command": "egmOffice.demo",
         "title": "%command.demo%",
         "category": "EGM Office"

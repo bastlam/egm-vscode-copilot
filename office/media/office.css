@@ -55,6 +55,26 @@ body.no-scene .gate.ask { height: auto; }
 .gate.ask .gate-label { color: var(--link); }
 .ask-prompt { margin: 6px 0 2px; }
 .ask-hint { margin: 0; font-size: 0.85rem; }
+.gate-head { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.gate-head .gate-label { flex: 1 1 auto; }
+.gate-room { flex: 0 0 auto; display: inline-flex; padding: 3px; background: none; color: var(--link); }
+.gate-room:hover { color: var(--fg); background: var(--button2); }
+.gate-room svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.gate-room[aria-pressed="true"] .icon-expand, .gate-room[aria-pressed="false"] .icon-shrink { display: none; }
+body.no-scene .gate-room { display: none; }
+/* « More room » while the Elephant asks: the Elephant, Goldfish and journal blocks fold into their
+   titles and the question takes the window's height left (the office stays in view). */
+/* --room-h (set by the panel, fitRoom): from the top of the question down to the folded blocks. */
+body.roomy:not(.no-scene) #gate { height: max(var(--room-h, 0px), var(--question-h, 0px)); max-height: none; }
+body.roomy:not(.no-scene) #gate.helping { height: max(var(--room-h, 0px), var(--question-h, 0px), 26rem); max-height: none; }
+/* The free answer's text area takes the room left under the question and its options. */
+body.roomy:not(.no-scene) #gate:not(.helping) .gate-body { flex: 1 1 auto; min-height: 0; }
+body.roomy:not(.no-scene) #gate:not(.helping) .gate-form { flex: 1 1 auto; min-height: 0; }
+body.roomy:not(.no-scene) #gate:not(.helping) .gate-form textarea { flex: 1 1 auto; min-height: 5rem; resize: none; }
+body.roomy:not(.no-scene):has(#gate:not([hidden])) .columns .card { padding: 6px 12px; cursor: pointer; }
+body.roomy:not(.no-scene):has(#gate:not([hidden])) .columns .card > :not(h2) { display: none; }
+body.roomy:not(.no-scene):has(#gate:not([hidden])) .columns .card > h2 { margin: 0; }
+body.roomy:not(.no-scene):has(#gate:not([hidden])) .columns .card > h2::before { content: '▸ '; }
 .gate-label { margin: 0; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--wait); }
 .gate-question { margin: 6px 0 10px; flex: 0 1 auto; min-height: 3rem; overflow-y: auto; }
 .gate-question > :first-child { margin-top: 0; } .gate-question p { margin: 4px 0; } .gate-question ul, .gate-question ol { margin: 4px 0; padding-left: 20px; }
@@ -130,6 +150,9 @@ body.no-scene .columns > .card .log { flex: 1 1 auto; max-height: none; }
 }
 /* Left column: the Elephant's documents (when it wrote some) above the Goldfish list. */
 .stack { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+/* Only as tall as its lists: stretched to the journal beside it, it would keep the journal from
+   ever getting shorter (the journal goes down to the bottom of this column). */
+body:not(.no-scene) .columns > .stack { align-self: start; }
 .card { background: var(--card); border: 1px solid var(--border); border-radius: 4px; padding: 10px 12px; min-width: 0; }
 
 .roster { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }

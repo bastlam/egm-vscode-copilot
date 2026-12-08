@@ -128,7 +128,11 @@ avec sa session). [`listRuns()`](../../office/engine/engine.ts) les liste pour l
 
 - **Activation** au démarrage de VS Code ; bouton « EGM Office » dans la barre d'état.
 - **Commandes** (`package.json`) : ouvrir le bureau, lancer une action, reprendre, arrêter,
-  démo, installer EGM dans le projet (`init`), changer le thème, rechercher une mise à jour.
+  démo, installer EGM dans le projet (`init`), changer le thème, changer le moteur
+  (`chooseEngine`), rechercher une mise à jour. L'installation d'EGM depuis l'extension
+  demande la portée puis le moteur ([`pickEngine()`](../../office/extension.cjs), qui dit
+  pour chaque CLI si elle est trouvée), enregistré dans les réglages du projet ou de
+  l'utilisateur ([`saveEngine()`](../../office/extension.cjs)).
 - **Actions** (`ACTIONS`) : `egm-brainstorm`, `egm-draft` (arguments facultatifs),
   `egm-review`, `egm-review-loop`, `egm-resolve`, `egm-lite`, `egm-drift-report`. La cible
   d'une revue ou d'un drift-report se choisit dans la liste des fichiers Markdown du projet
@@ -185,12 +189,18 @@ avec sa session). [`listRuns()`](../../office/engine/engine.ts) les liste pour l
   redessine le décor, les costumes et l'objet de rapport de chaque thème) ; `random`
   (défaut) tire une pièce à l'ouverture ; `none` masque la scène.
 - **Validations** : boutons pour les options, réponse libre (bouton désactivé tant qu'elle
-  est vide), lien « Ma réponse est en commentaires ».
+  est vide), lien « Ma réponse est en commentaires » (dernier livrable de l'éléphant, masqué
+  tant qu'il n'en a écrit aucun). L'icône d'agrandissement (avec un thème ; libellés « Plus de place » / « Afficher les blocs » en infobulle et pour les lecteurs d'écran) replie les blocs
+  Éléphant, Goldfish et Journal en une ligne chacun (classe `roomy` sur `body`, active seulement
+  pendant une question) ; la question descend jusqu'à eux (`--room-h`, calculé par `fitRoom()`
+  dans [`panel.js`](../../office/media/panel.js)). Le choix est gardé dans l'état du webview.
 - **Journal et rapports** : texte de l'éléphant, constats par goldfish avec gravités
   ([`summarizeReport()`](../../office/engine/protocol.ts)), fichiers lus ou écrits. Les
   rapports s'affichent avec [`markdown.js`](../../office/media/markdown.js) (rendu sans
-  `innerHTML`) ; une sélection permet d'ajouter un commentaire `<!-- … -->` pour l'éléphant
-  dans le fichier.
+  `innerHTML`) ; dans un document de l'éléphant seulement (ses livrables, pas les rapports des
+  goldfish), une sélection permet d'ajouter un commentaire `<!-- … -->` pour lui dans le
+  fichier. L'extension le vérifie aussi : elle n'écrit que dans un fichier annoncé par un
+  événement `deliverable` de l'action affichée ([`isLeadDocument()`](../../office/extension.cjs)).
 - **Aide** plein panneau sous le bandeau ; **démo** sans modèle
   ([`demo.js`](../../office/media/demo.js) rejoue les mêmes événements qu'une vraie action ;
   le brainstorm part de son idée pré-remplie dans le cadre de saisie, et chaque démo pose

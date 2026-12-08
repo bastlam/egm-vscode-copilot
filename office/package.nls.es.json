@@ -3,6 +3,7 @@
   "command.open": "Abrir la oficina",
   "command.start": "Iniciar una acción EGM",
   "command.chooseTheme": "Cambiar el tema de la oficina",
+  "command.chooseEngine": "Cambiar el motor",
   "command.demo": "Demostración (sin modelo, sin tokens)",
   "command.checkUpdate": "Buscar actualizaciones",
   "command.init": "Inicializar un proyecto",
