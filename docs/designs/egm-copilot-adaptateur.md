@@ -1,6 +1,6 @@
 # EGM pour GitHub Copilot : l'adaptateur et l'installateur
 
-**Statut :** à jour du code (version 0.17.0, EGM amont `v0.2.0` à `95a088f`), 8 décembre 2026.
+**Statut :** à jour du code (version 0.17.1, EGM amont `v0.2.0` à `95a088f`), 8 décembre 2026.
 **Portée :** le paquet Python [`egm_copilot/`](../../egm_copilot/), les scripts
 [`install.ps1`](../../install.ps1) / [`install.sh`](../../install.sh), la release
 ([`release/`](../../release/)) et le suivi de l'amont. EGM Office (l'extension) est décrit
