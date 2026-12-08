@@ -475,8 +475,8 @@ Les documents écrits par l'éléphant (rapport de compréhension, synthèse, br
 sont signalés dans le journal et déposés en enveloppe sur son bureau : un clic sur
 son bureau, ou sur « lire » dans le journal, les affiche de la même façon, avec une
 liste pour passer de l'un à l'autre. Quand l'éléphant attend votre réponse, sa question est
-rappelée dans un encart au-dessus du document : vous le lisez en sachant ce qu'il demande,
-et pouvez y répondre par des commentaires. « Répondre » ferme le document et va à la question.
+rappelée dans un encart qui reste en haut du document, même en le faisant défiler : vous le
+lisez en sachant ce qu'il demande, et pouvez y répondre par des commentaires. « Répondre » ferme le document et va à la question.
 
 Fermer l'onglet du bureau n'arrête pas l'action : en le rouvrant, le journal, les
 goldfish, les enveloppes et la validation en attente sont rétablis.

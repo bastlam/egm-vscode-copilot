@@ -226,7 +226,8 @@ avec sa session). [`listRuns()`](../../office/engine/engine.ts) les liste pour l
   fichier. L'extension le vérifie aussi : elle n'écrit que dans un fichier annoncé par un
   événement `deliverable` de l'action affichée ([`isLeadDocument()`](../../office/extension.cjs)).
   Au-dessus d'un document de l'éléphant, la question en attente (dans le bureau ou le chat) est
-  rappelée dans un encart repliable (`renderReportQuestion()` dans
+  rappelée dans un encart repliable, collé sous le titre du lecteur quand le document défile
+  (`position: sticky`, hauteur du titre dans `--report-head-h`) (`renderReportQuestion()` dans
   [`panel.js`](../../office/media/panel.js)), mis à jour quand une question arrive ou reçoit sa
   réponse ; « Répondre » ferme le lecteur et va à la question.
 - **Document de départ** (rédaction) : [`pickDraft()`](../../office/extension.cjs) propose le
