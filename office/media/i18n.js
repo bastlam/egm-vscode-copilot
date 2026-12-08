@@ -299,6 +299,14 @@
       'p.answerInComments': 'I answered with <!-- --> comments in {file}: read them and take them into account.',
       'p.theDocument': 'the document',
       'theme.title': 'EGM Office: office theme',
+      'engine.title': 'EGM Office: engine',
+      'engine.placeholder': 'The CLI that runs the elephant and the goldfish, for the next actions',
+      'engine.current': 'current',
+      'engine.found': 'installed',
+      'engine.missing': 'not found',
+      'engine.copilot': 'The default. Uses your GitHub Copilot subscription.',
+      'engine.claude': 'Uses your Claude subscription or an Anthropic API key.',
+      'engine.codex': 'Uses your ChatGPT account, or a local model (LM Studio, Ollama).',
       'theme.placeholder': 'The room of the office, applied at once',
       'theme.current': 'current',
       'theme.randomDetail': 'A room drawn at random each time the office opens; picking it again draws another one',
@@ -355,7 +363,7 @@
       <h3>Start an action</h3>
       <ul>
         <li><strong>From this office</strong>: “Start an action”, then the action, the elephant’s model, the goldfish’s (Copilot, Claude or Codex, depending on the engine), the language, then the arguments: a brainstorm’s idea, a draft’s instructions or the change for EGM Lite are typed here in the office, on several lines (<kbd>Ctrl</kbd>+<kbd>Enter</kbd> to start). Review and drift report list the project’s Markdown files; Resolve lists the reports to resolve.</li>
-        <li><strong>From the command palette</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>): <code>EGM Office: Start an EGM action</code>, <code>Resume an EGM action</code>, <code>Stop the current action</code>, <code>Open the office</code>, <code>Change the office theme</code>, <code>Initialize a project</code>, <code>Demo (no model, no token)</code> (a brainstorm or a review played without any model, to discover the office), <code>Check for updates</code>. “EGM Office” button in the status bar.</li>
+        <li><strong>From the command palette</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>): <code>EGM Office: Start an EGM action</code>, <code>Resume an EGM action</code>, <code>Stop the current action</code>, <code>Open the office</code>, <code>Change the office theme</code>, <code>Change the engine</code>, <code>Initialize a project</code>, <code>Demo (no model, no token)</code> (a brainstorm or a review played without any model, to discover the office), <code>Check for updates</code>. “EGM Office” button in the status bar.</li>
         <li><strong>From Copilot Chat, with the <code>/egm-office</code> skill</strong>: the action runs here and the chat follows it (stages, findings, the elephant’s questions).</li>
         <li><strong>From Copilot Chat, with the <code>egm</code> agent</strong> (classic mode, installed with <code>--with-office</code>): the agent stays the elephant in the chat and hands its goldfish to this office through the <code>#egmGoldfish</code> tool.</li>
       </ul>
@@ -705,6 +713,14 @@
       'p.answerInComments': 'J’ai répondu par des commentaires <!-- --> dans {file} : lis-les et tiens-en compte.',
       'p.theDocument': 'le document',
       'theme.title': 'EGM Office : thème du bureau',
+      'engine.title': 'EGM Office : moteur',
+      'engine.placeholder': 'La CLI qui fait tourner l’éléphant et les goldfish, pour les prochaines actions',
+      'engine.current': 'actuel',
+      'engine.found': 'installé',
+      'engine.missing': 'introuvable',
+      'engine.copilot': 'Par défaut. Utilise votre abonnement GitHub Copilot.',
+      'engine.claude': 'Utilise votre abonnement Claude ou une clé d’API Anthropic.',
+      'engine.codex': 'Utilise votre compte ChatGPT, ou un modèle local (LM Studio, Ollama).',
       'theme.placeholder': 'La pièce du bureau, appliquée aussitôt',
       'theme.current': 'actuel',
       'theme.randomDetail': 'Une pièce tirée au hasard à chaque ouverture du bureau ; la choisir à nouveau en tire une autre',
@@ -761,7 +777,7 @@
       <h3>Lancer une action</h3>
       <ul>
         <li><strong>Depuis ce bureau</strong> : « Lancer une action », puis l’action, le modèle de l’éléphant, celui des goldfish (Copilot, Claude ou Codex, selon le moteur), la langue, puis les arguments : l’idée d’un brainstorm, les consignes d’une rédaction ou le changement d’EGM Lite se tapent ici, dans le bureau, sur plusieurs lignes (<kbd>Ctrl</kbd>+<kbd>Entrée</kbd> pour lancer). Revue et Rapport de dérive proposent les fichiers Markdown du projet ; Résolution, les rapports à résoudre.</li>
-        <li><strong>Depuis la palette</strong> (<kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>P</kbd>) : <code>EGM Office: Lancer une action EGM</code>, <code>Reprendre une action EGM</code>, <code>Arrêter l’action en cours</code>, <code>Ouvrir le bureau</code>, <code>Changer le thème du bureau</code>, <code>Initialiser un projet</code>, <code>Démo (aucun modèle, aucun jeton)</code> (un brainstorm ou une revue joués sans modèle, pour découvrir le bureau), <code>Rechercher une mise à jour</code>. Bouton « EGM Office » dans la barre d’état.</li>
+        <li><strong>Depuis la palette</strong> (<kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>P</kbd>) : <code>EGM Office: Lancer une action EGM</code>, <code>Reprendre une action EGM</code>, <code>Arrêter l’action en cours</code>, <code>Ouvrir le bureau</code>, <code>Changer le thème du bureau</code>, <code>Changer le moteur</code>, <code>Initialiser un projet</code>, <code>Démo (aucun modèle, aucun jeton)</code> (un brainstorm ou une revue joués sans modèle, pour découvrir le bureau), <code>Rechercher une mise à jour</code>. Bouton « EGM Office » dans la barre d’état.</li>
         <li><strong>Depuis le chat Copilot, avec le skill <code>/egm-office</code></strong> : l’action tourne ici et le chat la suit (étapes, constats, questions de l’éléphant).</li>
         <li><strong>Depuis le chat Copilot, avec l’agent <code>egm</code></strong> (mode classique, installé avec <code>--with-office</code>) : l’agent reste l’éléphant dans le chat et confie ses goldfish à ce bureau par l’outil <code>#egmGoldfish</code>.</li>
       </ul>
@@ -1111,6 +1127,14 @@
       'p.answerInComments': 'Respondí con comentarios <!-- --> en {file}: léelos y tenlos en cuenta.',
       'p.theDocument': 'el documento',
       'theme.title': 'EGM Office: tema de la oficina',
+      'engine.title': 'EGM Office: motor',
+      'engine.placeholder': 'La CLI que ejecuta al elefante y a los goldfish, para las próximas acciones',
+      'engine.current': 'actual',
+      'engine.found': 'instalado',
+      'engine.missing': 'no encontrado',
+      'engine.copilot': 'Por defecto. Usa su suscripción a GitHub Copilot.',
+      'engine.claude': 'Usa su suscripción a Claude o una clave de API de Anthropic.',
+      'engine.codex': 'Usa su cuenta de ChatGPT o un modelo local (LM Studio, Ollama).',
       'theme.placeholder': 'La sala de la oficina, aplicada al instante',
       'theme.current': 'actual',
       'theme.randomDetail': 'Una sala elegida al azar cada vez que se abre la oficina; elegirla de nuevo saca otra',
@@ -1167,7 +1191,7 @@
       <h3>Iniciar una acción</h3>
       <ul>
         <li><strong>Desde esta oficina</strong>: «Iniciar una acción», luego la acción, el modelo del elefante, el de los goldfish (Copilot, Claude o Codex, según el motor), el idioma, luego los argumentos: la idea de una lluvia de ideas, las instrucciones de una redacción o el cambio de EGM Lite se escriben aquí, en la oficina, en varias líneas (<kbd>Ctrl</kbd>+<kbd>Intro</kbd> para iniciar). Revisión e Informe de desviación proponen los archivos Markdown del proyecto; Resolución, los informes a resolver.</li>
-        <li><strong>Desde la paleta de comandos</strong> (<kbd>Ctrl</kbd>+<kbd>Mayús</kbd>+<kbd>P</kbd>): <code>EGM Office: Iniciar una acción EGM</code>, <code>Reanudar una acción EGM</code>, <code>Detener la acción en curso</code>, <code>Abrir la oficina</code>, <code>Cambiar el tema de la oficina</code>, <code>Inicializar un proyecto</code>, <code>Demostración (sin modelo, sin tokens)</code> (una lluvia de ideas o una revisión jugadas sin modelo, para descubrir la oficina), <code>Buscar actualizaciones</code>. Botón «EGM Office» en la barra de estado.</li>
+        <li><strong>Desde la paleta de comandos</strong> (<kbd>Ctrl</kbd>+<kbd>Mayús</kbd>+<kbd>P</kbd>): <code>EGM Office: Iniciar una acción EGM</code>, <code>Reanudar una acción EGM</code>, <code>Detener la acción en curso</code>, <code>Abrir la oficina</code>, <code>Cambiar el tema de la oficina</code>, <code>Cambiar el motor</code>, <code>Inicializar un proyecto</code>, <code>Demostración (sin modelo, sin tokens)</code> (una lluvia de ideas o una revisión jugadas sin modelo, para descubrir la oficina), <code>Buscar actualizaciones</code>. Botón «EGM Office» en la barra de estado.</li>
         <li><strong>Desde el chat de Copilot, con el skill <code>/egm-office</code></strong>: la acción se ejecuta aquí y el chat la sigue (etapas, hallazgos, preguntas del elefante).</li>
         <li><strong>Desde el chat de Copilot, con el agente <code>egm</code></strong> (modo clásico, instalado con <code>--with-office</code>): el agente sigue siendo el elefante en el chat y confía sus goldfish a esta oficina mediante la herramienta <code>#egmGoldfish</code>.</li>
       </ul>
@@ -1517,6 +1541,14 @@
       'p.answerInComments': 'Ich habe mit <!-- -->-Kommentaren in {file} geantwortet: lies sie und berücksichtige sie.',
       'p.theDocument': 'das Dokument',
       'theme.title': 'EGM Office: Thema des Büros',
+      'engine.title': 'EGM Office: Engine',
+      'engine.placeholder': 'Die CLI, die den Elefanten und die Goldfische ausführt, für die nächsten Aktionen',
+      'engine.current': 'aktuell',
+      'engine.found': 'installiert',
+      'engine.missing': 'nicht gefunden',
+      'engine.copilot': 'Standard. Nutzt Ihr GitHub-Copilot-Abonnement.',
+      'engine.claude': 'Nutzt Ihr Claude-Abonnement oder einen Anthropic-API-Schlüssel.',
+      'engine.codex': 'Nutzt Ihr ChatGPT-Konto oder ein lokales Modell (LM Studio, Ollama).',
       'theme.placeholder': 'Der Raum des Büros, sofort angewendet',
       'theme.current': 'aktuell',
       'theme.randomDetail': 'Ein zufällig gewählter Raum bei jedem Öffnen des Büros; erneut gewählt, wird ein anderer gezogen',
@@ -1573,7 +1605,7 @@
       <h3>Eine Aktion starten</h3>
       <ul>
         <li><strong>In diesem Büro</strong>: „Aktion starten“, dann die Aktion, das Modell des Elefanten, das der Goldfische (Copilot, Claude oder Codex, je nach Engine), die Sprache, dann die Argumente: Die Idee eines Brainstormings, die Anweisungen eines Entwurfs oder die Änderung für EGM Lite werden hier im Büro eingegeben, auf mehreren Zeilen (<kbd>Strg</kbd>+<kbd>Eingabe</kbd> zum Starten). Review und Abweichungsbericht bieten die Markdown-Dateien des Projekts an; Auflösung die zu bearbeitenden Berichte.</li>
-        <li><strong>Über die Befehlspalette</strong> (<kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>P</kbd>): <code>EGM Office: EGM-Aktion starten</code>, <code>EGM-Aktion fortsetzen</code>, <code>Laufende Aktion stoppen</code>, <code>Büro öffnen</code>, <code>Thema des Büros ändern</code>, <code>Projekt initialisieren</code>, <code>Demo (kein Modell, keine Tokens)</code> (ein Brainstorming oder eine Prüfung ohne Modell gespielt, um das Büro kennenzulernen), <code>Nach Updates suchen</code>. Schaltfläche „EGM Office“ in der Statusleiste.</li>
+        <li><strong>Über die Befehlspalette</strong> (<kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>P</kbd>): <code>EGM Office: EGM-Aktion starten</code>, <code>EGM-Aktion fortsetzen</code>, <code>Laufende Aktion stoppen</code>, <code>Büro öffnen</code>, <code>Thema des Büros ändern</code>, <code>Engine wechseln</code>, <code>Projekt initialisieren</code>, <code>Demo (kein Modell, keine Tokens)</code> (ein Brainstorming oder eine Prüfung ohne Modell gespielt, um das Büro kennenzulernen), <code>Nach Updates suchen</code>. Schaltfläche „EGM Office“ in der Statusleiste.</li>
         <li><strong>Im Copilot-Chat, mit dem Skill <code>/egm-office</code></strong>: Die Aktion läuft hier und der Chat verfolgt sie (Phasen, Befunde, Fragen des Elefanten).</li>
         <li><strong>Im Copilot-Chat, mit dem Agenten <code>egm</code></strong> (klassischer Modus, installiert mit <code>--with-office</code>): Der Agent bleibt der Elefant im Chat und übergibt seine Goldfische über das Werkzeug <code>#egmGoldfish</code> an dieses Büro.</li>
       </ul>

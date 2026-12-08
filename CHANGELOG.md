@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Choix du moteur à l'installation** : quand EGM Office installe EGM dans un projet, il
+  demande le moteur après la portée (GitHub Copilot CLI, Claude Code ou Codex CLI). La
+  liste dit pour chacun s'il est installé sur la machine ; le choix est enregistré pour le
+  projet ou pour l'utilisateur, et un moteur introuvable est proposé à l'installation.
+- **Commande « EGM Office: Changer le moteur »** : la même liste, à tout moment, sans
+  passer par les paramètres de VS Code.
+
 ## 0.13.1 — 2026-12-08
 
 ### EGM Office (extension 0.13.1)

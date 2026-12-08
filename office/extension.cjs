@@ -144,6 +144,10 @@ async function offerEgmInstall(context, folder) {
   const choice = await vscode.window.showWarningMessage(t('ext.notInstalledOffer', { folder: path.basename(folder) }), project, user);
   if (!choice) return;
   const scope = choice === user ? 'user' : 'project';
+  // The engine too, while the project is being set up: saved for the project or for the user.
+  const engine = await pickEngine();
+  if (!engine) return;
+  await saveEngine(engine, scope === 'user' ? vscode.ConfigurationTarget.Global : vscode.ConfigurationTarget.Workspace);
   const target = runtimeFor(scope, folder);
   if (installing.has(target)) return;
   installing.add(target);
@@ -764,6 +768,51 @@ async function chooseTheme(context) {
   if (picked.id === 'random' && current === 'random' && panelReady) panel?.webview.postMessage({ ...panelConfig(), reroll: true });
 }
 
+/**
+ * The engine picker: each CLI says whether it was found on this machine, the current one is
+ * marked and selected. Resolves with the engine picked, or undefined (Escape).
+ */
+async function pickEngine() {
+  const t = tr();
+  const current = configuredEngine();
+  const items = ['copilot', 'claude', 'codex'].map((id) => ({
+    label: id === 'copilot' ? 'GitHub Copilot CLI' : ENGINE_LABELS[id],
+    description: [id === current ? t('engine.current') : '', t(detectEngine(id) ? 'engine.found' : 'engine.missing')].filter(Boolean).join(' · '),
+    detail: t(`engine.${id}`),
+    id,
+  }));
+  const quickPick = vscode.window.createQuickPick();
+  Object.assign(quickPick, { title: t('engine.title'), placeholder: t('engine.placeholder'), items });
+  quickPick.activeItems = items.filter((item) => item.id === current);
+  const picked = await new Promise((resolve) => {
+    quickPick.onDidAccept(() => { resolve(quickPick.selectedItems[0]); quickPick.hide(); });
+    quickPick.onDidHide(() => resolve(undefined));
+    quickPick.show();
+  });
+  quickPick.dispose();
+  return picked?.id;
+}
+
+/**
+ * Saves egmOffice.engine where it already applies (the workspace's value wins over the user's),
+ * else at `fallback`. Picking the same engine again still checks that its CLI is there.
+ */
+async function saveEngine(engine, fallback = vscode.ConfigurationTarget.Global) {
+  const config = vscode.workspace.getConfiguration('egmOffice');
+  const inspected = config.inspect('engine');
+  const target = inspected?.workspaceFolderValue !== undefined ? vscode.ConfigurationTarget.WorkspaceFolder
+    : inspected?.workspaceValue !== undefined ? vscode.ConfigurationTarget.Workspace : fallback;
+  const before = configuredEngine();
+  await config.update('engine', engine, target);
+  if (engine === before) checkEngineAfterChange();
+}
+
+/** « Change the engine »: the same picker as when EGM is installed in a project. */
+async function chooseEngine() {
+  const engine = await pickEngine();
+  if (engine) await saveEngine(engine);
+}
+
 /** Display settings of the panel (egmOffice.fontSize: base text size, in pixels; interface language). */
 function panelConfig() {
   const size = Number(vscode.workspace.getConfiguration('egmOffice').get('fontSize', 13));
@@ -1279,6 +1328,7 @@ function activate(context) {
     vscode.commands.registerCommand('egmOffice.init', () => initProject(context)),
     vscode.commands.registerCommand('egmOffice.demo', () => pickDemo(context)),
     vscode.commands.registerCommand('egmOffice.chooseTheme', () => chooseTheme(context)),
+    vscode.commands.registerCommand('egmOffice.chooseEngine', () => chooseEngine()),
     vscode.commands.registerCommand('egmOffice.checkUpdate', () => checkForUpdate(context, { manual: true })),
     vscode.commands.registerCommand('egmOffice.resume', () => resumeRun(context)),
     vscode.commands.registerCommand('egmOffice.stop', () => stop()),

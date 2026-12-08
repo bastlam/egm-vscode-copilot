@@ -3,6 +3,7 @@
   "command.open": "Open the office",
   "command.start": "Start an EGM action",
   "command.chooseTheme": "Change the office theme",
+  "command.chooseEngine": "Change the engine",
   "command.demo": "Demo (no model, no token)",
   "command.checkUpdate": "Check for updates",
   "command.init": "Initialize a project",

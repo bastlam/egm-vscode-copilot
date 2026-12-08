@@ -92,7 +92,8 @@ token.
 - **Office theme**: **EGM Office: Change the office theme** offers Random (the default),
   seven rooms (office, forest, spaceship, medieval, funfair, under the sea, pirate ship), and
   No theme, without animation.
-- **Engine**: the `egmOffice.engine` setting (`copilot`, `claude`, or `codex`).
+- **Engine**: asked when EGM is installed in a project, then **EGM Office: Change the
+  engine** (GitHub Copilot CLI, Claude Code, or Codex CLI).
 - **Languages**: `egmOffice.uiLanguage` for the interface, `egmOffice.language` for the
   exchanges and deliverables.
 - **Help**: the office's **Help** button sums up the commands, characters, and settings.

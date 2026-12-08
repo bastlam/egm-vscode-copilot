@@ -128,7 +128,11 @@ avec sa session). [`listRuns()`](../../office/engine/engine.ts) les liste pour l
 
 - **Activation** au démarrage de VS Code ; bouton « EGM Office » dans la barre d'état.
 - **Commandes** (`package.json`) : ouvrir le bureau, lancer une action, reprendre, arrêter,
-  démo, installer EGM dans le projet (`init`), changer le thème, rechercher une mise à jour.
+  démo, installer EGM dans le projet (`init`), changer le thème, changer le moteur
+  (`chooseEngine`), rechercher une mise à jour. L'installation d'EGM depuis l'extension
+  demande la portée puis le moteur ([`pickEngine()`](../../office/extension.cjs), qui dit
+  pour chaque CLI si elle est trouvée), enregistré dans les réglages du projet ou de
+  l'utilisateur ([`saveEngine()`](../../office/extension.cjs)).
 - **Actions** (`ACTIONS`) : `egm-brainstorm`, `egm-draft` (arguments facultatifs),
   `egm-review`, `egm-review-loop`, `egm-resolve`, `egm-lite`, `egm-drift-report`. La cible
   d'une revue ou d'un drift-report se choisit dans la liste des fichiers Markdown du projet

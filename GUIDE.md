@@ -361,7 +361,7 @@ d'avance et ne coûtent rien.
 **EGM Office: Initialiser un projet**) propose d'en ouvrir un ; la fenêtre se recharge
 sur ce dossier, puis la suite est proposée. Si EGM n'est installé ni pour ce projet ni
 pour l'utilisateur, EGM Office propose de l'installer **pour ce projet** ou **pour tous
-mes projets** : le script de la dernière release (voir « Installation Sans Clone ») est
+mes projets**, puis demande le moteur (voir « Choisir le moteur ») : le script de la dernière release (voir « Installation Sans Clone ») est
 lancé dans un terminal de VS Code, où l'on voit ce qui s'exécute et où l'on répond aux
 questions sur les prérequis. Sous Windows, il tourne dans Windows PowerShell avec
 `-ExecutionPolicy Bypass` pour ce seul processus (une stratégie imposée par
@@ -537,7 +537,13 @@ réinstallations. L'installeur vérifie la ligne de commande du moteur choisi, e
 seule, et propose de l'installer si elle manque. Sans `--office-engine`, une
 réinstallation ne touche pas au réglage.
 
-Le moteur se change ensuite dans les paramètres de VS Code (**EGM Office › Engine**) ; il
+Quand EGM Office installe EGM dans un projet (offre à l'ouverture, ou **EGM Office:
+Initialiser un projet**), il demande aussi le moteur, après la portée : une liste indique
+pour chacun s'il est installé sur la machine, le moteur actuel est présélectionné, et le
+choix est enregistré pour le projet ou pour l'utilisateur selon la portée choisie.
+
+Le moteur se change ensuite avec la commande **EGM Office: Changer le moteur** (même liste),
+ou dans les paramètres de VS Code (**EGM Office › Engine**) ; il
 vaut pour la prochaine action (une action reprise garde le sien). Une installation pour un
 projet écrit le réglage dans `.vscode/settings.json`, qui l'emporte sur vos réglages
 utilisateur : changez-le alors dans l'onglet **Espace de travail**. Quand la ligne de

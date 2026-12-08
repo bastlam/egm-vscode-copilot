@@ -328,7 +328,7 @@ are written in advance and cost nothing.
 
 **Initialize a project:** launch an action or the initialization command. If no folder is
 open, EGM Office asks to open one. It then offers to install EGM for the project or for
-all projects.
+all projects, and asks for the engine (see **Choosing an engine**).
 
 When a goldfish leaves, it places an envelope on its desk until the report is read.
 Select the goldfish, desk, speech bubble, or name to open the report. **Previous reports**
@@ -411,8 +411,14 @@ EGM Office supports GitHub Copilot CLI (default), Claude Code, and Codex CLI:
 The setting is stored in `.vscode/settings.json` for project scope or VS Code user settings
 for user scope. Reinstalling without `--office-engine` preserves the existing setting.
 
-Changing the engine in VS Code settings affects the next action. Resuming an action keeps
-the engine that started it.
+When EGM Office installs EGM in a project (the offer on opening it, or **EGM Office:
+Initialize a project**), it also asks for the engine, after the scope: a list shows
+whether each one is installed on this machine, with the current one selected, and the
+choice is saved for the project or for the user, following the scope.
+
+Later, the **EGM Office: Change the engine** command (same list) or VS Code settings
+(**EGM Office › Engine**) change it. The change affects the next action; resuming an
+action keeps the engine that started it.
 
 ### Claude Code Engine
 
