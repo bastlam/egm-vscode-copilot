@@ -192,6 +192,31 @@
     $('roster-earlier').hidden = earlier.length === 0;
   }
 
+  /**
+   * « More room » for the Elephant's questions: the Elephant, Goldfish and journal blocks fold
+   * into their titles while a question is shown (CSS: body.roomy), the office stays in view. Kept
+   * for the next questions (and the next openings of the panel) until unfolded.
+   */
+  function setRoomy(on) {
+    document.body.classList.toggle('roomy', on);
+    const button = $('gate-room');
+    button.setAttribute('aria-pressed', String(on));
+    button.dataset.i18n = on ? 'html.roomyOff' : 'html.roomyOn';
+    button.dataset.i18nTitle = on ? 'html.roomyOffTitle' : 'html.roomyOnTitle';
+    button.textContent = t(button.dataset.i18n);
+    button.title = t(button.dataset.i18nTitle);
+    vscode?.setState({ ...(vscode.getState() || {}), roomy: on });
+    fitRoom();
+  }
+  $('gate-room').addEventListener('click', () => setRoomy(!document.body.classList.contains('roomy')));
+  setRoomy(vscode?.getState()?.roomy === true);
+  // A folded block's title unfolds them all.
+  for (const card of document.querySelectorAll('.columns .card')) {
+    card.addEventListener('click', () => {
+      if (document.body.classList.contains('roomy') && !$('gate').hidden) setRoomy(false);
+    });
+  }
+
   function hideGate() {
     closeHelper();
     $('gate').hidden = true;
@@ -268,6 +293,7 @@
     } else {
       $('gate-text').focus();
     }
+    fitRoom();
     setStatus('p.state.waiting', 'ask');
   }
 
@@ -1270,6 +1296,7 @@
   // The journal goes down to the bottom of the panel (or of the column beside it, when that one
   // is taller) instead of a fixed height: it scrolls only once it has filled the room it has.
   function fitLog() {
+    fitRoom();
     const list = $('log');
     const card = list?.closest('.card');
     if (!card) return;
@@ -1284,6 +1311,20 @@
     // least the former height there.
     const oneColumn = stack && card.getBoundingClientRect().top >= stack.getBoundingClientRect().bottom;
     list.style.setProperty('--log-max', `${Math.max(oneColumn ? 360 : 160, Math.floor(room))}px`);
+  }
+  /**
+   * « More room » (setRoomy): the question goes down to the folded blocks, at the bottom of the
+   * panel. Beside the office or under it (narrow panel), from wherever the question starts.
+   */
+  function fitRoom() {
+    const gate = $('gate');
+    const columns = document.querySelector('.columns');
+    if (!document.body.classList.contains('roomy') || gate.hidden || !columns) return;
+    const padding = Number.parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
+    const gap = Number.parseFloat(getComputedStyle(columns).marginTop) || 0;
+    const top = gate.getBoundingClientRect().top + window.scrollY;
+    const room = window.innerHeight - padding - columns.offsetHeight - gap - top;
+    document.documentElement.style.setProperty('--room-h', `${Math.floor(room)}px`);
   }
   /**
    * Without a theme, an icon tells what is going on instead of the room: what the scene would

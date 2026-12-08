@@ -16,6 +16,11 @@
 - **Commentaires seulement dans les documents de l'éléphant** : les rapports des goldfish
   s'affichent en lecture seule (ni bulle « Commenter », ni Modifier/Supprimer), et
   l'extension refuse d'écrire un commentaire ailleurs que dans un livrable de l'action.
+- **« Plus de place » pour les questions de l'éléphant** : un bouton dans le cadre de la
+  question replie les blocs Éléphant, Goldfish et Journal ; la question prend alors toute la
+  hauteur du panneau (et sa zone de réponse libre la place restante), le bureau restant
+  visible. « Afficher les blocs » ou un clic sur un titre les déplie ; le choix est gardé
+  pour les questions suivantes.
 - **Plus de défilement de la fenêtre avec un long journal** : la colonne de gauche
   (éléphant, goldfish) s'étirait à la hauteur du journal, qui se calait ensuite sur elle et
   ne raccourcissait plus. Le journal s'arrête maintenant au bas du panneau et défile à

@@ -190,7 +190,10 @@ avec sa session). [`listRuns()`](../../office/engine/engine.ts) les liste pour l
   (défaut) tire une pièce à l'ouverture ; `none` masque la scène.
 - **Validations** : boutons pour les options, réponse libre (bouton désactivé tant qu'elle
   est vide), lien « Ma réponse est en commentaires » (dernier livrable de l'éléphant, masqué
-  tant qu'il n'en a écrit aucun).
+  tant qu'il n'en a écrit aucun). « Plus de place » (avec un thème) replie les blocs
+  Éléphant, Goldfish et Journal en une ligne chacun (classe `roomy` sur `body`, active seulement
+  pendant une question) ; la question descend jusqu'à eux (`--room-h`, calculé par `fitRoom()`
+  dans [`panel.js`](../../office/media/panel.js)). Le choix est gardé dans l'état du webview.
 - **Journal et rapports** : texte de l'éléphant, constats par goldfish avec gravités
   ([`summarizeReport()`](../../office/engine/protocol.ts)), fichiers lus ou écrits. Les
   rapports s'affichent avec [`markdown.js`](../../office/media/markdown.js) (rendu sans

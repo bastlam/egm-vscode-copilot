@@ -297,6 +297,10 @@
       'html.freeAnswer': 'Or answer freely: a precision (sent with the option you click), another choice…',
       'html.answerInComments': 'My answer is in comments',
       'html.answerInCommentsTitle': 'Tell the elephant that you answered with <!-- --> comments in the document',
+      'html.roomyOn': 'More room',
+      'html.roomyOnTitle': 'Fold the Elephant, Goldfish and Journal blocks to give the question more room',
+      'html.roomyOff': 'Show the blocks',
+      'html.roomyOffTitle': 'Unfold the Elephant, Goldfish and Journal blocks',
       'p.answerInComments': 'I answered with <!-- --> comments in {file}: read them and take them into account.',
       'p.theDocument': 'the document',
       'theme.title': 'EGM Office: office theme',
@@ -413,7 +417,7 @@
 
       <h3>Approvals, pause and resume</h3>
       <ul>
-        <li>The elephant’s questions show to the right of the office (of the icon without a theme; below when the panel is narrow). EGM approvals show as buttons (default option in blue), with a text box under them for a free answer: a detail sent with the option clicked, or another choice (<kbd>Ctrl</kbd>+<kbd>Enter</kbd> to answer). “My answer is in comments” (once the elephant has written a document) tells it you answered with <code>&lt;!-- --&gt;</code> comments in that document. “Ask for help” folds the question and opens a conversation with Willy, who stands up: pick his model, ask your question, then “Use in my answer” copies his reply into your answer, which you still send yourself. Willy reads the project but writes nothing, with the action’s engine; each message costs one request. Each question starts a new conversation; “Resume the previous conversation” continues the last one. Conversations are kept in the action’s <code>help/</code> folder, linked from the journal. Without a theme, the icon shows Willy while he helps.</li>
+        <li>The elephant’s questions show to the right of the office (of the icon without a theme; below when the panel is narrow). EGM approvals show as buttons (default option in blue), with a text box under them for a free answer: a detail sent with the option clicked, or another choice (<kbd>Ctrl</kbd>+<kbd>Enter</kbd> to answer). “My answer is in comments” (once the elephant has written a document) tells it you answered with <code>&lt;!-- --&gt;</code> comments in that document. “More room” (with a theme) folds the Elephant, Goldfish and Journal blocks so the question gets the panel’s height, office still in view; “Show the blocks” or a click on a block’s title unfolds them. The choice is kept for the next questions. “Ask for help” folds the question and opens a conversation with Willy, who stands up: pick his model, ask your question, then “Use in my answer” copies his reply into your answer, which you still send yourself. Willy reads the project but writes nothing, with the action’s engine; each message costs one request. Each question starts a new conversation; “Resume the previous conversation” continues the last one. Conversations are kept in the action’s <code>help/</code> folder, linked from the journal. Without a theme, the icon shows Willy while he helps.</li>
         <li>“Stop” stops the elephant and the goldfish; reports already written stay.</li>
         <li>“Resume” restarts a paused, stopped or interrupted action on the same elephant session, with an optional message (“the changes are done”); the earlier journal is shown again. An action stopped on a question of the elephant, with no document changed since, shows that question again at once: your answer goes to the elephant as if nothing had stopped, with no extra request.</li>
       </ul>
@@ -712,6 +716,10 @@
       'html.freeAnswer': 'Ou répondez librement : une précision (envoyée avec l’option cliquée), un autre choix…',
       'html.answerInComments': 'Ma réponse est en commentaires',
       'html.answerInCommentsTitle': 'Dire à l’éléphant que vous avez répondu par des commentaires <!-- --> dans le document',
+      'html.roomyOn': 'Plus de place',
+      'html.roomyOnTitle': 'Replier les blocs Éléphant, Goldfish et Journal pour agrandir la question',
+      'html.roomyOff': 'Afficher les blocs',
+      'html.roomyOffTitle': 'Déplier les blocs Éléphant, Goldfish et Journal',
       'p.answerInComments': 'J’ai répondu par des commentaires <!-- --> dans {file} : lis-les et tiens-en compte.',
       'p.theDocument': 'le document',
       'theme.title': 'EGM Office : thème du bureau',
@@ -828,7 +836,7 @@
 
       <h3>Validations, pause et reprise</h3>
       <ul>
-        <li>Les questions de l’éléphant s’affichent à droite du bureau (de l’icône sans thème ; en dessous si le panneau est étroit). Les validations EGM s’affichent en boutons (option par défaut en bleu), avec en dessous une zone de texte pour répondre librement : une précision envoyée avec l’option cliquée, ou un autre choix (<kbd>Ctrl</kbd>+<kbd>Entrée</kbd> pour répondre). « Ma réponse est en commentaires » (une fois que l’éléphant a écrit un document) lui dit que vous avez répondu par des commentaires <code>&lt;!-- --&gt;</code> dans ce document. « Demander de l’aide » replie la question et ouvre une conversation avec Willy, qui se lève : choisissez son modèle, posez votre question, puis « Utiliser dans ma réponse » recopie sa réponse dans la vôtre, que vous envoyez vous-même. Willy lit le projet mais n’écrit rien, avec le moteur de l’action ; chaque message coûte une requête. Chaque question ouvre une conversation neuve ; « Reprendre la conversation précédente » continue la dernière. Les conversations sont gardées dans le dossier <code>help/</code> de l’action, avec un lien dans le journal. Sans thème, l’icône montre Willy pendant qu’il vous aide.</li>
+        <li>Les questions de l’éléphant s’affichent à droite du bureau (de l’icône sans thème ; en dessous si le panneau est étroit). Les validations EGM s’affichent en boutons (option par défaut en bleu), avec en dessous une zone de texte pour répondre librement : une précision envoyée avec l’option cliquée, ou un autre choix (<kbd>Ctrl</kbd>+<kbd>Entrée</kbd> pour répondre). « Ma réponse est en commentaires » (une fois que l’éléphant a écrit un document) lui dit que vous avez répondu par des commentaires <code>&lt;!-- --&gt;</code> dans ce document. « Plus de place » (avec un thème) replie les blocs Éléphant, Goldfish et Journal pour donner toute la hauteur du panneau à la question, le bureau restant visible ; « Afficher les blocs » ou un clic sur le titre d’un bloc les déplie. Le choix est gardé pour les questions suivantes. « Demander de l’aide » replie la question et ouvre une conversation avec Willy, qui se lève : choisissez son modèle, posez votre question, puis « Utiliser dans ma réponse » recopie sa réponse dans la vôtre, que vous envoyez vous-même. Willy lit le projet mais n’écrit rien, avec le moteur de l’action ; chaque message coûte une requête. Chaque question ouvre une conversation neuve ; « Reprendre la conversation précédente » continue la dernière. Les conversations sont gardées dans le dossier <code>help/</code> de l’action, avec un lien dans le journal. Sans thème, l’icône montre Willy pendant qu’il vous aide.</li>
         <li>« Arrêter » coupe l’éléphant et les goldfish ; les rapports déjà écrits restent.</li>
         <li>« Reprendre » relance une action mise en pause, arrêtée ou interrompue sur la même session de l’éléphant, avec un message facultatif (« les modifications sont faites ») ; le journal précédent est réaffiché. Une action arrêtée sur une question de l’éléphant, sans document modifié depuis, réaffiche aussitôt cette question : votre réponse part à l’éléphant comme si rien ne s’était arrêté, sans requête de plus.</li>
       </ul>
@@ -1127,6 +1135,10 @@
       'html.freeAnswer': 'O responda libremente: una precisión (enviada con la opción pulsada), otra elección…',
       'html.answerInComments': 'Mi respuesta está en comentarios',
       'html.answerInCommentsTitle': 'Decir al elefante que respondió con comentarios <!-- --> en el documento',
+      'html.roomyOn': 'Más espacio',
+      'html.roomyOnTitle': 'Plegar los bloques Elefante, Goldfish y Registro para agrandar la pregunta',
+      'html.roomyOff': 'Mostrar los bloques',
+      'html.roomyOffTitle': 'Desplegar los bloques Elefante, Goldfish y Registro',
       'p.answerInComments': 'Respondí con comentarios <!-- --> en {file}: léelos y tenlos en cuenta.',
       'p.theDocument': 'el documento',
       'theme.title': 'EGM Office: tema de la oficina',
@@ -1243,7 +1255,7 @@
 
       <h3>Validaciones, pausa y reanudación</h3>
       <ul>
-        <li>Las preguntas del elefante se muestran a la derecha de la oficina (del icono sin tema; debajo si el panel es estrecho). Las validaciones EGM se muestran como botones (opción por defecto en azul), con debajo un cuadro de texto para responder libremente: una precisión enviada con la opción pulsada, u otra elección (<kbd>Ctrl</kbd>+<kbd>Intro</kbd> para responder). «Mi respuesta está en comentarios» (cuando el elefante ya ha escrito un documento) le dice que respondió con comentarios <code>&lt;!-- --&gt;</code> en ese documento. «Pedir ayuda» pliega la pregunta y abre una conversación con Willy, que se levanta: elija su modelo, haga su pregunta y «Usar en mi respuesta» copia su respuesta en la suya, que usted envía. Willy lee el proyecto pero no escribe nada, con el motor de la acción; cada mensaje cuesta una solicitud. Cada pregunta abre una conversación nueva; «Retomar la conversación anterior» continúa la última. Las conversaciones se guardan en la carpeta <code>help/</code> de la acción, enlazadas desde el diario. Sin tema, el icono muestra a Willy mientras le ayuda.</li>
+        <li>Las preguntas del elefante se muestran a la derecha de la oficina (del icono sin tema; debajo si el panel es estrecho). Las validaciones EGM se muestran como botones (opción por defecto en azul), con debajo un cuadro de texto para responder libremente: una precisión enviada con la opción pulsada, u otra elección (<kbd>Ctrl</kbd>+<kbd>Intro</kbd> para responder). «Mi respuesta está en comentarios» (cuando el elefante ya ha escrito un documento) le dice que respondió con comentarios <code>&lt;!-- --&gt;</code> en ese documento. «Más espacio» (con un tema) pliega los bloques Elefante, Goldfish y Registro para dar a la pregunta toda la altura del panel, con la oficina siempre visible; «Mostrar los bloques» o un clic en el título de un bloque los despliega. La elección se mantiene para las siguientes preguntas. «Pedir ayuda» pliega la pregunta y abre una conversación con Willy, que se levanta: elija su modelo, haga su pregunta y «Usar en mi respuesta» copia su respuesta en la suya, que usted envía. Willy lee el proyecto pero no escribe nada, con el motor de la acción; cada mensaje cuesta una solicitud. Cada pregunta abre una conversación nueva; «Retomar la conversación anterior» continúa la última. Las conversaciones se guardan en la carpeta <code>help/</code> de la acción, enlazadas desde el diario. Sin tema, el icono muestra a Willy mientras le ayuda.</li>
         <li>«Detener» detiene al elefante y a los goldfish; los informes ya escritos se conservan.</li>
         <li>«Reanudar» relanza una acción pausada, detenida o interrumpida en la misma sesión del elefante, con un mensaje opcional («los cambios están hechos»); se vuelve a mostrar el registro anterior. Una acción detenida en una pregunta del elefante, sin documentos modificados desde entonces, vuelve a mostrar esa pregunta de inmediato: su respuesta va al elefante como si nada se hubiera detenido, sin solicitud adicional.</li>
       </ul>
@@ -1542,6 +1554,10 @@
       'html.freeAnswer': 'Oder frei antworten: eine Präzisierung (mit der angeklickten Option gesendet), eine andere Wahl…',
       'html.answerInComments': 'Meine Antwort steht in Kommentaren',
       'html.answerInCommentsTitle': 'Dem Elefanten sagen, dass Sie mit <!-- -->-Kommentaren im Dokument geantwortet haben',
+      'html.roomyOn': 'Mehr Platz',
+      'html.roomyOnTitle': 'Die Blöcke Elefant, Goldfish und Protokoll einklappen, um der Frage mehr Platz zu geben',
+      'html.roomyOff': 'Blöcke anzeigen',
+      'html.roomyOffTitle': 'Die Blöcke Elefant, Goldfish und Protokoll ausklappen',
       'p.answerInComments': 'Ich habe mit <!-- -->-Kommentaren in {file} geantwortet: lies sie und berücksichtige sie.',
       'p.theDocument': 'das Dokument',
       'theme.title': 'EGM Office: Thema des Büros',
@@ -1658,7 +1674,7 @@
 
       <h3>Freigaben, Pause und Fortsetzung</h3>
       <ul>
-        <li>Die Fragen des Elefanten erscheinen rechts vom Büro (ohne Thema rechts vom Symbol; darunter, wenn das Panel schmal ist). EGM-Freigaben erscheinen als Schaltflächen (Standardoption in Blau), darunter ein Textfeld für eine freie Antwort: eine Präzisierung, die mit der geklickten Option gesendet wird, oder eine andere Wahl (<kbd>Strg</kbd>+<kbd>Eingabe</kbd> zum Antworten). „Meine Antwort steht in Kommentaren“ (sobald der Elefant ein Dokument geschrieben hat) sagt ihm, dass Sie mit <code>&lt;!-- --&gt;</code>-Kommentaren in diesem Dokument geantwortet haben. „Um Hilfe bitten“ klappt die Frage ein und öffnet ein Gespräch mit Willy, der aufsteht: Modell wählen, Frage stellen, dann kopiert „In meiner Antwort verwenden“ seine Antwort in Ihre, die Sie selbst senden. Willy liest das Projekt, schreibt aber nichts, mit der Engine der Aktion; jede Nachricht kostet eine Anfrage. Jede Frage beginnt ein neues Gespräch; „Vorheriges Gespräch fortsetzen“ setzt das letzte fort. Die Gespräche bleiben im Ordner <code>help/</code> der Aktion, verlinkt im Protokoll. Ohne Thema zeigt das Symbol Willy, solange er hilft.</li>
+        <li>Die Fragen des Elefanten erscheinen rechts vom Büro (ohne Thema rechts vom Symbol; darunter, wenn das Panel schmal ist). EGM-Freigaben erscheinen als Schaltflächen (Standardoption in Blau), darunter ein Textfeld für eine freie Antwort: eine Präzisierung, die mit der geklickten Option gesendet wird, oder eine andere Wahl (<kbd>Strg</kbd>+<kbd>Eingabe</kbd> zum Antworten). „Meine Antwort steht in Kommentaren“ (sobald der Elefant ein Dokument geschrieben hat) sagt ihm, dass Sie mit <code>&lt;!-- --&gt;</code>-Kommentaren in diesem Dokument geantwortet haben. „Mehr Platz“ (mit Thema) klappt die Blöcke Elefant, Goldfish und Protokoll ein, damit die Frage die ganze Höhe des Panels erhält, das Büro bleibt sichtbar; „Blöcke anzeigen“ oder ein Klick auf den Titel eines Blocks klappt sie wieder aus. Die Wahl bleibt für die nächsten Fragen erhalten. „Um Hilfe bitten“ klappt die Frage ein und öffnet ein Gespräch mit Willy, der aufsteht: Modell wählen, Frage stellen, dann kopiert „In meiner Antwort verwenden“ seine Antwort in Ihre, die Sie selbst senden. Willy liest das Projekt, schreibt aber nichts, mit der Engine der Aktion; jede Nachricht kostet eine Anfrage. Jede Frage beginnt ein neues Gespräch; „Vorheriges Gespräch fortsetzen“ setzt das letzte fort. Die Gespräche bleiben im Ordner <code>help/</code> der Aktion, verlinkt im Protokoll. Ohne Thema zeigt das Symbol Willy, solange er hilft.</li>
         <li>„Stoppen“ hält den Elefanten und die Goldfische an; bereits geschriebene Berichte bleiben erhalten.</li>
         <li>„Fortsetzen“ startet eine pausierte, gestoppte oder unterbrochene Aktion in derselben Sitzung des Elefanten neu, mit einer optionalen Nachricht („die Änderungen sind erledigt“); das frühere Protokoll wird wieder angezeigt. Eine Aktion, die bei einer Frage des Elefanten angehalten wurde und deren Dokumente seitdem unverändert sind, zeigt diese Frage sofort wieder an: Ihre Antwort geht an den Elefanten, als wäre nichts unterbrochen worden, ohne zusätzliche Anfrage.</li>
       </ul>
