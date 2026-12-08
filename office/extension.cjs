@@ -734,6 +734,8 @@ function openPanel(context) {
   }
   panel = vscode.window.createWebviewPanel('egmOffice', 'EGM Office', { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true }, {
     enableScripts: true,
+    // Ctrl+F: VS Code's find box, in the document being read (office.css hides the rest then).
+    enableFindWidget: true,
     retainContextWhenHidden: true,
     localResourceRoots: [vscode.Uri.file(path.join(context.extensionPath, 'media'))],
   });
