@@ -300,7 +300,10 @@ hand, the installer refuses without changing anything and the terminal names the
 
 Reload VS Code, then launch **EGM Office: Start an EGM action** from the Command Palette
 or the status-bar button. Choose the action, elephant model, goldfish model, language, and
-arguments. The last choices are preselected.
+arguments. The last choices are preselected. A draft first asks for the document to start
+from: a brief, RFC, or design of the project, or **Automatic** (`concepts_brief.md`, else
+`discussion_summary.md`, as egm-draft looks for them; with neither, the elephant asks for the
+context), then its instructions.
 
 The language applies to chat messages, approvals, deliverables, and goldfish instructions.
 Set `egmOffice.language` to pin it, or leave it to prompt for each action.
@@ -332,7 +335,9 @@ all projects, and asks for the engine (see **Choosing an engine**).
 
 When a goldfish leaves, it places an envelope on its desk until the report is read.
 Select the goldfish, desk, speech bubble, or name to open the report. **Previous reports**
-shows reports from earlier waves.
+shows reports from earlier waves. The **Elephant** block lists the documents the elephant
+wrote and, for a draft, the document it starts from, marked **start** and read-only (no
+comments).
 
 ### Comments for the Elephant
 

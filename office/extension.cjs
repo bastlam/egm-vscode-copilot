@@ -609,9 +609,31 @@ async function pickResolve(action, folder) {
   return document ? `Report: ${report} — Document: ${document}` : `Report: ${report}`;
 }
 
+/** Where egm-draft looks for its context when none is named, in this order. */
+const DRAFT_DEFAULTS = ['concepts_brief.md', 'scratch/concepts_brief.md', 'discussion_summary.md', 'scratch/discussion_summary.md'];
+
+/**
+ * Draft: the document it starts from (« automatic »: the one egm-draft finds itself, see
+ * DRAFT_DEFAULTS), then optional instructions in the panel. The path comes first in the
+ * arguments: egm-draft reads it as its Context File.
+ */
+async function pickDraft(context, action, folder) {
+  const t = tr();
+  const found = DRAFT_DEFAULTS.find((name) => fs.existsSync(path.join(folder, name)));
+  const auto = { label: `$(sparkle) ${t('draft.auto')}`, description: found ?? t('draft.autoNone'), alwaysShow: true, value: '' };
+  const documents = (await projectDocuments(folder)).map(documentItem);
+  const source = await pickFile(t('draft.sourceTitle', { title: `EGM Office: ${action.label}` }), t('draft.sourcePrompt'), [auto, ...documents]);
+  if (source === undefined) return undefined;
+  const from = source || found;
+  const instructions = await askInPanel(context, action.label, from ? t('draft.instructionsFrom', { source: from }) : action.prompt, true);
+  if (instructions === undefined) return undefined;
+  return [source, instructions.trim()].filter(Boolean).join('\n');
+}
+
 async function askArgs(context, action, folder) {
   if (action.target) return pickTarget(action, folder);
   if (action.workflow === 'egm-resolve') return pickResolve(action, folder);
+  if (action.workflow === 'egm-draft') return pickDraft(context, action, folder);
   return askInPanel(context, action.label, action.prompt, !!action.optional);
 }
 

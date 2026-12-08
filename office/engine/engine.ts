@@ -118,6 +118,28 @@ function lastLeadQuestion(runDir: string, before: any[]): string | undefined {
   }
 }
 
+/**
+ * The document a draft starts from, as egm-draft finds it: a Markdown file named in the
+ * arguments (its « Context File »), otherwise `concepts_brief.md`, then `discussion_summary.md`,
+ * at the project's root or in `scratch/`. Undefined for other workflows or when there is none
+ * (the Elephant then asks for the context in its questions).
+ */
+export function sourceDocument(project: string, workflow: string, args: string): string | undefined {
+  if (workflow !== 'egm-draft') return undefined;
+  const isFile = (file: string): boolean => {
+    try { return statSync(file).isFile(); } catch { return false; }
+  };
+  for (const [named] of args.matchAll(/[^\s"'`<>()[\]]+\.md\b/gi)) {
+    const file = resolve(project, named);
+    if (isFile(file)) return file;
+  }
+  for (const name of ['concepts_brief.md', 'scratch/concepts_brief.md', 'discussion_summary.md', 'scratch/discussion_summary.md']) {
+    const file = resolve(project, name);
+    if (isFile(file)) return file;
+  }
+  return undefined;
+}
+
 /** What `.egm-office/runs/<id>/run.json` keeps so a run can be listed and resumed. */
 export interface RunRecord {
   runId: string;
@@ -166,6 +188,8 @@ export type OfficeEvent =
   | { type: 'question'; question: string; docs?: Record<string, string> }
   | { type: 'answer'; answer: string }
   | { type: 'deliverable'; path: string; turn: number }
+  /** The document the action starts from (a draft's brief, sourceDocument): read, never written. */
+  | { type: 'source'; path: string }
   | { type: 'run.end'; status: RunStatus; turns: number };
 
 // Tool folders: EGM itself is installed under .github, and its files are not deliverables.
@@ -284,6 +308,8 @@ export class OfficeRun extends EventEmitter {
     this.emitEvent({ type: 'run.start', runId: this.runId, runDir: this.runDir, workflow: o.workflow, model: o.model, goldfishModel: o.goldfishModel ?? o.model, resumed: !!o.resume });
     this.record('running', this.turnOffset);
     if (o.workflow === 'egm-brainstorm') this.emitEvent({ type: 'stage', stage: 'brainstorm', label: 'Brainstorm' });
+    const source = sourceDocument(o.project, o.workflow, o.args);
+    if (source) this.emitEvent({ type: 'source', path: source });
     let prompt = o.resume
       ? resumePrompt(o.resume.message)
       : firstLeadPrompt(officeGuide(o.runtime, this.runDir, o.language, o.engine), o.workflow, o.args, gitAuthor(o.project));
