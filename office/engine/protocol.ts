@@ -313,8 +313,16 @@ export function questionText(text: string): string {
   const limit = Math.max(0, paragraphs.length - 6);
   while (start > limit && !paragraphs.slice(start).some((p) => p.includes('?'))) start -= 1;
   if (!paragraphs.slice(start).some((p) => p.includes('?'))) return paragraphs.at(-1) as string;
-  // "1. … 2. … \n\nQuelle option choisissez-vous ?": the options listed just before belong to it.
   const isList = (p: string | undefined): boolean => !!p && p.split('\n').every((line) => /^\s*([-*+]|\d+[.)])\s+/.test(line) || /^\s{2,}\S/.test(line));
+  // Several questions in a row (« **Q1** … ? », « **Q4** … ? » then a list, « **Q9** … ? »): all
+  // of them, not only the last one; a list between two questions belongs to the first.
+  const earliest = Math.max(0, paragraphs.length - 16);
+  for (;;) {
+    if (start - 1 >= earliest && paragraphs[start - 1].includes('?')) start -= 1;
+    else if (start - 2 >= earliest && isList(paragraphs[start - 1]) && paragraphs[start - 2].includes('?')) start -= 2;
+    else break;
+  }
+  // "1. … 2. … \n\nQuelle option choisissez-vous ?": the options listed just before belong to it.
   if (!isList(paragraphs[start]) && isList(paragraphs[start - 1])) start -= 1;
   const title = paragraphs[start - 1];
   if (title && !title.includes('\n') && /:\s*[*_]*$/.test(title)) start -= 1;

@@ -59,6 +59,21 @@ test('an open question keeps the listed questions when the last paragraph only s
   assert.equal(questionText('Contexte.\n\nDécrivez le besoin.'), 'Décrivez le besoin.');
 });
 
+test('several questions in a row are all kept, with their lists and their title line', () => {
+  const turn = [
+    'J’ai intégré vos réponses dans le brief. Deux de vos réponses ont une conséquence :',
+    '- **Plusieurs onglets.** Le modèle utilisateur change.\n- **Workflows.** Noté hors périmètre.',
+    'Il reste quatre points à préciser :',
+    '**Q1 – Acteur et policies.** L’acteur dit qui appelle. Acceptez-vous ce découpage ?',
+    '**Q4 – Index.** Combien de documents ont les plus grosses collections ?\n- Quelques dizaines de milliers : lectures complètes.\n- Au-delà : il faut choisir.',
+    '**Q5 – Trace.** Faut-il une ligne de log par suppression ?',
+    '- Oui : utilisateur, collection, `_id`.\n- Non : aucune trace.',
+    '**Q9 – Webhooks.** Est-ce le comportement voulu ?',
+    'Répondez ici ou par des commentaires `<!-- -->` dans le brief.',
+  ].join('\n\n');
+  assert.equal(questionText(turn), turn.split('\n\n').slice(2).join('\n\n'));
+});
+
 test('a choice asked in plain text keeps the listed options and their intro line', () => {
   const turn = [
     'Je n’ai pas encore votre réponse.',

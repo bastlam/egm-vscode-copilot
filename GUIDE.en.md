@@ -379,8 +379,10 @@ action**. The lead continues in the same Copilot session with the same models an
 If the action stopped on an elephant question (VS Code reloaded, or **Stop** during the
 question) and no project document changed since, the question is shown again as it was, with
 no resume message: your answer is the elephant's next turn on its session, as if nothing had
-stopped, so resuming costs no request. If a document changed, the usual resume applies (the
-elephant re-reads it and asks again, which costs one turn).
+stopped, so resuming costs no request. `<!-- -->` comments added meanwhile to the
+elephant's documents do not count as a change: the question comes back, and **My answer is in
+comments** tells the elephant to read them. If a document changed otherwise, the usual resume
+applies (the elephant re-reads it and asks again, which costs one turn).
 
 ### From Copilot Chat
 

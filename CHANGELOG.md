@@ -1,5 +1,20 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Reprise sur une question malgré des commentaires** : une action arrêtée sur une question
+  de l'éléphant (VS Code fermé, « Arrêter ») repose cette question à la reprise même si vous
+  avez ajouté entre-temps des commentaires `<!-- -->` dans ses documents ; il ne relit plus
+  les documents ni ne traite les commentaires avant votre confirmation (« Ma réponse est en
+  commentaires »). Un autre changement de texte déclenche toujours la reprise habituelle.
+  Vaut pour les questions posées à partir de cette version.
+- **Toutes les questions d'une série** : quand l'éléphant pose plusieurs questions à la
+  suite (« Q1 … ? », « Q4 … ? », « Q9 … ? »), le cadre de la question les montre toutes, avec
+  leur ligne de titre ; seule la dernière était reprise. Une question déjà en attente est
+  relue depuis le tour de l'éléphant à la reprise, et revient donc complète.
+
 ## 0.14.0 — 2026-12-08
 
 ### EGM Office (extension 0.14.0)

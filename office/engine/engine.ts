@@ -2,7 +2,7 @@
 import { EventEmitter } from 'node:events';
 import { mkdirSync, writeFileSync, appendFileSync, existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
-import { randomUUID } from 'node:crypto';
+import { randomUUID, createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { runCopilot, leadFlagsFor, goldfishFlagsFor, forgetCopilotSession, copilotSessionsDir, goldfishCopilotHome } from './copilot.ts';
 import type { CopilotResult, Engine } from './copilot.ts';
@@ -52,25 +52,70 @@ export interface PendingQuestion {
   question?: string;
 }
 
+/** The events of a run (`events.jsonl`), unreadable lines skipped. */
+function readEvents(runDir: string): any[] {
+  const file = join(runDir, 'events.jsonl');
+  if (!existsSync(file)) return [];
+  return readFileSync(file, 'utf8').split('\n').filter(Boolean).flatMap((line) => {
+    try { return [JSON.parse(line)]; } catch { return []; }
+  });
+}
+
+/** A path as a key: Windows paths compare without case (VS Code may give `d:` or `D:`). */
+const pathKey = (path: string): string => (process.platform === 'win32' ? resolve(path).toLowerCase() : resolve(path));
+
+/**
+ * A Markdown document's text without its `<!-- -->` comments (and with spaces evened out), hashed:
+ * comments left for the Elephant leave it unchanged, any other edit changes it. Undefined when
+ * the file cannot be read.
+ */
+export function documentPrint(path: string): string | undefined {
+  try {
+    const text = readFileSync(path, 'utf8').replace(/<!--[\s\S]*?(?:-->|$)/g, '').replace(/\s+/g, ' ').trim();
+    return createHash('sha256').update(text).digest('hex');
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * The question a run stopped on, when it can be asked again as it was: it is the run's last
  * exchange (no answer and no lead turn after it) and no Markdown file of the project changed
- * since (otherwise the Elephant must re-read them: the usual resume turn does it).
+ * since (otherwise the Elephant must re-read them: the usual resume turn does it). Comments
+ * added to the Elephant's documents (an answer « in comments » not announced yet) are not a
+ * change: the question's `docs` keeps those documents' prints from when it was asked.
  */
 export function pendingQuestion(runDir: string, project: string): PendingQuestion | undefined {
-  const file = join(runDir, 'events.jsonl');
-  if (!existsSync(file)) return undefined;
-  const events = readFileSync(file, 'utf8').split('\n').filter(Boolean).flatMap((line) => {
-    try { return [JSON.parse(line)]; } catch { return []; }
-  });
+  const events = readEvents(runDir);
   const at = events.findLastIndex((e) => e.type === 'gate' || e.type === 'question');
   if (at < 0) return undefined;
   if (events.slice(at + 1).some((e) => e.type === 'answer' || e.type === 'lead.turn.start' || e.type === 'lead.error')) return undefined;
   const asked = events[at];
-  if (typeof asked.ts !== 'number' || writtenFiles(project, asked.ts).length > 0) return undefined;
+  if (typeof asked.ts !== 'number') return undefined;
+  const prints = new Map(Object.entries(asked.docs ?? {}).map(([path, print]) => [pathKey(path), print]));
+  const changed = writtenFiles(project, asked.ts).filter((file) => {
+    const print = prints.get(pathKey(file.path));
+    return !print || documentPrint(file.path) !== print;
+  });
+  if (changed.length > 0) return undefined;
   if (asked.type === 'gate' && asked.gate?.question && Array.isArray(asked.gate.options)) return { gate: asked.gate };
-  if (asked.type === 'question' && asked.question) return { question: asked.question };
+  if (asked.type === 'question' && asked.question) return { question: lastLeadQuestion(runDir, events.slice(0, at)) ?? asked.question };
   return undefined;
+}
+
+/**
+ * The open question of the lead's last turn, read again from its output (`lead-turn-NN.md`):
+ * questions recorded by older versions may miss the first ones of a series (see questionText).
+ */
+function lastLeadQuestion(runDir: string, before: any[]): string | undefined {
+  const turn = before.findLast((e) => e.type === 'lead.turn.end')?.turn;
+  if (typeof turn !== 'number') return undefined;
+  try {
+    const end = parseTurnEnd(readFileSync(join(runDir, `lead-turn-${String(turn).padStart(2, '0')}.md`), 'utf8'));
+    return end.kind === 'question' && end.question ? end.question : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /** What `.egm-office/runs/<id>/run.json` keeps so a run can be listed and resumed. */
@@ -116,8 +161,9 @@ export type OfficeEvent =
   | { type: 'goldfish.start'; id: string; key: string; title: string; attempt: number }
   | { type: 'goldfish.end'; id: string; key: string; status: 'completed' | 'not run'; ms: number; report: string; attempt: number; summary?: ReportSummary; detail?: string }
   | { type: 'stage'; stage: string; label: string }
-  | { type: 'gate'; gate: Gate }
-  | { type: 'question'; question: string }
+  /** `docs`: prints of the Elephant's documents when asked (documentPrint), see pendingQuestion. */
+  | { type: 'gate'; gate: Gate; docs?: Record<string, string> }
+  | { type: 'question'; question: string; docs?: Record<string, string> }
   | { type: 'answer'; answer: string }
   | { type: 'deliverable'; path: string; turn: number }
   | { type: 'run.end'; status: RunStatus; turns: number };
@@ -245,7 +291,7 @@ export class OfficeRun extends EventEmitter {
     if (pending) {
       // The run stopped on this question: asked again as it was; the answer is the lead's next turn,
       // on its session, as if the run had never stopped.
-      this.emitEvent(pending.gate ? { type: 'gate', gate: pending.gate } : { type: 'question', question: pending.question ?? '' });
+      this.emitAsked(pending);
       const answer = await this.ask(pending);
       if (this.stopped) return this.finish('stopped', this.turnOffset);
       this.emitEvent({ type: 'answer', answer });
@@ -289,10 +335,10 @@ export class OfficeRun extends EventEmitter {
       }
       let answer: string;
       if (end.kind === 'gate') {
-        this.emitEvent({ type: 'gate', gate: end.gate });
+        this.emitAsked({ gate: end.gate });
         answer = await this.ask({ gate: end.gate });
       } else if (end.kind === 'question') {
-        this.emitEvent({ type: 'question', question: end.question });
+        this.emitAsked({ question: end.question });
         answer = await this.ask({ question: end.question });
       } else {
         prompt = 'You announced a dispatch but no new file is in the dispatch directory. Check the path and the file names, then continue.';
@@ -326,6 +372,20 @@ export class OfficeRun extends EventEmitter {
         () => resolveAnswer(''),
       );
     });
+  }
+
+  /**
+   * The Elephant's question, with the prints of its documents so far (every `deliverable` of the
+   * run, earlier parts included): see pendingQuestion.
+   */
+  private emitAsked(asked: PendingQuestion): void {
+    const docs: Record<string, string> = {};
+    for (const event of readEvents(this.runDir)) {
+      if (event.type !== 'deliverable' || typeof event.path !== 'string' || docs[event.path]) continue;
+      const print = documentPrint(event.path);
+      if (print) docs[event.path] = print;
+    }
+    this.emitEvent(asked.gate ? { type: 'gate', gate: asked.gate, docs } : { type: 'question', question: asked.question ?? '', docs });
   }
 
   /**

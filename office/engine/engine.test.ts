@@ -114,6 +114,24 @@ test('no question is pending once a project document changed since it was asked'
     assert.equal(pendingQuestion(run.runDir, project), undefined, 'the usual resume turn re-reads the documents');
   }));
 
+test('comments added to the Elephant\'s document keep its question pending; another edit does not', () =>
+  withProject(async (project) => {
+    const run = new OfficeRun(options(project, { answer: () => new Promise(() => {}) }));
+    run.on('event', (event: OfficeEvent) => { if (event.type === 'gate') setTimeout(() => run.stop(), 10); });
+    assert.equal(await run.start(), 'stopped');
+    const doc = join(project, 'synthesis_report.md');
+    const touch = (text: string) => {
+      writeFileSync(doc, text);
+      const later = (Date.now() + 5000) / 1000;
+      utimesSync(doc, later, later);
+    };
+    const original = readFileSync(doc, 'utf8');
+    touch(`${original}\n<!-- Réponse : oui, garder le filtre JSON -->\n`);
+    assert.equal(pendingQuestion(run.runDir, project)?.gate?.question, 'Étape 7 terminée. Suite ?', 'comments: same question, no lead turn');
+    touch(`${original}\nUne ligne ajoutée.\n`);
+    assert.equal(pendingQuestion(run.runDir, project), undefined, 'text changed: the Elephant re-reads');
+  }));
+
 test('the Goldfish run on their own model when one is given, and the run records it', () =>
   withProject(async (project) => {
     const events: OfficeEvent[] = [];

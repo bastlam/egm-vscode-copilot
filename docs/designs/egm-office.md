@@ -159,7 +159,10 @@ avec sa session). [`listRuns()`](../../office/engine/engine.ts) les liste pour l
   VS Code, le panneau réaffiche la dernière action ([`restore.cjs`](../../office/restore.cjs)).
   Arrêtée sur une question sans document modifié depuis
   ([`pendingQuestion()`](../../office/engine/engine.ts)), elle repose cette question telle
-  quelle et la réponse devient le premier tour, sans tour de reprise.
+  quelle et la réponse devient le premier tour, sans tour de reprise. Des commentaires
+  `<!-- -->` ajoutés aux documents de l'éléphant ne comptent pas : chaque question garde
+  (`docs` de l'événement) l'empreinte de ces documents sans leurs commentaires
+  ([`documentPrint()`](../../office/engine/engine.ts)), comparée à la reprise.
 
 ## 5. Le panneau
 
