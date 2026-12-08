@@ -171,6 +171,12 @@ avec sa session). [`listRuns()`](../../office/engine/engine.ts) les liste pour l
 ## 5. Le panneau
 
 - **Bandeau** : titre, action en cours, étape, « Lancer une action », reprise, arrêt, aide.
+- **Consommation** : chaque appel d'une CLI (tour du lead, essai d'un goldfish) émet un
+  événement `usage` (`usageEvent()` dans [`engine.ts`](../../office/engine/engine.ts)) lu par
+  [`runCopilot()`](../../office/engine/copilot.ts) : `--usage-output-file` de Copilot CLI
+  (`copilotUsage()`), sortie `stream-json` de Claude Code avec son `rate_limit_event`
+  (`claudeOutput()`), `turn.completed` de Codex (`codexOutput()`). Le panneau totalise ces
+  événements (relus à la reprise) dans la pastille `#usage`.
 - **Scène** ([`scene.js`](../../office/media/scene.js), [`sprites.js`](../../office/media/sprites.js)) :
   pixel art dessiné en code (aucun visuel repris). L'éléphant au bureau du haut, un poste par
   lentille dans l'ordre `ORDER` (huit couleurs `LENS_COLORS`), des enveloppes de rapport sur

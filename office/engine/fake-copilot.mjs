@@ -7,6 +7,19 @@ const prompt = argv[argv.indexOf('-p') + 1] ?? '';
 const has = (flag) => argv.some((arg) => arg.startsWith(flag));
 const fail = (message, code = 2) => { process.stderr.write(message); process.exit(code); };
 
+// What the call consumed, written when the CLI exits (--usage-output-file), as Copilot CLI does.
+const usageFile = argv.includes('--usage-output-file') ? argv[argv.indexOf('--usage-output-file') + 1] : undefined;
+if (usageFile) {
+  process.on('exit', (code) => {
+    if (code !== 0) return;
+    writeFileSync(usageFile, JSON.stringify({
+      totalPremiumRequestCost: 1, totalNanoAiu: 2_500_000_000,
+      modelMetrics: { [argv[argv.indexOf('--model') + 1]]: { requests: { count: 1, cost: 1 }, usage: { inputTokens: 1200, outputTokens: 80, cacheReadTokens: 900, cacheWriteTokens: 0, reasoningTokens: 0 } } },
+      agentMetrics: {},
+    }));
+  });
+}
+
 if (!argv.includes('--model')) fail('missing --model');
 const model = argv[argv.indexOf('--model') + 1];
 if (model === 'missing-model') fail(`Execution failed: Model "${model}" is not available.`, 1);

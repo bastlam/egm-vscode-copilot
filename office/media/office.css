@@ -178,6 +178,10 @@ body:not(.no-scene) .columns > .stack { align-self: start; }
 .log pre { white-space: pre-wrap; word-break: break-word; margin: 6px 0 0; font: 0.92rem/1.4 var(--vscode-editor-font-family, monospace); color: var(--fg); }
 
 .pill.stage-pill { border-color: var(--stage-color, var(--border)); color: var(--stage-color, var(--fg)); }
+/* What the action consumed (usage events): muted, warning colours when an account limit is close. */
+.pill.usage-pill { color: var(--muted); cursor: help; font-variant-numeric: tabular-nums; }
+.pill.usage-pill.ask { border-color: var(--wait); color: var(--wait); }
+.pill.usage-pill.bad { border-color: var(--bad); color: var(--bad); }
 
 /* Finding bubbles over the scene: one per Goldfish report, fading after a few seconds. */
 .notes { position: absolute; inset: 0; pointer-events: none; }

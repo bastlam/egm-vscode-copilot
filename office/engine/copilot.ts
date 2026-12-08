@@ -1,7 +1,8 @@
 // Runs the agent CLI in non-interactive mode and captures its answer: GitHub Copilot CLI
 // (`copilot -p`, the default), Claude Code (`claude -p`) or Codex CLI (`codex exec`).
 import { spawn } from 'node:child_process';
-import { readdirSync, rmSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { readdirSync, readFileSync, rmSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -90,6 +91,32 @@ export interface CopilotRun {
   home?: string;
 }
 
+/**
+ * What one CLI call consumed, as the CLI reports it. Tokens for every engine; Copilot CLI adds its
+ * premium requests and AI credits, Claude Code a cost in dollars (an estimate on a subscription).
+ */
+export interface Usage {
+  inputTokens: number;
+  outputTokens: number;
+  /** Input tokens served from the prompt cache (part of inputTokens for Copilot and Codex). */
+  cachedTokens: number;
+  premiumRequests?: number;
+  aiCredits?: number;
+  costUsd?: number;
+}
+
+/** Account usage limit Claude Code reports with a call (`rate_limit_event`). */
+export interface UsageLimit {
+  /** `allowed`, `allowed_warning` or `rejected`. */
+  status: string;
+  /** Which limit (`five_hour`, `seven_day`…), when given. */
+  kind?: string;
+  /** Share used, 0 to 1, when given. */
+  utilization?: number;
+  /** When the limit resets (ms since the epoch), when given. */
+  resetsAt?: number;
+}
+
 export interface CopilotResult {
   code: number | null;
   stdout: string;
@@ -98,12 +125,75 @@ export interface CopilotResult {
   timedOut: boolean;
   /** Session the CLI reports (Codex: the thread it started or resumed). */
   sessionId?: string;
+  /** What the call consumed, when the CLI reported it. */
+  usage?: Usage;
+  limit?: UsageLimit;
 }
 
-export function copilotArgs(run: CopilotRun): string[] {
+const count = (value: unknown): number => (typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0);
+
+/** Sum of usages; undefined when there is none. */
+export function addUsage(a: Usage | undefined, b: Usage | undefined): Usage | undefined {
+  if (!a || !b) return a ?? b;
+  const optional = (x?: number, y?: number): number | undefined => (x === undefined && y === undefined ? undefined : (x ?? 0) + (y ?? 0));
+  return {
+    inputTokens: a.inputTokens + b.inputTokens, outputTokens: a.outputTokens + b.outputTokens, cachedTokens: a.cachedTokens + b.cachedTokens,
+    premiumRequests: optional(a.premiumRequests, b.premiumRequests), aiCredits: optional(a.aiCredits, b.aiCredits), costUsd: optional(a.costUsd, b.costUsd),
+  };
+}
+
+/**
+ * Copilot CLI's `--usage-output-file` JSON: premium requests, AI credits (10^9 nano AIU each) and,
+ * per model, input (cache reads included), output, cache and reasoning tokens.
+ */
+export function copilotUsage(json: string): Usage | undefined {
+  let data: { totalPremiumRequestCost?: unknown; totalNanoAiu?: unknown; modelMetrics?: Record<string, { usage?: Record<string, unknown> }> };
+  try { data = JSON.parse(json); } catch { return undefined; }
+  if (!data || typeof data !== 'object') return undefined;
+  const usage: Usage = { inputTokens: 0, outputTokens: 0, cachedTokens: 0 };
+  for (const metric of Object.values(data.modelMetrics ?? {})) {
+    usage.inputTokens += count(metric?.usage?.inputTokens);
+    usage.outputTokens += count(metric?.usage?.outputTokens);
+    usage.cachedTokens += count(metric?.usage?.cacheReadTokens);
+  }
+  if (typeof data.totalPremiumRequestCost === 'number') usage.premiumRequests = data.totalPremiumRequestCost;
+  if (typeof data.totalNanoAiu === 'number' && data.totalNanoAiu > 0) usage.aiCredits = data.totalNanoAiu / 1e9;
+  return usage;
+}
+
+/**
+ * Reads Claude Code's `stream-json` events: the answer and session of its `result` event, its
+ * usage and cost, and the last account limit reported. Output that is not JSON (an older CLI, a
+ * crash) is kept as the answer; an error result goes to the errors.
+ */
+export function claudeOutput(events: string): { text: string; errors: string[]; failed: boolean; sessionId?: string; usage?: Usage; limit?: UsageLimit } {
+  const lines = events.split(/\r?\n/).filter((line) => line.trim());
+  const parsed = lines.flatMap((line) => { try { const value = JSON.parse(line); return value && typeof value === 'object' ? [value] : []; } catch { return []; } });
+  const result = parsed.findLast((event) => event.type === 'result');
+  if (!result) return { text: parsed.length > 0 ? '' : events, errors: parsed.length > 0 ? lines.filter((line) => !line.trim().startsWith('{')) : [], failed: false };
+  const u = result.usage ?? {};
+  const usage: Usage = {
+    inputTokens: count(u.input_tokens) + count(u.cache_read_input_tokens) + count(u.cache_creation_input_tokens),
+    outputTokens: count(u.output_tokens), cachedTokens: count(u.cache_read_input_tokens),
+    ...(typeof result.total_cost_usd === 'number' ? { costUsd: result.total_cost_usd } : {}),
+  };
+  const info = parsed.findLast((event) => event.type === 'rate_limit_event')?.rate_limit_info;
+  const limit: UsageLimit | undefined = info && typeof info.status === 'string' ? {
+    status: info.status,
+    ...(typeof info.rateLimitType === 'string' ? { kind: info.rateLimitType } : {}),
+    ...(typeof info.utilization === 'number' ? { utilization: info.utilization } : {}),
+    ...(typeof info.resetsAt === 'number' ? { resetsAt: info.resetsAt < 1e12 ? info.resetsAt * 1000 : info.resetsAt } : {}),
+  } : undefined;
+  const text = typeof result.result === 'string' ? result.result : '';
+  const failed = result.is_error === true;
+  return { text: failed ? '' : text, errors: failed ? [text || String(result.subtype ?? 'error')] : [], failed, sessionId: result.session_id, usage, limit };
+}
+
+export function copilotArgs(run: CopilotRun, usageFile?: string): string[] {
   const args = ['-p', run.prompt, '-s', '--model', run.model];
   if (run.sessionId) args.push(`--session-id=${run.sessionId}`);
   if (run.resume) args.push(`--resume=${run.resume}`);
+  if (usageFile) args.push('--usage-output-file', usageFile);
   return [...args, ...run.flags];
 }
 
@@ -113,7 +203,7 @@ export function copilotArgs(run: CopilotRun): string[] {
  */
 export function claudeArgs(run: CopilotRun): string[] {
   return [
-    '-p', run.prompt,
+    '-p', run.prompt, '--output-format', 'stream-json', '--verbose',
     ...(run.model && run.model !== 'auto' ? ['--model', run.model] : []),
     ...(run.sessionId ? ['--session-id', run.sessionId] : []),
     ...(run.resume ? ['--resume', run.resume] : []),
@@ -138,28 +228,34 @@ export function codexArgs(run: CopilotRun): string[] {
   ];
 }
 
-/** Arguments for the run's engine. */
-export function engineArgs(run: CopilotRun): string[] {
-  return run.engine === 'claude' ? claudeArgs(run) : run.engine === 'codex' ? codexArgs(run) : copilotArgs(run);
+/** Arguments for the run's engine; `usageFile`: where Copilot CLI writes what the call consumed. */
+export function engineArgs(run: CopilotRun, usageFile?: string): string[] {
+  return run.engine === 'claude' ? claudeArgs(run) : run.engine === 'codex' ? codexArgs(run) : copilotArgs(run, usageFile);
 }
 
 /**
  * Reads Codex's JSON events: the session (thread) id, the agent's last message (its answer, as
  * stdout is for the other CLIs) and the errors. Lines that are not JSON are kept as errors.
  */
-export function codexOutput(events: string): { sessionId?: string; text: string; errors: string[]; failed: boolean } {
+export function codexOutput(events: string): { sessionId?: string; text: string; errors: string[]; failed: boolean; usage?: Usage } {
   let sessionId: string | undefined;
   let text = '';
   let failed = false;
+  let usage: Usage | undefined;
   const errors: string[] = [];
   for (const line of events.split(/\r?\n/)) {
     if (!line.trim()) continue;
-    let event: { type?: string; thread_id?: string; message?: string; error?: { message?: string }; item?: { type?: string; text?: string } };
+    let event: { type?: string; thread_id?: string; message?: string; error?: { message?: string }; item?: { type?: string; text?: string }; usage?: Record<string, unknown> };
     try {
       event = JSON.parse(line);
     } catch {
       errors.push(line);
       continue;
+    }
+    if (event.type === 'turn.completed' && event.usage && typeof event.usage === 'object') {
+      usage = addUsage(usage, {
+        inputTokens: count(event.usage.input_tokens), outputTokens: count(event.usage.output_tokens), cachedTokens: count(event.usage.cached_input_tokens),
+      });
     }
     if (event.type === 'thread.started' && event.thread_id) sessionId = event.thread_id;
     else if (event.type === 'item.completed' && event.item?.type === 'agent_message') text = event.item.text ?? '';
@@ -168,7 +264,7 @@ export function codexOutput(events: string): { sessionId?: string; text: string;
       errors.push(event.error?.message ?? 'turn failed');
     } else if (event.type === 'error' && event.message && !/^Reconnecting\.\.\./.test(event.message)) errors.push(event.message);
   }
-  return { sessionId, text, errors, failed };
+  return { sessionId, text, errors, failed, usage };
 }
 
 export function runCopilot(run: CopilotRun): Promise<CopilotResult> {
@@ -179,8 +275,10 @@ export function runCopilot(run: CopilotRun): Promise<CopilotResult> {
       return;
     }
     const codex = run.engine === 'codex';
+    const claude = run.engine === 'claude';
+    const usageFile = !codex && !claude ? join(tmpdir(), `egm-office-usage-${randomUUID()}.json`) : undefined;
     const env = run.home ? { ...process.env, COPILOT_HOME: run.home } : codex ? codexEnv(process.env) : process.env;
-    const child = spawn(run.bin ?? engineCommand(run.engine), [...(run.binArgs ?? []), ...engineArgs(run)], {
+    const child = spawn(run.bin ?? engineCommand(run.engine), [...(run.binArgs ?? []), ...engineArgs(run, usageFile)], {
       cwd: run.cwd,
       env,
       windowsHide: true,
@@ -201,15 +299,20 @@ export function runCopilot(run: CopilotRun): Promise<CopilotResult> {
     const finish = (code: number | null): void => {
       clearTimeout(timer);
       run.signal?.removeEventListener('abort', stop);
-      if (!codex) {
-        resolve({ code, stdout: stdout.trim(), stderr: stderr.trim(), ms: Date.now() - started, timedOut });
+      const ms = Date.now() - started;
+      if (usageFile) {
+        let usage: Usage | undefined;
+        try { usage = copilotUsage(readFileSync(usageFile, 'utf8')); } catch { /* not written (stopped, older CLI) */ }
+        rmSync(usageFile, { force: true });
+        resolve({ code, stdout: stdout.trim(), stderr: stderr.trim(), ms, timedOut, ...(usage ? { usage } : {}) });
         return;
       }
-      const out = codexOutput(stdout);
+      const out = codex ? codexOutput(stdout) : claudeOutput(stdout);
       resolve({
         code: code === 0 && out.failed ? 1 : code, stdout: out.text.trim(),
         stderr: [...out.errors, stderr.trim()].filter(Boolean).join('\n'),
-        ms: Date.now() - started, timedOut, sessionId: out.sessionId,
+        ms, timedOut, ...(codex ? { sessionId: out.sessionId } : {}),
+        ...(out.usage ? { usage: out.usage } : {}), ...('limit' in out && out.limit ? { limit: out.limit } : {}),
       });
     };
     child.on('error', (error) => { stderr += String(error); finish(null); });

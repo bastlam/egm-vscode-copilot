@@ -56,6 +56,70 @@
     pill.className = `pill ${kind}`;
   }
 
+  /**
+   * What the action consumed: the `usage` events summed for the Elephant and for the Goldfish,
+   * and the last account limit reported (Claude Code). Shown as a pill, the detail in its tooltip.
+   */
+  const usage = { lead: null, goldfish: null, limit: null };
+  const addUsage = (a, b) => {
+    if (!a) return { ...b };
+    const sum = { inputTokens: a.inputTokens + b.inputTokens, outputTokens: a.outputTokens + b.outputTokens, cachedTokens: a.cachedTokens + b.cachedTokens };
+    for (const key of ['premiumRequests', 'aiCredits', 'costUsd']) {
+      if (a[key] !== undefined || b[key] !== undefined) sum[key] = (a[key] ?? 0) + (b[key] ?? 0);
+    }
+    return sum;
+  };
+  const amount = (n, digits = 0) => new Intl.NumberFormat(t.locale, { notation: n >= 10_000 ? 'compact' : 'standard', maximumFractionDigits: n >= 10_000 ? 1 : digits }).format(n);
+
+  function renderUsage() {
+    const pill = $('usage');
+    const total = usage.lead && usage.goldfish ? addUsage(usage.lead, usage.goldfish) : usage.lead || usage.goldfish;
+    const limit = usage.limit;
+    if (!total && !limit) {
+      pill.hidden = true;
+      return;
+    }
+    const parts = [];
+    if (total) {
+      parts.push(t('usage.tokens', { n: amount(total.inputTokens + total.outputTokens) }));
+      if (total.premiumRequests !== undefined) parts.push(t('usage.requests', { n: amount(total.premiumRequests, 1) }));
+      if (total.aiCredits !== undefined) parts.push(t('usage.credits', { n: amount(total.aiCredits, 2) }));
+      if (total.costUsd !== undefined) parts.push(t('usage.cost', { n: amount(total.costUsd, 2) }));
+    }
+    const lines = [t('usage.title')];
+    for (const who of ['lead', 'goldfish']) {
+      const u = usage[who];
+      if (u) lines.push(t('usage.line', { who: t(`usage.${who}`), input: amount(u.inputTokens), cached: amount(u.cachedTokens), output: amount(u.outputTokens) }));
+    }
+    let kind = '';
+    if (limit) {
+      // A status or limit name this version does not know is shown as the CLI gives it.
+      const known = (key, value) => (t(key) === key ? value : t(key));
+      const state = [known(`usage.limit.${limit.status}`, limit.status)];
+      if (typeof limit.utilization === 'number') state.push(t('usage.limitUsed', { pct: `${Math.round(limit.utilization * 100)} %` }));
+      if (typeof limit.resetsAt === 'number') state.push(t('usage.limitReset', { time: new Date(limit.resetsAt).toLocaleString(t.locale, { weekday: 'short', hour: '2-digit', minute: '2-digit' }) }));
+      const name = limit.kind ? known(`usage.kind.${limit.kind}`, limit.kind) : '';
+      const line = (text) => t('usage.limit', { kind: name, state: text }).replace(/\s{2,}/g, ' ').trim();
+      lines.push(line(state.join(', ')));
+      if (limit.status !== 'allowed') {
+        // The pill keeps it short: the state and the share used; the reset time is in the tooltip.
+        const pct = typeof limit.utilization === 'number' ? ` (${Math.round(limit.utilization * 100)} %)` : '';
+        parts.push(line(`${state[0]}${pct}`));
+        kind = limit.status === 'rejected' ? 'bad' : 'ask';
+      }
+    }
+    pill.textContent = parts.join(' · ');
+    pill.title = lines.join('\n');
+    pill.className = `pill usage-pill${kind ? ` ${kind}` : ''}`;
+    pill.hidden = false;
+  }
+
+  function onUsage(event) {
+    if (event.usage) usage[event.who === 'goldfish' ? 'goldfish' : 'lead'] = addUsage(usage[event.who === 'goldfish' ? 'goldfish' : 'lead'], event.usage);
+    if (event.limit) usage.limit = event.limit;
+    renderUsage();
+  }
+
   function setRunning(value) {
     running = value;
     $('stop').disabled = !value;
@@ -396,6 +460,9 @@
       }
       case 'deliverable':
         addDeliverable(event);
+        break;
+      case 'usage':
+        onUsage(event);
         break;
       case 'source':
         sourceDoc = { report: event.path, title: event.path.split('/').pop(), source: true };
@@ -866,6 +933,7 @@
     if (meta) $('meta').textContent = metaText(meta);
     renderRoster();
     renderLeadFiles();
+    renderUsage();
   }
   $('help-open').addEventListener('click', () => toggleHelp());
   $('help-close').addEventListener('click', () => toggleHelp(false));
@@ -1221,6 +1289,8 @@
       reports.clear();
       deliverables.length = 0;
       sourceDoc = null;
+      Object.assign(usage, { lead: null, goldfish: null, limit: null });
+      renderUsage();
       renderLeadFiles();
       renderRoster();
       hideGate();

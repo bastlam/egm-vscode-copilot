@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Consommation de l'action** : une pastille du bandeau totalise les tokens consommés par
+  l'éléphant et les goldfish, avec les requêtes premium et crédits IA (Copilot CLI) ou un coût
+  estimé (Claude Code) ; le détail est au survol. Avec Claude Code, elle signale aussi la
+  limite du compte (5 h, hebdomadaire) bientôt atteinte ou atteinte. Claude Code tourne
+  désormais en sortie `stream-json`, Copilot CLI écrit sa consommation avec
+  `--usage-output-file`.
+
 ## 0.14.3 — 2026-12-08
 
 ### EGM Office (extension 0.14.3)

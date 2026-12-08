@@ -5,7 +5,7 @@ import { basename, join, resolve } from 'node:path';
 import { randomUUID, createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { runCopilot, leadFlagsFor, goldfishFlagsFor, forgetCopilotSession, copilotSessionsDir, goldfishCopilotHome } from './copilot.ts';
-import type { CopilotResult, Engine } from './copilot.ts';
+import type { CopilotResult, Engine, Usage, UsageLimit } from './copilot.ts';
 import {
   officeGuide, firstLeadPrompt, goldfishPrompt, resultsPrompt, answerPrompt, resumePrompt, recoveryPrompt, runHistory, LOST_SESSION,
   parseTurnEnd, readDispatches, summarizeReport, detectStage, STAGES,
@@ -220,7 +220,15 @@ export type OfficeEvent =
   | { type: 'deliverable'; path: string; turn: number }
   /** The document the action starts from (a draft's brief, sourceDocument): read, never written. */
   | { type: 'source'; path: string }
+  /** What one CLI call consumed (the lead's turn or a Goldfish attempt), and the account limit when reported. */
+  | { type: 'usage'; who: 'lead' | 'goldfish'; key?: string; usage?: Usage; limit?: UsageLimit }
   | { type: 'run.end'; status: RunStatus; turns: number };
+
+/** The `usage` event of a CLI call, when the CLI reported anything. */
+export function usageEvent(who: 'lead' | 'goldfish', result: CopilotResult, key?: string): OfficeEvent | undefined {
+  if (!result.usage && !result.limit) return undefined;
+  return { type: 'usage', who, ...(key ? { key } : {}), ...(result.usage ? { usage: result.usage } : {}), ...(result.limit ? { limit: result.limit } : {}) };
+}
 
 // Tool folders: EGM itself is installed under .github, and its files are not deliverables.
 const SKIPPED_DIRS = new Set(['.git', '.github', '.vscode', '.claude', '.copilot', 'node_modules', '.egm-office', '.venv', 'venv', '__pycache__', 'dist', 'build', 'out', 'target']);
@@ -473,6 +481,8 @@ export class OfficeRun extends EventEmitter {
       timeoutMs: o.leadTimeoutMs, signal: this.abort.signal,
       ...(first ? { sessionId: this.sessionId } : { resume: this.sessionId }),
     });
+    const usage = usageEvent('lead', result);
+    if (usage) this.emitEvent(usage);
     // Codex picks the session id of a new session itself: keep it so the next turns (and a
     // later Reprendre, through run.json) resume that session.
     if (first && result.sessionId && result.sessionId !== this.sessionId) {
@@ -578,6 +588,8 @@ async function runGoldfish(dispatch: Dispatch, ctx: WaveContext): Promise<Goldfi
     } finally {
       if (sessionId && home) forgetCopilotSession(sessionId, copilotSessionsDir(home));
     }
+    const usage = usageEvent('goldfish', result, dispatch.key);
+    if (usage) ctx.emit(usage);
     if (result.code === 0 && !result.timedOut && result.stdout.length > 0) {
       writeFileSync(report, result.stdout + '\n');
       ctx.emit({
