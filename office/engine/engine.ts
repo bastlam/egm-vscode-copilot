@@ -99,8 +99,23 @@ export function pendingQuestion(runDir: string, project: string): PendingQuestio
   });
   if (changed.length > 0) return undefined;
   if (asked.type === 'gate' && asked.gate?.question && Array.isArray(asked.gate.options)) return { gate: asked.gate };
-  if (asked.type === 'question' && asked.question) return { question: asked.question };
+  if (asked.type === 'question' && asked.question) return { question: lastLeadQuestion(runDir, events.slice(0, at)) ?? asked.question };
   return undefined;
+}
+
+/**
+ * The open question of the lead's last turn, read again from its output (`lead-turn-NN.md`):
+ * questions recorded by older versions may miss the first ones of a series (see questionText).
+ */
+function lastLeadQuestion(runDir: string, before: any[]): string | undefined {
+  const turn = before.findLast((e) => e.type === 'lead.turn.end')?.turn;
+  if (typeof turn !== 'number') return undefined;
+  try {
+    const end = parseTurnEnd(readFileSync(join(runDir, `lead-turn-${String(turn).padStart(2, '0')}.md`), 'utf8'));
+    return end.kind === 'question' && end.question ? end.question : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /** What `.egm-office/runs/<id>/run.json` keeps so a run can be listed and resumed. */
