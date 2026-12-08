@@ -24,7 +24,8 @@
 - **Plus de défilement de la fenêtre avec un long journal** : la colonne de gauche
   (éléphant, goldfish) s'étirait à la hauteur du journal, qui se calait ensuite sur elle et
   ne raccourcissait plus. Le journal s'arrête maintenant au bas du panneau et défile à
-  l'intérieur, y compris après avoir réduit la fenêtre.
+  l'intérieur, y compris après avoir réduit la fenêtre. Il descend aussi jusqu'au bas du
+  panneau quand la colonne de gauche est plus courte, au lieu de s'arrêter plus haut.
 
 ## 0.13.1 — 2026-12-08
 

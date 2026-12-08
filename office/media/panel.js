@@ -1302,7 +1302,10 @@
     const card = list?.closest('.card');
     if (!card) return;
     const top = list.getBoundingClientRect().top + window.scrollY;
-    const below = card.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom;
+    // The card's own bottom (padding, border), not the space between the list and the card's
+    // bottom: the card stretches to the column beside it, and that space would cut the journal.
+    const cardStyle = getComputedStyle(card);
+    const below = (Number.parseFloat(cardStyle.paddingBottom) || 0) + (Number.parseFloat(cardStyle.borderBottomWidth) || 0);
     const padding = Number.parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
     const stack = document.querySelector('.columns .stack');
     const stackBottom = stack ? stack.getBoundingClientRect().bottom + window.scrollY - below : 0;
