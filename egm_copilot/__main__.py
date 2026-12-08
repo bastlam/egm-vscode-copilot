@@ -391,6 +391,48 @@ def uninstall(root):
             pass
 
 
+GITIGNORE_START = "# >>> EGM (egm-copilot): installed files and EGM Office work files, added by the installer"
+GITIGNORE_END = "# <<< EGM (egm-copilot)"
+GITIGNORE_LINES = (
+    "/.egm-office/",
+    "/.github/egm-copilot/",
+    "/.github/agents/egm*.agent.md",
+    "/.github/skills/egm-*/",
+)
+
+
+def update_gitignore(project, add=True):
+    """Adds (or, add=False, removes) the EGM block of the project's .gitignore; the rest stays as it is.
+
+    Only in a git working tree. Returns the .gitignore path when it changed, else None."""
+    project = Path(project).expanduser().resolve()
+    if not any((folder / ".git").exists() for folder in (project, *project.parents)):
+        return None
+    path = project / ".gitignore"
+    before = path.read_bytes().decode("utf-8") if path.exists() else ""
+    newline = "\r\n" if "\r\n" in before else "\n"
+    lines = before.splitlines()
+    if GITIGNORE_START in lines:
+        start = lines.index(GITIGNORE_START)
+        end = lines.index(GITIGNORE_END, start) if GITIGNORE_END in lines[start:] else start
+        lines = lines[:start] + lines[end + 1:]
+        while start > 0 and start <= len(lines) and lines[start - 1] == "" and (start == len(lines) or lines[start] == ""):
+            del lines[start - 1]
+            start -= 1
+    if add:
+        if lines and lines[-1] != "":
+            lines.append("")
+        lines += [GITIGNORE_START, *GITIGNORE_LINES, GITIGNORE_END]
+    after = newline.join(lines) + newline if lines else ""
+    if after == before:
+        return None
+    if after:
+        path.write_text(after, encoding="utf-8", newline="")
+    else:
+        path.unlink(missing_ok=True)
+    return path
+
+
 BUNDLED_DIR = Path(__file__).resolve().parents[1] / "egm-upstream"
 
 
@@ -594,6 +636,8 @@ def main(argv=None):
         elif args.command == "uninstall":
             uninstall(root)
             print(f"EGM Copilot removed: {root}")
+            if args.scope == "project" and (ignore := update_gitignore(args.project, add=False)):
+                print(f"EGM entries removed from {ignore}.")
             if args.with_office:
                 print(f"EGM Office removed: {office.uninstall_office()}")
         else:
@@ -615,6 +659,8 @@ def main(argv=None):
                     install(source, root, skills_dir, agents_dir, args.revision, args.with_office, args.goldfish_model, args.elephant_model,
                         args.office_engine)
             print(f"EGM Copilot installed: {root}\nReload VS Code, select the egm agent, then use /egm-brainstorm.")
+            if args.scope == "project" and (ignore := update_gitignore(args.project)):
+                print(f"EGM files kept out of git: {ignore}.")
             installed = load_manifest(root)
             for role, key in (("Elephant (egm agent)", "elephant_model"), ("Goldfish reviewers", "goldfish_model")):
                 print(f"{role} model: {installed.get(key) or 'the model chosen in the chat'}.")

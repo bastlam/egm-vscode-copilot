@@ -18,7 +18,8 @@ validations EGM par des boutons.
 - **Un processus CLI neuf par goldfish** : contexte neuf garanti, lecture seule, réponse
   capturée sur la sortie standard. Le lead n'a aucun outil de sous-agent.
 - **Mêmes livrables que le mode classique**, aux mêmes endroits du projet ; les fichiers de
-  travail vont dans `.egm-office/` (ignoré par git).
+  travail vont dans `.egm-office/`, que le moteur crée avec un `.gitignore` qui l'exclut de
+  git (`ignoreWorkFolder()`).
 - **Pas de modèle embarqué, pas de dépendance npm, pas de compilation** : le moteur est en
   TypeScript chargé directement par le Node de VS Code ; l'extension est en CommonJS ; le
   VSIX est construit en Python.

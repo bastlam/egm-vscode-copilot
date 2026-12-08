@@ -52,6 +52,21 @@ export interface PendingQuestion {
   question?: string;
 }
 
+/**
+ * `.egm-office/` holds EGM Office's work files (requests, Goldfish reports, journals, help
+ * conversations): a `.gitignore` inside it (`*`) keeps them out of git without touching the
+ * project's own `.gitignore`. Written once, when the folder is first used; never overwritten.
+ */
+export function ignoreWorkFolder(project: string): void {
+  const dir = resolve(project, '.egm-office');
+  const file = join(dir, '.gitignore');
+  if (existsSync(file)) return;
+  try {
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(file, '# EGM Office work files (requests, Goldfish reports, journals): kept out of git.\n*\n');
+  } catch { /* read-only project: the work files will fail to be written anyway */ }
+}
+
 /** The events of a run (`events.jsonl`), unreadable lines skipped. */
 function readEvents(runDir: string): any[] {
   const file = join(runDir, 'events.jsonl');
@@ -303,6 +318,7 @@ export class OfficeRun extends EventEmitter {
 
   async start(): Promise<RunStatus> {
     const o = this.options;
+    ignoreWorkFolder(o.project);
     mkdirSync(join(this.runDir, 'dispatch'), { recursive: true });
     mkdirSync(join(this.runDir, 'results'), { recursive: true });
     this.emitEvent({ type: 'run.start', runId: this.runId, runDir: this.runDir, workflow: o.workflow, model: o.model, goldfishModel: o.goldfishModel ?? o.model, resumed: !!o.resume });

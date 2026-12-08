@@ -13,7 +13,7 @@ from argparse import Namespace
 
 from egm_copilot import prereqs
 from egm_copilot.__main__ import (
-    LANGUAGE_POLICY, REVIEWERS, RUNTIME_DIRS, RUNTIME_FILES, SKILLS, install, interactive, main, uninstall,
+    LANGUAGE_POLICY, REVIEWERS, RUNTIME_DIRS, RUNTIME_FILES, SKILLS, install, interactive, main, uninstall, update_gitignore,
 )
 
 
@@ -140,6 +140,41 @@ class InstallationTests(unittest.TestCase):
         self.assertTrue(user_file.exists())
         self.assertFalse(self.root.exists())
         self.assertFalse(self.skills.exists())
+
+    def test_project_install_keeps_egm_files_out_of_git_and_uninstall_restores_the_gitignore(self):
+        project = self.base / "project"
+        (project / ".git").mkdir(parents=True)
+        ignore = project / ".gitignore"
+        ignore.write_bytes(b"node_modules/\r\n.github/copilot-instructions.md.bak\r\n")
+        options = ["--project", str(project), "--source", str(self.source)]
+        for attempt in range(2):
+            with self.subTest(attempt=attempt), redirect_stdout(io.StringIO()):
+                self.assertEqual(main(["install", *options]), 0)
+            text = ignore.read_bytes().decode("utf-8")
+            self.assertTrue(text.startswith("node_modules/\r\n.github/copilot-instructions.md.bak\r\n\r\n# >>> EGM"))
+            self.assertEqual(text.count("# >>> EGM"), 1, "a reinstall does not repeat the block")
+            for line in ("/.egm-office/", "/.github/egm-copilot/", "/.github/agents/egm*.agent.md", "/.github/skills/egm-*/"):
+                self.assertIn(line + "\r\n", text)
+            self.assertNotIn("\n/.github/copilot-instructions.md", text, "the project's own instructions stay in git")
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(main(["uninstall", *options[:2]]), 0)
+        self.assertEqual(ignore.read_bytes(), b"node_modules/\r\n.github/copilot-instructions.md.bak\r\n")
+
+    def test_gitignore_block_is_only_written_in_a_git_tree_and_removed_with_its_file(self):
+        project = self.base / "plain"
+        project.mkdir()
+        self.assertIsNone(update_gitignore(project), "not a git working tree: nothing written")
+        self.assertFalse((project / ".gitignore").exists())
+        (project / ".git").mkdir()
+        self.assertEqual(update_gitignore(project), project / ".gitignore")
+        self.assertIsNone(update_gitignore(project), "already there")
+        (project / ".gitignore").write_text((project / ".gitignore").read_text(encoding="utf-8") + "dist/\n", encoding="utf-8")
+        update_gitignore(project, add=False)
+        self.assertEqual((project / ".gitignore").read_text(encoding="utf-8"), "dist/\n")
+        update_gitignore(project)
+        (project / ".gitignore").write_text((project / ".gitignore").read_text(encoding="utf-8").replace("dist/\n", ""), encoding="utf-8")
+        update_gitignore(project, add=False)
+        self.assertFalse((project / ".gitignore").exists(), "a .gitignore holding only the block goes with it")
 
     def test_incomplete_source_is_rejected(self):
         (self.source / "agents/design_critic.md").unlink()

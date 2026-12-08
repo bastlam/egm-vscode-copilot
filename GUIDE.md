@@ -177,7 +177,13 @@ py -3 -m egm_copilot install --scope project --project "C:\Projets\mon-projet"
 ```
 
 Sans `--project`, la portée projet utilise le répertoire courant, pas le dossier
-du script. `EGM_PYTHON` permet de choisir l'exécutable Python des installateurs.
+du script.
+
+En portée projet, si le projet est sous git, l'installation ajoute à son `.gitignore` un
+bloc balisé `# >>> EGM (egm-copilot)` qui garde hors de git les fichiers installés
+(`.github/egm-copilot/`, `.github/agents/egm*.agent.md`, `.github/skills/egm-*/`) et le
+dossier de travail d'EGM Office (`.egm-office/`). Le reste du fichier, dont
+`.github/copilot-instructions.md`, n'est pas touché ; `uninstall` retire ce bloc. `EGM_PYTHON` permet de choisir l'exécutable Python des installateurs.
 Si cette variable est définie, un exécutable absent ou incompatible provoque
 une erreur, sans téléchargement de secours.
 
@@ -469,7 +475,8 @@ Fermer l'onglet du bureau n'arrête pas l'action : en le rouvrant, le journal, l
 goldfish, les enveloppes et la validation en attente sont rétablis.
 
 Les fichiers de travail (requêtes, réponses des goldfish, journal) vont dans
-`.egm-office/` à la racine du projet : à ajouter au `.gitignore`. Les livrables EGM
+`.egm-office/` à la racine du projet, qui s'exclut lui-même de git (il contient son propre
+`.gitignore`). Les livrables EGM
 sont écrits dans le projet comme en mode classique. Chaque goldfish consomme des
 requêtes Copilot : un brainstorm en lance 7, une revue complète une dizaine.
 

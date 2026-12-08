@@ -86,6 +86,12 @@ Entrée : [`main()`](../../egm_copilot/__main__.py), commandes `install`, `unins
 - **Désinstallation** ([`uninstall()`](../../egm_copilot/__main__.py)) : refuse si un
   fichier géré a été modifié, retire les fichiers et les dossiers devenus vides dans les
   limites du manifeste.
+- **`.gitignore` du projet** ([`update_gitignore()`](../../egm_copilot/__main__.py)) : en
+  portée projet et dans un dépôt git, `install` ajoute (ou rafraîchit) un bloc balisé
+  `# >>> EGM (egm-copilot)` … `# <<< EGM (egm-copilot)` excluant `.egm-office/`,
+  `.github/egm-copilot/`, `.github/agents/egm*.agent.md` et `.github/skills/egm-*/` ;
+  `uninstall` le retire. Le reste du fichier et ses fins de ligne sont conservés ;
+  `copilot-instructions.md`, propre au projet, n'est jamais exclu.
 - **État** : `status` affiche le manifeste et vérifie que chaque fichier géré est présent et
   intact ; avec `--with-office`, compare la version installée de l'extension à celle du dépôt.
 - **Prérequis** ([`prereqs.py`](../../egm_copilot/prereqs.py)) : `doctor` et `install`

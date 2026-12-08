@@ -1,5 +1,19 @@
 # Journal des modifications
 
+## Non publié
+
+### Installation
+
+- **EGM hors de git** : en portée projet, dans un dépôt git, l'installation ajoute au
+  `.gitignore` du projet un bloc balisé qui exclut les fichiers installés
+  (`.github/egm-copilot/`, `.github/agents/egm*.agent.md`, `.github/skills/egm-*/`) et
+  `.egm-office/` ; `uninstall` le retire. `.github/copilot-instructions.md` reste suivi.
+
+### EGM Office
+
+- **Dossier de travail ignoré** : `.egm-office/` est créé avec son propre `.gitignore`, et
+  reste donc hors de git même sans passer par l'installateur (portée utilisateur).
+
 ## 0.14.1 — 2026-12-08
 
 ### EGM Office (extension 0.14.1)
