@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.14.3 — 2026-12-08
 
-### EGM Office
+### EGM Office (extension 0.14.3)
 
 - **Réponse redonnée à la reprise** : une action arrêtée (« Arrêter », VS Code fermé) pendant
   que l'éléphant traitait votre réponse reprend avec cette réponse rappelée dans le message
