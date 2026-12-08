@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.15.1 — 2026-12-08
 
-### EGM Office
+### EGM Office (extension 0.15.1)
 
 - **Plus de réinstallation au redémarrage** : le terminal où EGM Office installe ou met à jour
   EGM n'est plus restauré par VS Code. Restauré, il relançait l'installateur avec les mêmes
