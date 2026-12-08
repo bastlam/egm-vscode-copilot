@@ -9,6 +9,8 @@
   pendant la lecture, la recherche ne trouve donc que le texte du document.
 - **Onglet normal** : l'onglet EGM Office ne reste plus en aperçu (titre en italique, remplacé
   par le prochain fichier ouvert) ; s'il s'ouvre ou se déplace ainsi, il est aussitôt épinglé.
+  Le bouton EGM Office de la barre d'état ne le déplace plus vers un nouveau groupe (clic alors
+  que le bureau est actif, double-clic).
 - **Suivi en direct** : la ligne d'un tour de l'éléphant dans le journal se déplie, et « voir »
   dans la liste des goldfish aussi, pour montrer ce que fait l'agent au fil de l'eau : sa
   réflexion quand le modèle la montre, les fichiers lus ou écrits, les recherches et commandes,
