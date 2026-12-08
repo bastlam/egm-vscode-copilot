@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.14.0 — 2026-12-08
 
-### EGM Office
+### EGM Office (extension 0.14.0)
 
 - **Choix du moteur à l'installation** : quand EGM Office installe EGM dans un projet, il
   demande le moteur après la portée (GitHub Copilot CLI, Claude Code ou Codex CLI). La
