@@ -382,7 +382,7 @@ Working files—prompts, goldfish responses, and logs—go into `.egm-office/` a
 root, which keeps itself out of git (it holds its own `.gitignore`). EGM deliverables are written to the project
 as in chat mode.
 
-A pill in the header, next to the status, totals what the action consumed, as the engine's
+A pill under the project and model summary, on the left of the header, totals what the action consumed, as the engine's
 CLI reports it: tokens (input and output), plus premium requests and AI credits with Copilot
 CLI, or an estimated cost in dollars with Claude Code. Its tooltip details the elephant and
 the goldfish (including the share served from the cache). With Claude Code, the pill also

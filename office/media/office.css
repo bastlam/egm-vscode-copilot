@@ -179,7 +179,8 @@ body:not(.no-scene) .columns > .stack { align-self: start; }
 
 .pill.stage-pill { border-color: var(--stage-color, var(--border)); color: var(--stage-color, var(--fg)); }
 /* What the action consumed (usage events): muted, warning colours when an account limit is close. */
-.pill.usage-pill { color: var(--muted); cursor: help; font-variant-numeric: tabular-nums; }
+/* Under the project / model line, on the left; long text wraps rather than widening the header. */
+.pill.usage-pill { align-self: flex-start; max-width: 100%; margin-top: 4px; white-space: normal; color: var(--muted); cursor: help; font-variant-numeric: tabular-nums; }
 .pill.usage-pill.ask { border-color: var(--wait); color: var(--wait); }
 .pill.usage-pill.bad { border-color: var(--bad); color: var(--bad); }
 

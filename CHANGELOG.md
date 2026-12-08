@@ -4,7 +4,7 @@
 
 ### EGM Office
 
-- **Consommation de l'action** : une pastille du bandeau totalise les tokens consommés par
+- **Consommation de l'action** : une pastille sous le récapitulatif du projet et des modèles totalise les tokens consommés par
   l'éléphant et les goldfish, avec les requêtes premium et crédits IA (Copilot CLI) ou un coût
   estimé (Claude Code) ; le détail est au survol. Avec Claude Code, elle signale aussi la
   limite du compte (5 h, hebdomadaire) bientôt atteinte ou atteinte. Claude Code tourne
