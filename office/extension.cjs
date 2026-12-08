@@ -754,7 +754,10 @@ function playDemo(context, name) {
 
 function openPanel(context) {
   if (panel) {
-    panel.reveal(vscode.ViewColumn.Beside, true);
+    // In its own column: « Beside » is relative to the active group, so with the office itself
+    // active (clicked in, or a double click on the status bar button) it moved to a new group,
+    // as a preview tab.
+    panel.reveal(panel.viewColumn, true);
     return panel;
   }
   panel = vscode.window.createWebviewPanel('egmOffice', 'EGM Office', { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true }, {
@@ -813,7 +816,13 @@ async function keepOfficeTab() {
   } finally {
     keeping = false;
   }
+  // Changed again while it was being kept (quick clicks): once more, a few times at most.
+  if (officePreviewTab() && keepTries < 3) {
+    keepTries += 1;
+    setTimeout(keepOfficeTab, 50);
+  } else keepTries = 0;
 }
+let keepTries = 0;
 
 function html(context, webview) {
   const nonce = crypto.randomBytes(16).toString('base64');
