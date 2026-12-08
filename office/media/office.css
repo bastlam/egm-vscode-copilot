@@ -178,11 +178,17 @@ body:not(.no-scene) .columns > .stack { align-self: start; }
 .log pre { white-space: pre-wrap; word-break: break-word; margin: 6px 0 0; font: 0.92rem/1.4 var(--vscode-editor-font-family, monospace); color: var(--fg); }
 
 .pill.stage-pill { border-color: var(--stage-color, var(--border)); color: var(--stage-color, var(--fg)); }
-/* What the action consumed (usage events): muted, warning colours when an account limit is close. */
-/* Under the project / model line, on the left; long text wraps rather than widening the header. */
-.pill.usage-pill { align-self: flex-start; max-width: 100%; margin-top: 4px; white-space: normal; color: var(--muted); cursor: help; font-variant-numeric: tabular-nums; }
-.pill.usage-pill.ask { border-color: var(--wait); color: var(--wait); }
-.pill.usage-pill.bad { border-color: var(--bad); color: var(--bad); }
+/*
+ * What the action consumed (usage events): a status line fixed at the bottom of the panel, in the
+ * body's bottom padding (raised while it shows), which fitLog already keeps free: no page scroll.
+ * Muted; warning colours when an account limit is close.
+ */
+.usage-bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 3px 16px; background: var(--bg); border-top: 1px solid var(--border); font-size: 0.8rem; line-height: 1.4; }
+.usage-bar:has(#usage[hidden]) { display: none; }
+body:has(#usage:not([hidden])) { padding-bottom: 36px; }
+.usage-pill { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); cursor: help; font-variant-numeric: tabular-nums; }
+.usage-pill.ask { color: var(--wait); }
+.usage-pill.bad { color: var(--bad); }
 
 /* Finding bubbles over the scene: one per Goldfish report, fading after a few seconds. */
 .notes { position: absolute; inset: 0; pointer-events: none; }

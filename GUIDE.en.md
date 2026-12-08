@@ -382,10 +382,10 @@ Working files—prompts, goldfish responses, and logs—go into `.egm-office/` a
 root, which keeps itself out of git (it holds its own `.gitignore`). EGM deliverables are written to the project
 as in chat mode.
 
-A pill under the project and model summary, on the left of the header, totals what the action consumed, as the engine's
+A line at the bottom of the panel totals what the action consumed, as the engine's
 CLI reports it: tokens (input and output), plus premium requests and AI credits with Copilot
 CLI, or an estimated cost in dollars with Claude Code. Its tooltip details the elephant and
-the goldfish (including the share served from the cache). With Claude Code, the pill also
+the goldfish (including the share served from the cache). With Claude Code, the line also
 shows the account limit (5-hour, weekly) when it is nearly reached (orange) or reached (red),
 with the reset time in the tooltip. Copilot's monthly quota and Codex's limits are not given
 by their CLI: see `/usage` in Copilot CLI or your account settings. Willy's help is not

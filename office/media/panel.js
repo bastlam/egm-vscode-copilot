@@ -76,7 +76,7 @@
     const total = usage.lead && usage.goldfish ? addUsage(usage.lead, usage.goldfish) : usage.lead || usage.goldfish;
     const limit = usage.limit;
     if (!total && !limit) {
-      pill.hidden = true;
+      if (!pill.hidden) { pill.hidden = true; fitLog(); }
       return;
     }
     const parts = [];
@@ -110,8 +110,9 @@
     }
     pill.textContent = parts.join(' · ');
     pill.title = lines.join('\n');
-    pill.className = `pill usage-pill${kind ? ` ${kind}` : ''}`;
-    pill.hidden = false;
+    pill.className = `usage-pill${kind ? ` ${kind}` : ''}`;
+    // Shown at the bottom of the panel: the journal leaves it room (body padding, see office.css).
+    if (pill.hidden) { pill.hidden = false; fitLog(); }
   }
 
   function onUsage(event) {

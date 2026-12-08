@@ -480,10 +480,10 @@ Les fichiers de travail (requêtes, réponses des goldfish, journal) vont dans
 sont écrits dans le projet comme en mode classique. Chaque goldfish consomme des
 requêtes Copilot : un brainstorm en lance 7, une revue complète une dizaine.
 
-Une pastille sous le récapitulatif du projet et des modèles, à gauche du bandeau, totalise ce que l'action a consommé, d'après la
+Une ligne en bas du panneau totalise ce que l'action a consommé, d'après la
 CLI du moteur : tokens (entrée et sortie), plus les requêtes premium et crédits IA avec
 Copilot CLI, ou un coût estimé en dollars avec Claude Code. Le survol détaille l'éléphant et
-les goldfish (dont la part servie par le cache). Avec Claude Code, la pastille montre aussi la
+les goldfish (dont la part servie par le cache). Avec Claude Code, cette ligne montre aussi la
 limite du compte (5 h, hebdomadaire) quand elle est bientôt atteinte (orange) ou atteinte
 (rouge), avec l'heure de réinitialisation au survol. Le quota mensuel de Copilot et les
 limites de Codex ne sont pas fournis par leur CLI : voir `/usage` dans Copilot CLI ou les
