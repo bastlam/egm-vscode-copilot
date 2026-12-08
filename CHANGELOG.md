@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.15.0 — 2026-12-08
 
-### EGM Office
+### EGM Office (extension 0.15.0)
 
 - **Consommation de l'action** : une ligne en bas du panneau totalise les tokens consommés par
   l'éléphant et les goldfish, avec les requêtes premium et crédits IA (Copilot CLI) ou un coût
