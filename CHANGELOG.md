@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.14.1 — 2026-12-08
 
-### EGM Office
+### EGM Office (extension 0.14.1)
 
 - **Document de départ d'une rédaction** : « Rédaction » propose d'abord le document dont
   part la spécification (un brief, une RFC ou un design du projet, ou « Automatique » :
