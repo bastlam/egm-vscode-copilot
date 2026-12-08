@@ -851,6 +851,10 @@
   }
 
   $('report-close').addEventListener('click', closeReport);
+  // The pending question sticks under the viewer's title bar, whose height changes with the width.
+  new ResizeObserver(() => {
+    $('report').style.setProperty('--report-head-h', `${document.querySelector('.report-head').offsetHeight}px`);
+  }).observe(document.querySelector('.report-head'));
   $('report-answer').addEventListener('click', (event) => {
     event.preventDefault(); // in the summary: would fold the box
     const chat = !!chatQuestion && $('gate').hidden;
