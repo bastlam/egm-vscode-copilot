@@ -477,6 +477,7 @@ son bureau, ou sur « lire » dans le journal, les affiche de la même façon, a
 liste pour passer de l'un à l'autre. Quand l'éléphant attend votre réponse, sa question est
 rappelée dans un encart qui reste en haut du document, même en le faisant défiler : vous le
 lisez en sachant ce qu'il demande, et pouvez y répondre par des commentaires. « Répondre » ferme le document et va à la question.
+Ctrl+F cherche dans le document affiché (le reste du panneau est masqué pendant la lecture).
 
 Fermer l'onglet du bureau n'arrête pas l'action : en le rouvrant, le journal, les
 goldfish, les enveloppes et la validation en attente sont rétablis.

@@ -350,7 +350,8 @@ wrote and, for a draft, the document it starts from, marked **start** and read-o
 comments). While the elephant waits for your answer, its question is recalled in a box that
 stays at the top of its document, even when you scroll, so you read it knowing what it asks
 and can answer with comments. **Answer**
-closes the document and goes to the question.
+closes the document and goes to the question. Ctrl+F searches the document being read
+(the rest of the panel is hidden while you read).
 
 ### Comments for the Elephant
 

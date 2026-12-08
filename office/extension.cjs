@@ -759,6 +759,8 @@ function openPanel(context) {
   }
   panel = vscode.window.createWebviewPanel('egmOffice', 'EGM Office', { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true }, {
     enableScripts: true,
+    // Ctrl+F: VS Code's find box, in the document being read (office.css hides the rest then).
+    enableFindWidget: true,
     retainContextWhenHidden: true,
     localResourceRoots: [vscode.Uri.file(path.join(context.extensionPath, 'media'))],
   });
@@ -772,6 +774,45 @@ function openPanel(context) {
   }, null, context.subscriptions);
   panel.webview.onDidReceiveMessage((message) => onMessage(context, message), null, context.subscriptions);
   return panel;
+}
+
+/** The office's tab while VS Code shows it as a preview (italic title, replaced by the next file opened). */
+function officePreviewTab() {
+  for (const group of vscode.window.tabGroups.all) {
+    for (const tab of group.tabs) {
+      if (tab.isPreview && tab.input instanceof vscode.TabInputWebview && tab.input.viewType.endsWith('egmOffice')) return tab;
+    }
+  }
+  return undefined;
+}
+
+let keeping = false;
+const GROUPS = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth'];
+
+/**
+ * Keeps the office in an ordinary tab: VS Code can open or move it as a preview, which the next
+ * file opened from the panel would replace. « Keep Editor » only acts on the active editor: the
+ * panel is brought forward for it, then the focus goes back to the group that had it.
+ */
+async function keepOfficeTab() {
+  if (keeping || !panel || !officePreviewTab()) return;
+  keeping = true;
+  try {
+    const back = panel.active ? undefined : vscode.window.tabGroups.activeTabGroup.viewColumn;
+    if (!panel.active) {
+      await new Promise((resolve) => {
+        const timer = setTimeout(done, 1000);
+        const sub = panel.onDidChangeViewState(() => { if (panel?.active) done(); });
+        function done() { clearTimeout(timer); sub.dispose(); resolve(); }
+        panel.reveal(undefined, false);
+      });
+    }
+    if (!panel?.active) return;
+    await vscode.commands.executeCommand('workbench.action.keepEditor');
+    if (back && GROUPS[back - 1]) await vscode.commands.executeCommand(`workbench.action.focus${GROUPS[back - 1]}EditorGroup`);
+  } finally {
+    keeping = false;
+  }
 }
 
 function html(context, webview) {
@@ -1416,6 +1457,10 @@ function activate(context) {
     context.subscriptions.push(...require('./tools.cjs').registerTools(context, {
       startTool, resumeTool, stop, answer: (text) => answerCurrent(text), getTracker: () => tracker, tr,
     }));
+  }
+  // The office never stays a preview tab, however it was opened or moved.
+  if (vscode.window.tabGroups?.onDidChangeTabs) {
+    context.subscriptions.push(vscode.window.tabGroups.onDidChangeTabs(() => { if (officePreviewTab()) keepOfficeTab(); }));
   }
   // Visible entry point: the scene only exists in the EGM Office panel, not in Copilot Chat.
   const button = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 50);
