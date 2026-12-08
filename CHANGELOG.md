@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.17.0 — 2026-12-08
 
-### EGM Office
+### EGM Office (extension 0.17.0)
 
 - **Question rappelée au-dessus des documents de l'éléphant** : quand l'éléphant attend une
   réponse, sa question (et ses options) est rappelée dans un encart au-dessus de ses
