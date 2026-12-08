@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import vm from 'node:vm';
 
-type Step = [number, Record<string, any>] | { waitAnswer: true };
+type Step = [number, Record<string, any>] | { waitAnswer: true } | { ask: string };
 type Demo = { reset: Record<string, string>; steps: Step[]; files: Record<string, string> };
 type Help = { models: { id: string; label: string }[]; selected: string; cost: string };
 const window: { EGMDemo?: {
@@ -25,6 +25,14 @@ for (const name of names) {
       const events = d.steps.filter((s): s is [number, Record<string, any>] => Array.isArray(s)).map((s) => s[1]);
       assert.equal(events[0].type, 'run.start');
       assert.equal(events.at(-1)!.type, 'run.end');
+      const asks = d.steps.filter((s) => !Array.isArray(s) && 'ask' in s);
+      if (name === 'brainstorm') {
+        assert.ok('ask' in d.steps[0] && d.steps[0].ask.length > 20, 'a brainstorm starts with its idea filled in');
+        assert.equal(asks.length, 1);
+      } else assert.equal(asks.length, 0);
+      assert.equal(events.filter((e) => e.type === 'gate').length, 2, 'two questions, to show the help resumed');
+      const turns = events.filter((e) => e.type === 'lead.turn.start' || e.type === 'goldfish.start').map((e) => e.type);
+      assert.equal(turns[0], 'lead.turn.start', 'the elephant thinks before it calls the goldfish');
       d.steps.forEach((s, i) => {
         if (Array.isArray(s) && s[1].type === 'gate') assert.ok(!Array.isArray(d.steps[i + 1]), 'the demo waits for the answer right after each question');
       });

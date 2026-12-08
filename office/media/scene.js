@@ -4,6 +4,12 @@
   const S = window.EGMSprites;
   const W = 320;
   const H = 184;
+  /** How much larger than its whole scale the office is drawn. */
+  const GROW = 1.1;
+  /** Width the Elephant's question takes beside the office (.gate's flex basis, plus the gap). */
+  const QUESTION_W = 272;
+  /** Extra width the question must keep beside a larger office. */
+  const ROOMY = 128;
   const WALL = 40;
   const DOOR = { x: 160, y: 178 };
   const LEAD = { x: 160, y: 62 };
@@ -86,13 +92,24 @@
       // padding and border), not on the stage, which now shrinks to the canvas beside the question.
       const page = typeof document !== 'undefined' && document.querySelector('main');
       const width = page ? page.getBoundingClientRect().width - 18 : this.canvas.parentElement.getBoundingClientRect().width;
-      const scale = Math.max(1, Math.floor(Math.min(width / W, (window.innerHeight * 0.55) / H)));
+      // A whole scale keeps the pixels square. The top part is then 10% taller (GROW): the office
+      // itself when the question is below it, or when it is beside it with room to spare (ROOMY);
+      // otherwise the office keeps its size and the question beside it gets the extra height.
+      const whole = Math.max(1, Math.floor(Math.min(width / W, (window.innerHeight * 0.55) / H)));
+      const beside = W * whole + QUESTION_W <= width;
+      const grow = !beside || width - W * whole * GROW - QUESTION_W >= ROOMY;
+      const scale = grow ? Math.min(whole * GROW, width / W) : whole;
+      const height = Math.round(H * scale);
       this.canvas.width = W;
       this.canvas.height = H;
-      this.canvas.style.width = `${W * scale}px`;
-      this.canvas.style.height = `${H * scale}px`;
-      // The question beside the office is no taller than it (it scrolls inside).
-      if (page) document.documentElement.style.setProperty('--stage-h', `${H * scale + 18}px`);
+      this.canvas.style.width = `${Math.round(W * scale)}px`;
+      this.canvas.style.height = `${height}px`;
+      if (page) {
+        const root = document.documentElement.style;
+        root.setProperty('--stage-h', `${height + 18}px`);
+        // The question beside the office is no taller than the top part (it scrolls inside).
+        root.setProperty('--question-h', `${Math.round(grow ? height + 18 : (height + 18) * GROW)}px`);
+      }
     }
 
     /**

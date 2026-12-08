@@ -187,7 +187,9 @@ avec sa session). [`listRuns()`](../../office/engine/engine.ts) les liste pour l
   `innerHTML`) ; une sélection permet d'ajouter un commentaire `<!-- … -->` pour l'éléphant
   dans le fichier.
 - **Aide** plein panneau sous le bandeau ; **démo** sans modèle
-  ([`demo.js`](../../office/media/demo.js) rejoue les mêmes événements qu'une vraie action) ;
+  ([`demo.js`](../../office/media/demo.js) rejoue les mêmes événements qu'une vraie action ;
+  le brainstorm part de son idée pré-remplie dans le cadre de saisie, et chaque démo pose
+  deux questions pour montrer l'aide de Willy et sa reprise) ;
   taille du texte `egmOffice.fontSize`.
 
 ## 6. Depuis le chat Copilot

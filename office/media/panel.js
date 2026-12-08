@@ -845,7 +845,7 @@
     askOptional = !!data.optional;
     $('ask-title').textContent = String(data.title ?? '');
     $('ask-prompt').textContent = String(data.prompt ?? '');
-    $('ask-text').value = '';
+    $('ask-text').value = String(data.text ?? '');
     fitAsk();
     $('ask').hidden = false;
     $('ask-text').focus();
@@ -1074,15 +1074,29 @@
    * Plays a demo (window.EGMDemo): the same events as a real action, timed here, with made-up
    * reports. Nothing reaches the extension, so no model runs and no token is spent.
    */
+  /** Id of the demo's own text request (a brainstorm's idea), told apart from the extension's. */
+  const DEMO_ASK = 'demo';
   function playDemo(name) {
     stopDemo();
     const demo = window.EGMDemo.demo(name, t.lang);
     const me = { cancelled: false, answer: null, name, helpTimer: null };
     demoRun = me;
-    receive(demo.reset);
     demoFiles = demo.files;
+    // Like a real action, the demo starts once its text (a brainstorm's idea) is given: cancelling
+    // it leaves the panel as it was.
+    let started = false;
+    const start = () => { if (!started) receive(demo.reset); started = true; };
     (async () => {
       for (const step of demo.steps) {
+        if (step.ask !== undefined) {
+          // The idea, filled in the office's text box: the demo goes on when the person starts it.
+          showAsk({ id: DEMO_ASK, title: t('action.egm-brainstorm.label'), prompt: t('action.egm-brainstorm.prompt'), text: step.ask });
+          await new Promise((resolve) => { me.answer = resolve; });
+          me.answer = null;
+          if (me.cancelled) return;
+          continue;
+        }
+        start();
         if (step.waitAnswer) {
           await new Promise((resolve) => { me.answer = resolve; });
           me.answer = null;
@@ -1102,6 +1116,7 @@
     demoRun.cancelled = true;
     demoRun.answer?.();
     demoRun = null;
+    if (askId === DEMO_ASK) hideAsk();
     if (status) receive({ type: 'event', event: { type: 'run.end', status, turns: 0 } });
   }
 
@@ -1121,6 +1136,11 @@
       return true;
     }
     if (!demoRun) return false;
+    if (message.type === 'asked' && message.id === DEMO_ASK) {
+      if (message.cancel) stopDemo();
+      else demoRun.answer?.();
+      return true;
+    }
     if (String(message.type).startsWith('help.')) {
       // The demo plays the extension's part: made-up replies, after a short think.
       const run = demoRun;

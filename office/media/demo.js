@@ -11,11 +11,15 @@
       brainstorm: 'Démo — Brainstorm',
       review: 'Démo — Revue',
       model: 'démo, aucun jeton',
-      bTurn1: 'Démo : rien n’est envoyé à un modèle.\n\nHypothèse retenue : un export des commandes en CSV pour la comptabilité. Je lance sept goldfish, chacun avec une lentille différente et un contexte vierge.\n\nEGM-OFFICE: WAIT',
+      bIdea: 'Exporter les commandes en CSV pour la comptabilité.\nAujourd’hui, la comptabilité ressaisit chaque mois les commandes à la main dans son logiciel.\nIdée : un export filtré par période, réservé aux rôles comptables.',
+      bTurn1: 'Démo : rien n’est envoyé à un modèle.\n\nJe reformule l’idée en problème : la comptabilité ressaisit les commandes chaque mois. Hypothèse de départ : un export CSV filtré par période. Je lance sept goldfish, chacun avec une lentille différente et un contexte vierge.\n\nEGM-OFFICE: WAIT',
       bTurn2: 'Les sept rapports sont arrivés. J’en ai fait une synthèse et un brief dans docs/brief-export.md.',
       bGate: 'Brainstorm terminé : 3 bloquants, 12 majeurs, 11 mineurs. Le brief est prêt. Que faire ?',
       bOptions: ['Valider le brief et passer à la conception', 'Retravailler le brief avec l’agent', 'Mettre en pause'],
-      bTurn3: 'Brief validé. Prochaine étape : le document de conception (egm-design).\n\nEGM-OFFICE: DONE',
+      bTurn3: 'Brief validé. Il reste un point ouvert à trancher avant la conception.',
+      bGate2: 'Le brief laisse ouvert le sort des commandes remboursées. Les inclure dans l’export ?',
+      bOptions2: ['Oui, avec une colonne « remboursée »', 'Non, seulement les commandes payées', 'Laisser le point ouvert pour la conception'],
+      bTurn4: 'Noté dans le brief. La démo s’arrête ici : avec une vraie action, l’éléphant passerait au document de conception (egm-design).\n\nEGM-OFFICE: DONE',
       rTurn1: 'Démo : rien n’est envoyé à un modèle.\n\nPortée de l’étape 7 : lignes 1 à 120 de docs/design-export.md. Je lance trois goldfish indépendants.\n\nEGM-OFFICE: WAIT',
       rTurn2: 'Synthèse écrite dans docs/critic_report.md.',
       rGate: 'Étape 7 (revue critique) terminée : 3 bloquants, 9 majeurs, 7 mineurs dans critic_report.md. Comment poursuivre ?',
@@ -28,7 +32,10 @@
       helpCost: 'aucune requête en démo',
       helpIntro: 'Démo : je ne lis rien, cette réponse est écrite d’avance.\n\n',
       help: {
-        brainstorm: ['Avant de **valider le brief**, regardez les 3 bloquants : s’ils touchent au périmètre (les commandes remboursées, par exemple), mieux vaut **retravailler le brief** maintenant ; sinon la conception partirait d’une hypothèse fausse.\n\nSuggestion de réponse : *Retravailler le brief : préciser le sort des commandes remboursées et le fuseau horaire avant la conception.*'],
+        brainstorm: [
+          'Les 3 bloquants portent sur la conception (autorisation, section absente), pas sur le besoin lui-même : vous pouvez **valider le brief**. Gardez en tête le point ouvert des commandes remboursées : il faudra le trancher avant la conception.\n\nSuggestion de réponse : *Valider le brief et traiter d’abord le point des commandes remboursées.*',
+          'Pour la comptabilité, un remboursement est une écriture à part entière : les **inclure avec une colonne** garde l’export fidèle aux comptes, et le lecteur filtre s’il le souhaite.\n\nSuggestion de réponse : *Oui, avec une colonne « remboursée » et la date du remboursement.*',
+        ],
         review: [
           'Les bloquants de critic_report.md sont de deux sortes : l’autorisation manquante est un défaut de conception, la section absente un défaut de forme. Les **résoudre avec l’agent** maintenant évite de les retrouver à l’étape 8.\n\nSuggestion de réponse : *Résoudre d’abord le bloquant d’autorisation, puis passer à l’étape 8.*',
           'Gardez-les **ouverts** : un constat marqué accepté sans correction ne sera plus relu par les goldfish suivants.\n\nSuggestion de réponse : *Oui, les garder ouverts.*',
@@ -71,11 +78,15 @@
       brainstorm: 'Demo — Brainstorm',
       review: 'Demo — Review',
       model: 'demo, no token',
-      bTurn1: 'Demo: nothing is sent to a model.\n\nHypothesis kept: a CSV export of the orders for accounting. I start seven goldfish, each with its own lens and a fresh context.\n\nEGM-OFFICE: WAIT',
+      bIdea: 'Export the orders as CSV for accounting.\nToday, accounting types every month’s orders again by hand into its software.\nIdea: an export filtered by period, for accounting roles only.',
+      bTurn1: 'Demo: nothing is sent to a model.\n\nI restate the idea as a problem: accounting types the orders again every month. Starting assumption: a CSV export filtered by period. I start seven goldfish, each with a different lens and a fresh context.\n\nEGM-OFFICE: WAIT',
       bTurn2: 'The seven reports are in. I wrote a synthesis and a brief in docs/brief-export.md.',
       bGate: 'Brainstorm done: 3 blockers, 12 major, 11 minor. The brief is ready. What next?',
       bOptions: ['Approve the brief and go on to the design', 'Rework the brief with the agent', 'Pause'],
-      bTurn3: 'Brief approved. Next step: the design document (egm-design).\n\nEGM-OFFICE: DONE',
+      bTurn3: 'Brief approved. One open point remains to settle before the design.',
+      bGate2: 'The brief leaves refunded orders open. Include them in the export?',
+      bOptions2: ['Yes, with a “refunded” column', 'No, paid orders only', 'Leave it open for the design'],
+      bTurn4: 'Noted in the brief. The demo stops here: in a real action, the elephant would move on to the design document (egm-design).\n\nEGM-OFFICE: DONE',
       rTurn1: 'Demo: nothing is sent to a model.\n\nScope of step 7: lines 1 to 120 of docs/design-export.md. I start three independent goldfish.\n\nEGM-OFFICE: WAIT',
       rTurn2: 'Synthesis written to docs/critic_report.md.',
       rGate: 'Step 7 (critical review) done: 3 blockers, 9 major, 7 minor in critic_report.md. How to go on?',
@@ -88,7 +99,10 @@
       helpCost: 'no request in the demo',
       helpIntro: 'Demo: I read nothing, this answer is written in advance.\n\n',
       help: {
-        brainstorm: ['Before you **approve the brief**, look at the 3 blockers: if they touch the scope (refunded orders, for instance), better **rework the brief** now; otherwise the design would start from a wrong assumption.\n\nSuggested answer: *Rework the brief: settle refunded orders and the time zone before the design.*'],
+        brainstorm: [
+          'The 3 blockers are about the design (authorization, a missing section), not the need itself: you can **approve the brief**. Keep the open point of refunded orders in mind: it must be settled before the design.\n\nSuggested answer: *Approve the brief and settle refunded orders first.*',
+          'For accounting, a refund is an entry of its own: **including them with a column** keeps the export true to the books, and the reader filters if needed.\n\nSuggested answer: *Yes, with a “refunded” column and the refund date.*',
+        ],
         review: [
           'The blockers of critic_report.md are of two kinds: the missing authorization is a design flaw, the missing section a matter of form. **Resolving them with the agent** now avoids meeting them again at step 8.\n\nSuggested answer: *Resolve the authorization blocker first, then go on to step 8.*',
           'Keep them **open**: a finding marked as accepted without a fix is no longer read by the next goldfish.\n\nSuggested answer: *Yes, keep them open.*',
@@ -153,7 +167,8 @@ ${items.join('\n')}
 
   /**
    * The demo `name` (brainstorm | review) in the language `lang`: the reset message, the steps
-   * ([ms after the previous one, event], with { gate: true } after the question it waits on), and
+   * ([ms after the previous one, event], { waitAnswer: true } after each question, and for a
+   * brainstorm { ask: idea } first, its idea filled in the office's text box), and
    * the made-up files the panel may read (path -> markdown).
    */
   function demo(name, lang) {
@@ -173,7 +188,9 @@ ${items.join('\n')}
     });
     const deliverable = review ? 'docs/critic_report.md' : 'docs/brief-export.md';
     files[deliverable] = review ? x.critic : x.brief;
+    // A brainstorm starts like a real one: its idea, typed in the office (here, filled in already).
     const steps = [
+      ...(review ? [] : [{ ask: x.bIdea }]),
       [0, { type: 'run.start', model: x.model, workflow }],
       [100, { type: 'stage', stage: review ? '7' : 'brainstorm', label: '' }],
       [100, { type: 'lead.turn.start', turn: 1 }],
@@ -186,18 +203,13 @@ ${items.join('\n')}
       [100, { type: 'gate', gate: { question: review ? x.rGate : x.bGate, options: review ? x.rOptions : x.bOptions } }],
       { waitAnswer: true },
       [300, { type: 'lead.turn.start', turn: 3 }],
-      ...(review ? [
-        // A second question, so that « Resume the previous conversation » of the dunce's help shows.
-        [2500, { type: 'lead.turn.end', turn: 3, ms: 2500, end: 'gate', output: x.rTurn3 }],
-        [100, { type: 'gate', gate: { question: x.rGate2, options: x.rOptions2 } }],
-        { waitAnswer: true },
-        [300, { type: 'lead.turn.start', turn: 4 }],
-        [2000, { type: 'lead.turn.end', turn: 4, ms: 2000, end: 'done', output: x.rTurn4 }],
-        [200, { type: 'run.end', status: 'done', turns: 4 }],
-      ] : [
-        [2500, { type: 'lead.turn.end', turn: 3, ms: 2500, end: 'done', output: x.bTurn3 }],
-        [200, { type: 'run.end', status: 'done', turns: 3 }],
-      ]),
+      // A second question, so that « Resume the previous conversation » of the dunce's help shows.
+      [2500, { type: 'lead.turn.end', turn: 3, ms: 2500, end: 'gate', output: review ? x.rTurn3 : x.bTurn3 }],
+      [100, { type: 'gate', gate: { question: review ? x.rGate2 : x.bGate2, options: review ? x.rOptions2 : x.bOptions2 } }],
+      { waitAnswer: true },
+      [300, { type: 'lead.turn.start', turn: 4 }],
+      [2000, { type: 'lead.turn.end', turn: 4, ms: 2000, end: 'done', output: review ? x.rTurn4 : x.bTurn4 }],
+      [200, { type: 'run.end', status: 'done', turns: 4 }],
     ];
     return {
       reset: { type: 'reset', action: review ? x.review : x.brainstorm, workflow, model: x.model, project: x.project },
