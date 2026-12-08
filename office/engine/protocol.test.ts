@@ -144,6 +144,13 @@ test('the first prompt names the workflow, the author and the dispatch area', ()
   assert.match(prompt, /\/run\/dispatch\//);
   assert.match(prompt, /write only dispatch files there/);
   assert.match(prompt, /question and every option in French/);
+  assert.doesNotMatch(prompt, /Starting document/);
+});
+
+test('a draft\'s first prompt names the starting document so the lead does not ask for it', () => {
+  const prompt = firstLeadPrompt(officeGuide('/egm', '/run', 'French'), 'egm-draft', '', 'Bastien', '/project/concepts_brief.md');
+  assert.match(prompt, /Starting document .*: \/project\/concepts_brief\.md/);
+  assert.match(prompt, /do not ask the person for a brief/);
 });
 
 test('a report summary counts findings by severity and quotes the most severe one', () => {

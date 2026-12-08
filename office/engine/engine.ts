@@ -355,7 +355,7 @@ export class OfficeRun extends EventEmitter {
     if (source) this.emitEvent({ type: 'source', path: source });
     let prompt = o.resume
       ? resumePrompt(o.resume.message, interrupted)
-      : firstLeadPrompt(officeGuide(o.runtime, this.runDir, o.language, o.engine), o.workflow, o.args, gitAuthor(o.project));
+      : firstLeadPrompt(officeGuide(o.runtime, this.runDir, o.language, o.engine), o.workflow, o.args, gitAuthor(o.project), source);
     const pending = o.resume?.pending;
     if (pending) {
       // The run stopped on this question: asked again as it was; the answer is the lead's next turn,

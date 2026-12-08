@@ -218,8 +218,9 @@ avec sa session). [`listRuns()`](../../office/engine/engine.ts) les liste pour l
   document dont part egm-draft (« Automatique » : `concepts_brief.md`, sinon
   `discussion_summary.md`), placé en tête des arguments ; le moteur le retrouve
   ([`sourceDocument()`](../../office/engine/engine.ts) : un `.md` existant nommé dans les
-  arguments, sinon ces fichiers à la racine ou dans `scratch/`) et émet un événement
-  `source`. Le panneau le liste dans le bloc Éléphant, sous ses livrables, marqué « départ » et
+  arguments, sinon ces fichiers à la racine ou dans `scratch/`), émet un événement `source` et
+  le nomme dans la première consigne de l'éléphant (`firstLeadPrompt()`), qui part de lui sans
+  le redemander. Le panneau le liste dans le bloc Éléphant, sous ses livrables, marqué « départ » et
   en lecture seule.
 - **Aide** plein panneau sous le bandeau ; **démo** sans modèle
   ([`demo.js`](../../office/media/demo.js) rejoue les mêmes événements qu'une vraie action ;
