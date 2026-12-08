@@ -309,8 +309,9 @@ The lead and goldfish run with `copilot -p`: the lead without a terminal or hidd
 and the goldfish in read-only mode. Writes and shell access are refused.
 
 **Demo:** at the bottom of the launch menu or with **EGM Office: Demo (no model, no
-tokens)**, play a simulated brainstorm or review. No model is called and no tokens are
-consumed.
+tokens)**, play a simulated brainstorm or review, with two elephant questions to try
+Willy's help. The brainstorm starts like a real one, with its idea already typed in the
+office: **Start** to go. No model is called and no tokens are consumed.
 
 **Ask Willy for help:** during an elephant question, **Ask for
 help** folds the question into one line and opens a conversation with Willy, the dunce-cap character, who stands

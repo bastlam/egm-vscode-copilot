@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Démo brainstorm plus fidèle** : elle commence comme une vraie action, par le cadre de
+  saisie avec l'idée déjà remplie (« Lancer » pour démarrer, « Annuler » ne lance rien) ;
+  l'éléphant réfléchit puis appelle les goldfish, et pose deux questions, comme la démo
+  revue, pour montrer l'aide de Willy et « Reprendre la conversation précédente ».
+
 ## 0.13.0 — 2026-12-07
 
 ### EGM Office (extension 0.13.0)
