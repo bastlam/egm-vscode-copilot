@@ -204,6 +204,13 @@ avec sa session). [`listRuns()`](../../office/engine/engine.ts) les liste pour l
   goldfish), une sélection permet d'ajouter un commentaire `<!-- … -->` pour lui dans le
   fichier. L'extension le vérifie aussi : elle n'écrit que dans un fichier annoncé par un
   événement `deliverable` de l'action affichée ([`isLeadDocument()`](../../office/extension.cjs)).
+- **Document de départ** (rédaction) : [`pickDraft()`](../../office/extension.cjs) propose le
+  document dont part egm-draft (« Automatique » : `concepts_brief.md`, sinon
+  `discussion_summary.md`), placé en tête des arguments ; le moteur le retrouve
+  ([`sourceDocument()`](../../office/engine/engine.ts) : un `.md` existant nommé dans les
+  arguments, sinon ces fichiers à la racine ou dans `scratch/`) et émet un événement
+  `source`. Le panneau le liste dans le bloc Éléphant, sous ses livrables, marqué « départ » et
+  en lecture seule.
 - **Aide** plein panneau sous le bandeau ; **démo** sans modèle
   ([`demo.js`](../../office/media/demo.js) rejoue les mêmes événements qu'une vraie action ;
   le brainstorm part de son idée pré-remplie dans le cadre de saisie, et chaque démo pose

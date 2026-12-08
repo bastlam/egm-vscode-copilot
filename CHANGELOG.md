@@ -4,6 +4,10 @@
 
 ### EGM Office
 
+- **Document de départ d'une rédaction** : « Rédaction » propose d'abord le document dont
+  part la spécification (un brief, une RFC ou un design du projet, ou « Automatique » :
+  `concepts_brief.md`, sinon `discussion_summary.md`), puis les consignes. Ce document
+  s'affiche dans le bloc Éléphant, sous ses livrables, marqué « départ » et en lecture seule.
 - **Reprise sur une question malgré des commentaires** : une action arrêtée sur une question
   de l'éléphant (VS Code fermé, « Arrêter ») repose cette question à la reprise même si vous
   avez ajouté entre-temps des commentaires `<!-- -->` dans ses documents ; il ne relit plus

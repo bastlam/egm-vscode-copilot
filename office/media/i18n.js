@@ -14,7 +14,7 @@
       'action.egm-brainstorm.prompt': 'Idea or concept to explore',
       'action.egm-draft.label': 'Draft',
       'action.egm-draft.detail': 'Write the specification from the brief',
-      'action.egm-draft.prompt': 'Brief or instructions (optional)',
+      'action.egm-draft.prompt': 'Instructions (optional)',
       'action.egm-review.label': 'Review',
       'action.egm-review.detail': 'Goldfish review of a document (stages 5 to 9)',
       'action.egm-review.prompt': 'Document to review',
@@ -134,6 +134,11 @@
       'resolve.noneDesc': 'from the report',
       'resolve.docTitle': '{title} — document concerned (2/2)',
       'resolve.docPrompt': 'Document to fix',
+      'draft.sourceTitle': '{title} — document to start from',
+      'draft.sourcePrompt': 'Brief, RFC or design the specification starts from',
+      'draft.auto': 'Automatic',
+      'draft.autoNone': 'no concepts_brief.md nor discussion_summary.md: the elephant will ask',
+      'draft.instructionsFrom': 'Instructions (optional) — from {source}',
       'resume.title': 'EGM Office: action to resume',
       'resume.placeholder': 'Most recent first',
       'resume.messageTitle': 'EGM Office: message for the elephant',
@@ -204,6 +209,9 @@
       'p.openReport': 'Open the report',
       'p.readReport': 'Read the report: {name}',
       'p.readDeliverable': 'Read the deliverable: {name}',
+      'p.readSource': 'Read the document the action starts from: {name}',
+      'p.source': 'start',
+      'p.sourceHeading': 'Start document — {title}',
       'p.file': 'file',
       'p.wave': 'wave {n}',
       'p.helperYou': 'You',
@@ -367,7 +375,7 @@
       'html.helpBody': `
       <h3>Start an action</h3>
       <ul>
-        <li><strong>From this office</strong>: “Start an action”, then the action, the elephant’s model, the goldfish’s (Copilot, Claude or Codex, depending on the engine), the language, then the arguments: a brainstorm’s idea, a draft’s instructions or the change for EGM Lite are typed here in the office, on several lines (<kbd>Ctrl</kbd>+<kbd>Enter</kbd> to start). Review and drift report list the project’s Markdown files; Resolve lists the reports to resolve.</li>
+        <li><strong>From this office</strong>: “Start an action”, then the action, the elephant’s model, the goldfish’s (Copilot, Claude or Codex, depending on the engine), the language, then the arguments: a brainstorm’s idea, a draft’s instructions or the change for EGM Lite are typed here in the office, on several lines (<kbd>Ctrl</kbd>+<kbd>Enter</kbd> to start). Review and drift report list the project’s Markdown files; Resolve lists the reports to resolve. Draft first offers the document to start from (brief, RFC, design; “Automatic”: <code>concepts_brief.md</code>, else <code>discussion_summary.md</code>), then its instructions; that document shows in the Elephant block, marked “start” and read-only.</li>
         <li><strong>From the command palette</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>): <code>EGM Office: Start an EGM action</code>, <code>Resume an EGM action</code>, <code>Stop the current action</code>, <code>Open the office</code>, <code>Change the office theme</code>, <code>Change the engine</code>, <code>Initialize a project</code>, <code>Demo (no model, no token)</code> (a brainstorm or a review played without any model, to discover the office), <code>Check for updates</code>. “EGM Office” button in the status bar.</li>
         <li><strong>From Copilot Chat, with the <code>/egm-office</code> skill</strong>: the action runs here and the chat follows it (stages, findings, the elephant’s questions).</li>
         <li><strong>From Copilot Chat, with the <code>egm</code> agent</strong> (classic mode, installed with <code>--with-office</code>): the agent stays the elephant in the chat and hands its goldfish to this office through the <code>#egmGoldfish</code> tool.</li>
@@ -440,7 +448,7 @@
       'action.egm-brainstorm.prompt': 'Idée ou concept à explorer',
       'action.egm-draft.label': 'Rédaction',
       'action.egm-draft.detail': 'Rédiger la spécification à partir du brief',
-      'action.egm-draft.prompt': 'Brief ou consignes (facultatif)',
+      'action.egm-draft.prompt': 'Consignes (facultatif)',
       'action.egm-review.label': 'Revue',
       'action.egm-review.detail': 'Revue Goldfish d’un document (étapes 5 à 9)',
       'action.egm-review.prompt': 'Document à relire',
@@ -557,6 +565,11 @@
       'resolve.noneDesc': 'd’après le rapport',
       'resolve.docTitle': '{title} — document concerné (2/2)',
       'resolve.docPrompt': 'Document à corriger',
+      'draft.sourceTitle': '{title} — document de départ',
+      'draft.sourcePrompt': 'Brief, RFC ou design dont part la spécification',
+      'draft.auto': 'Automatique',
+      'draft.autoNone': 'ni concepts_brief.md ni discussion_summary.md : l’éléphant demandera',
+      'draft.instructionsFrom': 'Consignes (facultatif) — à partir de {source}',
       'resume.title': 'EGM Office : action à reprendre',
       'resume.placeholder': 'La plus récente en premier',
       'resume.messageTitle': 'EGM Office : message pour l’éléphant',
@@ -624,6 +637,9 @@
       'p.openReport': 'Ouvrir le rapport',
       'p.readReport': 'Lire le rapport : {name}',
       'p.readDeliverable': 'Lire le livrable : {name}',
+      'p.readSource': 'Lire le document de départ : {name}',
+      'p.source': 'départ',
+      'p.sourceHeading': 'Document de départ — {title}',
       'p.file': 'fichier',
       'p.wave': 'vague {n}',
       'p.helperYou': 'Vous',
@@ -786,7 +802,7 @@
       'html.helpBody': `
       <h3>Lancer une action</h3>
       <ul>
-        <li><strong>Depuis ce bureau</strong> : « Lancer une action », puis l’action, le modèle de l’éléphant, celui des goldfish (Copilot, Claude ou Codex, selon le moteur), la langue, puis les arguments : l’idée d’un brainstorm, les consignes d’une rédaction ou le changement d’EGM Lite se tapent ici, dans le bureau, sur plusieurs lignes (<kbd>Ctrl</kbd>+<kbd>Entrée</kbd> pour lancer). Revue et Rapport de dérive proposent les fichiers Markdown du projet ; Résolution, les rapports à résoudre.</li>
+        <li><strong>Depuis ce bureau</strong> : « Lancer une action », puis l’action, le modèle de l’éléphant, celui des goldfish (Copilot, Claude ou Codex, selon le moteur), la langue, puis les arguments : l’idée d’un brainstorm, les consignes d’une rédaction ou le changement d’EGM Lite se tapent ici, dans le bureau, sur plusieurs lignes (<kbd>Ctrl</kbd>+<kbd>Entrée</kbd> pour lancer). Revue et Rapport de dérive proposent les fichiers Markdown du projet ; Résolution, les rapports à résoudre. Rédaction propose d’abord le document de départ (brief, RFC, design ; « Automatique » : <code>concepts_brief.md</code>, sinon <code>discussion_summary.md</code>), puis ses consignes ; ce document s’affiche dans le bloc Éléphant, marqué « départ » et en lecture seule.</li>
         <li><strong>Depuis la palette</strong> (<kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>P</kbd>) : <code>EGM Office: Lancer une action EGM</code>, <code>Reprendre une action EGM</code>, <code>Arrêter l’action en cours</code>, <code>Ouvrir le bureau</code>, <code>Changer le thème du bureau</code>, <code>Changer le moteur</code>, <code>Initialiser un projet</code>, <code>Démo (aucun modèle, aucun jeton)</code> (un brainstorm ou une revue joués sans modèle, pour découvrir le bureau), <code>Rechercher une mise à jour</code>. Bouton « EGM Office » dans la barre d’état.</li>
         <li><strong>Depuis le chat Copilot, avec le skill <code>/egm-office</code></strong> : l’action tourne ici et le chat la suit (étapes, constats, questions de l’éléphant).</li>
         <li><strong>Depuis le chat Copilot, avec l’agent <code>egm</code></strong> (mode classique, installé avec <code>--with-office</code>) : l’agent reste l’éléphant dans le chat et confie ses goldfish à ce bureau par l’outil <code>#egmGoldfish</code>.</li>
@@ -859,7 +875,7 @@
       'action.egm-brainstorm.prompt': 'Idea o concepto a explorar',
       'action.egm-draft.label': 'Redacción',
       'action.egm-draft.detail': 'Redactar la especificación a partir del brief',
-      'action.egm-draft.prompt': 'Brief o instrucciones (opcional)',
+      'action.egm-draft.prompt': 'Instrucciones (opcional)',
       'action.egm-review.label': 'Revisión',
       'action.egm-review.detail': 'Revisión Goldfish de un documento (etapas 5 a 9)',
       'action.egm-review.prompt': 'Documento a revisar',
@@ -976,6 +992,11 @@
       'resolve.noneDesc': 'a partir del informe',
       'resolve.docTitle': '{title} — documento afectado (2/2)',
       'resolve.docPrompt': 'Documento a corregir',
+      'draft.sourceTitle': '{title} — documento de partida',
+      'draft.sourcePrompt': 'Brief, RFC o diseño del que parte la especificación',
+      'draft.auto': 'Automático',
+      'draft.autoNone': 'ni concepts_brief.md ni discussion_summary.md: el elefante preguntará',
+      'draft.instructionsFrom': 'Instrucciones (opcional) — a partir de {source}',
       'resume.title': 'EGM Office: acción a reanudar',
       'resume.placeholder': 'La más reciente primero',
       'resume.messageTitle': 'EGM Office: mensaje para el elefante',
@@ -1043,6 +1064,9 @@
       'p.openReport': 'Abrir el informe',
       'p.readReport': 'Leer el informe: {name}',
       'p.readDeliverable': 'Leer el entregable: {name}',
+      'p.readSource': 'Leer el documento de partida: {name}',
+      'p.source': 'partida',
+      'p.sourceHeading': 'Documento de partida — {title}',
       'p.file': 'archivo',
       'p.wave': 'oleada {n}',
       'p.helperYou': 'Usted',
@@ -1205,7 +1229,7 @@
       'html.helpBody': `
       <h3>Iniciar una acción</h3>
       <ul>
-        <li><strong>Desde esta oficina</strong>: «Iniciar una acción», luego la acción, el modelo del elefante, el de los goldfish (Copilot, Claude o Codex, según el motor), el idioma, luego los argumentos: la idea de una lluvia de ideas, las instrucciones de una redacción o el cambio de EGM Lite se escriben aquí, en la oficina, en varias líneas (<kbd>Ctrl</kbd>+<kbd>Intro</kbd> para iniciar). Revisión e Informe de desviación proponen los archivos Markdown del proyecto; Resolución, los informes a resolver.</li>
+        <li><strong>Desde esta oficina</strong>: «Iniciar una acción», luego la acción, el modelo del elefante, el de los goldfish (Copilot, Claude o Codex, según el motor), el idioma, luego los argumentos: la idea de una lluvia de ideas, las instrucciones de una redacción o el cambio de EGM Lite se escriben aquí, en la oficina, en varias líneas (<kbd>Ctrl</kbd>+<kbd>Intro</kbd> para iniciar). Revisión e Informe de desviación proponen los archivos Markdown del proyecto; Resolución, los informes a resolver. Redacción propone primero el documento de partida (brief, RFC, diseño; «Automático»: <code>concepts_brief.md</code>, si no <code>discussion_summary.md</code>), luego sus instrucciones; ese documento se muestra en el bloque Elefante, marcado «partida» y de solo lectura.</li>
         <li><strong>Desde la paleta de comandos</strong> (<kbd>Ctrl</kbd>+<kbd>Mayús</kbd>+<kbd>P</kbd>): <code>EGM Office: Iniciar una acción EGM</code>, <code>Reanudar una acción EGM</code>, <code>Detener la acción en curso</code>, <code>Abrir la oficina</code>, <code>Cambiar el tema de la oficina</code>, <code>Cambiar el motor</code>, <code>Inicializar un proyecto</code>, <code>Demostración (sin modelo, sin tokens)</code> (una lluvia de ideas o una revisión jugadas sin modelo, para descubrir la oficina), <code>Buscar actualizaciones</code>. Botón «EGM Office» en la barra de estado.</li>
         <li><strong>Desde el chat de Copilot, con el skill <code>/egm-office</code></strong>: la acción se ejecuta aquí y el chat la sigue (etapas, hallazgos, preguntas del elefante).</li>
         <li><strong>Desde el chat de Copilot, con el agente <code>egm</code></strong> (modo clásico, instalado con <code>--with-office</code>): el agente sigue siendo el elefante en el chat y confía sus goldfish a esta oficina mediante la herramienta <code>#egmGoldfish</code>.</li>
@@ -1278,7 +1302,7 @@
       'action.egm-brainstorm.prompt': 'Zu erkundende Idee oder Konzept',
       'action.egm-draft.label': 'Entwurf',
       'action.egm-draft.detail': 'Die Spezifikation aus dem Briefing schreiben',
-      'action.egm-draft.prompt': 'Briefing oder Anweisungen (optional)',
+      'action.egm-draft.prompt': 'Anweisungen (optional)',
       'action.egm-review.label': 'Review',
       'action.egm-review.detail': 'Goldfish-Review eines Dokuments (Phasen 5 bis 9)',
       'action.egm-review.prompt': 'Zu prüfendes Dokument',
@@ -1395,6 +1419,11 @@
       'resolve.noneDesc': 'anhand des Berichts',
       'resolve.docTitle': '{title} — betroffenes Dokument (2/2)',
       'resolve.docPrompt': 'Zu korrigierendes Dokument',
+      'draft.sourceTitle': '{title} — Ausgangsdokument',
+      'draft.sourcePrompt': 'Briefing, RFC oder Design, von dem die Spezifikation ausgeht',
+      'draft.auto': 'Automatisch',
+      'draft.autoNone': 'weder concepts_brief.md noch discussion_summary.md: der Elefant fragt nach',
+      'draft.instructionsFrom': 'Anweisungen (optional) — ausgehend von {source}',
       'resume.title': 'EGM Office: fortzusetzende Aktion',
       'resume.placeholder': 'Neueste zuerst',
       'resume.messageTitle': 'EGM Office: Nachricht an den Elefanten',
@@ -1462,6 +1491,9 @@
       'p.openReport': 'Bericht öffnen',
       'p.readReport': 'Bericht lesen: {name}',
       'p.readDeliverable': 'Ergebnis lesen: {name}',
+      'p.readSource': 'Ausgangsdokument lesen: {name}',
+      'p.source': 'Ausgang',
+      'p.sourceHeading': 'Ausgangsdokument — {title}',
       'p.file': 'Datei',
       'p.wave': 'Welle {n}',
       'p.helperYou': 'Sie',
@@ -1624,7 +1656,7 @@
       'html.helpBody': `
       <h3>Eine Aktion starten</h3>
       <ul>
-        <li><strong>In diesem Büro</strong>: „Aktion starten“, dann die Aktion, das Modell des Elefanten, das der Goldfische (Copilot, Claude oder Codex, je nach Engine), die Sprache, dann die Argumente: Die Idee eines Brainstormings, die Anweisungen eines Entwurfs oder die Änderung für EGM Lite werden hier im Büro eingegeben, auf mehreren Zeilen (<kbd>Strg</kbd>+<kbd>Eingabe</kbd> zum Starten). Review und Abweichungsbericht bieten die Markdown-Dateien des Projekts an; Auflösung die zu bearbeitenden Berichte.</li>
+        <li><strong>In diesem Büro</strong>: „Aktion starten“, dann die Aktion, das Modell des Elefanten, das der Goldfische (Copilot, Claude oder Codex, je nach Engine), die Sprache, dann die Argumente: Die Idee eines Brainstormings, die Anweisungen eines Entwurfs oder die Änderung für EGM Lite werden hier im Büro eingegeben, auf mehreren Zeilen (<kbd>Strg</kbd>+<kbd>Eingabe</kbd> zum Starten). Review und Abweichungsbericht bieten die Markdown-Dateien des Projekts an; Auflösung die zu bearbeitenden Berichte. Entwurf bietet zuerst das Ausgangsdokument an (Briefing, RFC, Design; „Automatisch“: <code>concepts_brief.md</code>, sonst <code>discussion_summary.md</code>), dann die Anweisungen; dieses Dokument erscheint im Block Elefant, als „Ausgang“ markiert und schreibgeschützt.</li>
         <li><strong>Über die Befehlspalette</strong> (<kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>P</kbd>): <code>EGM Office: EGM-Aktion starten</code>, <code>EGM-Aktion fortsetzen</code>, <code>Laufende Aktion stoppen</code>, <code>Büro öffnen</code>, <code>Thema des Büros ändern</code>, <code>Engine wechseln</code>, <code>Projekt initialisieren</code>, <code>Demo (kein Modell, keine Tokens)</code> (ein Brainstorming oder eine Prüfung ohne Modell gespielt, um das Büro kennenzulernen), <code>Nach Updates suchen</code>. Schaltfläche „EGM Office“ in der Statusleiste.</li>
         <li><strong>Im Copilot-Chat, mit dem Skill <code>/egm-office</code></strong>: Die Aktion läuft hier und der Chat verfolgt sie (Phasen, Befunde, Fragen des Elefanten).</li>
         <li><strong>Im Copilot-Chat, mit dem Agenten <code>egm</code></strong> (klassischer Modus, installiert mit <code>--with-office</code>): Der Agent bleibt der Elefant im Chat und übergibt seine Goldfische über das Werkzeug <code>#egmGoldfish</code> an dieses Büro.</li>

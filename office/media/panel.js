@@ -21,6 +21,8 @@
   const reports = new Map();
   /** Documents the Elephant wrote, oldest first: { report, title, turn, deliverable: true }. */
   const deliverables = [];
+  /** The document the action starts from (a draft's brief), read-only: { report, title, source: true }. */
+  let sourceDoc = null;
   let running = false;
   /** The last answer given to the Elephant: a run that ends right after a « pause » answer is paused. */
   let lastAnswer = '';
@@ -395,6 +397,10 @@
       case 'deliverable':
         addDeliverable(event);
         break;
+      case 'source':
+        sourceDoc = { report: event.path, title: event.path.split('/').pop(), source: true };
+        renderLeadFiles();
+        break;
       case 'answer':
         lastAnswer = String(event.answer ?? '');
         break;
@@ -419,9 +425,14 @@
   }
 
 
-  /** The Éléphant card: the documents it wrote, newest first, shown only when there is one. */
+  /**
+   * The Éléphant card: the documents it wrote, newest first, then the one the action starts from
+   * (a draft's brief), read-only.
+   */
   function renderLeadFiles() {
-    $('lead-files').replaceChildren(...[...deliverables].reverse().map((item) => {
+    const items = [...deliverables].reverse();
+    if (sourceDoc && !deliverables.some((item) => item.report === sourceDoc.report)) items.push(sourceDoc);
+    $('lead-files').replaceChildren(...items.map((item) => {
       const li = document.createElement('li');
       const swatch = document.createElement('span');
       swatch.className = 'swatch';
@@ -429,11 +440,16 @@
       const name = document.createElement('a');
       name.className = 'name';
       name.textContent = item.title;
-      name.title = t('p.readDeliverable', { name: item.report });
+      name.title = t(item.source ? 'p.readSource' : 'p.readDeliverable', { name: item.report });
       name.addEventListener('click', () => showReport(item));
       const state = document.createElement('span');
       state.className = 'state';
-      state.textContent = item.turn ? t('p.turn', { n: item.turn }) : '';
+      state.textContent = item.source ? t('p.source') : item.turn ? t('p.turn', { n: item.turn }) : '';
+      if (item.source) {
+        li.className = 'source';
+        swatch.style.background = 'transparent';
+        swatch.style.border = `1px solid ${window.EGMSprites.P.gold}`;
+      }
       const open = document.createElement('span');
       open.className = 'open';
       const a = document.createElement('a');
@@ -444,7 +460,7 @@
       li.append(swatch, name, state, open);
       return li;
     }));
-    $('lead-empty').hidden = deliverables.length > 0;
+    $('lead-empty').hidden = items.length > 0;
     // « My answer is in comments » names the latest document the Elephant wrote: none, no link.
     $('gate-comments').hidden = deliverables.length === 0;
   }
@@ -703,9 +719,10 @@
     if (!item || !item.report) return;
     shownReport = item;
     if (item.deliverable) scene.markLeadRead();
-    else scene.markRead(item.key);
+    else if (!item.source) scene.markRead(item.key);
     renderFiles(item);
-    const title = item.deliverable ? t('p.deliverableHeading', { title: item.title }) : t('p.findingsHeading', { lens: lensName(item.key) || item.title || item.key });
+    const title = item.source ? t('p.sourceHeading', { title: item.title })
+      : item.deliverable ? t('p.deliverableHeading', { title: item.title }) : t('p.findingsHeading', { lens: lensName(item.key) || item.title || item.key });
     $('report-title').textContent = title;
     countChips($('report-counts'), item.summary);
     $('report-body').textContent = t('p.loading');
@@ -1203,6 +1220,7 @@
       roster.clear();
       reports.clear();
       deliverables.length = 0;
+      sourceDoc = null;
       renderLeadFiles();
       renderRoster();
       hideGate();

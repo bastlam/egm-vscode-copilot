@@ -329,7 +329,10 @@ modèle plus rapide), la langue, puis les arguments. L'idée d'un brainstorm, le
 d'une rédaction (facultatives) ou le changement d'EGM Lite se tapent dans la fenêtre EGM
 Office, dans une zone sur plusieurs lignes (Entrée va à la ligne, Ctrl+Entrée lance
 l'action, « Annuler » l'abandonne) ; la revue et la résolution proposent les fichiers du
-projet. Les derniers choix sont présélectionnés. La langue vaut pour les échanges, les validations, les livrables et les
+projet. La rédaction propose d'abord le document de départ : un brief, une RFC ou un design
+du projet, ou « Automatique » (`concepts_brief.md`, sinon `discussion_summary.md`, comme
+egm-draft les cherche ; sans l'un ni l'autre, l'éléphant demande le contexte), puis ses
+consignes. Les derniers choix sont présélectionnés. La langue vaut pour les échanges, les validations, les livrables et les
 consignes des goldfish ; le réglage `egmOffice.language` la fixe une fois pour toutes
 (par défaut, elle est demandée à chaque action, dernier choix présélectionné). Le lead et les goldfish tournent avec
 `copilot -p` : le lead sans terminal ni sous-agent caché, les goldfish en lecture
@@ -377,7 +380,9 @@ Goldfish montre la dernière vague lancée ; les rapports des vagues précédent
 restent consultables en dessous, dans « Rapports précédents » (numéro de vague, lien
 « fichier »). Les fichiers écrits par l'éléphant (synthèse, rapport critique…) apparaissent
 au-dessus, dans l'encart « Éléphant » (vide tant qu'il n'en a écrit aucun) : un clic sur le nom les lit
-dans le bureau, « fichier » les ouvre dans l'éditeur.
+dans le bureau, « fichier » les ouvre dans l'éditeur. Le document dont part une rédaction
+y figure aussi, marqué « départ » : il se lit de la même façon, en lecture seule (sans
+commentaires).
 
 **Commentaires pour l'éléphant** : dans un document de l'éléphant affiché dans le
 bureau (pas dans les rapports des goldfish, qui restent en lecture seule), sélectionnez une ou plusieurs lignes ; une bulle « 💬 Commenter » apparaît.

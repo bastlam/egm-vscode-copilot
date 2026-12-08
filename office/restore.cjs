@@ -24,7 +24,7 @@ function readHistory(runDir) {
 function relativize(event, folder) {
   const rel = (file) => path.relative(folder, file).split(path.sep).join('/');
   if (event.type === 'goldfish.end' && event.report) return { ...event, report: rel(event.report) };
-  if (event.type === 'deliverable' && event.path) return { ...event, path: rel(event.path) };
+  if ((event.type === 'deliverable' || event.type === 'source') && event.path) return { ...event, path: rel(event.path) };
   return event;
 }
 

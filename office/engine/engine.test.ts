@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, readFileSync, existsSync, readdirSync, writeFileSync, utimesSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, readFileSync, existsSync, readdirSync, writeFileSync, utimesSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
-import { OfficeRun, listRuns, pendingQuestion } from './engine.ts';
+import { OfficeRun, listRuns, pendingQuestion, sourceDocument } from './engine.ts';
 import type { OfficeEvent, RunOptions } from './engine.ts';
 
 const fake = resolve(import.meta.dirname, 'fake-copilot.mjs');
@@ -112,6 +112,21 @@ test('no question is pending once a project document changed since it was asked'
     const later = (Date.now() + 5000) / 1000;
     utimesSync(join(project, 'docs.md'), later, later);
     assert.equal(pendingQuestion(run.runDir, project), undefined, 'the usual resume turn re-reads the documents');
+  }));
+
+test('a draft starts from the document named in its arguments, else the brief egm-draft finds', () =>
+  withProject(async (project) => {
+    assert.equal(sourceDocument(project, 'egm-draft', ''), undefined, 'nothing to start from: the Elephant asks');
+    mkdirSync(join(project, 'scratch'));
+    writeFileSync(join(project, 'scratch', 'discussion_summary.md'), '# Notes\n');
+    assert.equal(sourceDocument(project, 'egm-draft', ''), join(project, 'scratch', 'discussion_summary.md'));
+    writeFileSync(join(project, 'concepts_brief.md'), '# Brief\n');
+    assert.equal(sourceDocument(project, 'egm-draft', 'Rédige le design.'), join(project, 'concepts_brief.md'), 'the brief comes first');
+    mkdirSync(join(project, 'docs'));
+    writeFileSync(join(project, 'docs', 'rfc.md'), '# RFC\n');
+    assert.equal(sourceDocument(project, 'egm-draft', 'docs/rfc.md\nRédige le design.'), join(project, 'docs', 'rfc.md'), 'a named document wins');
+    assert.equal(sourceDocument(project, 'egm-draft', 'docs/absent.md'), join(project, 'concepts_brief.md'), 'a missing one is skipped');
+    assert.equal(sourceDocument(project, 'egm-review', 'docs/rfc.md'), undefined, 'drafts only');
   }));
 
 test('comments added to the Elephant\'s document keep its question pending; another edit does not', () =>
@@ -281,3 +296,4 @@ test('a failed reviewer says why, in one line', async () => {
   assert.equal(failureDetail({ timedOut: false, stderr: 'line one\nreviewer crashed\n', stdout: '', code: 1 }), 'reviewer crashed');
   assert.equal(failureDetail({ timedOut: false, stderr: '', stdout: '', code: 0 }), 'empty answer');
 });
+
