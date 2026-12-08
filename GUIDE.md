@@ -509,6 +509,10 @@ l'action, ajouter si besoin un message (« les modifications sont faites »). Le
 repart sur la même session Copilot, avec les mêmes modèles et la même langue, relit
 le document et poursuit l'étape en cours ; le journal précédent est réaffiché et
 les goldfish déjà passés ne sont pas relancés.
+Une action **terminée** (un brainstorm fini, par exemple) peut aussi être reprise : EGM
+Office demande alors s'il faut **la consulter seulement** (journal, goldfish et documents
+réaffichés, bureau endormi, rien ne se lance, aucune requête) ou **la compléter** (l'éléphant
+reprend sa session avec votre message, comme une reprise ordinaire).
 Si l'action s'était arrêtée sur une question de l'éléphant (VS Code rechargé, **Arrêter**
 pendant la question) et qu'aucun document du projet n'a changé depuis, la question est
 réaffichée telle quelle, sans message de reprise : votre réponse est le premier tour de
