@@ -5,8 +5,8 @@
 ### EGM Office
 
 - **Fête de fin d'action** : une action terminée ne se conclut plus par un simple « V » de
-  l'éléphant, qui lève un petit drapeau à damier. Les goldfish qui y ont travaillé (sept au plus
-  ; les sept d'un brainstorm si aucun n'a travaillé) viennent avec Willy devant son bureau,
+  l'éléphant, qui lève un petit drapeau à damier. Les goldfish qui y ont travaillé (sept au
+  plus ; les sept d'un brainstorm si aucun n'a travaillé) viennent avec Willy devant son bureau,
   Willy au centre, et sautent de joie sous les confettis ; puis les goldfish repartent et le
   bureau s'endort. Pas de fête à la réouverture du panneau sur une action déjà finie.
 
