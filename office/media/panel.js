@@ -1693,7 +1693,7 @@
     // Willy helping to answer the elephant's question takes the icon.
     if (scene.helper()) return 'helping';
     if (lead.bubble === 'question') return 'question';
-    if (lead.mode === 'happy' && lead.bubble === 'ok') return 'done';
+    if (lead.mode === 'happy' && (lead.bubble === 'flag' || scene.party)) return 'done';
     if (lead.bubble === 'stop') return 'stopped';
     if (lead.mode === 'upset') return 'error';
     // At work, or on the way to their desk with no result yet (`pending` holds one that came early).
@@ -1705,7 +1705,7 @@
   const NOW_DRAW = {
     idle: ['elephant', 'sleep', 'zzz'], thinking: ['elephant', 'typing', 'thinking'], question: ['elephant', 'waiting', 'question'],
     helping: ['dunce', null, 'question'],
-    goldfish: ['goldfish', null, 'thinking'], done: ['elephant', 'happy', 'ok'], stopped: ['elephant', 'idle', 'stop'], error: ['elephant', 'upset', 'bad'],
+    goldfish: ['goldfish', null, 'thinking'], done: ['elephant', 'happy', 'flag'], stopped: ['elephant', 'idle', 'stop'], error: ['elephant', 'upset', 'bad'],
   };
   let nowShown = '';
   function drawNow() {
