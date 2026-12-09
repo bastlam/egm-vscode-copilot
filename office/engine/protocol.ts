@@ -36,8 +36,12 @@ export const MARK_WAIT = 'EGM-OFFICE: WAIT';
 export const MARK_DONE = 'EGM-OFFICE: DONE';
 
 /** Instructions given to the lead at the start of every run (EGM Office adapter overlay). */
-export function officeGuide(runtime: string, runDir: string, language: string, engine?: 'copilot' | 'claude' | 'codex'): string {
-  const note = engine === 'claude' ? CLAUDE_NOTE : engine === 'codex' ? codexNote(resolve(runDir, '..', '..', '..')) : '';
+/**
+ * `commands`: the Elephant has a shell whose commands the person approves one by one (Claude Code
+ * with egmOffice.elephantCommands = ask); otherwise it has none and asks the person to run them.
+ */
+export function officeGuide(runtime: string, runDir: string, language: string, engine?: 'copilot' | 'claude' | 'codex', commands = false): string {
+  const note = engine === 'claude' ? claudeNote(commands) : engine === 'codex' ? codexNote(resolve(runDir, '..', '..', '..')) : '';
   return `${note}# EGM Office adapter (overrides delegation and gate mechanics only)
 
 You are the EGM Elephant (lead) driven by the EGM Office engine, one turn at a time.
@@ -94,17 +98,7 @@ The person answers in the EGM Office panel, not in this session.
   faithfully; keep the options in the workflow's order (option 0 stays the default).
 - The next turn starts with the person's answer. Never assume an answer.
 
-## Commands you cannot run
-
-You have no shell. When a workflow step needs a command (the project's tests, a build,
-a linter or formatter, git diff, git ls-files…), never skip it silently and never
-report it as passed. Where the workflow gives a way without commands (for example
-capturing files before editing instead of a git diff), use it. Otherwise ask the person
-to run it: give the exact commands and the folder to run them in, ask them to paste the
-output, and end your turn (an open question). Continue with what they paste. If they
-decline, go on and mark that step as not verified in your summary and in the report.
-
-## End of workflow
+${commands ? COMMANDS_ASKED : COMMANDS_NONE}## End of workflow
 
 When the workflow is finished (or the person stops it), end your final turn with the line
 ${MARK_DONE}
@@ -120,16 +114,49 @@ required verbatim, identifiers and markers unchanged. Write UTF-8 and keep accen
 `;
 }
 
+/** Without a shell: the person runs the commands a workflow needs. */
+const COMMANDS_NONE = `## Commands you cannot run
+
+You have no shell. When a workflow step needs a command (the project's tests, a build,
+a linter or formatter, git diff, git ls-files…), never skip it silently and never
+report it as passed. Where the workflow gives a way without commands (for example
+capturing files before editing instead of a git diff), use it. Otherwise ask the person
+to run it: give the exact commands and the folder to run them in, ask them to paste the
+output, and end your turn (an open question). Continue with what they paste. If they
+decline, go on and mark that step as not verified in your summary and in the report.
+
+`;
+
+/** With a shell whose every command the person approves in EGM Office (Claude Code). */
+const COMMANDS_ASKED = `## Commands
+
+You have a shell, but every command you run is first shown to the person in EGM Office,
+who allows or refuses it; reading and editing files needs no approval. So read and write
+files with your file tools, and keep commands for what they cannot do: the project's tests,
+a build, a linter, git diff, or reading a binary format (an .xlsx, a .docx) with a short
+script. Give each command a short description saying what it does and why. Never run a
+command that changes anything outside the project or deletes data unless the workflow
+requires it. When a workflow step needs a command, never skip it silently and never report
+it as passed. If the person refuses a command, do not run it again: ask them how to go on
+(an open question), or go on and mark that step as not verified in your summary and in the
+report.
+
+`;
+
 /**
  * Claude Code only (Copilot prompts stay unchanged): EGM plugins, skills or agents installed in
  * Claude Code must not replace the canonical files of the package EGM Office points to.
  */
-const CLAUDE_NOTE = `# Claude Code note
+const claudeNote = (commands: boolean): string => `# Claude Code note
 
 You run in Claude Code, started by EGM Office. Ignore any EGM plugin, skill, agent or
 slash command installed in Claude Code: the canonical workflow is the package named
-below. Use only your file tools (Read, Glob, Grep, Edit, Write): you have no shell,
-no Agent or Task tool and no Skill tool, and you cannot ask questions with a tool.
+below. ${commands
+    ? `Read and write files with your file tools (Read, Glob, Grep, Edit, Write); your shell
+commands need the person's approval (see Commands below). You have no Agent or Task tool
+and no Skill tool,`
+    : `Use only your file tools (Read, Glob, Grep, Edit, Write): you have no shell,
+no Agent or Task tool and no Skill tool,`} and you cannot ask questions with a tool.
 When you suggest a next step, name the EGM workflow to launch from EGM Office (for
 example egm-draft or egm-review) and the file it applies to, never a slash command
 such as /egm:egm-draft.

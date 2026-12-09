@@ -1,6 +1,6 @@
 // EGM Office engine: drives the lead turn by turn and runs Goldfish reviewers in parallel.
 import { EventEmitter } from 'node:events';
-import { mkdirSync, writeFileSync, appendFileSync, existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { mkdirSync, writeFileSync, appendFileSync, existsSync, readdirSync, readFileSync, statSync, renameSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { randomUUID, createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -43,6 +43,12 @@ export interface RunOptions {
    * question the run stopped on (see pendingQuestion), asked again as it was, without a lead turn.
    */
   resume?: { runDir: string; sessionId: string; message: string; pending?: PendingQuestion };
+  /**
+   * Commands of the Elephant (Claude Code only): 'ask' gives it a shell whose every command the
+   * person allows or refuses in the panel (`approval` events, answerApproval); 'never' (default)
+   * keeps it without a shell.
+   */
+  commands?: 'ask' | 'never';
 }
 
 export type RunStatus = 'done' | 'failed' | 'max-turns' | 'stopped';
@@ -231,6 +237,10 @@ export type OfficeEvent =
   /** `message`: the Elephant's whole message (absent in runs of older versions). */
   | { type: 'question'; question: string; message?: string; docs?: Record<string, string> }
   | { type: 'answer'; answer: string }
+  /** The Elephant asks to run a tool that needs a permission (a shell command): see answerApproval. */
+  | { type: 'approval'; id: string; tool: string; input: Record<string, unknown> }
+  /** The person's choice; `stopped`: the turn ended before any (refused). */
+  | { type: 'approval.done'; id: string; allow: boolean; stopped?: boolean }
   | { type: 'deliverable'; path: string; turn: number }
   /** The document the action starts from (a draft's brief, sourceDocument): read, never written. */
   | { type: 'source'; path: string }
@@ -343,6 +353,71 @@ export class OfficeRun extends EventEmitter {
     this.abort.abort();
   }
 
+  /** Approval requests of the lead turn under way: 'asked' until the person answers. */
+  private readonly approvals = new Map<string, 'asked' | 'done'>();
+
+  private get approvalDir(): string {
+    return join(this.runDir, 'approvals');
+  }
+
+  /**
+   * The MCP config of the approval server (approval-mcp.mjs) when the Elephant may run commands
+   * (Claude Code, `commands: 'ask'`); undefined otherwise. Written in the run folder.
+   */
+  private approvalConfig(): string | undefined {
+    const o = this.options;
+    if (o.engine !== 'claude' || o.commands !== 'ask') return undefined;
+    mkdirSync(this.approvalDir, { recursive: true });
+    const file = join(this.runDir, 'approval-mcp.json');
+    // The Node of VS Code (or of the CLI) runs the server: ELECTRON_RUN_AS_NODE makes VS Code's
+    // executable a plain Node.
+    const server = { command: process.execPath, args: [join(import.meta.dirname, 'approval-mcp.mjs')], env: { EGM_OFFICE_APPROVALS: this.approvalDir, ELECTRON_RUN_AS_NODE: '1' } };
+    writeFileSync(file, JSON.stringify({ mcpServers: { egm_office: server } }, null, 2));
+    return file;
+  }
+
+  /** The person's choice for an `approval` event: the Elephant's command runs only when allowed. */
+  answerApproval(id: string, allow: boolean, message?: string): void {
+    if (this.approvals.get(id) !== 'asked') return;
+    const file = join(this.approvalDir, `${id}.answer.json`);
+    // A refusal with the person's words: the Elephant reads why (the server's default otherwise).
+    const said = !allow && message ? `The person refused this command in EGM Office and says: ${message}\nDo not run it again as is.` : undefined;
+    writeFileSync(`${file}.tmp`, JSON.stringify({ allow, ...(said ? { message: said } : {}) }));
+    renameSync(`${file}.tmp`, file);
+    this.approvals.set(id, 'done');
+    this.emitEvent({ type: 'approval.done', id, allow });
+  }
+
+  /** Announces the approval server's new requests (polled while a lead turn runs). */
+  private watchApprovals(): void {
+    if (!existsSync(this.approvalDir)) return;
+    for (const name of readdirSync(this.approvalDir)) {
+      const match = /^(.+)\.request\.json$/.exec(name);
+      if (!match || this.approvals.has(match[1])) continue;
+      let request: { tool?: string; input?: Record<string, unknown> };
+      try { request = JSON.parse(readFileSync(join(this.approvalDir, name), 'utf8')); } catch { continue; }
+      this.approvals.set(match[1], 'asked');
+      this.emitEvent({ type: 'approval', id: match[1], tool: String(request.tool ?? ''), input: request.input ?? {} });
+    }
+  }
+
+  /** The lead turn ended (or was stopped) with requests still unanswered: they are refused. */
+  private closeApprovals(): void {
+    this.watchApprovals();
+    for (const [id, state] of this.approvals) {
+      if (state !== 'asked') continue;
+      try { writeFileSync(join(this.approvalDir, `${id}.answer.json`), JSON.stringify({ allow: false })); } catch { /* run folder gone */ }
+      this.approvals.set(id, 'done');
+      this.emitEvent({ type: 'approval.done', id, allow: false, stopped: true });
+    }
+  }
+
+  /** True while a command waits for the person: that time does not count against the turn's timeout. */
+  private waitingApproval(): boolean {
+    for (const state of this.approvals.values()) if (state === 'asked') return true;
+    return false;
+  }
+
   get stopped(): boolean {
     return this.abort.signal.aborted;
   }
@@ -376,7 +451,7 @@ export class OfficeRun extends EventEmitter {
     if (source) this.emitEvent({ type: 'source', path: source });
     let prompt = o.resume
       ? resumePrompt(o.resume.message, interrupted)
-      : firstLeadPrompt(officeGuide(o.runtime, this.runDir, o.language, o.engine), o.workflow, o.args, gitAuthor(o.project), source);
+      : firstLeadPrompt(officeGuide(o.runtime, this.runDir, o.language, o.engine, o.engine === 'claude' && o.commands === 'ask'), o.workflow, o.args, gitAuthor(o.project), source);
     const pending = o.resume?.pending;
     if (pending) {
       // The run stopped on this question: asked again as it was; the answer is the lead's next turn,
@@ -494,19 +569,28 @@ export class OfficeRun extends EventEmitter {
     this.sessionId = randomUUID();
     this.emitEvent({ type: 'lead.session.new', turn, lost, sessionId: this.sessionId });
     this.record('running', turn - 1);
-    const prompt = recoveryPrompt(officeGuide(o.runtime, this.runDir, o.language, o.engine), o.workflow, o.args, gitAuthor(o.project), runHistory(events), next);
+    const prompt = recoveryPrompt(officeGuide(o.runtime, this.runDir, o.language, o.engine, o.engine === 'claude' && o.commands === 'ask'), o.workflow, o.args, gitAuthor(o.project), runHistory(events), next);
     return this.lead(prompt, true);
   }
 
   private async lead(prompt: string, first: boolean): Promise<CopilotResult> {
     const o = this.options;
+    const approvals = this.approvalConfig();
+    // The approval server's requests are announced as they come; a person away does not time out the turn.
+    const watcher = approvals ? setInterval(() => this.watchApprovals(), 250) : undefined;
     const result = await runCopilot({
       prompt, cwd: o.project, model: o.model, bin: o.bin, binArgs: o.binArgs, engine: o.engine,
-      flags: leadFlagsFor(o.engine, [o.runtime]),
+      flags: leadFlagsFor(o.engine, [o.runtime], approvals),
       timeoutMs: o.leadTimeoutMs, signal: this.abort.signal,
       ...(first ? { sessionId: this.sessionId } : { resume: this.sessionId }),
       onActivity: (activity) => this.emitActivity({ who: 'lead', turn: this.turn, ...activity }),
+      // Claude Code waits for the approval tool (MCP) at most this long: a day.
+      ...(approvals ? { env: { MCP_TOOL_TIMEOUT: String(24 * 3600_000) }, paused: () => this.waitingApproval() } : {}),
     });
+    if (watcher) {
+      clearInterval(watcher);
+      this.closeApprovals();
+    }
     const usage = usageEvent('lead', result);
     if (usage) this.emitEvent(usage);
     // Codex picks the session id of a new session itself: keep it so the next turns (and a

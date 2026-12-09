@@ -12,6 +12,14 @@
   aussi en entier.
 - **Willy lit tout le message** : pour vous aider, Willy reçoit exactement le message affiché
   dans le cadre de la question, en entier même long (avant : ses 6 000 derniers caractères).
+- **Commandes de l'éléphant, avec votre accord (moteur Claude Code)** : l'éléphant peut maintenant
+  lancer des commandes (tests, script qui lit un .xlsx…), mais chacune s'affiche
+  d'abord dans le cadre « L'éléphant veut lancer une commande », telle qu'elle s'exécutera.
+  « Autoriser » la lance, « Refuser » l'en empêche, avec si vous voulez un mot sur ce qu'il
+  doit faire à la place. Rien ne s'exécute sans réponse, et l'attente ne compte pas dans le
+  délai du tour. Le réglage `egmOffice.elephantCommands` (`ask` par défaut, `never`) permet
+  de revenir à un éléphant sans terminal. Copilot CLI ne permet pas de faire approuver une
+  commande en mode `-p` : son éléphant reste sans terminal.
 - **Goldfish d'un brainstorm nommés par leur angle** : en brainstorm, EGM fait couvrir à cinq
   lentilles un autre angle que leur nom (« Détails du code » y juge l'observabilité, « Prêt à
   implémenter » la migration et la compatibilité, « Structure » la dette technique,

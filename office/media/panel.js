@@ -130,7 +130,44 @@
     $('stop').disabled = !value;
     $('start').disabled = value;
     $('resume').disabled = value;
+    renderApproval();
   }
+
+  // The Elephant's commands waiting for the person (Claude Code with egmOffice.elephantCommands =
+  // ask, see OfficeRun.answerApproval): the first one is shown, nothing runs without « Allow ».
+  const approvals = [];
+  const approvalText = (item) => {
+    const input = item.input || {};
+    return typeof input.command === 'string' ? input.command : JSON.stringify(input, null, 2);
+  };
+  function renderApproval() {
+    const item = running ? approvals[0] : undefined;
+    $('approval').hidden = !item;
+    if (!item) return;
+    const input = item.input || {};
+    const what = String(input.description || (typeof input.command === 'string' ? '' : t('p.approvalTool', { tool: item.tool })));
+    $('approval-what').textContent = what;
+    $('approval-what').hidden = !what;
+    $('approval-command').textContent = approvalText(item);
+    $('approval-queue').textContent = approvals.length > 1 ? t('p.approvalQueue', { n: approvals.length - 1 }) : '';
+    setStatus('p.state.waiting', 'ask');
+  }
+  function answerApproval(allow) {
+    const item = approvals[0];
+    if (!item) return;
+    send({ type: 'approval', id: item.id, allow, message: allow ? '' : $('approval-text').value.trim() });
+    $('approval-text').value = '';
+    approvals.shift();
+    if (!approvals.length) setStatus('p.state.working', 'run');
+    renderApproval();
+  }
+  function dropApproval(id) {
+    const at = approvals.findIndex((item) => item.id === id);
+    if (at >= 0) approvals.splice(at, 1);
+    renderApproval();
+  }
+  $('approval-allow').addEventListener('click', () => answerApproval(true));
+  $('approval-deny').addEventListener('click', () => answerApproval(false));
 
   /** Text with clickable Markdown file paths (opened in the editor by the extension). */
   function linkify(parent, text) {
@@ -643,7 +680,18 @@
         log('bad', t('p.leadError'), event.detail || t('p.unknown'));
         setStatus('status.failed', 'bad');
         break;
+      case 'approval':
+        if (!approvals.some((item) => item.id === event.id)) approvals.push(event);
+        log('ask', t('p.approvalAsked', { command: approvalText(event).split('\n')[0] }));
+        renderApproval();
+        break;
+      case 'approval.done':
+        dropApproval(event.id);
+        log(event.allow ? 'lead' : 'bad', t(event.stopped ? 'p.approvalDropped' : event.allow ? 'p.approvalAllowed' : 'p.approvalRefused'));
+        break;
       case 'run.end': {
+        approvals.length = 0;
+        renderApproval();
         hideGate();
         // Nothing works any more: the activity windows say so.
         liveKeys.clear();
@@ -1567,6 +1615,8 @@
       renderLeadFiles();
       renderRoster();
       hideGate();
+      approvals.length = 0;
+      renderApproval();
       $('log').replaceChildren();
       $('notes').replaceChildren();
       closeReport();
