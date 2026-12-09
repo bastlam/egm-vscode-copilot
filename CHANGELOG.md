@@ -5,8 +5,8 @@
 ### EGM Office
 
 - **Fête de fin d'action** : une action terminée ne se conclut plus par un simple « V » de
-  l'éléphant. Les sept goldfish (et celui d'une autre lentille qui a travaillé, Style dans une
-  revue) viennent avec Willy devant son bureau, Willy au centre, et sautent de joie sous les
+  l'éléphant. Les goldfish qui y ont travaillé (sept au plus ; les sept d'un brainstorm si aucun
+  n'a travaillé) viennent avec Willy devant son bureau, Willy au centre, et sautent de joie sous les
   confettis ; puis les goldfish repartent et le bureau s'endort. Pas de fête à la réouverture
   du panneau sur une action déjà finie.
 

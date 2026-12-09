@@ -49,8 +49,8 @@
     brainstorm: '#b35fe0', 5: '#4f8fe8', 6: '#2fb5a3', 7: '#e0524f', 8: '#4f8fe8', 9: '#5bb34a',
   };
   /**
-   * The party at the end of a finished action: the seven Goldfish (plus any other lens that worked
-   * in the action, Style in a review) and the dunce gather in front of the Elephant's desk, jump for joy under
+   * The party at the end of a finished action: the Goldfish that worked in it (seven at most, the
+   * seven lenses of a brainstorm when none did) and the dunce gather in front of the Elephant's desk, jump for joy under
    * confetti, then the Goldfish leave and the office dozes off.
    */
   const PARTY_MS = 9000;
@@ -58,6 +58,7 @@
   const PARTY_LANE = 80;
   const PARTY_GAP = 22;
   const PARTY_TALK = ['heart', 'star', 'laugh', 'music', 'smile', 'flower'];
+  const PARTY_MAX = 7;
   const PARTY_GUESTS = ['zoom_out', 'inventive_catalyst', 'design_critic', 'structural', 'comprehension', 'implementation_readiness', 'codebase_details'];
   const CONFETTI = ['#e0524f', '#f5b83d', '#5bb34a', '#4f8fe8', '#b35fe0', '#2fb5a3', '#ffffff'];
   const CONFETTI_MAX = 260;
@@ -571,7 +572,8 @@
 
     /** A finished action: everybody comes to the party (see PARTY_MS). */
     celebrate(now) {
-      const keys = [...new Set([...PARTY_GUESTS, ...this.seen])].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
+      // The latest ones when more than seven lenses worked (seen keeps them in order of last start).
+      const keys = (this.seen.size ? [...this.seen].slice(-PARTY_MAX) : PARTY_GUESTS).sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
       const d = this.dunce;
       const dunceComes = !['fall', 'grumble', 'helping'].includes(d.state);
       const count = keys.length + (dunceComes ? 1 : 0);
@@ -823,7 +825,7 @@
       // runs no animation between its events.
       if (!(event.attempt > 1) && this.atWork.size === 0) this.mail.clear();
       this.atWork.add(event.id);
-      if (event.key) this.seen.add(event.key);
+      if (event.key) { this.seen.delete(event.key); this.seen.add(event.key); }
     }
 
     /** A Goldfish ended (reviewed, or not run): it no longer keeps its wave open. */
