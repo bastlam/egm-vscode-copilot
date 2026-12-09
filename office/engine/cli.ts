@@ -1,6 +1,7 @@
 // Phase 1 command line for the EGM Office engine (no UI).
 // node office/engine/cli.ts --project <dir> --workflow egm-review --args "<text>" [--model auto] [--goldfish-model auto]
 //   [--language French] [--answers "0|texte|1"] [--max-parallel 8] [--engine copilot|claude|codex] [--bin <path>]
+//   [--commands ask|never] [--approvals "y|n:raison"]
 // node office/engine/cli.ts --project <dir> --resume <runId> [--message "<text>"] [--answers ...]
 import { resolve, join } from 'node:path';
 import { existsSync } from 'node:fs';
@@ -31,6 +32,10 @@ if (resumeArg && !previous) throw new Error(`No resumable run found for ${resume
 const engine = (previous?.engine ?? option('engine', 'copilot')) as Engine;
 if (!['copilot', 'claude', 'codex'].includes(engine)) throw new Error(`--engine must be copilot, claude or codex, not ${engine}`);
 const bin = option('bin', '') || undefined;
+// --commands ask: the Elephant's commands wait for an approval, scripted with --approvals (y, or
+// n with an optional reason), else asked on stdin.
+const commands = option('commands', 'never') === 'ask' ? 'ask' : 'never';
+const approvals = option('approvals', '').split('|').filter((value) => value !== '');
 
 const run = new OfficeRun({
   project,
@@ -48,6 +53,7 @@ const run = new OfficeRun({
   leadTimeoutMs: minutes(option('lead-timeout-min', '20')),
   goldfishTimeoutMs: minutes(option('goldfish-timeout-min', '25')),
   maxTurns: Number(option('max-turns', '30')),
+  commands,
   answer: async ({ gate, question }) => {
     const next = scripted.shift();
     if (next !== undefined) {
@@ -67,6 +73,18 @@ run.on('event', (event: OfficeEvent) => {
   const brief = { ...e };
   if (typeof brief.output === 'string') brief.output = `${(brief.output as string).slice(-300)}`;
   console.log(`[${clock()}] ${JSON.stringify(brief)}`);
+  if (event.type === 'approval') {
+    void (async () => {
+      let choice = approvals.shift();
+      if (choice === undefined) {
+        const rl = createInterface({ input: process.stdin, output: process.stdout });
+        choice = await rl.question('Allow? y / n:reason\n> ');
+        rl.close();
+      }
+      const allow = /^y/i.test(choice.trim());
+      run.answerApproval(event.id, allow, allow ? undefined : choice.replace(/^n:?/i, '').trim() || undefined);
+    })();
+  }
 });
 
 const status = await run.start();

@@ -44,6 +44,9 @@ export function refusalPrompt(command: string, message = REFUSED): string {
   return `${message}\nThe refused request: ${command}\nContinue the current step of the workflow from there.`;
 }
 
+/** A message that is only one of Copilot CLI's notices, not the Elephant's words. */
+export const NOTICE = /^Info: [^\n]*$/;
+
 /** Arguments of the lead's `copilot --acp` process: the model and the flags (see copilotAcpLeadFlags). */
 export function copilotAcpArgs(run: CopilotRun): string[] {
   return ['--acp', '--model', run.model, ...run.flags];
@@ -123,7 +126,10 @@ export function runCopilotAcp(run: AcpRun): Promise<CopilotResult> {
       write({ id, method, params });
     });
     const flush = (): void => {
-      if (current?.text.trim()) messages.push(current.text.trim());
+      const text = current?.text.trim();
+      // Copilot CLI's own notices (« Info: <file created> », « Info: Operation cancelled by
+      // user ») come as messages too: `copilot -p -s` leaves them out of the answer.
+      if (text && !NOTICE.test(text)) messages.push(text);
       current = undefined;
     };
 
@@ -284,7 +290,8 @@ export function runCopilotAcp(run: AcpRun): Promise<CopilotResult> {
       const after = totals ?? copilotSessionTotals(eventsFile);
       usage = {
         ...tokens,
-        premiumRequests: Math.max(0, after.premiumRequests - before.premiumRequests),
+        // Rounded: the totals are decimals (0.33 a request), their difference would show 0.33000000000000007.
+        premiumRequests: Math.max(0, Math.round((after.premiumRequests - before.premiumRequests) * 1e6) / 1e6),
         ...(after.nanoAiu > before.nanoAiu ? { aiCredits: (after.nanoAiu - before.nanoAiu) / 1e9 } : {}),
       };
       try { await Promise.race([call('session/close', { sessionId }), new Promise((r) => setTimeout(r, 2000))]); } catch { /* closed anyway */ }

@@ -137,11 +137,14 @@ envoie `session/request_permission` pour ce que ses options n'autorisent pas : l
 événement `approval`, réglé par `answerApproval()` sans fichier intermédiaire. Un refus
 termine le tour de Copilot (`session.idle` avec `aborted`), comme « No » dans un terminal :
 le client relance alors la session avec la raison (`refusalPrompt`). Réponse du tour : les
-`agent_message_chunk` ; activité : le fichier `events.jsonl` de la session, comme avec `-p` ;
+`agent_message_chunk`, sans les avis de Copilot (« Info: … », que `-p -s` n'écrit pas) ;
+activité : le fichier `events.jsonl` de la session, comme avec `-p` ;
 consommation : jetons de la réponse de `session/prompt`, requêtes premium et crédits par
 différence des `session.usage_checkpoint` (cumulés sur la session). À la fin du tour, le
 moteur attend la sortie du processus avant le tour suivant. Testé avec Copilot CLI 1.0.123
-sous Windows. Les goldfish et l'aide de Willy restent en `copilot -p`.
+sous Windows, dont une action egm-lite réelle (commande autorisée, refusée puis remplacée,
+goldfish, fin `DONE`). En ACP, `--add-dir` n'évite pas les demandes de lecture du paquet EGM
+(chemin hors du projet) : `freePermission` les accorde. Les goldfish et l'aide de Willy restent en `copilot -p`.
 
 Sous Codex, le shell ne peut pas être retiré : une note dédiée (`codexNote`) limite son usage
 à la lecture, indique comment lire en UTF-8 sous Windows et précise qu'EGM Office remplit le

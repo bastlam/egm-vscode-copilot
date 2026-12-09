@@ -79,6 +79,7 @@ EGM-OFFICE: DONE
     } else {
       // Like Copilot CLI: a refusal ends the turn, with nothing more said.
       update(sessionId, { sessionUpdate: 'tool_call_update', toolCallId: 'toolu_fake1', status: 'failed' });
+      say(sessionId, 'Info: Operation cancelled by user');
       event(sessionId, 'session.idle', { aborted: true });
       done();
     }

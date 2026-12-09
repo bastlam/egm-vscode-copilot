@@ -94,6 +94,7 @@ for (const allow of [true, false]) {
       assert.ok(end && end.type === 'lead.turn.end');
       if (allow) assert.equal(String(end.output), 'Commande : allow\nEGM-OFFICE: DONE');
       else assert.match(String(end.output), /^Commande : deny \(The person refused this command in EGM Office and says: pas de script\)/, 'the turn goes on with the reason');
+      assert.doesNotMatch(String(end.output), /Info:/, 'the notices of Copilot CLI are not the words of the Elephant');
       const usage = events.find((e) => e.type === 'usage' && e.who === 'lead');
       assert.ok(usage && usage.type === 'usage');
       assert.equal(usage.usage.premiumRequests, allow ? 1 : 2, 'a refusal costs one more prompt');
