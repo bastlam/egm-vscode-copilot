@@ -534,6 +534,16 @@ limite du compte (5 h, hebdomadaire) quand elle est bientôt atteinte (orange) o
 limites de Codex ne sont pas fournis par leur CLI : voir `/usage` dans Copilot CLI ou les
 réglages du compte. L'aide de Willy n'est pas comptée.
 
+**Resolve avec l'éléphant qui a écrit le document** : une action « Resolve » demande le
+rapport (les fichiers dont le nom évoque un rapport : `report`, `rapport`, `review`,
+`goldfish`, `findings`…), puis le document à corriger. Si une action précédente a écrit ce
+document (une rédaction, une relecture qui l'a modifié, un resolve), EGM Office propose de
+**continuer avec l'éléphant de cette action** : le resolve est une nouvelle action, avec son
+journal et ses livrables, mais l'éléphant reprend la session qui a écrit le document et se
+souvient de ses choix. L'auteur (rédaction, resolve) est proposé en premier ;
+« Nouvel éléphant » démarre sans ce contexte. Il faut le même moteur que l'action
+précédente : sa session n'existe que dans ce moteur.
+
 Une action mise en pause (« Pause Review », « je modifie le document moi-même »),
 arrêtée ou interrompue par la fermeture de VS Code se reprend avec le bouton
 **Reprendre** ou la commande **EGM Office: Reprendre une action EGM** : choisir

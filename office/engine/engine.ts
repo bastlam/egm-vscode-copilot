@@ -11,7 +11,7 @@ import type { ApprovalAnswer, ApprovalRequest } from './acp.ts';
 import type { CopilotResult, Engine, Usage, UsageLimit } from './copilot.ts';
 import type { Activity } from './activity.ts';
 import {
-  officeGuide, commandsChangedNote, firstLeadPrompt, goldfishPrompt, resultsPrompt, answerPrompt, resumePrompt, recoveryPrompt, runHistory, LOST_SESSION,
+  officeGuide, commandsChangedNote, continuedSessionNote, firstLeadPrompt, goldfishPrompt, resultsPrompt, answerPrompt, resumePrompt, recoveryPrompt, runHistory, LOST_SESSION,
   parseTurnEnd, readDispatches, summarizeReport, detectStage, STAGES,
 } from './protocol.ts';
 import type { Dispatch, Gate, ReportSummary } from './protocol.ts';
@@ -46,6 +46,12 @@ export interface RunOptions {
    * question the run stopped on (see pendingQuestion), asked again as it was, without a lead turn.
    */
   resume?: { runDir: string; sessionId: string; message: string; pending?: PendingQuestion };
+  /**
+   * A new run (its own folder, workflow and journal) whose Elephant goes on in the lead session of
+   * an earlier run, `runId`, with the same engine: a resolve in the session that wrote the document,
+   * remembering why it was written so. That session must exist in the engine's CLI.
+   */
+  continueSession?: { sessionId: string; runId: string };
   /**
    * Commands of the Elephant: 'ask' gives it a shell whose every command the person allows or
    * refuses in the panel (`approval` events, answerApproval); 'never' (default) keeps it without a
@@ -345,7 +351,7 @@ export class OfficeRun extends EventEmitter {
       const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
       this.runId = `${options.workflow}-${stamp}`;
       this.runDir = resolve(options.project, '.egm-office', 'runs', this.runId);
-      this.sessionId = randomUUID();
+      this.sessionId = options.continueSession?.sessionId || randomUUID();
       this.turnOffset = 0;
       this.created = new Date().toISOString();
     }
@@ -532,7 +538,8 @@ export class OfficeRun extends EventEmitter {
       ? commandsChangedNote(o.engine, this.commandsAsked) : '';
     let prompt = o.resume
       ? changed + resumePrompt(o.resume.message, interrupted)
-      : firstLeadPrompt(officeGuide(o.runtime, this.runDir, o.language, o.engine, this.commandsAsked), o.workflow, o.args, gitAuthor(o.project), source);
+      : (o.continueSession ? continuedSessionNote(o.continueSession.runId) : '')
+        + firstLeadPrompt(officeGuide(o.runtime, this.runDir, o.language, o.engine, this.commandsAsked), o.workflow, o.args, gitAuthor(o.project), source);
     const pending = o.resume?.pending;
     if (pending) {
       // The run stopped on this question: asked again as it was; the answer is the lead's next turn,
@@ -550,7 +557,8 @@ export class OfficeRun extends EventEmitter {
       this.emitEvent({ type: 'lead.turn.start', turn });
       this.turn = turn;
       const turnStarted = Date.now() - 1000;
-      let result = await this.lead(prompt, step === 1 && !o.resume);
+      // An earlier run's session goes on (resume, continueSession): never a new session.
+      let result = await this.lead(prompt, step === 1 && !o.resume && !o.continueSession);
       if (this.stopped) return this.finish('stopped', turn);
       if (result.code !== 0 && !result.timedOut && LOST_SESSION.test(`${result.stderr}\n${result.stdout}`)) {
         // Only when the CLI says the session no longer exists: any other failure fails the run.

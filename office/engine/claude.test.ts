@@ -123,6 +123,24 @@ test('a Claude run resumes on the same Claude session without re-running its rev
     assert.equal(listRuns(project)[0].engine, 'claude');
   }));
 
+test('a new action can go on in the Elephant session of an earlier one, in its own run folder', () =>
+  withProject(async (project) => {
+    const first = new OfficeRun(options(project, {}));
+    assert.equal(await first.start(), 'done');
+    const [earlier] = listRuns(project);
+    const events: OfficeEvent[] = [];
+    const next = new OfficeRun(options(project, {
+      workflow: 'egm-resolve', args: 'Report: r.md — Document: d.md', continueSession: { sessionId: earlier.sessionId, runId: earlier.runId },
+    }));
+    next.on('event', (event: OfficeEvent) => events.push(event));
+    assert.equal(await next.start(), 'done');
+    assert.notEqual(next.runDir, earlier.runDir);
+    assert.ok(events.some((e) => e.type === 'lead.turn.start'));
+    const record = listRuns(project).find((r) => r.runDir === next.runDir);
+    assert.equal(record?.workflow, 'egm-resolve');
+    assert.equal(record?.sessionId, earlier.sessionId, 'a later Reprendre resumes that same session');
+  }));
+
 test('a run recorded before engines existed is listed as a Copilot run', () =>
   withProject(async (project) => {
     const run = new OfficeRun(options(project, { engine: undefined, bin: process.execPath, binArgs: [resolve(import.meta.dirname, 'fake-copilot.mjs')] }));
