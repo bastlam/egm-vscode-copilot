@@ -27,7 +27,8 @@ export interface HelperContext {
   deliverables: string[];
 }
 
-const LEAD_TEXT_MAX = 6000;
+/** The Elephant's message given whole up to this size (a long synthesis included); its end beyond. */
+const LEAD_TEXT_MAX = 30_000;
 
 function readEvents(runDir: string): Record<string, any>[] {
   const file = join(runDir, 'events.jsonl');
@@ -51,7 +52,9 @@ export function helperContext(runDir: string, project: string): HelperContext {
   const asked = [...events].reverse().find((e) => e.type === 'gate' || e.type === 'question');
   const lead = [...events].reverse().find((e) => e.type === 'lead.turn.end');
   const unique = (paths: string[]): string[] => [...new Set(paths.map((p) => shown(project, p)))];
-  let leadText = String(lead?.output ?? '').replace(/```egm-gate[\s\S]*$/, '').replace(/EGM-OFFICE:\s*\w+\s*$/, '').trim();
+  // The whole message shown with an open question (its `message`), else the last turn's text.
+  const shownText = asked?.type === 'question' && typeof asked.message === 'string' ? asked.message : lead?.output;
+  let leadText = String(shownText ?? '').replace(/```egm-gate[\s\S]*$/, '').replace(/EGM-OFFICE:\s*\w+\s*$/, '').trim();
   if (leadText.length > LEAD_TEXT_MAX) leadText = `…${leadText.slice(-LEAD_TEXT_MAX)}`;
   return {
     workflow: record.workflow ?? start?.workflow ?? '',

@@ -10,6 +10,8 @@
   le rappel au-dessus des documents gardent la question seule, mieux extraite aussi quand une
   liste est collée à son titre. Une question en attente reprise avec « Reprendre » s'affiche
   aussi en entier.
+- **Willy lit tout le message** : pour vous aider, Willy reçoit exactement le message affiché
+  dans le cadre de la question, en entier même long (avant : ses 6 000 derniers caractères).
 - **Goldfish d'un brainstorm nommés par leur angle** : en brainstorm, EGM fait couvrir à cinq
   lentilles un autre angle que leur nom (« Détails du code » y juge l'observabilité, « Prêt à
   implémenter » la migration et la compatibilité, « Structure » la dette technique,
