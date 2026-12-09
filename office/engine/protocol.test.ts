@@ -9,6 +9,9 @@ import { goldfishFlags, leadFlags, copilotArgs } from './copilot.ts';
 test('a fenced egm-gate block at the end is a single-select gate', () => {
   const end = parseTurnEnd('Résumé.\n\n```egm-gate\n{"question": "Suite ?", "options": ["Étape 8", "Arrêter"]}\n```\n');
   assert.deepEqual(end, { kind: 'gate', gate: { question: 'Suite ?', options: ['Étape 8', 'Arrêter'] } });
+  // Seen with gpt-oss-20b through Codex: the closing fence on the JSON's line.
+  const glued = parseTurnEnd('```egm-gate\n{"question":"Quel niveau ?","options":["Complet","Une étape"]}```');
+  assert.deepEqual(glued, { kind: 'gate', gate: { question: 'Quel niveau ?', options: ['Complet', 'Une étape'] } });
 });
 
 test('wait and done markers end a turn only on the last line', () => {

@@ -1,0 +1,274 @@
+// The Codex CLI Elephant whose commands the person approves: `codex app-server` (codex-server.ts),
+// with the Goldfish still on `codex exec`, and the fallback to `codex exec` without app-server.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+import { OfficeRun, listRuns } from './engine.ts';
+import type { OfficeEvent, RunOptions } from './engine.ts';
+import {
+  codexServerActivity, codexServerArgs, codexServerProbe, codexServerSupported, codexServerVersion, codexThreadSettings, freeCommand, freeWindowsRead, shownCommand,
+} from './codex-server.ts';
+import { commandsChangedNote, officeGuide } from './protocol.ts';
+
+const fake = resolve(import.meta.dirname, 'fake-codex.mjs');
+
+function options(project: string, extra: Partial<RunOptions>): RunOptions {
+  return {
+    project, runtime: join(project, 'runtime'), engine: 'codex', workflow: 'egm-review', args: '', model: 'gpt-oss',
+    language: 'French', maxParallel: 8, leadTimeoutMs: 20_000, goldfishTimeoutMs: 20_000, maxTurns: 6,
+    answer: async ({ gate }) => gate?.options[0] ?? 'ok', commands: 'ask',
+    bin: process.execPath, binArgs: [fake], ...extra,
+  };
+}
+
+function withProject(body: (project: string) => Promise<void>): Promise<void> {
+  const project = mkdtempSync(join(tmpdir(), 'egm-office-codex-server-'));
+  return body(project).finally(() => rmSync(project, { recursive: true, force: true }));
+}
+
+/** Runs `body` with the fake app-server in a given state (missing, old). */
+async function withServer(state: string | undefined, body: () => Promise<void>): Promise<void> {
+  const previous = process.env.EGM_FAKE_CODEX_SERVER;
+  if (state === undefined) delete process.env.EGM_FAKE_CODEX_SERVER; else process.env.EGM_FAKE_CODEX_SERVER = state;
+  try { await body(); } finally {
+    if (previous === undefined) delete process.env.EGM_FAKE_CODEX_SERVER; else process.env.EGM_FAKE_CODEX_SERVER = previous;
+  }
+}
+
+test('the app-server version comes from its user agent; 0.175.0 and later are supported', () => {
+  assert.deepEqual(codexServerVersion('egm-office/0.175.0 (Windows 10.0.26300; x86_64) xterm'), [0, 175, 0]);
+  assert.equal(codexServerVersion('codex'), undefined);
+  assert.ok(codexServerSupported([0, 175, 0]) && codexServerSupported([0, 176, 0]) && codexServerSupported([1, 0, 0]));
+  assert.ok(!codexServerSupported([0, 174, 9]) && !codexServerSupported(undefined));
+});
+
+test('the app-server lead asks its commands to the person, in the workspace sandbox, without Codex features', () => {
+  const args = codexServerArgs('win32');
+  assert.equal(args[0], 'app-server');
+  assert.ok(args.includes('windows.sandbox="unelevated"'));
+  assert.ok(!codexServerArgs('linux').includes('windows.sandbox="unelevated"'));
+  const disabled = args.filter((_, i) => args[i - 1] === '--disable');
+  for (const feature of ['multi_agent', 'multi_agent_v2', 'plugins', 'hooks', 'apps']) assert.ok(disabled.includes(feature), feature);
+  assert.deepEqual(codexThreadSettings({ cwd: '/p', model: 'auto' }), { cwd: '/p', approvalPolicy: 'untrusted', approvalsReviewer: 'user', sandbox: 'workspace-write' });
+  assert.equal(codexThreadSettings({ cwd: '/p', model: 'gpt-5.5' }).model, 'gpt-5.5');
+});
+
+test('reads, lists and searches inside the project need no person; anything Codex cannot read is asked', () => {
+  const project = resolve('/work/project');
+  const roots = [project, resolve('/egm')];
+  assert.ok(freeCommand([{ type: 'read', path: 'a.md' }], project, roots));
+  assert.ok(freeCommand([{ type: 'search', query: 'x' }, { type: 'listFiles' }], project, roots), 'no path: the working directory');
+  assert.ok(freeCommand([{ type: 'read', path: resolve('/egm/skills/x.md') }], project, roots));
+  assert.ok(!freeCommand([{ type: 'read', path: resolve('/etc/passwd') }], project, roots));
+  assert.ok(!freeCommand([{ type: 'read', path: 'a.md' }, { type: 'unknown', command: 'rm a.md' }], project, roots));
+  assert.ok(!freeCommand([], project, roots) && !freeCommand(undefined, project, roots));
+  assert.ok(!freeCommand([{ type: 'listFiles' }], resolve('/elsewhere'), roots));
+});
+
+test('the command shown to the person drops the shell Codex wraps it in', () => {
+  assert.equal(shownCommand('"C:\\\\Users\\\\x\\\\WindowsApps\\\\pwsh.exe" -Command npm test'), 'npm test');
+  assert.equal(shownCommand('"C:\\WINDOWS\\system32\\cmd.exe" /c dir'), 'dir');
+  assert.equal(shownCommand("/bin/bash -lc 'git status --short'"), 'git status --short');
+  assert.equal(shownCommand("bash -lc 'echo '\\''x'\\'''"), "'echo '\\''x'\\'''", 'quotes inside: shown as Codex runs it');
+  assert.equal(shownCommand('python dump.py'), 'python dump.py');
+  // Seen with Codex 0.175 on Windows: cmd.exe, a quoted script, and cmd /c again inside.
+  assert.equal(shownCommand('"C:\\WINDOWS\\system32\\cmd.exe" /c \'rg -n Bonjour notes.txt\''), 'rg -n Bonjour notes.txt');
+  assert.equal(shownCommand('"C:\\WINDOWS\\system32\\cmd.exe" /c "cmd /c \\"type .github\\\\x\\\\SKILL.md\\""'), 'type .github\\x\\SKILL.md');
+});
+
+test('on Windows, simple reads through cmd.exe (which Codex cannot read) need no person', () => {
+  const project = resolve('/work/project');
+  const roots = [project, resolve('/egm')];
+  const cmd = (script: string) => `"C:\\WINDOWS\\system32\\cmd.exe" /c '${script}'`;
+  assert.ok(freeWindowsRead(cmd('rg -n Bonjour notes.txt'), project, roots));
+  assert.ok(freeWindowsRead(cmd('type docs\\a.md'), project, roots));
+  assert.ok(freeWindowsRead(cmd('dir /b'), project, roots));
+  assert.ok(freeWindowsRead('ls "' + resolve('/egm/agents') + '"', project, roots), 'a PowerShell listing');
+  // Seen in VS Code with gpt-oss-20b: a PowerShell read of the EGM skill.
+  assert.ok(freeWindowsRead('Get-Content .github/egm-copilot/runtime/skills/egm-review/SKILL.md', project, [project]));
+  assert.ok(!freeWindowsRead('Get-Content a.md | Set-Content b.md', project, roots));
+  assert.ok(freeWindowsRead(cmd(`type "${resolve('/egm/skills/x.md')}"`), project, roots));
+  assert.ok(!freeWindowsRead(cmd('type ..\\secret.txt'), project, roots), 'outside the project');
+  assert.ok(!freeWindowsRead(cmd(`type ${resolve('/etc/passwd')}`), project, roots));
+  assert.ok(!freeWindowsRead(cmd('type a.md > b.md'), project, roots), 'a redirection writes');
+  assert.ok(!freeWindowsRead(cmd('dir & del a.md'), project, roots));
+  assert.ok(!freeWindowsRead(cmd('rg --pre ./run.bat x'), project, roots), 'rg --pre runs a program');
+  assert.ok(!freeWindowsRead(cmd('type %USERPROFILE%\\x'), project, roots));
+  assert.ok(!freeWindowsRead(cmd('python dump.py'), project, roots));
+});
+
+test('the activity of the app-server: thoughts, commands, their output, edits and messages', () => {
+  const item = (method: string, value: object) => codexServerActivity({ method, params: { item: value } });
+  assert.deepEqual(item('item/completed', { type: 'reasoning', summary: [], content: ['Je lis.'] }), [{ kind: 'thought', text: 'Je lis.' }]);
+  assert.deepEqual(item('item/started', { type: 'commandExecution', command: '/bin/bash -lc \'npm test\'' }), [{ kind: 'tool', tool: 'shell', text: 'npm test' }]);
+  assert.deepEqual(item('item/completed', { type: 'commandExecution', aggregatedOutput: 'boom\n', exitCode: 1 }), [{ kind: 'output', text: 'boom', error: true }]);
+  assert.deepEqual(item('item/completed', { type: 'commandExecution', status: 'declined', aggregatedOutput: null }), [{ kind: 'output', text: '', error: true }]);
+  assert.deepEqual(item('item/completed', { type: 'fileChange', changes: [{ path: 'a.md', kind: { type: 'update' } }] }), [{ kind: 'tool', tool: 'edit', text: 'update a.md' }]);
+  assert.deepEqual(item('item/completed', { type: 'agentMessage', text: 'Fini.' }), [{ kind: 'text', text: 'Fini.' }]);
+  assert.deepEqual(codexServerActivity({ method: 'item/agentMessage/delta', params: { delta: 'x' } }), []);
+});
+
+test('the guide of the Codex Elephant: its shell reads freely and asks for the rest', () => {
+  const asked = officeGuide('/egm', '/p/.egm-office/runs/r', 'French', 'codex', true);
+  assert.match(asked, /^# Codex note/);
+  assert.match(asked, /any other command is first shown to the person/);
+  assert.match(asked, /## Commands\n\nYou have a shell, but every command you run is first shown to the person/);
+  assert.doesNotMatch(asked, /only to read|Commands you cannot run/);
+  const never = officeGuide('/egm', '/p/.egm-office/runs/r', 'French', 'codex');
+  assert.match(never, /only to read/);
+  assert.match(never, /## Commands you cannot run/);
+  assert.match(commandsChangedNote('codex', false), /^EGM Office changed what your shell may do[\s\S]*only reads files[\s\S]*## Commands you cannot run/);
+  assert.match(commandsChangedNote('claude', true), /You now have a shell[\s\S]*## Commands\n/);
+});
+
+test('the probe reads the app-server version without sending anything to a model', () =>
+  withProject(async (project) => {
+    await withServer(undefined, async () => assert.deepEqual(await codexServerProbe({ bin: process.execPath, binArgs: [fake], cwd: project }), [0, 175, 0]));
+    await withServer('missing', async () => assert.equal(await codexServerProbe({ bin: process.execPath, binArgs: [fake], cwd: project }), undefined));
+    assert.equal(await codexServerProbe({ bin: join(project, 'no-codex'), cwd: project }), undefined, 'no Codex CLI at all');
+  }));
+
+for (const allow of [true, false]) {
+  test(`a command of the Codex Elephant runs only once the person allows it (${allow ? 'allowed' : 'refused'})`, () =>
+    withServer(undefined, () => withProject(async (project) => {
+      const events: OfficeEvent[] = [];
+      const activity: { who: string; kind: string; text: string }[] = [];
+      const run = new OfficeRun(options(project, { args: 'FAKE-COMMAND' }));
+      run.on('activity', (a) => activity.push(a));
+      run.on('event', (event: OfficeEvent) => {
+        events.push(event);
+        if (event.type === 'approval') setTimeout(() => run.answerApproval(event.id, allow, allow ? undefined : 'pas de tests'), 50);
+      });
+      assert.equal(await run.start(), 'done');
+      const asked = events.filter((e) => e.type === 'approval');
+      assert.equal(asked.length, 1, 'the read inside the project was not asked');
+      assert.ok(asked[0].type === 'approval');
+      assert.equal(asked[0].tool, 'shell');
+      assert.deepEqual(asked[0].input, { command: 'npm test', description: 'Lancer les tests' });
+      assert.ok(events.some((e) => e.type === 'approval.done' && e.allow === allow && !e.stopped));
+      const end = events.find((e) => e.type === 'lead.turn.end');
+      assert.ok(end && end.type === 'lead.turn.end');
+      if (allow) assert.equal(String(end.output), 'Commande : accept\nEGM-OFFICE: DONE');
+      else assert.equal(String(end.output), 'Commande : decline (The person refused this command in EGM Office and says: pas de tests)\nEGM-OFFICE: DONE', 'the reason joins the turn');
+      assert.ok(activity.some((a) => a.who === 'lead' && a.kind === 'tool' && a.text === 'npm test'), 'live activity');
+      assert.ok(activity.some((a) => a.kind === 'thought' && a.text === 'Je réfléchis.'));
+      const usage = events.find((e) => e.type === 'usage' && e.who === 'lead');
+      assert.ok(usage && usage.type === 'usage' && usage.usage);
+      assert.deepEqual(usage.usage, { inputTokens: 500, outputTokens: 20, cachedTokens: 300 }, 'only this turn, not the thread so far');
+      assert.equal(listRuns(project)[0].commands, 'ask');
+      assert.match(listRuns(project)[0].sessionId, /^codex-/, 'the thread Codex chose');
+    })));
+}
+
+test('when Codex can only cancel, a refusal ends its turn and the Elephant is told why in a new one', () =>
+  withServer(undefined, () => withProject(async (project) => {
+    const events: OfficeEvent[] = [];
+    const run = new OfficeRun(options(project, { args: 'FAKE-CANCEL' }));
+    run.on('event', (event: OfficeEvent) => {
+      events.push(event);
+      if (event.type === 'approval') setTimeout(() => run.answerApproval(event.id, false, 'non'), 50);
+    });
+    assert.equal(await run.start(), 'done');
+    const end = events.find((e) => e.type === 'lead.turn.end');
+    assert.match(end && end.type === 'lead.turn.end' ? String(end.output) : '', /^Après refus : The person refused this command in EGM Office and says: non/);
+    const usage = events.find((e) => e.type === 'usage' && e.who === 'lead');
+    assert.ok(usage && usage.type === 'usage');
+    assert.equal(usage.usage?.outputTokens, 20, 'the cancelled turn made no model call here; the second one did');
+  })));
+
+test('« Always allow for this action » lets the next commands of the Codex Elephant run without asking', () =>
+  withServer(undefined, () => withProject(async (project) => {
+    const events: OfficeEvent[] = [];
+    const run = new OfficeRun(options(project, { args: 'FAKE-TWO-COMMANDS' }));
+    run.on('event', (event: OfficeEvent) => {
+      events.push(event);
+      if (event.type === 'approval' && !event.auto) setTimeout(() => run.answerApproval(event.id, true, undefined, true), 50);
+    });
+    assert.equal(await run.start(), 'done');
+    const asked = events.filter((e) => e.type === 'approval');
+    assert.deepEqual(asked.map((e) => (e.type === 'approval' ? [e.id, !!e.auto] : [])), [['call_1', false], ['call_2', true]]);
+    const end = events.find((e) => e.type === 'lead.turn.end');
+    assert.equal(end && end.type === 'lead.turn.end' ? end.output : '', 'Commandes : accept accept\nEGM-OFFICE: DONE');
+    assert.ok(existsSync(join(run.runDir, 'approvals', 'allow-all')));
+  })));
+
+test('a command of the Codex Elephant still waiting when the action stops is refused, never run', () =>
+  withServer(undefined, () => withProject(async (project) => {
+    const events: OfficeEvent[] = [];
+    const run = new OfficeRun(options(project, { args: 'FAKE-COMMAND' }));
+    run.on('event', (event: OfficeEvent) => {
+      events.push(event);
+      if (event.type === 'approval') setTimeout(() => run.stop(), 50);
+    });
+    assert.equal(await run.start(), 'stopped');
+    assert.ok(events.some((e) => e.type === 'approval.done' && !e.allow && e.stopped));
+    assert.ok(!events.some((e) => e.type === 'lead.turn.end'));
+  })));
+
+test('through the app-server, a whole run keeps its thread from turn to turn; the Goldfish stay on codex exec', () =>
+  withServer(undefined, () => withProject(async (project) => {
+    const log = join(project, 'argv.log');
+    process.env.EGM_FAKE_CODEX_LOG = log;
+    try {
+      const events: OfficeEvent[] = [];
+      const run = new OfficeRun(options(project, {}));
+      run.on('event', (event: OfficeEvent) => events.push(event));
+      assert.equal(await run.start(), 'done');
+      const outputs = events.flatMap((e) => (e.type === 'lead.turn.end' ? [String(e.output)] : []));
+      assert.deepEqual(outputs.map((o) => o.split('\n')[0]), ['Relecteurs lancés.', 'Synthèse écrite.', 'Réponse reçue : The person answered: Passer à l’étape 8'], 'each turn\'s last message');
+      assert.ok(events.some((e) => e.type === 'goldfish.end' && e.key === 'style' && e.status === 'completed'));
+      const execs = readFileSync(log, 'utf8').trim().split('\n').map((line) => JSON.parse(line) as string[]);
+      assert.ok(execs.length > 0 && execs.every((argv) => argv[0] === 'exec' && argv.includes('sandbox_mode="read-only"')), 'only the Goldfish use codex exec');
+      assert.equal(listRuns(project)[0].sessionId, run.sessionId);
+    } finally {
+      delete process.env.EGM_FAKE_CODEX_LOG;
+    }
+  })));
+
+for (const state of ['missing', 'old']) {
+  test(`without a usable app-server (${state}), the Codex Elephant stays on codex exec with a read-only shell`, () =>
+    withServer(state, () => withProject(async (project) => {
+      const events: OfficeEvent[] = [];
+      const run = new OfficeRun(options(project, {}));
+      run.on('event', (event: OfficeEvent) => events.push(event));
+      assert.equal(await run.start(), 'done');
+      assert.ok(!events.some((e) => e.type === 'approval'));
+      assert.equal(listRuns(project)[0].commands, 'never');
+    })));
+}
+
+test('a Codex action started with codex exec resumes through the app-server, told that its commands are now asked', () =>
+  withServer(undefined, () => withProject(async (project) => {
+    const first = new OfficeRun(options(project, { commands: 'never' }));
+    assert.equal(await first.start(), 'done');
+    const [record] = listRuns(project);
+    assert.equal(record.commands, 'never');
+    const events: OfficeEvent[] = [];
+    const resumed = new OfficeRun(options(project, { resume: { runDir: record.runDir, sessionId: record.sessionId, message: 'Lance les tests.' } }));
+    resumed.on('event', (event: OfficeEvent) => events.push(event));
+    assert.equal(await resumed.start(), 'done');
+    const end = events.find((e) => e.type === 'lead.turn.end');
+    assert.match(end && end.type === 'lead.turn.end' ? String(end.output) : '', /^Changement noté : EGM Office changed what your shell may do/);
+    assert.equal(listRuns(project)[0].sessionId, record.sessionId, 'the same thread');
+    assert.equal(listRuns(project)[0].commands, 'ask');
+  })));
+
+test('through the app-server, a lost thread is started again with the run history', () =>
+  withServer(undefined, () => withProject(async (project) => {
+    const first = new OfficeRun(options(project, {}));
+    assert.equal(await first.start(), 'done');
+    const [record] = listRuns(project);
+    process.env.EGM_FAKE_LOST = record.sessionId;
+    try {
+      const events: OfficeEvent[] = [];
+      const resumed = new OfficeRun(options(project, { resume: { runDir: record.runDir, sessionId: record.sessionId, message: 'Suite.' } }));
+      resumed.on('event', (event: OfficeEvent) => events.push(event));
+      assert.equal(await resumed.start(), 'done');
+      assert.ok(events.some((e) => e.type === 'lead.session.new' && e.lost === record.sessionId));
+      assert.notEqual(resumed.sessionId, record.sessionId);
+    } finally {
+      delete process.env.EGM_FAKE_LOST;
+    }
+  })));

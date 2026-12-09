@@ -9,7 +9,7 @@ import { OfficeRun, listRuns } from './engine.ts';
 import type { OfficeEvent, RunOptions } from './engine.ts';
 import { runChatWave } from './chat.ts';
 import { codexArgs, codexOutput, codexEnv, codexLeadFlags, codexGoldfishFlags, engineArgs, leadFlagsFor, goldfishFlagsFor } from './copilot.ts';
-import { officeGuide, goldfishPrompt, LOST_SESSION } from './protocol.ts';
+import { officeGuide, goldfishPrompt, LOST_SESSION, storePowerShell } from './protocol.ts';
 
 const fake = resolve(import.meta.dirname, 'fake-codex.mjs');
 
@@ -173,5 +173,8 @@ test('on Windows, the Codex notes say how to read files without breaking accents
   for (const text of [guide, goldfish]) {
     assert.equal(text.includes('cmd /c type'), process.platform === 'win32');
     assert.equal(text.includes('never with Get-Content or cat'), process.platform === 'win32');
+    assert.equal(text.includes('shell parameter set to cmd.exe'), storePowerShell(), 'only where the Store PowerShell would be used');
   }
+  assert.equal(storePowerShell({ LOCALAPPDATA: join(tmpdir(), 'egm-office-no-localappdata') }, 'win32'), false);
+  assert.equal(storePowerShell({ LOCALAPPDATA: process.env.LOCALAPPDATA }, 'linux'), false);
 });
