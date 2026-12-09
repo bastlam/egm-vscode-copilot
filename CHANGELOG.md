@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.23.0 — 2026-12-09
 
-### EGM Office
+### EGM Office (extension 0.23.0)
 
 - **Sommaire des documents** : l'aperçu d'un document (livrable, rapport, document de départ)
   liste ses titres (`#`) et sous-titres (`##`). Un clic amène le titre juste sous la barre du
