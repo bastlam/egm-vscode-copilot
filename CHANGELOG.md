@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.25.0 — 2026-12-09
 
-### EGM Office
+### EGM Office (extension 0.25.0)
 
 - **Resolve avec l'éléphant qui a écrit le document** : après le choix du rapport et du
   document, Resolve propose de continuer avec l'éléphant de l'action qui a écrit ce document

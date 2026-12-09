@@ -1,6 +1,6 @@
 # EGM Office : l'extension VS Code et son moteur
 
-**Statut :** à jour du code (extension 0.24.1), 9 décembre 2026.
+**Statut :** à jour du code (extension 0.25.0), 9 décembre 2026.
 **Portée :** le dossier [`office/`](../../office/). Origine et décisions : [étude](egm-office-etude.md)
 (choix de l'option B) et [remplacement du participant](egm-office-participant-migration.md).
 L'installateur qui construit et installe l'extension est décrit dans
