@@ -1055,6 +1055,7 @@
     $('report-title').textContent = title;
     countChips($('report-counts'), item.summary);
     $('report-body').textContent = t('p.loading');
+    buildToc();
     delete $('report-body').dataset.path;
     $('report-notice').hidden = true;
     renderReportQuestion();
@@ -1065,11 +1066,106 @@
     send({ type: 'read', path: item.report, title, summary: item.summary });
   }
 
+  /**
+   * « Contents »: the document's # and ## titles (h3 and h4 in the viewer), to jump to one.
+   * Shown from two titles on; built again with each rendering of the document. On a wide panel it
+   * stays open on the right and follows the reading; on a narrow one it folds into its button.
+   */
+  const tocSide = window.matchMedia('(min-width: 820px)');
+  let tocOpen = false; // narrow panel: unfolded from the button
+  function tocTitles() {
+    return [...$('report-body').querySelectorAll(':scope > h3, :scope > h4')].filter((h) => h.textContent.trim());
+  }
+  const sideMode = () => !$('report').hidden && $('report').classList.contains('toc-side');
+  function buildToc() {
+    const titles = tocTitles();
+    $('report-toc-list').replaceChildren(...titles.map((heading, index) => {
+      const li = document.createElement('li');
+      li.className = heading.tagName === 'H4' ? 'toc-2' : 'toc-1';
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = heading.textContent.trim();
+      button.title = button.textContent;
+      button.addEventListener('click', () => {
+        const target = tocTitles()[index];
+        if (!sideMode()) closeToc();
+        if (target) jumpTo(target);
+        if (sideMode()) markCurrent();
+      });
+      li.append(button);
+      return li;
+    }));
+    placeToc();
+  }
+  /** On the right (wide panel), folded in its button (narrow), or nothing under two titles. */
+  function placeToc() {
+    const has = $('report-toc-list').children.length >= 2;
+    const side = has && tocSide.matches;
+    $('report').classList.toggle('toc-side', side);
+    $('report-toc-toggle').hidden = !has || side;
+    $('report-toc').hidden = !(side || (has && tocOpen));
+    $('report-toc-toggle').setAttribute('aria-expanded', String(!side && has && tocOpen));
+    markCurrent();
+  }
+  /** Scrolls the viewer so that `heading` sits just under what stays on top (title bar, question). */
+  function jumpTo(heading) {
+    const report = $('report');
+    const head = document.querySelector('.report-head').offsetHeight;
+    const question = $('report-question');
+    const above = head + (question.hidden ? 0 : question.offsetHeight) + 8;
+    report.scrollTop += heading.getBoundingClientRect().top - report.getBoundingClientRect().top - above;
+  }
+  /** The title being read (the last one above the top of the text), highlighted; its index. */
+  function markCurrent() {
+    const line = $('report').getBoundingClientRect().top + document.querySelector('.report-head').offsetHeight + 12;
+    const titles = tocTitles();
+    // Above the first title, the first one is the next to read.
+    let current = titles.length ? 0 : -1;
+    titles.forEach((h, i) => { if (h.getBoundingClientRect().top <= line) current = i; });
+    const items = [...$('report-toc-list').children];
+    items.forEach((li, i) => li.classList.toggle('current', i === current));
+    // Open on the side: the highlighted title stays in view in a long contents.
+    if (sideMode() && current >= 0) {
+      const nav = $('report-toc');
+      const item = items[current];
+      if (item.offsetTop < nav.scrollTop || item.offsetTop + item.offsetHeight > nav.scrollTop + nav.clientHeight) {
+        nav.scrollTop = item.offsetTop - nav.clientHeight / 2;
+      }
+    }
+    return current;
+  }
+  function openToc() {
+    tocOpen = true;
+    placeToc();
+    const focus = $('report-toc-list').children[Math.max(0, markCurrent())]?.querySelector('button');
+    focus?.focus();
+    focus?.scrollIntoView({ block: 'nearest' });
+  }
+  function closeToc() {
+    tocOpen = false;
+    placeToc();
+  }
+  $('report-toc-toggle').addEventListener('click', () => (tocOpen ? closeToc() : openToc()));
+  $('report-toc').addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !sideMode()) {
+      event.stopPropagation();
+      closeToc();
+      $('report-toc-toggle').focus();
+    }
+  });
+  tocSide.addEventListener('change', placeToc);
+  let tocFrame = 0;
+  $('report').addEventListener('scroll', () => {
+    if (!sideMode() || tocFrame) return;
+    tocFrame = requestAnimationFrame(() => { tocFrame = 0; markCurrent(); });
+  });
+
   /** Element focused before the viewer opened, focused again when it closes. */
   let reportReturn = null;
 
   function closeReport() {
     hideCommentBubble();
+    closeToc();
     const open = !$('report').hidden;
     $('report').hidden = true;
     shownReport = null;
@@ -1652,6 +1748,7 @@
         // Comments for the Elephant go in its own documents only, not in the Goldfish's reports.
         if (data.found && data.text) renderMarkdown($('report-body'), data.text, !!shownReport.deliverable);
         else $('report-body').textContent = t('p.notFound');
+        buildToc();
         $('report-body').dataset.path = data.path;
         if (again) $('report').scrollTop = scroll;
         $('report-notice').hidden = !data.notice;
