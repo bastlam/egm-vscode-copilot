@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.22.0 — 2026-12-09
 
-### EGM Office
+### EGM Office (extension 0.22.0)
 
 - **Commandes de l'éléphant avec Codex CLI (expérimental)** : comme avec Claude Code et
   Copilot CLI, l'éléphant Codex peut maintenant lancer des commandes (tests, script qui lit
