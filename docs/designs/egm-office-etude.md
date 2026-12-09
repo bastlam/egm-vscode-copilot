@@ -131,6 +131,8 @@ Différences clés avec Munder :
   ajuster pour la réponse, plus de mission perdue en route.
 - **Pas de terminal à piloter.** Le lead tourne en mode non interactif, un tour
   à la fois (`-p` et `--resume`) ; à tester, c'est le principal risque technique.
+  (Depuis, les commandes de l'éléphant passent par un cadre « Autoriser » du panneau :
+  [egm-office.md §3.5](egm-office.md).)
 - **Validations EGM** : la surcouche demande au lead de terminer son tour sur la
   question (EGM prévoit déjà « poser en clair puis rendre la main ») ; le panneau
   l'affiche en boutons et renvoie le choix au tour suivant.

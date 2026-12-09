@@ -24,7 +24,8 @@ validations EGM par des boutons.
   TypeScript chargé directement par le Node de VS Code ; l'extension est en CommonJS ; le
   VSIX est construit en Python.
 - **Rien ne s'exécute sans clic** : installation ou mise à jour d'EGM proposées par
-  notification, mise à jour de l'extension vérifiée par SHA-256.
+  notification, mise à jour de l'extension vérifiée par SHA-256, et chaque commande de
+  l'éléphant attend « Autoriser » (ou « Toujours autoriser » pour l'action, voir 3.5).
 
 ## 2. Architecture
 
@@ -35,6 +36,7 @@ validations EGM par des boutons.
                                                                      ▼
                                                    Moteur (office/engine/engine.ts, OfficeRun)
                                                      ├─ lead : un tour CLI à la fois, même session
+                                                     │    commandes → cadre « Autoriser » du panneau
                                                      ├─ lit .egm-office/runs/<id>/dispatch/*.json
                                                      ├─ lance les goldfish en parallèle
                                                      │    réponse → .egm-office/runs/<id>/results/
@@ -52,6 +54,8 @@ validations EGM par des boutons.
 | [`engine/engine.ts`](../../office/engine/engine.ts) | `OfficeRun` : boucle des tours du lead, vagues de goldfish, événements, `run.json`. |
 | [`engine/protocol.ts`](../../office/engine/protocol.ts) | Contrat avec le lead : guide, invites, marqueurs de fin de tour, validations, dispatch, étapes, résumé des rapports. |
 | [`engine/copilot.ts`](../../office/engine/copilot.ts) | Lancement des CLI, arguments et droits par moteur et par rôle. |
+| [`engine/acp.ts`](../../office/engine/acp.ts) | Éléphant Copilot CLI par `copilot --acp`, dont les commandes attendent l'accord de la personne (3.5). |
+| [`engine/approval-mcp.mjs`](../../office/engine/approval-mcp.mjs) | Serveur MCP des demandes de permission de l'éléphant Claude Code (3.5). |
 | [`engine/chat.ts`](../../office/engine/chat.ts) | Vague de goldfish demandée par l'agent `egm` du chat (`#egmGoldfish`). |
 | [`engine/helper.ts`](../../office/engine/helper.ts) | Aide de Willy (le bonnet d'âne) pendant une question : contexte, droits, une session par conversation (`askHelper()`). |
 | [`engine/cli.ts`](../../office/engine/cli.ts) | Ligne de commande de développement (sans interface), hors VSIX. |
@@ -66,7 +70,9 @@ validations EGM par des boutons.
 1. Premier tour : [`firstLeadPrompt()`](../../office/engine/protocol.ts) avec le guide
    (`officeGuide`), le workflow, ses arguments et l'auteur (`git config user.name`).
 2. Chaque tour est un appel non interactif de la CLI sur la même session
-   (`--session-id` puis `--resume` ; Codex choisit l'identifiant et le renvoie). La sortie
+   (`--session-id` puis `--resume` ; Codex choisit l'identifiant et le renvoie). Sous Copilot
+   CLI avec `egmOffice.elephantCommands = ask`, c'est un processus `copilot --acp` par tour
+   (`session/new` puis `session/load`, voir 3.5), Copilot choisissant l'identifiant. La sortie
    est gardée dans `lead-turn-NN.md`.
 3. [`parseTurnEnd()`](../../office/engine/protocol.ts) lit la fin du tour : bloc
    ` ```egm-gate ` (question à options), question ouverte, `EGM-OFFICE: WAIT` (vague de
@@ -107,21 +113,12 @@ Limites (dans [`launch()`](../../office/extension.cjs)) : 60 tours, 20 min par t
 
 | Moteur | Lead | Goldfish |
 | --- | --- | --- |
-| Copilot CLI (défaut) | `-p`, `--allow-all-tools --no-ask-user --deny-tool=shell`, outils de sous-agents exclus | en plus `--deny-tool=write --deny-tool=memory` ; `COPILOT_HOME` temporaire, session supprimée après |
+| Copilot CLI (défaut) | `egmOffice.elephantCommands = ask` (défaut) : `--acp`, `--allow-tool=write --allow-tool=read --deny-tool=memory --no-ask-user --add-dir <paquet EGM>`, outils de sous-agents exclus ; `never` : `-p`, `--allow-all-tools --no-ask-user --deny-tool=shell`, outils de sous-agents exclus | en plus `--deny-tool=write --deny-tool=memory` ; `COPILOT_HOME` temporaire, session supprimée après |
 | Claude Code | `egmOffice.elephantCommands = ask` (défaut) : `--permission-mode acceptEdits --strict-mcp-config --mcp-config approval-mcp.json --permission-prompt-tool mcp__egm_office__approve`, sans Task, Agent, Skill, AskUserQuestion ; `never` : `--permission-mode bypassPermissions --strict-mcp-config`, sans Bash ni PowerShell non plus | `bypassPermissions`, sans Bash, PowerShell, Edit, Write, Task, Agent, `--no-session-persistence` |
 | Codex CLI | `codex exec`, bac à sable `workspace-write`, sous-agents, plugins, hooks, apps, navigateur désactivés | bac à sable `read-only`, `--ephemeral` |
 
-Commandes de l'éléphant sous Claude Code ([`approval-mcp.mjs`](../../office/engine/approval-mcp.mjs)) :
-Claude Code confie chaque demande de permission (une commande, pas une lecture ni une écriture
-de fichier) à ce serveur MCP, lancé par le Node de VS Code. Il écrit
-`approvals/<id>.request.json` dans le dossier du run et attend `<id>.answer.json`. Le moteur
-annonce la demande (`approval`), le panneau l'affiche, `answerApproval()` écrit la réponse
-(`approval.done`). Le temps d'attente ne compte pas dans le délai du tour (`paused`), et
-`MCP_TOOL_TIMEOUT` laisse un jour à la personne. À la fin du tour ou à l'arrêt, une demande
-sans réponse est refusée. « Toujours autoriser pour cette action » écrit `approvals/allow-all` :
-les demandes suivantes de l'action, reprise comprise, sont autorisées dès leur arrivée
-(`approval` puis `approval.done` avec `auto`). Le guide de l'éléphant remplace alors « Commands you cannot run »
-par « Commands » (`COMMANDS_ASKED`).
+Comment chaque commande de l'éléphant Claude Code ou Copilot CLI attend l'accord de la
+personne : voir 3.5.
 
 Sous Codex, le shell ne peut pas être retiré : une note dédiée (`codexNote`) limite son usage
 à la lecture, indique comment lire en UTF-8 sous Windows et précise qu'EGM Office remplit le
@@ -141,7 +138,8 @@ reçoit les échanges écrits dans `help/NN.md`.
 `.egm-office/runs/<id>/` : `run.json` (`RunRecord` : session, moteur, modèles, langue,
 statut, tours), `events.jsonl` (journal des événements `OfficeEvent`), `lead-turn-NN.md`,
 `dispatch/`, `results/`, `help/NN.md` (une conversation avec Willy par fichier,
-avec sa session). [`listRuns()`](../../office/engine/engine.ts) les liste pour la reprise.
+avec sa session), `approvals/` (commandes de l'éléphant, voir 3.5 : `allow-all`, et sous Claude
+Code les demandes et réponses du serveur d'autorisation), `approval-mcp.json` (Claude Code). [`listRuns()`](../../office/engine/engine.ts) les liste pour la reprise.
 
 L'activité en direct (pensées, outils, résultats, messages) n'y est jamais écrite :
 [`runCopilot()`](../../office/engine/copilot.ts) la lit pendant l'appel (`onActivity`), dans
@@ -149,6 +147,68 @@ la sortie JSON de Claude Code et de Codex, et dans le fichier de session que Cop
 de toute façon (`session-state/<id>/events.jsonl`, suivi à partir de sa taille au départ) ; les
 conversions sont dans [`activity.ts`](../../office/engine/activity.ts). `OfficeRun` l'émet
 sur un canal à part (`run.on('activity')`, type `LiveActivity`), hors de `events.jsonl`.
+
+### 3.5 Commandes de l'éléphant
+
+Avec `egmOffice.elephantCommands = ask` (défaut), l'éléphant Claude Code ou Copilot CLI garde
+son terminal, mais chaque commande attend l'accord de la personne ; avec `never`, il n'a pas
+de terminal (`COMMANDS_NONE` : il demande à la personne de lancer les commandes et de coller
+le résultat). Codex n'est pas concerné (voir 3.3).
+
+Commun aux deux moteurs ([`engine.ts`](../../office/engine/engine.ts)) :
+
+- **Guide** : « Commands » (`COMMANDS_ASKED`) remplace « Commands you cannot run » : fichiers
+  lus et écrits avec les outils de fichiers, commandes gardées pour ce qu'ils ne savent pas
+  faire (tests, build, lecture d'un .xlsx…), avec une description ; une commande refusée
+  n'est pas relancée telle quelle.
+- **Événements** : chaque demande devient `approval` (`id`, `tool`, `input` avec `command` et
+  `description` pour une commande) ; la réponse de la personne, `approval.done` (`allow`,
+  `always`, `auto`, `stopped`). Le panneau les affiche (voir 5) ; `answerApproval()` règle la
+  demande, avec les mots de la personne pour un refus.
+- **« Toujours autoriser pour cette action »** écrit `approvals/allow-all` : les demandes
+  suivantes de l'action, reprise comprise, sont autorisées dès leur arrivée (`approval` puis
+  `approval.done` avec `auto`), et restent dans le journal.
+- **Délais** : le temps d'attente de la personne ne compte pas dans le délai du tour
+  (`paused`). À la fin du tour ou à l'arrêt, une demande sans réponse est refusée
+  (`closeApprovals()`, `approval.done` avec `stopped`) : rien ne s'exécute sans réponse.
+
+Claude Code ([`approval-mcp.mjs`](../../office/engine/approval-mcp.mjs)) : `--permission-mode
+acceptEdits` laisse passer lectures et écritures de fichiers, et `--permission-prompt-tool`
+confie toute autre demande de permission à ce serveur MCP, lancé par le Node de VS Code
+(`ELECTRON_RUN_AS_NODE`). Il écrit `approvals/<id>.request.json` et attend
+`<id>.answer.json` ; le moteur relève les demandes (`watchApprovals()`) et écrit les réponses.
+`MCP_TOOL_TIMEOUT` laisse un jour à la personne.
+
+Copilot CLI ([`acp.ts`](../../office/engine/acp.ts)) : en mode `-p`, Copilot CLI refuse tout
+ce qu'aucune règle n'autorise, sans rien demander. L'éléphant tourne donc avec
+`copilot --acp` (Agent Client Protocol, JSON-RPC sur stdin/stdout), un processus par tour
+comme `-p` : `initialize`, puis `session/new` au premier tour (Copilot choisit l'id de
+session, que le moteur garde comme pour Codex) ou `session/load` ensuite (l'historique rejoué
+n'entre pas dans la réponse du tour), puis `session/prompt`. Les sessions sont celles de
+`-p` : `copilot -p --resume` reprend une session ouverte en ACP et inversement, et
+`Session … not found` compte comme session perdue (`LOST_SESSION`).
+
+- **Permissions** : Copilot envoie `session/request_permission` pour ce que ses options
+  n'autorisent pas. Lecture ou écriture de fichiers dans le projet ou le paquet EGM :
+  accordées sans demander (`freePermission`, `--add-dir` n'évitant pas ces demandes en ACP) ;
+  tout le reste (commande, URL, outil MCP, fichier ailleurs) devient un événement `approval`,
+  réglé en mémoire, sans fichier intermédiaire. Seules « allow once » et « reject once » sont
+  proposées : rien n'est autorisé durablement côté Copilot.
+- **Refus** : il termine le tour de Copilot (`session.idle` avec `aborted`), comme « No » dans
+  un terminal ; le client relance la session avec la raison (`refusalPrompt`), ce qui coûte
+  une requête de plus.
+- **Réponse, activité, consommation** : réponse du tour = les `agent_message_chunk`, sans les
+  avis de Copilot (« Info: … », que `-p -s` n'écrit pas) ; activité lue dans `events.jsonl` de
+  la session, comme avec `-p` ; jetons de la réponse de `session/prompt`, requêtes premium et
+  crédits par différence des `session.usage_checkpoint` (cumulés sur la session).
+- **Fin du tour** : `session/close`, puis le moteur attend la sortie du processus avant le
+  tour suivant (la session est enregistrée avant d'être rechargée).
+
+Testé avec Copilot CLI 1.0.123 sous Windows : invites minimales (autorisation, refus,
+`session/load`, reprise en `-p`), une action egm-lite par la CLI de développement
+(`--commands ask --approvals …`), puis une relecture dans VS Code (commande refusée puis
+remplacée, « Toujours autoriser », goldfish). Les goldfish et l'aide de Willy restent en
+`copilot -p`, sans terminal.
 
 ## 4. L'extension
 
@@ -204,11 +264,19 @@ sur un canal à part (`run.on('activity')`, type `LiveActivity`), hors de `event
   du panneau. Le panneau la range par tour de l'éléphant et par essai de goldfish ; la ligne
   du tour dans le journal (`logTurn()`) et « voir » dans la liste des goldfish la déplient
   sur place (`activityBlock()`), en suivant les dernières lignes. La démo en joue une inventée (`EGMDemo.activity()`).
+- **Commandes de l'éléphant** (voir 3.5) : le cadre `#approval` (« L'éléphant veut lancer
+  une commande ») montre la première demande en attente, sa description et la commande telle
+  qu'elle s'exécutera, et le nombre d'autres en file. « Autoriser », « Toujours autoriser pour
+  cette action » (qui règle aussi la file) et « Refuser », avec un mot facultatif pour
+  l'éléphant, envoient le message `approval` (`allow`, `always`, `message`). Le journal note
+  chaque demande et sa suite (autorisée, refusée, lancée sans demander, abandonnée à la fin du
+  tour).
 - **Consommation** : chaque appel d'une CLI (tour du lead, essai d'un goldfish) émet un
   événement `usage` (`usageEvent()` dans [`engine.ts`](../../office/engine/engine.ts)) lu par
   [`runCopilot()`](../../office/engine/copilot.ts) : `--usage-output-file` de Copilot CLI
   (`copilotUsage()`), sortie `stream-json` de Claude Code avec son `rate_limit_event`
-  (`claudeOutput()`), `turn.completed` de Codex (`codexOutput()`). Le panneau totalise ces
+  (`claudeOutput()`), `turn.completed` de Codex (`codexOutput()`) ; pour l'éléphant Copilot en
+  ACP, [`runCopilotAcp()`](../../office/engine/acp.ts) (voir 3.5). Le panneau totalise ces
   événements (relus à la reprise) dans la ligne `#usage`, fixée en bas du panneau dans la marge basse que `fitLog()` laisse libre.
 - **Scène** ([`scene.js`](../../office/media/scene.js), [`sprites.js`](../../office/media/sprites.js)) :
   pixel art dessiné en code (aucun visuel repris). L'éléphant au bureau du haut, un poste par
@@ -290,13 +358,15 @@ sur un canal à part (`run.on('activity')`, type `LiveActivity`), hors de `event
 - **Skill `egm-office`** et outils `egmOffice_*` ([`tools.cjs`](../../office/tools.cjs)) :
   l'action tourne dans le bureau et le chat relaie les questions de l'éléphant. Chaque appel
   rend la main à la prochaine décision, à la fin, ou après 10 minutes (« toujours en
-  cours », l'agent rappelle `egmOffice_status`). Une seule action à la fois.
+  cours », l'agent rappelle `egmOffice_status`). Une seule action à la fois. Les commandes de
+  l'éléphant (3.5) se valident dans le bureau, jamais depuis le chat.
 
 ## 7. Tests
 
 `npm test` dans `office/` (`node --test "engine/*.test.ts"`), sans dépendance : moteur avec
-faux CLI ([`fake-copilot.mjs`](../../office/engine/fake-copilot.mjs), `fake-claude.mjs`,
-`fake-codex.mjs`), protocole, outils, reprise, mise à jour, projet, moteurs, i18n (clés
+faux CLI ([`fake-copilot.mjs`](../../office/engine/fake-copilot.mjs) et `fake-copilot-acp.mjs`
+pour `copilot --acp`, `fake-claude.mjs`, `fake-codex.mjs`), commandes de l'éléphant (autorisée,
+refusée, toujours autorisée, abandonnée à l'arrêt ; `claude.test.ts`, `acp.test.ts`), protocole, outils, reprise, mise à jour, projet, moteurs, i18n (clés
 identiques dans les quatre langues), scène et thèmes, Markdown, démo, aide de Willy
 (invites, droits, sessions, relecture des conversations).
 
@@ -305,7 +375,11 @@ identiques dans les quatre langues), scène et thèmes, Markdown, démo, aide de
 - Chaque goldfish consomme des requêtes du moteur ; une revue complète en lance une dizaine.
   Chaque message à Willy en coûte une.
 - Le contrôle des droits repose sur les options de chaque CLI ; sous Codex, le shell du lead
-  reste disponible en lecture.
+  reste disponible en lecture. Sous Claude Code et Copilot CLI, chaque commande de l'éléphant
+  passe par la personne, qui doit la lire avant de l'autoriser : EGM Office ne juge pas ce
+  qu'elle fait. « Toujours autoriser » lève cette garde pour le reste de l'action.
+- Sous Copilot CLI, un refus coûte une requête de plus (relance du tour), et l'éléphant
+  dépend du mode ACP de Copilot CLI (1.0.123 testée).
 - Certaines questions restent en anglais quand EGM impose un texte mot pour mot.
 - L'essai de bout en bout dans le harness Copilot du skill `egm-office` n'est pas consigné
   (voir le [remplacement du participant](egm-office-participant-migration.md)).

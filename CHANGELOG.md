@@ -1,5 +1,19 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Commandes de l'éléphant avec Copilot CLI** : comme avec Claude Code, l'éléphant Copilot
+  peut maintenant lancer des commandes, chacune attendant votre accord dans le cadre
+  « L'éléphant veut lancer une commande » (« Autoriser », « Refuser » avec un mot, « Toujours
+  autoriser pour cette action »). Copilot CLI ne pouvant rien demander en mode `-p`, son
+  éléphant passe pour cela par `copilot --acp` (Agent Client Protocol) ; la session reste la
+  même, « Reprendre » compris. Un refus y coûte une requête de plus : Copilot arrête son tour,
+  et EGM Office le relance avec votre raison. Avec `egmOffice.elephantCommands = never`,
+  l'éléphant reste en `copilot -p`, sans terminal. Les goldfish restent en `copilot -p`, en
+  lecture seule et sans terminal.
+
 ## 0.20.0 — 2026-12-09
 
 ### EGM Office (extension 0.20.0)

@@ -314,8 +314,21 @@ context), then its instructions.
 The language applies to chat messages, approvals, deliverables, and goldfish instructions.
 Set `egmOffice.language` to pin it, or leave it to prompt for each action.
 
-The lead and goldfish run with `copilot -p`: the lead without a terminal or hidden subagent,
-and the goldfish in read-only mode. Writes and shell access are refused.
+The goldfish run with `copilot -p` in read-only mode: writes and shell access are refused.
+The lead has no hidden subagent; its commands depend on `egmOffice.elephantCommands`:
+
+- `ask` (default): the lead keeps its terminal, but **every command waits for your
+  approval** in the "The elephant wants to run a command" box, which shows it as it will run,
+  with its reason. "Allow" runs it, "Refuse" stops it (optionally with a word on what to do
+  instead); "Always allow for this action" also runs the later ones of the action (resume
+  included) without asking, each one still showing in the journal. Reading
+  and writing files of the project or the EGM package needs no approval; a
+  URL, an MCP tool or a file elsewhere does. Nothing runs without an answer, and a request
+  still waiting when the action stops is refused. As Copilot CLI cannot ask anything in `-p`
+  mode, the lead then runs with `copilot --acp` (Agent Client Protocol), on the same session
+  `copilot -p` would resume. A refusal ends Copilot's turn: EGM Office hands it back with your
+  reason, which costs one more request.
+- `never`: the lead runs with `copilot -p`, without a terminal, and asks you to run commands.
 
 **Demo:** at the bottom of the launch menu or with **EGM Office: Demo (no model, no
 tokens)**, play a simulated brainstorm or review, with two elephant questions to try
@@ -483,8 +496,8 @@ EGM Office can run the elephant and goldfish with
 - **Prerequisites:** Claude Code must be installed and logged in. EGM Office looks for
   `claude` in `PATH`, `~/.local/bin/claude`, and the Claude Code VS Code extension binary.
 - **Models:** `auto` or a Claude model name for the elephant and goldfish.
-- **Elephant commands** (`egmOffice.elephantCommands`, `ask` by default): the elephant keeps
-  its terminal, but **every command waits for your approval**. The "The elephant wants to run
+- **Elephant commands** (`egmOffice.elephantCommands`, `ask` by default): as with Copilot
+  CLI, the elephant keeps its terminal, but **every command waits for your approval**. The "The elephant wants to run
   a command" box shows it as it will run, with its reason; "Allow" runs it, "Refuse" stops it
   (optionally with a word on what to do instead). "Always allow for this action" runs it and
   every later command of the action (resume included) without asking; each one still shows

@@ -3,6 +3,11 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const argv = process.argv.slice(2);
+// The lead with commands asked (egmOffice.elephantCommands = ask) runs through `copilot --acp`.
+if (argv.includes('--acp')) {
+  await import('./fake-copilot-acp.mjs');
+  await new Promise(() => { /* served until stdin ends */ });
+}
 const prompt = argv[argv.indexOf('-p') + 1] ?? '';
 const has = (flag) => argv.some((arg) => arg.startsWith(flag));
 const fail = (message, code = 2) => { process.stderr.write(message); process.exit(code); };
