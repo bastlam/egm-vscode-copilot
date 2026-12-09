@@ -199,7 +199,7 @@
     ctx.globalAlpha = 1;
   }
 
-  /** Speech bubble above a character: kind = thinking | question | ok | flag | bad | paper | stop… */
+  /** Speech bubble above a character: kind = thinking | question | ok | cup | bad | paper | stop… */
   function bubble(ctx, x, y, kind, t) {
     const lift = kind === 'question' ? Math.round(Math.sin(t / 150)) : 0;
     const by = y - 12 + lift;
@@ -214,12 +214,13 @@
     } else if (kind === 'ok') {
       rect(ctx, x - 3, by + 4, 1, 1, P.ok); rect(ctx, x - 2, by + 5, 1, 1, P.ok); rect(ctx, x - 1, by + 6, 1, 1, P.ok);
       rect(ctx, x, by + 5, 1, 1, P.ok); rect(ctx, x + 1, by + 4, 1, 1, P.ok); rect(ctx, x + 2, by + 3, 1, 1, P.ok); rect(ctx, x + 3, by + 2, 1, 1, P.ok);
-    } else if (kind === 'flag') {
-      // A small chequered flag on its pole: the end of the race.
-      rect(ctx, x - 4, by + 1, 1, 7, '#6b4426');
-      for (let row = 0; row < 2; row += 1) {
-        for (let col = 0; col < 3; col += 1) rect(ctx, x - 3 + col * 2, by + 1 + row * 2, 2, 2, (row + col) % 2 ? '#c9c4d1' : P.ink);
-      }
+    } else if (kind === 'cup') {
+      // A small golden trophy cup: the action is won.
+      const gold = '#e0b45a', dark = '#b8862f';
+      rect(ctx, x - 3, by + 1, 6, 3, gold); rect(ctx, x + 1, by + 2, 2, 2, dark);
+      rect(ctx, x - 4, by + 2, 1, 1, gold); rect(ctx, x + 3, by + 2, 1, 1, gold);
+      rect(ctx, x - 2, by + 4, 4, 1, gold); rect(ctx, x - 1, by + 5, 2, 1, dark);
+      rect(ctx, x - 2, by + 6, 4, 1, dark); rect(ctx, x - 2, by + 2, 1, 1, '#fff3c4');
     } else if (kind === 'bad') {
       rect(ctx, x - 1, by + 1, 2, 4, P.bad); rect(ctx, x - 1, by + 6, 2, 1, P.bad);
     } else if (kind === 'paper') {

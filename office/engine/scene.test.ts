@@ -275,7 +275,7 @@ test('a finished action ends with a party: its Goldfish and the dunce gather, co
   for (const key of ['design_critic', 'structural', 'style']) scene.handle({ type: 'goldfish.end', id: `01-${key}`, key, status: 'completed', attempt: 1 }, 8000);
   steps(8050, 9000);
   scene.handle({ type: 'run.end', status: 'done', turns: 4 }, 9000);
-  assert.equal(scene.lead.bubble, 'flag', 'the chequered flag, then a party');
+  assert.equal(scene.lead.bubble, 'cup', 'the trophy cup, then a party');
   steps(9050, 15_000);
   const guests = [...scene.fish.values()].filter((f: Any) => f.state === 'party');
   assert.deepEqual(guests.map((f: Any) => f.key).sort(), ['design_critic', 'structural', 'style'], 'the Goldfish of the action');
@@ -307,5 +307,5 @@ test('the seven lenses come when no Goldfish worked, seven at most otherwise; a 
   reopened.handle({ type: 'run.end', status: 'done', turns: 1 }, 1000, { restoring: true });
   assert.equal(reopened.fish.size, 0);
   assert.equal(reopened.party, null);
-  assert.equal(reopened.lead.bubble, 'flag');
+  assert.equal(reopened.lead.bubble, 'cup');
 });

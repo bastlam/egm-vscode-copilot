@@ -507,7 +507,7 @@
             this.celebrate(now);
             break;
           }
-          if (event.status === 'done') Object.assign(lead, { mode: 'happy', bubble: 'flag', until: 0 });
+          if (event.status === 'done') Object.assign(lead, { mode: 'happy', bubble: 'cup', until: 0 });
           else if (event.status === 'stopped') Object.assign(lead, { mode: 'idle', bubble: 'stop', until: 0 });
           else Object.assign(lead, { mode: 'upset', bubble: 'bad', until: 0 });
           for (const fish of this.fish.values()) if (fish.state !== 'gone' && fish.state !== 'leave') this.leave(fish, now + 400);
@@ -581,7 +581,7 @@
         x: Math.round(Math.min(W - 20, Math.max(20, AISLE + (i - (count - 1) / 2) * PARTY_GAP))), y: PARTY_LANE,
       }));
       this.party = { from: now, until: now + PARTY_MS, spawned: 0 };
-      Object.assign(this.lead, { mode: 'happy', bubble: 'flag', until: now + 2400 });
+      Object.assign(this.lead, { mode: 'happy', bubble: 'cup', until: now + 2400 });
       this.lead.nextTalk = now + 3200;
       // Who is still in the office comes from where they are; the others come in by the door.
       const present = new Map();
