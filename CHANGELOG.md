@@ -4,6 +4,10 @@
 
 ### EGM Office
 
+- **Correction** : avec beaucoup de fichiers (documents, documents précédents, goldfish),
+  la colonne de gauche dépassait le bas du panneau et faisait défiler toute la fenêtre,
+  barre des jetons comprise. Elle s'arrête maintenant en bas du panneau, avec son propre
+  défilement, comme le journal.
 - **Documents en couleur** : dans le lecteur du bureau, les titres, sous-titres, le code, les
   citations et l'en-tête des tableaux sont colorés, avec les couleurs du thème VS Code
   (claires en thème sombre, foncées en thème clair, aucune en contraste élevé).

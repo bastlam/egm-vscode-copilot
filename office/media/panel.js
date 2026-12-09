@@ -1872,6 +1872,13 @@
     const below = (Number.parseFloat(cardStyle.paddingBottom) || 0) + (Number.parseFloat(cardStyle.borderBottomWidth) || 0);
     const padding = Number.parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
     const stack = document.querySelector('.columns .stack');
+    // Beside the journal, the column of files stops at the bottom of the panel, as the journal
+    // does (its own scroll bar); under it (one column), no limit: the page scrolls.
+    if (stack) {
+      const oneCol = card.getBoundingClientRect().top >= stack.getBoundingClientRect().top + 1 && card.getBoundingClientRect().left <= stack.getBoundingClientRect().left;
+      const stackTop = stack.getBoundingClientRect().top + window.scrollY;
+      stack.style.setProperty('--stack-max', oneCol ? 'none' : `${Math.max(200, Math.floor(window.innerHeight - padding - stackTop))}px`);
+    }
     const stackBottom = stack ? stack.getBoundingClientRect().bottom + window.scrollY - below : 0;
     // In page coordinates: the bottom of the panel as it opens, or the bottom of the column beside.
     const room = Math.max(window.innerHeight - padding - below, stackBottom) - top;
