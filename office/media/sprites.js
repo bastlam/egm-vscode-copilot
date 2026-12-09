@@ -199,7 +199,7 @@
     ctx.globalAlpha = 1;
   }
 
-  /** Speech bubble above a character: kind = thinking | question | ok | bad | paper | stop. */
+  /** Speech bubble above a character: kind = thinking | question | ok | cup | bad | paper | stop… */
   function bubble(ctx, x, y, kind, t) {
     const lift = kind === 'question' ? Math.round(Math.sin(t / 150)) : 0;
     const by = y - 12 + lift;
@@ -214,6 +214,13 @@
     } else if (kind === 'ok') {
       rect(ctx, x - 3, by + 4, 1, 1, P.ok); rect(ctx, x - 2, by + 5, 1, 1, P.ok); rect(ctx, x - 1, by + 6, 1, 1, P.ok);
       rect(ctx, x, by + 5, 1, 1, P.ok); rect(ctx, x + 1, by + 4, 1, 1, P.ok); rect(ctx, x + 2, by + 3, 1, 1, P.ok); rect(ctx, x + 3, by + 2, 1, 1, P.ok);
+    } else if (kind === 'cup') {
+      // A small golden trophy cup: the action is won.
+      const gold = '#e0b45a', dark = '#b8862f';
+      rect(ctx, x - 3, by + 1, 6, 3, gold); rect(ctx, x + 1, by + 2, 2, 2, dark);
+      rect(ctx, x - 4, by + 2, 1, 1, gold); rect(ctx, x + 3, by + 2, 1, 1, gold);
+      rect(ctx, x - 2, by + 4, 4, 1, gold); rect(ctx, x - 1, by + 5, 2, 1, dark);
+      rect(ctx, x - 2, by + 6, 4, 1, dark); rect(ctx, x - 2, by + 2, 1, 1, '#fff3c4');
     } else if (kind === 'bad') {
       rect(ctx, x - 1, by + 1, 2, 4, P.bad); rect(ctx, x - 1, by + 6, 2, 1, P.bad);
     } else if (kind === 'paper') {

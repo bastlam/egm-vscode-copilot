@@ -196,7 +196,10 @@ sur un canal à part (`run.on('activity')`, type `LiveActivity`), hors de `event
   pixel art dessiné en code (aucun visuel repris). L'éléphant au bureau du haut, un poste par
   lentille dans l'ordre `ORDER` (huit couleurs `LENS_COLORS`), des enveloppes de rapport sur
   les bureaux, Willy, un personnage au bonnet d'âne qui se promène. Cliquer un goldfish ou son poste
-  ouvre ses constats.
+  ouvre ses constats. Une action terminée finit par une fête (`celebrate()`) : les goldfish qui ont
+  travaillé (`seen`, les `PARTY_MAX` derniers ; `PARTY_GUESTS` si aucun) et Willy, au centre, se rangent devant le bureau de l'éléphant, sautent sous
+  des confettis pendant `PARTY_MS`, puis les goldfish sortent (`endParty()`) avant la nuit. Un
+  panneau rouvert sur une action finie (`restoring`) passe directement à la nuit.
 - **Taille** ([`fit()`](../../office/media/scene.js)) : la scène prend l'échelle entière la plus
   grande qui tient (55 % de la hauteur de la fenêtre), puis la partie haute gagne 10 % : la
   scène elle-même quand la question est dessous, ou à côté avec de la place ; sinon la

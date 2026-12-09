@@ -265,3 +265,47 @@ test('asking the dunce for help: it stands by its chair with a « ? », thinks, 
   assert.equal(scene.helper(), null);
   assert.notEqual(d.state, 'helping');
 });
+
+test('a finished action ends with a party: its Goldfish and the dunce gather, confetti, then they leave and the office sleeps', () => {
+  const scene = loadScene() as Any;
+  const steps = (from: number, to: number) => { for (let t = from; t <= to; t += 50) { scene.update(t); scene.draw(t); } };
+  scene.handle({ type: 'run.start' }, 0);
+  for (const key of ['design_critic', 'structural', 'style']) scene.handle({ type: 'goldfish.start', id: `01-${key}`, key, attempt: 1 }, 100);
+  steps(0, 8000);
+  for (const key of ['design_critic', 'structural', 'style']) scene.handle({ type: 'goldfish.end', id: `01-${key}`, key, status: 'completed', attempt: 1 }, 8000);
+  steps(8050, 9000);
+  scene.handle({ type: 'run.end', status: 'done', turns: 4 }, 9000);
+  assert.equal(scene.lead.bubble, 'cup', 'the trophy cup, then a party');
+  steps(9050, 15_000);
+  const guests = [...scene.fish.values()].filter((f: Any) => f.state === 'party');
+  assert.deepEqual(guests.map((f: Any) => f.key).sort(), ['design_critic', 'structural', 'style'], 'the Goldfish of the action');
+  assert.ok(guests.every((f: Any) => f.y === 80), 'lined up in front of the Elephant');
+  assert.equal(scene.dunce.state, 'party');
+  assert.ok(scene.confetti.length > 0);
+  assert.equal(scene.asleep, false);
+  steps(15_050, 25_000);
+  assert.ok([...scene.fish.values()].every((f: Any) => f.state === 'gone'), 'the Goldfish left');
+  assert.equal(scene.asleep, true);
+  assert.notEqual(scene.dunce.state, 'party');
+});
+
+test('the seven lenses come when no Goldfish worked, seven at most otherwise; a reopened panel shows no party', () => {
+  const scene = loadScene() as Any;
+  scene.handle({ type: 'run.start' }, 0);
+  scene.handle({ type: 'run.end', status: 'done', turns: 1 }, 1000);
+  assert.equal(scene.fish.size, 7);
+  const many = loadScene() as Any;
+  many.handle({ type: 'run.start' }, 0);
+  const all = ['zoom_out', 'inventive_catalyst', 'comprehension', 'design_critic', 'structural', 'style', 'implementation_readiness', 'codebase_details'];
+  all.forEach((key, i) => many.handle({ type: 'goldfish.start', id: `0${i}-${key}`, key, attempt: 1 }, 100));
+  many.handle({ type: 'run.end', status: 'done', turns: 9 }, 1000);
+  const keys = [...many.fish.values()].filter((f: Any) => f.party).map((f: Any) => f.key);
+  assert.equal(keys.length, 7, 'seven at most');
+  assert.ok(!keys.includes('zoom_out'), 'the latest seven: the first one stays out');
+  const reopened = loadScene() as Any;
+  reopened.handle({ type: 'run.start' }, 0);
+  reopened.handle({ type: 'run.end', status: 'done', turns: 1 }, 1000, { restoring: true });
+  assert.equal(reopened.fish.size, 0);
+  assert.equal(reopened.party, null);
+  assert.equal(reopened.lead.bubble, 'cup');
+});

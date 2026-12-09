@@ -549,7 +549,8 @@
    */
   function onEvent(event, replay = false, restoring = false) {
     replayTs = replay || restoring ? event.ts : undefined;
-    if (!replay) scene.handle(event);
+    // A reopened panel (restoring) replays the end of an action without its party.
+    if (!replay) scene.handle(event, undefined, { restoring });
     else if (event.type === 'goldfish.start') scene.waveStart(event);
     else if (event.type === 'goldfish.end') {
       scene.waveEnd(event);
@@ -1692,7 +1693,7 @@
     // Willy helping to answer the elephant's question takes the icon.
     if (scene.helper()) return 'helping';
     if (lead.bubble === 'question') return 'question';
-    if (lead.mode === 'happy' && lead.bubble === 'ok') return 'done';
+    if (lead.mode === 'happy' && (lead.bubble === 'cup' || scene.party)) return 'done';
     if (lead.bubble === 'stop') return 'stopped';
     if (lead.mode === 'upset') return 'error';
     // At work, or on the way to their desk with no result yet (`pending` holds one that came early).
@@ -1704,7 +1705,7 @@
   const NOW_DRAW = {
     idle: ['elephant', 'sleep', 'zzz'], thinking: ['elephant', 'typing', 'thinking'], question: ['elephant', 'waiting', 'question'],
     helping: ['dunce', null, 'question'],
-    goldfish: ['goldfish', null, 'thinking'], done: ['elephant', 'happy', 'ok'], stopped: ['elephant', 'idle', 'stop'], error: ['elephant', 'upset', 'bad'],
+    goldfish: ['goldfish', null, 'thinking'], done: ['elephant', 'happy', 'cup'], stopped: ['elephant', 'idle', 'stop'], error: ['elephant', 'upset', 'bad'],
   };
   let nowShown = '';
   function drawNow() {
