@@ -485,7 +485,7 @@
    * Chat-driven action: the question is asked in the chat; the journal notes it, with a link to
    * answer here anyway (for instance when the chat was closed).
    */
-  function noteChatQuestion(question, options) {
+  function noteChatQuestion(question, options, message) {
     const li = document.createElement('li');
     li.className = 'ask';
     const time = document.createElement('time');
@@ -495,11 +495,11 @@
     link.className = 'read-here';
     link.textContent = t('p.answerHere');
     link.title = t('p.showQuestion');
-    link.addEventListener('click', () => { link.remove(); showGate(question, options); });
+    link.addEventListener('click', () => { link.remove(); showGate(question, options, message); });
     li.append(link);
     $('log').append(li);
     li.scrollIntoView({ block: 'nearest' });
-    chatQuestion = { question, options, link };
+    chatQuestion = { question, options, message, link };
     setStatus('p.state.chatQuestion', 'ask');
     renderReportQuestion();
   }
@@ -508,13 +508,18 @@
    * The Elephant's question. With options, each is a button; the text box below stays for a free
    * answer (EGM's « write-in »), or for a precision sent along with the option clicked.
    */
-  function showGate(question, options) {
+  /**
+   * `question`: what the Elephant asks (Willy's help and the document viewer recall it);
+   * `message`: its whole message when it has one (open questions), shown in full in the box.
+   */
+  function showGate(question, options, message) {
     chatQuestion = null;
     closeHelper();
     Object.assign(help, { entries: [], resume: false, question, options, asked: help.asked + 1, file: '' });
     $('gate-helper').hidden = !helpAvailable();
     $('gate').hidden = false;
-    renderMarkdown($('gate-question'), question);
+    renderMarkdown($('gate-question'), message || question);
+    $('gate-question').scrollTop = 0;
     const box = $('gate-options');
     box.replaceChildren();
     $('gate-form').hidden = false;
@@ -619,10 +624,10 @@
         }
         break;
       case 'question':
-        if (askInChat) noteChatQuestion(event.question, null);
+        if (askInChat) noteChatQuestion(event.question, null, event.message);
         else {
           log('ask', event.question);
-          showGate(event.question, null);
+          showGate(event.question, null, event.message);
         }
         break;
       case 'lead.session.new':
@@ -1025,9 +1030,9 @@
     closeReport();
     if (chat) {
       // Asked in the chat: shown in the office, as « answer here » in the journal does.
-      const { question, options, link } = chatQuestion;
+      const { question, options, message, link } = chatQuestion;
       link.remove();
-      showGate(question, options);
+      showGate(question, options, message);
     }
     ($('gate-options').querySelector('button') || $('gate-text')).focus();
   });

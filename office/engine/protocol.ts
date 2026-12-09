@@ -23,7 +23,8 @@ export interface Gate {
 export type TurnEnd =
   | { kind: 'wait' }
   | { kind: 'gate'; gate: Gate }
-  | { kind: 'question'; question: string }
+  /** `question`: the part to answer (questionText), for the journal and the chat; `message`: the whole turn, shown in the office. */
+  | { kind: 'question'; question: string; message: string }
   | { kind: 'done' };
 
 export const MARK_WAIT = 'EGM-OFFICE: WAIT';
@@ -314,7 +315,7 @@ export function parseTurnEnd(output: string): TurnEnd {
   const last = text.split('\n').map((line) => line.trim()).filter(Boolean).pop() ?? '';
   if (last.includes(MARK_DONE)) return { kind: 'done' };
   if (last.includes(MARK_WAIT)) return { kind: 'wait' };
-  return { kind: 'question', question: questionText(text) };
+  return { kind: 'question', question: questionText(text), message: text.trim() };
 }
 
 /**

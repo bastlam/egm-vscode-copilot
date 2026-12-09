@@ -38,7 +38,7 @@ test('the lead asks the person to run the commands it cannot run, instead of ski
 
 test('an invalid gate falls back to an open question with the last paragraph', () => {
   const end = parseTurnEnd('Contexte.\n\nQuel est le chemin du document ?');
-  assert.deepEqual(end, { kind: 'question', question: 'Quel est le chemin du document ?' });
+  assert.deepEqual(end, { kind: 'question', question: 'Quel est le chemin du document ?', message: 'Contexte.\n\nQuel est le chemin du document ?' });
   assert.equal(parseTurnEnd('```egm-gate\n{"question": "Q", "options": []}\n```').kind, 'question');
 });
 
@@ -54,6 +54,7 @@ test('an open question keeps the listed questions when the last paragraph only s
   assert.deepEqual(parseTurnEnd(turn), {
     kind: 'question',
     question: '**Questions ouvertes :**\n\n1. Dans quel contexte le GUID sera-t-il utilisé ?\n2. Quel format de sortie voulez-vous ?\n\nRépondez à ces questions dans le chat. Ensuite je proposerai une hypothèse.',
+    message: turn,
   });
   // No question mark at all: the last paragraph, as before.
   assert.equal(questionText('Contexte.\n\nDécrivez le besoin.'), 'Décrivez le besoin.');

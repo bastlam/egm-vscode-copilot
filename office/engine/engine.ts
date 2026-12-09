@@ -51,6 +51,8 @@ export type RunStatus = 'done' | 'failed' | 'max-turns' | 'stopped';
 export interface PendingQuestion {
   gate?: Gate;
   question?: string;
+  /** With an open question: the Elephant's whole message, shown in the office (see TurnEnd). */
+  message?: string;
 }
 
 /**
@@ -115,7 +117,10 @@ export function pendingQuestion(runDir: string, project: string): PendingQuestio
   });
   if (changed.length > 0) return undefined;
   if (asked.type === 'gate' && asked.gate?.question && Array.isArray(asked.gate.options)) return { gate: asked.gate };
-  if (asked.type === 'question' && asked.question) return { question: lastLeadQuestion(runDir, events.slice(0, at)) ?? asked.question };
+  if (asked.type === 'question' && asked.question) {
+    const last = lastLeadQuestion(runDir, events.slice(0, at));
+    return last ?? { question: asked.question, message: asked.message };
+  }
   return undefined;
 }
 
@@ -138,12 +143,12 @@ export function interruptedAnswer(runDir: string): string | undefined {
  * The open question of the lead's last turn, read again from its output (`lead-turn-NN.md`):
  * questions recorded by older versions may miss the first ones of a series (see questionText).
  */
-function lastLeadQuestion(runDir: string, before: any[]): string | undefined {
+function lastLeadQuestion(runDir: string, before: any[]): { question: string; message: string } | undefined {
   const turn = before.findLast((e) => e.type === 'lead.turn.end')?.turn;
   if (typeof turn !== 'number') return undefined;
   try {
     const end = parseTurnEnd(readFileSync(join(runDir, `lead-turn-${String(turn).padStart(2, '0')}.md`), 'utf8'));
-    return end.kind === 'question' && end.question ? end.question : undefined;
+    return end.kind === 'question' && end.question ? { question: end.question, message: end.message } : undefined;
   } catch {
     return undefined;
   }
@@ -222,7 +227,8 @@ export type OfficeEvent =
   | { type: 'stage'; stage: string; label: string }
   /** `docs`: prints of the Elephant's documents when asked (documentPrint), see pendingQuestion. */
   | { type: 'gate'; gate: Gate; docs?: Record<string, string> }
-  | { type: 'question'; question: string; docs?: Record<string, string> }
+  /** `message`: the Elephant's whole message (absent in runs of older versions). */
+  | { type: 'question'; question: string; message?: string; docs?: Record<string, string> }
   | { type: 'answer'; answer: string }
   | { type: 'deliverable'; path: string; turn: number }
   /** The document the action starts from (a draft's brief, sourceDocument): read, never written. */
@@ -422,7 +428,7 @@ export class OfficeRun extends EventEmitter {
         this.emitAsked({ gate: end.gate });
         answer = await this.ask({ gate: end.gate });
       } else if (end.kind === 'question') {
-        this.emitAsked({ question: end.question });
+        this.emitAsked({ question: end.question, message: end.message });
         answer = await this.ask({ question: end.question });
       } else {
         prompt = 'You announced a dispatch but no new file is in the dispatch directory. Check the path and the file names, then continue.';
@@ -469,7 +475,7 @@ export class OfficeRun extends EventEmitter {
       const print = documentPrint(event.path);
       if (print) docs[event.path] = print;
     }
-    this.emitEvent(asked.gate ? { type: 'gate', gate: asked.gate, docs } : { type: 'question', question: asked.question ?? '', docs });
+    this.emitEvent(asked.gate ? { type: 'gate', gate: asked.gate, docs } : { type: 'question', question: asked.question ?? '', message: asked.message, docs });
   }
 
   /**

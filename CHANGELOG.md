@@ -4,9 +4,12 @@
 
 ### EGM Office
 
-- **Question de l'éléphant complète** : quand la question suit une liste collée à son titre
-  (« **Les points à trancher :** » puis les tirets, sans ligne vide), le cadre « L'éléphant vous
-  demande » montre maintenant le titre et la liste, et plus seulement la dernière phrase.
+- **Message complet de l'éléphant** : quand l'éléphant pose une question ouverte, le cadre
+  « L'éléphant vous demande » montre maintenant tout son message (constats, listes, points à
+  trancher), et plus seulement la fin. Le cadre défile, et ⛶ l'agrandit. Le journal, le chat et
+  le rappel au-dessus des documents gardent la question seule, mieux extraite aussi quand une
+  liste est collée à son titre. Une question en attente reprise avec « Reprendre » s'affiche
+  aussi en entier.
 
 ## 0.19.0 — 2026-12-09
 
