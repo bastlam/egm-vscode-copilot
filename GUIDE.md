@@ -410,7 +410,9 @@ restent consultables en dessous, dans « Rapports précédents » (numéro de va
 au-dessus, dans l'encart « Éléphant » (vide tant qu'il n'en a écrit aucun) : un clic sur le nom les lit
 dans le bureau, « fichier » les ouvre dans l'éditeur. Le document dont part une rédaction
 y figure aussi, marqué « départ » : il se lit de la même façon, en lecture seule (sans
-commentaires).
+commentaires). En dessous, « Documents précédents » liste ce qu'ont écrit les 10 dernières
+actions et les documents de conception du projet (`docs/designs/`), avec l'action et la date :
+déplié au lancement d'une action, pour relire ce qui précède. Ils se lisent en lecture seule.
 
 **Commentaires pour l'éléphant** : dans un document de l'éléphant affiché dans le
 bureau (pas dans les rapports des goldfish, qui restent en lecture seule), sélectionnez une ou plusieurs lignes ; une bulle « 💬 Commenter » apparaît.

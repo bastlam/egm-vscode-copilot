@@ -361,7 +361,9 @@ When a goldfish leaves, it places an envelope on its desk until the report is re
 Select the goldfish, desk, speech bubble, or name to open the report. **Previous reports**
 shows reports from earlier waves. The **Elephant** block lists the documents the elephant
 wrote and, for a draft, the document it starts from, marked **start** and read-only (no
-comments). While the elephant waits for your answer, its question is recalled in a box that
+comments). Below, **Earlier documents** lists what the last 10 actions wrote and the project's
+design documents (`docs/designs/`), with the action and date: unfolded when an action starts,
+to read what came before. They open read-only. While the elephant waits for your answer, its question is recalled in a box that
 stays at the top of its document, even when you scroll, so you read it knowing what it asks
 and can answer with comments. **Answer**
 closes the document and goes to the question. Ctrl+F searches the document being read

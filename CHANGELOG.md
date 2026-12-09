@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Documents précédents** : sous les documents de l'action, la carte « Éléphant » liste ce
+  qu'ont écrit les 10 dernières actions du projet (brief d'un brainstorm, conception d'une
+  rédaction…) et les documents de conception de `docs/designs/`, avec l'action et la date.
+  Le bloc est déplié au lancement d'une action, pour relire ce qui précède. Ces documents
+  s'ouvrent dans le bureau, en lecture seule, ou dans l'éditeur. Un fichier n'y figure
+  qu'une fois, et pas s'il a été supprimé ni s'il est déjà dans les documents de l'action.
+
 ## 0.23.0 — 2026-12-09
 
 ### EGM Office (extension 0.23.0)

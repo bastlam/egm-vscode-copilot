@@ -515,6 +515,45 @@ function documentItem({ file, rel, mtime }) {
   };
 }
 
+/**
+ * The Elephant's documents from before the action shown: what the latest `runs` actions wrote
+ * (their `deliverable` events) and the project's design documents (`docs/design(s)/`, where
+ * egm-draft saves them). Files gone are left out; one entry per file, the newest first.
+ */
+async function earlierDocuments(folder, exceptRunDir, runs = 10) {
+  const root = path.join(folder, '.egm-office', 'runs');
+  let names = [];
+  try { names = fs.readdirSync(root); } catch { /* no action yet */ }
+  const t = tr();
+  const found = new Map();
+  const add = (file, action, runMtime) => {
+    const full = path.resolve(folder, file);
+    const rel = posix(folder, full);
+    if (rel.startsWith('..') || path.isAbsolute(rel) || found.has(rel) || !fs.existsSync(full)) return;
+    found.set(rel, { report: rel, title: path.basename(rel), action, mtime: mtimeOf(full) || runMtime });
+  };
+  const latest = names.map((name) => ({ name, dir: path.join(root, name), mtime: mtimeOf(path.join(root, name)) }))
+    .filter(({ dir }) => !exceptRunDir || path.resolve(dir) !== path.resolve(exceptRunDir))
+    .sort((a, b) => b.mtime - a.mtime).slice(0, runs);
+  for (const run of latest) {
+    const workflow = ACTIONS.find((a) => run.name.startsWith(`${a.workflow}-`))?.workflow;
+    const written = readHistory(run.dir).filter((e) => e?.type === 'deliverable' && typeof e.path === 'string').map((e) => e.path).reverse();
+    for (const file of written) add(file, workflow ? labelOf(workflow, t) : run.name, run.mtime);
+  }
+  try {
+    const designs = await vscode.workspace.findFiles(new vscode.RelativePattern(folder, '**/docs/{design,designs,Design,Designs}/**/*.md'), NOT_DOCUMENTS, 200);
+    for (const uri of designs) add(uri.fsPath, t('lead.design'), 0);
+  } catch { /* no workspace search: deliverables only */ }
+  return [...found.values()].sort((a, b) => b.mtime - a.mtime);
+}
+
+/** Sends the earlier documents of `folder` to the panel (see earlierDocuments). */
+async function postEarlier(folder, runDir) {
+  if (!folder) return;
+  const items = await earlierDocuments(folder, runDir).catch(() => []);
+  if (panelReady) panel?.webview.postMessage({ type: 'earlier', items });
+}
+
 /** Raw Goldfish reports of the latest EGM Office runs (`.egm-office/runs/<run>/results/<id>.md`). */
 function goldfishReports(folder, runs = 5) {
   const root = path.join(folder, '.egm-office', 'runs');
@@ -717,6 +756,8 @@ function post(message) {
       ? { ...message, event: { ts: Date.now(), ...message.event } } : message);
   }
   if (panelReady) panel?.webview.postMessage(message);
+  // A new action shown: the Elephant's documents from before it, under its own.
+  if (message.type === 'reset') postEarlier(shown?.folder, shown?.runDir);
 }
 
 /** Demo asked before the panel's page was ready: played once it is. */
@@ -1002,6 +1043,7 @@ async function onMessage(context, message) {
     panelReady = true;
     if (!transcript.length && !current) transcript = await lastRun(context);
     if (transcript.length) panel?.webview.postMessage({ type: 'restore', messages: transcript, running: !!current && !current.finished });
+    if (transcript.length) postEarlier(shown?.folder, shown?.runDir);
     if (transcript.length && activity.length) panel?.webview.postMessage({ type: 'activity', items: activity });
     if (pendingDemo) panel?.webview.postMessage({ type: 'demo', name: pendingDemo });
     pendingDemo = undefined;
@@ -1304,6 +1346,7 @@ function showRun(context, run, folder) {
   openPanel(context);
   // A panel still loading gets the transcript on its 'ready'.
   if (ready && panel) panel.webview.postMessage({ type: 'restore', messages: transcript, running: false });
+  if (ready) postEarlier(folder, run.runDir);
 }
 
 /** Lists the project's earlier runs and continues the chosen one on its own lead session. */

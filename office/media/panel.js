@@ -27,6 +27,8 @@
   const deliverables = [];
   /** The document the action starts from (a draft's brief), read-only: { report, title, source: true }. */
   let sourceDoc = null;
+  /** The Elephant's documents from earlier actions and the design documents (extension: earlierDocuments). */
+  let earlierDocs = [];
   let running = false;
   /** The last answer given to the Elephant: a run that ends right after a « pause » answer is paused. */
   let lastAnswer = '';
@@ -790,8 +792,43 @@
       return li;
     }));
     $('lead-empty').hidden = items.length > 0;
+    renderEarlierDocs(items);
     // « My answer is in comments » names the latest document the Elephant wrote: none, no link.
     $('gate-comments').hidden = deliverables.length === 0;
+  }
+
+  /** Under the action's own documents, folded: those of earlier actions, not listed above. */
+  function renderEarlierDocs(shownItems) {
+    const mine = new Set(shownItems.map((item) => item.report));
+    const items = earlierDocs.filter((item) => !mine.has(item.report));
+    const day = (ms) => (ms ? new Date(ms).toLocaleDateString(t.locale, { day: 'numeric', month: 'short' }) : '');
+    $('lead-earlier-list').replaceChildren(...items.map((item) => {
+      const li = document.createElement('li');
+      const swatch = document.createElement('span');
+      swatch.className = 'swatch';
+      swatch.style.background = window.EGMSprites.P.gold;
+      swatch.style.opacity = '0.5';
+      const name = document.createElement('a');
+      name.className = 'name';
+      name.textContent = item.title;
+      name.title = t('p.readDeliverable', { name: item.report });
+      name.addEventListener('click', () => showReport({ report: item.report, title: item.title, earlier: true }));
+      const state = document.createElement('span');
+      state.className = 'state';
+      state.textContent = [item.action, day(item.mtime)].filter(Boolean).join(' · ');
+      state.title = item.report;
+      const open = document.createElement('span');
+      open.className = 'open';
+      const a = document.createElement('a');
+      a.textContent = t('p.file');
+      a.title = t('p.openInEditorFile', { path: item.report });
+      a.addEventListener('click', () => send({ type: 'open', path: item.report }));
+      open.append(a);
+      li.append(swatch, name, state, open);
+      return li;
+    }));
+    $('lead-earlier-title').textContent = t('p.earlierDocs', { n: items.length });
+    $('lead-earlier').hidden = items.length === 0;
   }
 
   /** A document the Elephant wrote: listed, logged with a link to read it here, envelope on its desk. */
@@ -1048,10 +1085,10 @@
     if (!item || !item.report) return;
     shownReport = item;
     if (item.deliverable) scene.markLeadRead();
-    else if (!item.source) scene.markRead(item.key);
+    else if (!item.source && !item.earlier) scene.markRead(item.key);
     renderFiles(item);
     const title = item.source ? t('p.sourceHeading', { title: item.title })
-      : item.deliverable ? t('p.deliverableHeading', { title: item.title }) : t('p.findingsHeading', { lens: lensName(item.key) || item.title || item.key });
+      : item.deliverable || item.earlier ? t('p.deliverableHeading', { title: item.title }) : t('p.findingsHeading', { lens: lensName(item.key) || item.title || item.key });
     $('report-title').textContent = title;
     countChips($('report-counts'), item.summary);
     $('report-body').textContent = t('p.loading');
@@ -1715,6 +1752,7 @@
       openFish.clear();
       deliverables.length = 0;
       sourceDoc = null;
+      earlierDocs = [];
       Object.assign(usage, { lead: null, goldfish: null, limit: null });
       renderUsage();
       renderLeadFiles();
@@ -1795,6 +1833,11 @@
       help.previous = data.entries.filter((e) => e && typeof e.text === 'string').map((e) => ({ who: ['you', 'dunce', 'bad'].includes(e.who) ? e.who : 'dunce', text: e.text }));
     } else if (data.type === 'event') {
       onEvent(data.event, false, restoring);
+    } else if (data.type === 'earlier' && Array.isArray(data.items)) {
+      earlierDocs = data.items.filter((item) => item && typeof item.report === 'string');
+      // At the start of an action (nothing of its own yet), unfolded: what to read before going on.
+      $('lead-earlier').open = deliverables.length === 0 && !sourceDoc;
+      renderLeadFiles();
     } else if (data.type === 'activity' && Array.isArray(data.items)) {
       addActivity(data.items);
     } else if (data.type === 'restore' && Array.isArray(data.messages)) {
