@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.24.1 — 2026-12-09
 
-### EGM Office
+### EGM Office (extension 0.24.1)
 
 - **Correction** : avec beaucoup de fichiers (documents, documents précédents, goldfish),
   la colonne de gauche dépassait le bas du panneau et faisait défiler toute la fenêtre,
