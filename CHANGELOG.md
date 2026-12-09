@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.24.0 — 2026-12-09
 
-### EGM Office
+### EGM Office (extension 0.24.0)
 
 - **Documents précédents** : sous les documents de l'action, la carte « Éléphant » liste ce
   qu'ont écrit les 10 dernières actions du projet (brief d'un brainstorm, conception d'une
