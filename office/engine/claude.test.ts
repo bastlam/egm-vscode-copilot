@@ -164,7 +164,7 @@ test('with commands asked, the Claude lead keeps its shell and sends each permis
   for (const tool of ['Task', 'Agent', 'Skill', 'AskUserQuestion']) assert.ok(denied.includes(tool), tool);
   assert.ok(flags.indexOf('--disallowedTools') > flags.indexOf('--add-dir'), 'variadic deny list comes last');
   assert.deepEqual(leadFlagsFor('claude', ['/egm'], '/run/approval-mcp.json'), flags);
-  assert.deepEqual(leadFlagsFor('copilot', ['/egm'], '/run/approval-mcp.json'), leadFlags(), 'Copilot CLI cannot ask: unchanged');
+  assert.deepEqual(leadFlagsFor('copilot', ['/egm'], '/run/approval-mcp.json'), leadFlags(), 'copilot -p cannot ask: unchanged (the ACP lead has its own flags)');
   const guide = officeGuide('/egm', '/run', 'French', 'claude', true);
   assert.match(guide, /## Commands\n\nYou have a shell, but every command you run is first shown to the person/);
   assert.doesNotMatch(guide, /you have no shell/);

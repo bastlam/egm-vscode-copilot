@@ -1232,7 +1232,7 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
     language,
     resume,
     maxParallel: settings.get('maxParallel', 8),
-    // Claude Code only: the Elephant's shell commands, each one allowed or refused in the panel.
+    // Claude Code and Copilot CLI: the Elephant's shell commands, each one allowed or refused in the panel.
     commands: settings.get('elephantCommands', 'ask') === 'never' ? 'never' : 'ask',
     leadTimeoutMs: 20 * 60_000,
     goldfishTimeoutMs: 25 * 60_000,

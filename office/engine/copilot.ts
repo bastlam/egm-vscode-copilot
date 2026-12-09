@@ -373,6 +373,20 @@ export function leadFlags(): string[] {
   ];
 }
 
+/**
+ * Flags for the lead through `copilot --acp` (egmOffice.elephantCommands = ask, see acp.ts): file
+ * reads and edits run freely, anything else that needs a permission (a shell command, a URL, an MCP
+ * tool, a file outside the project and `dirs`) is asked to the person. No memory, no question
+ * tool, no hidden subagents, as with `copilot -p`.
+ */
+export function copilotAcpLeadFlags(dirs: string[] = []): string[] {
+  return [
+    '--no-ask-user', '--allow-tool=write', '--allow-tool=read', '--deny-tool=memory',
+    ...dirs.flatMap((dir) => ['--add-dir', dir]),
+    '--excluded-tools', 'task', 'run_dynamic_workflow', 'write_agent',
+  ];
+}
+
 /** Flags for a Goldfish reviewer: read-only, no shell, no subagents; its answer is stdout. */
 export function goldfishFlags(): string[] {
   return [

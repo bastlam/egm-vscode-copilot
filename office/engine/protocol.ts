@@ -38,7 +38,8 @@ export const MARK_DONE = 'EGM-OFFICE: DONE';
 /** Instructions given to the lead at the start of every run (EGM Office adapter overlay). */
 /**
  * `commands`: the Elephant has a shell whose commands the person approves one by one (Claude Code
- * with egmOffice.elephantCommands = ask); otherwise it has none and asks the person to run them.
+ * or Copilot CLI with egmOffice.elephantCommands = ask); otherwise it has none and asks the person
+ * to run them.
  */
 export function officeGuide(runtime: string, runDir: string, language: string, engine?: 'copilot' | 'claude' | 'codex', commands = false): string {
   const note = engine === 'claude' ? claudeNote(commands) : engine === 'codex' ? codexNote(resolve(runDir, '..', '..', '..')) : '';
@@ -127,7 +128,7 @@ decline, go on and mark that step as not verified in your summary and in the rep
 
 `;
 
-/** With a shell whose every command the person approves in EGM Office (Claude Code). */
+/** With a shell whose every command the person approves in EGM Office (Claude Code, Copilot CLI over ACP). */
 const COMMANDS_ASKED = `## Commands
 
 You have a shell, but every command you run is first shown to the person in EGM Office,
@@ -274,7 +275,7 @@ way: an egm-gate block with the same options for a choice, plain text otherwise.
 }
 
 /** What Copilot CLI and Claude Code answer when the session to resume no longer exists. */
-export const LOST_SESSION = /No session, task, or name matched|No conversation found with session ID|no rollout found for thread id/i;
+export const LOST_SESSION = /No session, task, or name matched|Session \S+ not found|No conversation found with session ID|no rollout found for thread id/i;
 
 /**
  * First prompt of a new lead session for a run whose earlier session is gone (deleted from the

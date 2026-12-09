@@ -340,9 +340,23 @@ du projet, ou « Automatique » (`concepts_brief.md`, sinon `discussion_summary.
 egm-draft les cherche ; sans l'un ni l'autre, l'éléphant demande le contexte), puis ses
 consignes. Les derniers choix sont présélectionnés. La langue vaut pour les échanges, les validations, les livrables et les
 consignes des goldfish ; le réglage `egmOffice.language` la fixe une fois pour toutes
-(par défaut, elle est demandée à chaque action, dernier choix présélectionné). Le lead et les goldfish tournent avec
-`copilot -p` : le lead sans terminal ni sous-agent caché, les goldfish en lecture
-seule (écriture et shell refusés), leur réponse étant leur sortie standard.
+(par défaut, elle est demandée à chaque action, dernier choix présélectionné). Les goldfish
+tournent avec `copilot -p`, en lecture seule (écriture et shell refusés), leur réponse étant
+leur sortie standard. L'éléphant n'a pas de sous-agent caché ; ses commandes dépendent de
+`egmOffice.elephantCommands` :
+
+- `ask` (par défaut) : l'éléphant garde son terminal, mais **chaque commande attend votre
+  accord** dans le cadre « L'éléphant veut lancer une commande », qui l'affiche telle qu'elle
+  s'exécutera, avec sa raison. « Autoriser » la lance, « Refuser » l'en empêche (avec, si vous
+  voulez, un mot sur ce qu'il doit faire à la place). Lire et écrire des fichiers du projet ou
+  du paquet EGM ne demande pas d'accord ; une adresse web, un outil MCP ou un fichier ailleurs,
+  si. Rien ne s'exécute sans réponse, et une demande encore en attente à l'arrêt de l'action
+  est refusée. Copilot CLI ne pouvant rien demander en mode `-p`, l'éléphant tourne alors avec
+  `copilot --acp` (Agent Client Protocol), sur la même session que `copilot -p` reprendrait.
+  Un refus arrête le tour de Copilot : EGM Office lui redonne la main avec votre raison, ce qui
+  coûte une requête de plus.
+- `never` : l'éléphant tourne avec `copilot -p`, sans terminal, et vous demande de lancer les
+  commandes vous-même.
 
 **Démo** : en bas du menu **Lancer une action** (ou par la commande **EGM Office: Démo
 (aucun modèle, aucun jeton)**), **Démo brainstorm** et **Démo revue** jouent un brainstorm ou une revue simulés : goldfish, constats, rapports
@@ -629,8 +643,8 @@ pour changer, régler `egmOffice.engine` sur **Claude Code** (`"egmOffice.engine
   ou un autre), `auto` (modèle par défaut de Claude Code, sans `--model`),
   `opus`, `sonnet`, `haiku` ou un autre nom saisi ; les derniers choix sont présélectionnés.
   `egmOffice.goldfishModel` règle les goldfish de `#egmGoldfish` (`auto` conseillé).
-- **Commandes de l'éléphant** (`egmOffice.elephantCommands`, `ask` par défaut) : l'éléphant
-  garde son terminal, mais **chaque commande attend votre accord**. Le cadre « L'éléphant veut
+- **Commandes de l'éléphant** (`egmOffice.elephantCommands`, `ask` par défaut) : comme avec
+  Copilot CLI, l'éléphant garde son terminal, mais **chaque commande attend votre accord**. Le cadre « L'éléphant veut
   lancer une commande » l'affiche telle qu'elle s'exécutera, avec sa raison ; « Autoriser » la
   lance, « Refuser » l'en empêche (avec, si vous voulez, un mot sur ce qu'il doit faire à la
   place). « Toujours autoriser pour cette action » lance la commande et toutes les suivantes

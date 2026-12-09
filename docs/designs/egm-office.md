@@ -107,7 +107,7 @@ Limites (dans [`launch()`](../../office/extension.cjs)) : 60 tours, 20 min par t
 
 | Moteur | Lead | Goldfish |
 | --- | --- | --- |
-| Copilot CLI (défaut) | `-p`, `--allow-all-tools --no-ask-user --deny-tool=shell`, outils de sous-agents exclus | en plus `--deny-tool=write --deny-tool=memory` ; `COPILOT_HOME` temporaire, session supprimée après |
+| Copilot CLI (défaut) | `egmOffice.elephantCommands = ask` (défaut) : `--acp`, `--allow-tool=write --allow-tool=read --deny-tool=memory --no-ask-user --add-dir <paquet EGM>`, outils de sous-agents exclus ; `never` : `-p`, `--allow-all-tools --no-ask-user --deny-tool=shell`, outils de sous-agents exclus | en plus `--deny-tool=write --deny-tool=memory` ; `COPILOT_HOME` temporaire, session supprimée après |
 | Claude Code | `egmOffice.elephantCommands = ask` (défaut) : `--permission-mode acceptEdits --strict-mcp-config --mcp-config approval-mcp.json --permission-prompt-tool mcp__egm_office__approve`, sans Task, Agent, Skill, AskUserQuestion ; `never` : `--permission-mode bypassPermissions --strict-mcp-config`, sans Bash ni PowerShell non plus | `bypassPermissions`, sans Bash, PowerShell, Edit, Write, Task, Agent, `--no-session-persistence` |
 | Codex CLI | `codex exec`, bac à sable `workspace-write`, sous-agents, plugins, hooks, apps, navigateur désactivés | bac à sable `read-only`, `--ephemeral` |
 
@@ -122,6 +122,26 @@ sans réponse est refusée. « Toujours autoriser pour cette action » écrit `a
 les demandes suivantes de l'action, reprise comprise, sont autorisées dès leur arrivée
 (`approval` puis `approval.done` avec `auto`). Le guide de l'éléphant remplace alors « Commands you cannot run »
 par « Commands » (`COMMANDS_ASKED`).
+
+Commandes de l'éléphant sous Copilot CLI ([`acp.ts`](../../office/engine/acp.ts)) : en mode
+`-p`, Copilot CLI refuse tout ce qu'aucune règle n'autorise, sans rien demander. L'éléphant
+tourne donc avec `copilot --acp` (Agent Client Protocol, JSON-RPC sur stdin/stdout), un
+processus par tour comme `-p` : `initialize`, puis `session/new` au premier tour (Copilot
+choisit l'id de session, que le moteur garde comme pour Codex) ou `session/load` ensuite
+(l'historique rejoué n'entre pas dans la réponse du tour), puis `session/prompt`. Les
+sessions sont celles de `-p` : `copilot -p --resume` reprend une session ouverte en ACP et
+inversement, et `Session … not found` compte comme session perdue (`LOST_SESSION`). Copilot
+envoie `session/request_permission` pour ce que ses options n'autorisent pas : lecture ou
+écriture de fichiers dans le projet ou le paquet EGM accordées sans demander
+(`freePermission`), tout le reste (commande, URL, outil MCP, fichier ailleurs) devient un
+événement `approval`, réglé par `answerApproval()` sans fichier intermédiaire. Un refus
+termine le tour de Copilot (`session.idle` avec `aborted`), comme « No » dans un terminal :
+le client relance alors la session avec la raison (`refusalPrompt`). Réponse du tour : les
+`agent_message_chunk` ; activité : le fichier `events.jsonl` de la session, comme avec `-p` ;
+consommation : jetons de la réponse de `session/prompt`, requêtes premium et crédits par
+différence des `session.usage_checkpoint` (cumulés sur la session). À la fin du tour, le
+moteur attend la sortie du processus avant le tour suivant. Testé avec Copilot CLI 1.0.123
+sous Windows. Les goldfish et l'aide de Willy restent en `copilot -p`.
 
 Sous Codex, le shell ne peut pas être retiré : une note dédiée (`codexNote`) limite son usage
 à la lecture, indique comment lire en UTF-8 sous Windows et précise qu'EGM Office remplit le

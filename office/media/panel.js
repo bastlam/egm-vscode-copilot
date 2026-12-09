@@ -133,7 +133,7 @@
     renderApproval();
   }
 
-  // The Elephant's commands waiting for the person (Claude Code with egmOffice.elephantCommands =
+  // The Elephant's commands waiting for the person (Claude Code or Copilot CLI with egmOffice.elephantCommands =
   // ask, see OfficeRun.answerApproval): the first one is shown, nothing runs without « Allow ».
   const approvals = [];
   const approvalText = (item) => {

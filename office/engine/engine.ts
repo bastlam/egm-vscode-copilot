@@ -4,7 +4,9 @@ import { mkdirSync, writeFileSync, appendFileSync, existsSync, readdirSync, read
 import { basename, join, resolve } from 'node:path';
 import { randomUUID, createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { runCopilot, leadFlagsFor, goldfishFlagsFor, forgetCopilotSession, copilotSessionsDir, goldfishCopilotHome } from './copilot.ts';
+import { runCopilot, leadFlagsFor, goldfishFlagsFor, forgetCopilotSession, copilotSessionsDir, goldfishCopilotHome, copilotAcpLeadFlags } from './copilot.ts';
+import { runCopilotAcp } from './acp.ts';
+import type { ApprovalAnswer, ApprovalRequest } from './acp.ts';
 import type { CopilotResult, Engine, Usage, UsageLimit } from './copilot.ts';
 import type { Activity } from './activity.ts';
 import {
@@ -44,9 +46,9 @@ export interface RunOptions {
    */
   resume?: { runDir: string; sessionId: string; message: string; pending?: PendingQuestion };
   /**
-   * Commands of the Elephant (Claude Code only): 'ask' gives it a shell whose every command the
-   * person allows or refuses in the panel (`approval` events, answerApproval); 'never' (default)
-   * keeps it without a shell.
+   * Commands of the Elephant (Claude Code and Copilot CLI): 'ask' gives it a shell whose every
+   * command the person allows or refuses in the panel (`approval` events, answerApproval); 'never'
+   * (default) keeps it without a shell. Copilot CLI's lead then runs through `copilot --acp`.
    */
   commands?: 'ask' | 'never';
 }
@@ -356,6 +358,34 @@ export class OfficeRun extends EventEmitter {
   /** Approval requests of the lead turn under way: 'asked' until the person answers. */
   private readonly approvals = new Map<string, 'asked' | 'done'>();
 
+  /** Copilot CLI's requests (acp.ts), answered in the process rather than through files. */
+  private readonly approvalWaiters = new Map<string, (answer: ApprovalAnswer) => void>();
+
+  /** The Elephant has a shell whose commands the person approves (Claude Code, Copilot CLI). */
+  private get commandsAsked(): boolean {
+    const engine = this.options.engine ?? 'copilot';
+    return this.options.commands === 'ask' && (engine === 'claude' || engine === 'copilot');
+  }
+
+  /** Copilot CLI's lead runs through `copilot --acp`: the only way it can ask for a permission. */
+  private get acpLead(): boolean {
+    return (this.options.engine ?? 'copilot') === 'copilot' && this.commandsAsked;
+  }
+
+  /** A permission Copilot CLI asks for (acp.ts): shown in the panel, settled by answerApproval. */
+  private requestApproval(request: ApprovalRequest): Promise<ApprovalAnswer> {
+    let id = request.id;
+    for (let n = 2; this.approvals.has(id); n += 1) id = `${request.id}-${n}`;
+    return new Promise((settle) => {
+      this.approvals.set(id, 'asked');
+      this.approvalWaiters.set(id, settle);
+      // « Always allow for this action » already given: shown in the journal, allowed at once.
+      const auto = this.allowAll;
+      this.emitEvent({ type: 'approval', id, tool: request.tool, input: request.input, ...(auto ? { auto: true } : {}) });
+      if (auto) this.answerApproval(id, true, undefined, false, true);
+    });
+  }
+
   private get approvalDir(): string {
     return join(this.runDir, 'approvals');
   }
@@ -393,13 +423,22 @@ export class OfficeRun extends EventEmitter {
    */
   answerApproval(id: string, allow: boolean, message?: string, always = false, auto = false): void {
     if (this.approvals.get(id) !== 'asked') return;
-    if (allow && always && !this.allowAll) writeFileSync(this.allowAllFile, `${new Date().toISOString()}
+    if (allow && always && !this.allowAll) {
+      mkdirSync(this.approvalDir, { recursive: true });
+      writeFileSync(this.allowAllFile, `${new Date().toISOString()}
 `);
-    const file = join(this.approvalDir, `${id}.answer.json`);
+    }
     // A refusal with the person's words: the Elephant reads why (the server's default otherwise).
     const said = !allow && message ? `The person refused this command in EGM Office and says: ${message}\nDo not run it again as is.` : undefined;
-    writeFileSync(`${file}.tmp`, JSON.stringify({ allow, ...(said ? { message: said } : {}) }));
-    renameSync(`${file}.tmp`, file);
+    const waiter = this.approvalWaiters.get(id);
+    if (waiter) {
+      this.approvalWaiters.delete(id);
+      waiter({ allow, ...(said ? { message: said } : {}) });
+    } else {
+      const file = join(this.approvalDir, `${id}.answer.json`);
+      writeFileSync(`${file}.tmp`, JSON.stringify({ allow, ...(said ? { message: said } : {}) }));
+      renameSync(`${file}.tmp`, file);
+    }
     this.approvals.set(id, 'done');
     this.emitEvent({ type: 'approval.done', id, allow, ...(always && allow ? { always: true } : {}), ...(auto ? { auto: true } : {}) });
     if (allow && always) {
@@ -427,7 +466,10 @@ export class OfficeRun extends EventEmitter {
     this.watchApprovals();
     for (const [id, state] of this.approvals) {
       if (state !== 'asked') continue;
-      try { writeFileSync(join(this.approvalDir, `${id}.answer.json`), JSON.stringify({ allow: false })); } catch { /* run folder gone */ }
+      const waiter = this.approvalWaiters.get(id);
+      this.approvalWaiters.delete(id);
+      if (waiter) waiter({ allow: false });
+      else try { writeFileSync(join(this.approvalDir, `${id}.answer.json`), JSON.stringify({ allow: false })); } catch { /* run folder gone */ }
       this.approvals.set(id, 'done');
       this.emitEvent({ type: 'approval.done', id, allow: false, stopped: true });
     }
@@ -472,7 +514,7 @@ export class OfficeRun extends EventEmitter {
     if (source) this.emitEvent({ type: 'source', path: source });
     let prompt = o.resume
       ? resumePrompt(o.resume.message, interrupted)
-      : firstLeadPrompt(officeGuide(o.runtime, this.runDir, o.language, o.engine, o.engine === 'claude' && o.commands === 'ask'), o.workflow, o.args, gitAuthor(o.project), source);
+      : firstLeadPrompt(officeGuide(o.runtime, this.runDir, o.language, o.engine, this.commandsAsked), o.workflow, o.args, gitAuthor(o.project), source);
     const pending = o.resume?.pending;
     if (pending) {
       // The run stopped on this question: asked again as it was; the answer is the lead's next turn,
@@ -590,21 +632,32 @@ export class OfficeRun extends EventEmitter {
     this.sessionId = randomUUID();
     this.emitEvent({ type: 'lead.session.new', turn, lost, sessionId: this.sessionId });
     this.record('running', turn - 1);
-    const prompt = recoveryPrompt(officeGuide(o.runtime, this.runDir, o.language, o.engine, o.engine === 'claude' && o.commands === 'ask'), o.workflow, o.args, gitAuthor(o.project), runHistory(events), next);
+    const prompt = recoveryPrompt(officeGuide(o.runtime, this.runDir, o.language, o.engine, this.commandsAsked), o.workflow, o.args, gitAuthor(o.project), runHistory(events), next);
     return this.lead(prompt, true);
   }
 
   private async lead(prompt: string, first: boolean): Promise<CopilotResult> {
     const o = this.options;
+    const run = {
+      prompt, cwd: o.project, model: o.model, bin: o.bin, binArgs: o.binArgs, engine: o.engine,
+      timeoutMs: o.leadTimeoutMs, signal: this.abort.signal,
+      ...(first ? { sessionId: this.sessionId } : { resume: this.sessionId }),
+      onActivity: (activity: Activity) => this.emitActivity({ who: 'lead', turn: this.turn, ...activity }),
+    };
+    if (this.acpLead) {
+      // Copilot CLI asks each permission over ACP; a person away does not time out the turn.
+      const result = await runCopilotAcp({
+        ...run, flags: copilotAcpLeadFlags([o.runtime]), roots: [o.project, o.runtime],
+        approve: (request) => this.requestApproval(request), paused: () => this.waitingApproval(),
+      });
+      this.closeApprovals();
+      return this.leadDone(result, first);
+    }
     const approvals = this.approvalConfig();
     // The approval server's requests are announced as they come; a person away does not time out the turn.
     const watcher = approvals ? setInterval(() => this.watchApprovals(), 250) : undefined;
     const result = await runCopilot({
-      prompt, cwd: o.project, model: o.model, bin: o.bin, binArgs: o.binArgs, engine: o.engine,
-      flags: leadFlagsFor(o.engine, [o.runtime], approvals),
-      timeoutMs: o.leadTimeoutMs, signal: this.abort.signal,
-      ...(first ? { sessionId: this.sessionId } : { resume: this.sessionId }),
-      onActivity: (activity) => this.emitActivity({ who: 'lead', turn: this.turn, ...activity }),
+      ...run, flags: leadFlagsFor(o.engine, [o.runtime], approvals),
       // Claude Code waits for the approval tool (MCP) at most this long: a day.
       ...(approvals ? { env: { MCP_TOOL_TIMEOUT: String(24 * 3600_000) }, paused: () => this.waitingApproval() } : {}),
     });
@@ -612,10 +665,15 @@ export class OfficeRun extends EventEmitter {
       clearInterval(watcher);
       this.closeApprovals();
     }
+    return this.leadDone(result, first);
+  }
+
+  /** Records what a lead turn consumed and the session a new one started. */
+  private leadDone(result: CopilotResult, first: boolean): CopilotResult {
     const usage = usageEvent('lead', result);
     if (usage) this.emitEvent(usage);
-    // Codex picks the session id of a new session itself: keep it so the next turns (and a
-    // later Reprendre, through run.json) resume that session.
+    // Codex (and Copilot CLI over ACP) picks the session id of a new session itself: keep it so
+    // the next turns (and a later Reprendre, through run.json) resume that session.
     if (first && result.sessionId && result.sessionId !== this.sessionId) {
       this.sessionId = result.sessionId;
       this.record('running', this.turnOffset);

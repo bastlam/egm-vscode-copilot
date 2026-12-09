@@ -30,10 +30,13 @@ class OfficePackagingTests(unittest.TestCase):
             self.assertIn(required, names)
         self.assertFalse([n for n in names if n.startswith("extension/dev/") or n.endswith(".test.ts")])
         self.assertNotIn("extension/engine/fake-copilot.mjs", names)
+        self.assertNotIn("extension/engine/fake-copilot-acp.mjs", names)
         self.assertNotIn("extension/engine/fake-claude.mjs", names)
         self.assertNotIn("extension/engine/fake-codex.mjs", names)
         # The approval server of the Claude Code Elephant ships (the fakes of the tests do not).
         self.assertIn("extension/engine/approval-mcp.mjs", names)
+        # The ACP client of the Copilot CLI Elephant ships too.
+        self.assertIn("extension/engine/acp.ts", names)
         self.assertFalse([n for n in names if n.endswith("README.md")])
         self.assertIn(f'Version="{package["version"]}"', manifest)
         self.assertIn('Path="extension/package.json"', manifest)
