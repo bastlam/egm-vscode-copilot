@@ -265,6 +265,13 @@ body:has(#report:not([hidden])) > :not(main), main:has(> #report:not([hidden])) 
 .live-link { font-size: 0.85rem; padding: 0 2px; }
 .report-head h2 { margin: 0; text-transform: none; letter-spacing: 0; font-size: 1rem; color: var(--fg); }
 .report-head .spacer { flex: 1; }
+/* The document's contents (# and ## titles): under the title bar, which stays in view. */
+.report-toc { flex: 1 0 100%; max-height: 45vh; overflow: auto; border: 1px solid var(--border); border-radius: 4px; background: var(--card); padding: 4px 0; }
+.report-toc ol { list-style: none; margin: 0; padding: 0; }
+.report-toc button { display: block; width: 100%; text-align: left; border: 0; border-radius: 0; background: none; color: var(--fg); padding: 3px 10px; font: inherit; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.report-toc button:hover, .report-toc button:focus-visible { background: var(--vscode-list-hoverBackground, rgba(127, 127, 127, 0.15)); }
+.report-toc .toc-2 button { padding-left: 24px; color: var(--muted); }
+.report-toc .current button { color: var(--accent); font-weight: 600; }
 .report-counts { display: flex; gap: 6px; font-size: 0.85rem; font-weight: 600; }
 .report-counts .b { color: var(--bad); } .report-counts .m { color: var(--wait); } .report-counts .n { color: var(--ok); }
 .report-body h3, .report-body h4, .report-body h5 { margin: 12px 0 4px; font-size: 1rem; }

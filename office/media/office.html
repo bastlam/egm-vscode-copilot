@@ -108,8 +108,10 @@
         <h2 id="report-title" data-i18n="html.findings"></h2>
         <span id="report-counts" class="report-counts"></span>
         <span class="spacer"></span>
+        <button id="report-toc-toggle" type="button" hidden aria-expanded="false" aria-controls="report-toc" data-i18n="html.toc" data-i18n-title="html.tocTitle"></button>
         <button id="report-editor" type="button" data-i18n="p.openInEditor"></button>
         <button id="report-close" type="button" data-i18n="html.close" data-i18n-aria-label="html.closeFindings"></button>
+        <nav id="report-toc" class="report-toc" hidden data-i18n-aria-label="html.toc"><ol id="report-toc-list"></ol></nav>
       </div>
       <div id="report-files" class="report-files" hidden></div>
       <details id="report-question" class="report-question" hidden open>

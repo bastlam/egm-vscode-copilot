@@ -4,6 +4,10 @@
 
 ### EGM Office
 
+- **Sommaire des documents** : dans l'aperçu d'un document (livrable, rapport, document de
+  départ), « Sommaire » liste ses titres (`#`) et sous-titres (`##`). Un clic amène le titre
+  juste sous la barre du document ; le titre en cours de lecture est mis en évidence. Le bouton
+  n'apparaît qu'à partir de deux titres.
 - **Journal qui ne se redessinait pas** : après avoir déplié un tour ou « voir ce qu'il fait »,
   la barre de défilement du journal bougeait mais le texte restait figé jusqu'à un
   redimensionnement de la fenêtre. Le journal se redessine maintenant à chaque dépliage.
