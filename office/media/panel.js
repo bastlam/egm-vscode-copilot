@@ -13,7 +13,11 @@
   /** Translator of the interface language, set by the extension's 'config' message (egmOffice.uiLanguage). */
   let t = window.EGMI18n.translator('en');
   /** Name of a Goldfish lens in the interface language, or undefined for an unknown lens. */
-  const lensName = (key) => (LENSES.includes(key) ? t(`lens.${key}`) : undefined);
+  // Lenses started in Mode: BRAINSTORM (goldfish.start `mode`): several cover another angle there
+  // than their name says (codebase_details: observability…), named by that angle (`lens.bs.*`).
+  const brainstormLenses = new Set();
+  const brainstormName = (key) => (t(`lens.bs.${key}`) !== `lens.bs.${key}` ? t(`lens.bs.${key}`) : undefined);
+  const lensName = (key) => (LENSES.includes(key) ? (brainstormLenses.has(key) && brainstormName(key)) || t(`lens.${key}`) : undefined);
   const scene = new window.EGMScene($('scene'));
   /** Goldfish of the current wave only (emptied when a new wave starts): id -> item. */
   const roster = new Map();
@@ -594,6 +598,8 @@
         // A new wave (no Goldfish still at work, not a retry): the list shows only the new ones.
         // Earlier reports stay readable from the desks' envelopes and the journal.
         if (!(event.attempt > 1) && ![...roster.values()].some((item) => !item.kind)) roster.clear();
+        if (event.mode === 'brainstorm') brainstormLenses.add(event.key);
+        else brainstormLenses.delete(event.key);
         roster.set(event.id, { id: event.id, key: event.key, title: event.title, attempt: event.attempt });
         if (!replay) liveKeys.add(fishKey(event.id, event.attempt));
         renderRoster();
@@ -1142,7 +1148,8 @@
       const dot = document.createElement('span');
       dot.className = 'dot';
       dot.style.background = window.EGMSprites.LENS_COLORS[key];
-      li.append(dot, lensName(key));
+      const other = brainstormName(key);
+      li.append(dot, t(`lens.${key}`), other ? ` ${t('help.inBrainstorm', { name: other })}` : '');
       $('help-lenses').append(li);
     }
     setStatus(status.key, status.kind);
@@ -1547,6 +1554,7 @@
       chatQuestion = null;
       Object.assign(help, { previous: null, asked: 0 });
       roster.clear();
+      brainstormLenses.clear();
       reports.clear();
       activity.clear();
       liveKeys.clear();

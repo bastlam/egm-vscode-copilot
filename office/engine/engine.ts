@@ -222,7 +222,8 @@ export type OfficeEvent =
   | { type: 'lead.error'; turn: number; detail: string }
   /** The lead's session was gone (deleted): the run goes on in a new session, from its history. */
   | { type: 'lead.session.new'; turn: number; lost: string; sessionId: string }
-  | { type: 'goldfish.start'; id: string; key: string; title: string; attempt: number }
+  /** `mode`: 'brainstorm' when the task asks for Mode: BRAINSTORM (see Dispatch.brainstorm). */
+  | { type: 'goldfish.start'; id: string; key: string; title: string; attempt: number; mode?: 'brainstorm' }
   | { type: 'goldfish.end'; id: string; key: string; status: 'completed' | 'not run'; ms: number; report: string; attempt: number; summary?: ReportSummary; detail?: string }
   | { type: 'stage'; stage: string; label: string }
   /** `docs`: prints of the Elephant's documents when asked (documentPrint), see pendingQuestion. */
@@ -601,7 +602,7 @@ async function runGoldfish(dispatch: Dispatch, ctx: WaveContext): Promise<Goldfi
     return { ...base, status: 'not run', reason: 'unreadable dispatch file (invalid JSON or no task); fix that file in place or write a new one' };
   }
   for (let attempt = 1; attempt <= 2 && !ctx.signal.aborted; attempt += 1) {
-    ctx.emit({ type: 'goldfish.start', id: dispatch.id, key: dispatch.key, title: dispatch.title, attempt });
+    ctx.emit({ type: 'goldfish.start', id: dispatch.id, key: dispatch.key, title: dispatch.title, attempt, ...(dispatch.brainstorm ? { mode: 'brainstorm' as const } : {}) });
     // Copilot CLI saves every session: the reviewer's goes to a home of its own, out of the person's
     // session lists, and a known id lets it be deleted once done (Claude Code keeps none).
     const copilot = (ctx.engine ?? 'copilot') === 'copilot';

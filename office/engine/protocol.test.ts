@@ -112,6 +112,20 @@ test('dispatch files are read once, in order, and an unreadable one has no task'
   }
 });
 
+test('a dispatch asking for Mode: BRAINSTORM is marked: its lens is named by its brainstorm angle', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'egm-office-'));
+  try {
+    writeFileSync(join(dir, '01-codebase_details.json'), JSON.stringify({ key: 'codebase_details', task: 'Lis ton persona.\n\nMode: BRAINSTORM\nCible : aucun document.' }));
+    writeFileSync(join(dir, '01-structural.json'), JSON.stringify({ key: 'structural', task: 'Lis ton persona.\n**Mode :** brainstorm' }));
+    writeFileSync(join(dir, '01-style.json'), JSON.stringify({ key: 'style', task: 'Mode: REVIEW. Un brainstorm a eu lieu avant.' }));
+    const found = readDispatches(dir, new Set());
+    assert.deepEqual(found.map((d) => [d.key, !!d.brainstorm]), [['codebase_details', true], ['structural', true], ['style', false]]);
+    assert.match(officeGuide('/egm', dir, 'French'), /codebase_details covers observability/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('an unreadable dispatch is read again once the lead fixes it; Windows paths are repaired', () => {
   const dir = mkdtempSync(join(tmpdir(), 'egm-office-'));
   try {

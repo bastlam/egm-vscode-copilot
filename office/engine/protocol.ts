@@ -13,6 +13,11 @@ export interface Dispatch {
   mtime?: number;
   /** Full task for the reviewer, written by the lead (paths absolute). */
   task: string;
+  /**
+   * The task asks for `Mode: BRAINSTORM`: several personas then cover another angle than their
+   * name says (codebase_details: observability…), and the office names them by that angle.
+   */
+  brainstorm?: boolean;
 }
 
 export interface Gate {
@@ -64,6 +69,14 @@ Goldfish reviewer or to egm-synthesizer, use direct dispatch instead:
   its findings. Read them, then synthesize yourself as agents/synthesizer.md
   describes (you are the synthesizer; never dispatch egm-synthesizer). A reviewer
   marked "not run" did not review; never count it as zero findings.
+- A persona's angle depends on the Mode. In BRAINSTORM mode several personas leave the
+  role their name suggests and cover one row of egm-brainstorm's lens table:
+  codebase_details covers observability and operational debuggability,
+  implementation_readiness migration, backward compatibility and rollout safety,
+  structural long-term tech debt and maintainability, comprehension UX and developer
+  ergonomics, design_critic architecture, scaling and cost. Judge each report against
+  the angle its persona file gives for the Mode used, never against the persona's name,
+  and name each reviewer by that angle (in the dispatch title and in your synthesis).
 
 ## Human gates
 
@@ -458,7 +471,8 @@ export function readDispatches(dispatchDir: string, handled: Set<string>): Dispa
       // gets it as readable JSON rather than nothing.
       if (value.task && typeof value.task === 'object') value.task = JSON.stringify(value.task, null, 2);
       if (typeof value.task !== 'string' || !value.task.trim()) throw new Error('missing task');
-      found.push({ id, key: String(value.key ?? id), title: String(value.title ?? value.key ?? id), task: value.task });
+      const brainstorm = /\bMode\s*:?\s*\**\s*BRAINSTORM\b/i.test(value.task);
+      found.push({ id, key: String(value.key ?? id), title: String(value.title ?? value.key ?? id), task: value.task, ...(brainstorm ? { brainstorm } : {}) });
     } catch (error) {
       found.push({ id, key: id, title: id, task: '', mtime });
     }

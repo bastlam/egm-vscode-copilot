@@ -94,6 +94,12 @@ Limites (dans [`launch()`](../../office/extension.cjs)) : 60 tours, 20 min par t
 - Le tour suivant reçoit le statut et le chemin de chaque rapport
   ([`resultsPrompt()`](../../office/engine/protocol.ts)) ; le lead synthétise lui-même
   (jamais de sous-agent synthétiseur). Un relecteur « non lancé » n'a pas relu.
+- En `Mode: BRAINSTORM`, cinq personas couvrent un autre angle que leur nom (tableau des lentilles
+  d'`egm-brainstorm` : `codebase_details` l'observabilité, `implementation_readiness` la migration,
+  `structural` la dette technique, `comprehension` l'ergonomie, `design_critic` l'architecture et
+  les coûts). `readDispatches()` repère ce mode dans la tâche (`brainstorm`), `goldfish.start` le
+  transmet (`mode`) et le panneau nomme ces goldfish par leur angle (`lens.bs.*`). Le guide du
+  lead lui demande de juger chaque rapport selon l'angle du mode, jamais selon le nom.
 
 ### 3.3 Moteurs et droits
 

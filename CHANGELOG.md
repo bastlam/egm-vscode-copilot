@@ -10,6 +10,12 @@
   le rappel au-dessus des documents gardent la question seule, mieux extraite aussi quand une
   liste est collée à son titre. Une question en attente reprise avec « Reprendre » s'affiche
   aussi en entier.
+- **Goldfish d'un brainstorm nommés par leur angle** : en brainstorm, EGM fait couvrir à cinq
+  lentilles un autre angle que leur nom (« Détails du code » y juge l'observabilité, « Prêt à
+  implémenter » la migration et la compatibilité, « Structure » la dette technique,
+  « Compréhension » l'ergonomie, « Critique de conception » l'architecture et les coûts). La
+  liste des goldfish les nomme maintenant ainsi, l'aide indique les deux noms, et l'éléphant ne
+  les juge plus hors sujet d'après leur nom. Les revues gardent les noms habituels.
 
 ## 0.19.0 — 2026-12-09
 
