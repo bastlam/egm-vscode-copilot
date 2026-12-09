@@ -529,7 +529,8 @@ async function earlierDocuments(folder, exceptRunDir, runs = 10) {
   const add = (file, action, runMtime) => {
     const full = path.resolve(folder, file);
     const rel = posix(folder, full);
-    if (rel.startsWith('..') || path.isAbsolute(rel) || found.has(rel) || !fs.existsSync(full)) return;
+    // Not EGM's own files installed in the project (.github/egm-copilot/runtime/docs/designs…).
+    if (rel.startsWith('..') || path.isAbsolute(rel) || EGM_INSTALLED.test(rel) || found.has(rel) || !fs.existsSync(full)) return;
     found.set(rel, { report: rel, title: path.basename(rel), action, mtime: mtimeOf(full) || runMtime });
   };
   const latest = names.map((name) => ({ name, dir: path.join(root, name), mtime: mtimeOf(path.join(root, name)) }))
