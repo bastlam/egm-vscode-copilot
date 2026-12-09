@@ -356,7 +356,8 @@ leur sortie standard. L'éléphant n'a pas de sous-agent caché ; ses commandes 
   est refusée. Copilot CLI ne pouvant rien demander en mode `-p`, l'éléphant tourne alors avec
   `copilot --acp` (Agent Client Protocol), sur la même session que `copilot -p` reprendrait.
   Un refus arrête le tour de Copilot : EGM Office lui redonne la main avec votre raison, ce qui
-  coûte une requête de plus.
+  coûte une requête de plus. Claude Code et Codex CLI fonctionnent de même (voir leurs
+  sections plus bas).
 - `never` : l'éléphant tourne avec `copilot -p`, sans terminal, et vous demande de lancer les
   commandes vous-même.
 
@@ -687,13 +688,34 @@ Avec `"egmOffice.engine": "codex"`, l'éléphant et les goldfish tournent avec
   goldfish tournent dans le bac à sable `read-only`, sans session conservée
   (`--ephemeral`). L'éléphant tourne dans le bac à sable `workspace-write` (écriture
   limitée au projet, sans réseau). **Limite** : Codex lit les fichiers par son terminal,
-  qui ne peut donc pas être retiré ; l'éléphant a pour consigne de ne s'en servir que
-  pour lire et de vous confier les commandes du workflow (tests, `git diff`…), comme
-  avec les autres moteurs.
+  qui ne peut donc pas être retiré ; avec `egmOffice.elephantCommands = never` (ou sans
+  app-server, voir ci-dessous), l'éléphant a pour consigne de ne s'en servir que pour lire
+  et de vous confier les commandes du workflow (tests, `git diff`…), comme avec les autres
+  moteurs.
+- **Commandes de l'éléphant** (`egmOffice.elephantCommands`, `ask` par défaut) : comme avec
+  les autres moteurs, **chaque commande attend votre accord** dans le cadre « L'éléphant veut
+  lancer une commande » (« Autoriser », « Refuser » avec un mot, « Toujours autoriser pour
+  cette action »). `codex exec` ne pouvant rien demander, l'éléphant passe alors par
+  `codex app-server` (expérimental chez Codex, version 0.175 ou plus), un processus par tour,
+  sur le même fil, « Reprendre » compris, même pour une action commencée avec `codex exec`.
+  Le fil tourne avec la politique d'approbation `untrusted`, revue par vous et jamais par le
+  relecteur automatique de Codex. Les commandes que Codex reconnaît comme de simples lectures
+  (lire, lister, chercher) de fichiers du projet ou du paquet EGM passent sans accord, comme
+  les modifications de fichiers du projet ; sous Windows, où Codex ne reconnaît aucune commande
+  passée par `cmd.exe`, EGM Office laisse passer de même un `type`, `Get-Content`, `dir`, `ls`, `findstr` ou `rg`
+  seul (sans `&`, `|`, redirection ni variable) sur des fichiers du projet ou du paquet EGM ; les autres s'affichent sans l'enveloppe du
+  terminal (`pwsh -Command`, `cmd /c`). Le bac à sable `workspace-write` reste : une commande
+  autorisée n'écrit rien hors du projet et n'a pas de réseau. Un refus laisse Codex continuer
+  son tour sans la commande, votre raison lui étant transmise ; si Codex n'offre que
+  « annuler », son tour s'arrête et EGM Office le relance avec votre raison. Sans app-server
+  utilisable (Codex trop ancien), l'éléphant reste en `codex exec`, sans commande approuvée.
+  Les goldfish restent en `codex exec`, en lecture seule.
 - **Windows** : le bac à sable de Codex tourne en mode `unelevated` (sans droits
   administrateur). Le PowerShell 7 du Microsoft Store (alias `WindowsApps\pwsh.exe`) ne
-  démarre pas dans ce bac à sable : EGM Office retire les dossiers `WindowsApps` du
-  `PATH` de Codex, qui prend alors un PowerShell 7 installé ou Windows PowerShell.
+  démarre pas dans ce bac à sable (« CreateProcessAsUserW failed: 5 ») : EGM Office retire
+  les dossiers `WindowsApps` du `PATH` de Codex, mais Codex CLI 0.175 prend cet alias quand
+  même. Quand il existe, la consigne de l'éléphant et des goldfish leur fait donc lancer
+  leurs commandes avec `cmd.exe` (paramètre `shell` de Codex).
   Dans ce bac à sable, Windows PowerShell tourne en mode de langage restreint et
   `Get-Content` (ou `cat`) abîme les accents : la consigne de Codex lui fait lire les
   fichiers avec `cmd /c type` ou `rg`, qui gardent l'UTF-8.

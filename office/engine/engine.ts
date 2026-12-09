@@ -6,11 +6,12 @@ import { randomUUID, createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { runCopilot, leadFlagsFor, goldfishFlagsFor, forgetCopilotSession, copilotSessionsDir, goldfishCopilotHome, copilotAcpLeadFlags } from './copilot.ts';
 import { runCopilotAcp } from './acp.ts';
+import { codexServerProbe, codexServerSupported, runCodexServer } from './codex-server.ts';
 import type { ApprovalAnswer, ApprovalRequest } from './acp.ts';
 import type { CopilotResult, Engine, Usage, UsageLimit } from './copilot.ts';
 import type { Activity } from './activity.ts';
 import {
-  officeGuide, firstLeadPrompt, goldfishPrompt, resultsPrompt, answerPrompt, resumePrompt, recoveryPrompt, runHistory, LOST_SESSION,
+  officeGuide, commandsChangedNote, firstLeadPrompt, goldfishPrompt, resultsPrompt, answerPrompt, resumePrompt, recoveryPrompt, runHistory, LOST_SESSION,
   parseTurnEnd, readDispatches, summarizeReport, detectStage, STAGES,
 } from './protocol.ts';
 import type { Dispatch, Gate, ReportSummary } from './protocol.ts';
@@ -46,9 +47,10 @@ export interface RunOptions {
    */
   resume?: { runDir: string; sessionId: string; message: string; pending?: PendingQuestion };
   /**
-   * Commands of the Elephant (Claude Code and Copilot CLI): 'ask' gives it a shell whose every
-   * command the person allows or refuses in the panel (`approval` events, answerApproval); 'never'
-   * (default) keeps it without a shell. Copilot CLI's lead then runs through `copilot --acp`.
+   * Commands of the Elephant: 'ask' gives it a shell whose every command the person allows or
+   * refuses in the panel (`approval` events, answerApproval); 'never' (default) keeps it without a
+   * shell (Codex: a shell told to only read). Copilot CLI's lead then runs through `copilot --acp`,
+   * Codex CLI's through `codex app-server` (when it is there and recent enough, else as 'never').
    */
   commands?: 'ask' | 'never';
 }
@@ -197,6 +199,8 @@ export interface RunRecord {
   /** Absent in runs from versions before 0.8.0: their Goldfish used the lead's model. */
   goldfishModel?: string;
   language: string;
+  /** Whether the Elephant's commands were asked (absent before 0.22.0): see commandsChangedNote. */
+  commands?: 'ask' | 'never';
   status: RunStatus | 'running';
   turns: number;
   created: string;
@@ -318,6 +322,10 @@ export class OfficeRun extends EventEmitter {
   /** The lead turn under way, for its live activity. */
   private turn = 0;
   private readonly created: string;
+  /** Resumed run: whether its earlier part asked the Elephant's commands (unknown before 0.22.0). */
+  private earlierCommands?: 'ask' | 'never';
+  /** Codex CLI's lead runs through `codex app-server` (commands asked): see start(). */
+  private codexServer = false;
 
   constructor(options: RunOptions) {
     super();
@@ -330,7 +338,9 @@ export class OfficeRun extends EventEmitter {
       this.turnOffset = files.filter((name) => /^lead-turn-\d+\.md$/.test(name)).length;
       // Reviewers of the earlier part were already run: never start them again.
       for (const dispatch of readDispatches(join(this.runDir, 'dispatch'), new Set())) this.handled.add(dispatch.id);
-      this.created = listRuns(options.project).find((r) => r.runId === this.runId)?.created ?? new Date().toISOString();
+      const earlier = listRuns(options.project).find((r) => r.runId === this.runId);
+      this.created = earlier?.created ?? new Date().toISOString();
+      this.earlierCommands = earlier?.commands;
     } else {
       const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
       this.runId = `${options.workflow}-${stamp}`;
@@ -345,7 +355,7 @@ export class OfficeRun extends EventEmitter {
     const o = this.options;
     const record: RunRecord = {
       runId: this.runId, runDir: this.runDir, sessionId: this.sessionId, engine: o.engine ?? 'copilot', workflow: o.workflow, args: o.args,
-      model: o.model, goldfishModel: o.goldfishModel ?? o.model, language: o.language, status, turns, created: this.created, updated: new Date().toISOString(),
+      model: o.model, goldfishModel: o.goldfishModel ?? o.model, language: o.language, commands: this.commandsAsked ? 'ask' : 'never', status, turns, created: this.created, updated: new Date().toISOString(),
     };
     writeFileSync(join(this.runDir, 'run.json'), JSON.stringify(record, null, 2) + '\n');
   }
@@ -358,13 +368,13 @@ export class OfficeRun extends EventEmitter {
   /** Approval requests of the lead turn under way: 'asked' until the person answers. */
   private readonly approvals = new Map<string, 'asked' | 'done'>();
 
-  /** Copilot CLI's requests (acp.ts), answered in the process rather than through files. */
+  /** Copilot CLI's and Codex CLI's requests, answered in the process rather than through files. */
   private readonly approvalWaiters = new Map<string, (answer: ApprovalAnswer) => void>();
 
-  /** The Elephant has a shell whose commands the person approves (Claude Code, Copilot CLI). */
+  /** The Elephant has a shell whose commands the person approves (Claude Code, Copilot CLI, Codex CLI's app-server). */
   private get commandsAsked(): boolean {
     const engine = this.options.engine ?? 'copilot';
-    return this.options.commands === 'ask' && (engine === 'claude' || engine === 'copilot');
+    return this.options.commands === 'ask' && (engine === 'claude' || engine === 'copilot' || (engine === 'codex' && this.codexServer));
   }
 
   /** Copilot CLI's lead runs through `copilot --acp`: the only way it can ask for a permission. */
@@ -372,7 +382,7 @@ export class OfficeRun extends EventEmitter {
     return (this.options.engine ?? 'copilot') === 'copilot' && this.commandsAsked;
   }
 
-  /** A permission Copilot CLI asks for (acp.ts): shown in the panel, settled by answerApproval. */
+  /** A permission Copilot CLI (acp.ts) or Codex CLI (codex-server.ts) asks for: shown in the panel, settled by answerApproval. */
   private requestApproval(request: ApprovalRequest): Promise<ApprovalAnswer> {
     let id = request.id;
     for (let n = 2; this.approvals.has(id); n += 1) id = `${request.id}-${n}`;
@@ -505,6 +515,11 @@ export class OfficeRun extends EventEmitter {
     const o = this.options;
     const interrupted = o.resume && !o.resume.pending ? interruptedAnswer(this.runDir) : undefined;
     ignoreWorkFolder(o.project);
+    if (o.engine === 'codex' && o.commands === 'ask') {
+      // Codex asks for approvals only through its app-server (experimental): without it, or when
+      // it is older than EGM Office knows, the lead stays on `codex exec` with a read-only shell.
+      this.codexServer = codexServerSupported(await codexServerProbe({ bin: o.bin, binArgs: o.binArgs, cwd: o.project }));
+    }
     mkdirSync(join(this.runDir, 'dispatch'), { recursive: true });
     mkdirSync(join(this.runDir, 'results'), { recursive: true });
     this.emitEvent({ type: 'run.start', runId: this.runId, runDir: this.runDir, workflow: o.workflow, model: o.model, goldfishModel: o.goldfishModel ?? o.model, resumed: !!o.resume });
@@ -512,8 +527,11 @@ export class OfficeRun extends EventEmitter {
     if (o.workflow === 'egm-brainstorm') this.emitEvent({ type: 'stage', stage: 'brainstorm', label: 'Brainstorm' });
     const source = sourceDocument(o.project, o.workflow, o.args);
     if (source) this.emitEvent({ type: 'source', path: source });
+    // Commands asked in the earlier part and not now (or the reverse): the Elephant is told.
+    const changed = o.resume && this.earlierCommands && (this.earlierCommands === 'ask') !== this.commandsAsked
+      ? commandsChangedNote(o.engine, this.commandsAsked) : '';
     let prompt = o.resume
-      ? resumePrompt(o.resume.message, interrupted)
+      ? changed + resumePrompt(o.resume.message, interrupted)
       : firstLeadPrompt(officeGuide(o.runtime, this.runDir, o.language, o.engine, this.commandsAsked), o.workflow, o.args, gitAuthor(o.project), source);
     const pending = o.resume?.pending;
     if (pending) {
@@ -524,7 +542,7 @@ export class OfficeRun extends EventEmitter {
       if (this.stopped) return this.finish('stopped', this.turnOffset);
       this.emitEvent({ type: 'answer', answer });
       this.record('running', this.turnOffset);
-      prompt = answerPrompt(answer);
+      prompt = changed + answerPrompt(answer);
     }
     for (let step = 1; step <= o.maxTurns; step += 1) {
       const turn = this.turnOffset + step;
@@ -648,6 +666,15 @@ export class OfficeRun extends EventEmitter {
       // Copilot CLI asks each permission over ACP; a person away does not time out the turn.
       const result = await runCopilotAcp({
         ...run, flags: copilotAcpLeadFlags([o.runtime]), roots: [o.project, o.runtime],
+        approve: (request) => this.requestApproval(request), paused: () => this.waitingApproval(),
+      });
+      this.closeApprovals();
+      return this.leadDone(result, first);
+    }
+    if (this.codexServer) {
+      // Codex CLI asks each command through its app-server; a person away does not time out the turn.
+      const result = await runCodexServer({
+        ...run, flags: [], roots: [o.project, o.runtime],
         approve: (request) => this.requestApproval(request), paused: () => this.waitingApproval(),
       });
       this.closeApprovals();

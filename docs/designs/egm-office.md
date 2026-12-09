@@ -72,7 +72,9 @@ validations EGM par des boutons.
 2. Chaque tour est un appel non interactif de la CLI sur la même session
    (`--session-id` puis `--resume` ; Codex choisit l'identifiant et le renvoie). Sous Copilot
    CLI avec `egmOffice.elephantCommands = ask`, c'est un processus `copilot --acp` par tour
-   (`session/new` puis `session/load`, voir 3.5), Copilot choisissant l'identifiant. La sortie
+   (`session/new` puis `session/load`, voir 3.5), Copilot choisissant l'identifiant ; sous
+   Codex CLI, un processus `codex app-server` par tour (`thread/start` puis `thread/resume`).
+   La sortie
    est gardée dans `lead-turn-NN.md`.
 3. [`parseTurnEnd()`](../../office/engine/protocol.ts) lit la fin du tour : bloc
    ` ```egm-gate ` (question à options), question ouverte, `EGM-OFFICE: WAIT` (vague de
@@ -115,13 +117,13 @@ Limites (dans [`launch()`](../../office/extension.cjs)) : 60 tours, 20 min par t
 | --- | --- | --- |
 | Copilot CLI (défaut) | `egmOffice.elephantCommands = ask` (défaut) : `--acp`, `--allow-tool=write --allow-tool=read --deny-tool=memory --no-ask-user --add-dir <paquet EGM>`, outils de sous-agents exclus ; `never` : `-p`, `--allow-all-tools --no-ask-user --deny-tool=shell`, outils de sous-agents exclus | en plus `--deny-tool=write --deny-tool=memory` ; `COPILOT_HOME` temporaire, session supprimée après |
 | Claude Code | `egmOffice.elephantCommands = ask` (défaut) : `--permission-mode acceptEdits --strict-mcp-config --mcp-config approval-mcp.json --permission-prompt-tool mcp__egm_office__approve`, sans Task, Agent, Skill, AskUserQuestion ; `never` : `--permission-mode bypassPermissions --strict-mcp-config`, sans Bash ni PowerShell non plus | `bypassPermissions`, sans Bash, PowerShell, Edit, Write, Task, Agent, `--no-session-persistence` |
-| Codex CLI | `codex exec`, bac à sable `workspace-write`, sous-agents, plugins, hooks, apps, navigateur désactivés | bac à sable `read-only`, `--ephemeral` |
+| Codex CLI | `egmOffice.elephantCommands = ask` (défaut) et app-server 0.175 ou plus : `codex app-server`, fil en `approvalPolicy: untrusted`, `approvalsReviewer: user`, bac à sable `workspace-write` ; `never` ou sans app-server : `codex exec`, bac à sable `workspace-write` ; dans les deux cas sous-agents, plugins, hooks, apps, navigateur désactivés | `codex exec`, bac à sable `read-only`, `--ephemeral` |
 
 Comment chaque commande de l'éléphant Claude Code ou Copilot CLI attend l'accord de la
 personne : voir 3.5.
 
 Sous Codex, le shell ne peut pas être retiré : une note dédiée (`codexNote`) limite son usage
-à la lecture, indique comment lire en UTF-8 sous Windows et précise qu'EGM Office remplit le
+à la lecture (sauf commandes approuvées, voir 3.5), indique comment lire en UTF-8 sous Windows et précise qu'EGM Office remplit le
 contrôle préalable de `docs/codex.md`.
 
 L'aide de Willy ([`helperFlagsFor()`](../../office/engine/helper.ts)) a les droits
@@ -136,7 +138,7 @@ reçoit les échanges écrits dans `help/NN.md`.
 ### 3.4 Fichiers de travail
 
 `.egm-office/runs/<id>/` : `run.json` (`RunRecord` : session, moteur, modèles, langue,
-statut, tours), `events.jsonl` (journal des événements `OfficeEvent`), `lead-turn-NN.md`,
+statut, tours, `commands` : commandes de l'éléphant demandées ou non), `events.jsonl` (journal des événements `OfficeEvent`), `lead-turn-NN.md`,
 `dispatch/`, `results/`, `help/NN.md` (une conversation avec Willy par fichier,
 avec sa session), `approvals/` (commandes de l'éléphant, voir 3.5 : `allow-all`, et sous Claude
 Code les demandes et réponses du serveur d'autorisation), `approval-mcp.json` (Claude Code). [`listRuns()`](../../office/engine/engine.ts) les liste pour la reprise.
@@ -150,12 +152,12 @@ sur un canal à part (`run.on('activity')`, type `LiveActivity`), hors de `event
 
 ### 3.5 Commandes de l'éléphant
 
-Avec `egmOffice.elephantCommands = ask` (défaut), l'éléphant Claude Code ou Copilot CLI garde
-son terminal, mais chaque commande attend l'accord de la personne ; avec `never`, il n'a pas
-de terminal (`COMMANDS_NONE` : il demande à la personne de lancer les commandes et de coller
-le résultat). Codex n'est pas concerné (voir 3.3).
+Avec `egmOffice.elephantCommands = ask` (défaut), l'éléphant garde son terminal, mais chaque
+commande attend l'accord de la personne ; avec `never`, il n'a pas de terminal
+(`COMMANDS_NONE` : il demande à la personne de lancer les commandes et de coller le résultat ;
+sous Codex, son terminal ne sert qu'à lire, voir 3.3).
 
-Commun aux deux moteurs ([`engine.ts`](../../office/engine/engine.ts)) :
+Commun aux trois moteurs ([`engine.ts`](../../office/engine/engine.ts)) :
 
 - **Guide** : « Commands » (`COMMANDS_ASKED`) remplace « Commands you cannot run » : fichiers
   lus et écrits avec les outils de fichiers, commandes gardées pour ce qu'ils ne savent pas
@@ -171,6 +173,9 @@ Commun aux deux moteurs ([`engine.ts`](../../office/engine/engine.ts)) :
 - **Délais** : le temps d'attente de la personne ne compte pas dans le délai du tour
   (`paused`). À la fin du tour ou à l'arrêt, une demande sans réponse est refusée
   (`closeApprovals()`, `approval.done` avec `stopped`) : rien ne s'exécute sans réponse.
+- **Réglage changé entre deux reprises** : `run.json` garde `commands` ; si une action reprise
+  n'a plus le même régime (réglage changé, app-server de Codex disparu), la première invite de
+  la reprise commence par `commandsChangedNote()`, qui donne les nouvelles règles.
 
 Claude Code ([`approval-mcp.mjs`](../../office/engine/approval-mcp.mjs)) : `--permission-mode
 acceptEdits` laisse passer lectures et écritures de fichiers, et `--permission-prompt-tool`
@@ -209,6 +214,52 @@ Testé avec Copilot CLI 1.0.123 sous Windows : invites minimales (autorisation, 
 (`--commands ask --approvals …`), puis une relecture dans VS Code (commande refusée puis
 remplacée, « Toujours autoriser », goldfish). Les goldfish et l'aide de Willy restent en
 `copilot -p`, sans terminal.
+
+Codex CLI ([`codex-server.ts`](../../office/engine/codex-server.ts)) : `codex exec` ne peut
+rien demander (`approval_policy="never"`). L'éléphant tourne donc avec `codex app-server`
+(expérimental chez Codex, JSON-RPC sur stdin/stdout, protocole v2), un processus par tour :
+`initialize`, puis `thread/start` au premier tour (Codex choisit l'id du fil, gardé comme avec
+`codex exec`) ou `thread/resume` ensuite, puis `turn/start`. Les fils sont ceux de
+`codex exec` : une action commencée en `codex exec` se reprend par `thread/resume`, et
+`codex exec resume` reprend un fil de l'app-server ; `no rollout found for thread id` compte
+comme fil perdu (`LOST_SESSION`). Les fonctions désactivées le sont par les options de
+`codex app-server` (`--disable …`, `-c windows.sandbox="unelevated"` sous Windows) ; la
+politique d'approbation, le relecteur et le bac à sable vont avec le fil
+(`codexThreadSettings()`).
+
+- **Version** : avant le premier tour, `codexServerProbe()` lance `codex app-server`, envoie
+  `initialize` et lit la version dans `userAgent` (aucun appel de modèle). Sans app-server, ou
+  avant 0.175.0 (`CODEX_SERVER_MIN`), l'action reste en `codex exec`, avec la note de lecture
+  seule ; `run.json` garde `commands: never`.
+- **Permissions** : `approvalPolicy: untrusted` (seules les commandes que Codex sait inoffensives
+  passent sans demander) et `approvalsReviewer: user` (jamais le relecteur automatique de
+  Codex). `item/commandExecution/requestApproval` : accordée sans demander si chaque
+  `commandActions` est une lecture, une liste ou une recherche dans le projet ou le paquet EGM
+  (`freeCommand`), ou, sous Windows où Codex classe `unknown` toute commande passée par
+  `cmd.exe`, si c'est un `type`, `Get-Content`, `dir`, `ls`, `findstr` ou `rg` seul, sans opérateur, redirection,
+  variable ni `rg --pre`, sur des chemins du projet ou du paquet EGM (`freeWindowsRead`) ; sinon
+  événement `approval`, commande montrée sans l'enveloppe du terminal
+  (`shownCommand`), raison de Codex en description. `item/fileChange/requestApproval` : accordée
+  dans le projet, demandée ailleurs (`tool: edit`) ; `item/permissions/requestApproval` :
+  demandée (`tool: permissions`). Les autres demandes (question à la personne, élicitation
+  MCP) reçoivent une erreur.
+- **Refus** : `decline` quand Codex le propose (il continue son tour sans la commande), les mots
+  de la personne étant ajoutés au tour par `turn/steer` ; sinon `cancel`, qui arrête le tour,
+  et le client relance le fil avec la raison (`refusalPrompt`), comme pour Copilot. Avec
+  `untrusted`, Codex 0.175 n'offre que `accept` et `cancel` (constaté sous Windows) : c'est
+  alors la relance qui sert.
+- **Réponse, activité, consommation** : réponse du tour = le dernier `agentMessage` terminé ;
+  activité lue dans `item/started` et `item/completed` (`codexServerActivity`) ; jetons par
+  différence des totaux de `thread/tokenUsage/updated` (le premier, envoyé avant
+  `turn/started`, donne les totaux du fil avant le tour).
+- **Fin du tour** : stdin fermé, l'app-server s'arrête (le fil est enregistré au fil de l'eau).
+
+Testé avec Codex CLI 0.175 sous Windows et `openai/gpt-oss-20b` local : fil de `codex exec`
+repris par l'app-server puis de nouveau par `codex exec resume`, commandes demandées et
+acceptées, une refusée puis remplacée (CLI de développement), puis le cadre « Autoriser » dans VS Code. Les goldfish et l'aide de Willy restent en `codex exec`, en lecture seule.
+Sous Windows, Codex 0.175 lance ses commandes avec l'alias `WindowsApps\pwsh.exe` du
+Microsoft Store même hors du `PATH`, et il ne démarre pas dans le bac à sable : quand l'alias
+existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
 
 ## 4. L'extension
 
@@ -365,8 +416,9 @@ remplacée, « Toujours autoriser », goldfish). Les goldfish et l'aide de Willy
 
 `npm test` dans `office/` (`node --test "engine/*.test.ts"`), sans dépendance : moteur avec
 faux CLI ([`fake-copilot.mjs`](../../office/engine/fake-copilot.mjs) et `fake-copilot-acp.mjs`
-pour `copilot --acp`, `fake-claude.mjs`, `fake-codex.mjs`), commandes de l'éléphant (autorisée,
-refusée, toujours autorisée, abandonnée à l'arrêt ; `claude.test.ts`, `acp.test.ts`), protocole, outils, reprise, mise à jour, projet, moteurs, i18n (clés
+pour `copilot --acp`, `fake-claude.mjs`, `fake-codex.mjs` et `fake-codex-server.mjs` pour
+`codex app-server`), commandes de l'éléphant (autorisée, refusée, toujours autorisée,
+abandonnée à l'arrêt ; `claude.test.ts`, `acp.test.ts`, `codex-server.test.ts`), protocole, outils, reprise, mise à jour, projet, moteurs, i18n (clés
 identiques dans les quatre langues), scène et thèmes, Markdown, démo, aide de Willy
 (invites, droits, sessions, relecture des conversations).
 
