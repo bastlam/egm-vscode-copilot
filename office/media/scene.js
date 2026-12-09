@@ -48,6 +48,19 @@
   const STAGE_LIGHT = {
     brainstorm: '#b35fe0', 5: '#4f8fe8', 6: '#2fb5a3', 7: '#e0524f', 8: '#4f8fe8', 9: '#5bb34a',
   };
+  /**
+   * The party at the end of a finished action: the seven Goldfish (plus any other lens that worked
+   * in the action, Style in a review) and the dunce gather in front of the Elephant's desk, jump for joy under
+   * confetti, then the Goldfish leave and the office dozes off.
+   */
+  const PARTY_MS = 9000;
+  const PARTY_SLEEP = 3500;
+  const PARTY_LANE = 80;
+  const PARTY_GAP = 22;
+  const PARTY_TALK = ['heart', 'star', 'laugh', 'music', 'smile', 'flower'];
+  const PARTY_GUESTS = ['zoom_out', 'inventive_catalyst', 'design_critic', 'structural', 'comprehension', 'implementation_readiness', 'codebase_details'];
+  const CONFETTI = ['#e0524f', '#f5b83d', '#5bb34a', '#4f8fe8', '#b35fe0', '#2fb5a3', '#ffffff'];
+  const CONFETTI_MAX = 260;
   const STATIONS = ORDER.map((key, i) => {
     const row = ROWS[Math.floor(i / 4)];
     return { key, x: COLUMNS[i % 4], desk: row.desk, seat: row.desk - 8, lane: row.lane };
@@ -80,6 +93,9 @@
       this.mail = new Map(); // lens key -> { read }: reports waiting on the desks
       this.leadMail = null; // { read }: deliverables the Elephant wrote
       this.atWork = new Set(); // ids of the Goldfish started and not ended yet (from the events)
+      this.seen = new Set(); // lenses that worked in this action (guests of its party)
+      this.party = null;
+      this.confetti = [];
     }
 
     /** Ambient light of the office: one color per EGM stage, amber pulse while the person is asked. */
@@ -214,7 +230,7 @@
 
     claimed(st) {
       for (const f of this.fish.values()) {
-        if (f.state !== 'gone' && f.st.x === st.x && f.st.desk === st.desk) return true;
+        if (f.state !== 'gone' && !f.party && f.st.x === st.x && f.st.desk === st.desk) return true;
       }
       return false;
     }
@@ -357,11 +373,11 @@
       if (d.bubble && t > d.bubbleUntil) d.bubble = null;
       if (t > d.nextBubble) {
         // Awake, it chats (no "zzz": that one is only for its sleep).
-        const kinds = d.state === 'sit' ? DUNCE_SEATED_TALK : DUNCE_WALKING_TALK;
+        const kinds = d.state === 'party' ? PARTY_TALK : d.state === 'sit' ? DUNCE_SEATED_TALK : DUNCE_WALKING_TALK;
         d.bubble = pick(kinds, d.lastTalk);
         d.lastTalk = d.bubble;
         d.bubbleUntil = t + 2600;
-        d.nextBubble = t + 7000 + Math.random() * 9000;
+        d.nextBubble = t + (d.state === 'party' ? 1800 + Math.random() * 1500 : 7000 + Math.random() * 9000);
       }
       const leave = () => this.dunceLeave();
       if (d.state === 'sit' && this.claimed(d.st)) {
@@ -382,9 +398,14 @@
           d.until = t + 3000;
         }
       }
+      if (d.state === 'party' && !this.party) this.dunceHome(t);
       if (d.state !== 'walk') return;
       const next = d.path[0];
       if (!next) {
+        if (d.party) {
+          Object.assign(d, { state: 'party', dir: 'down', nextBubble: t + 800 });
+          return;
+        }
         if (d.target && !this.claimed(d.target)) {
           Object.assign(d, { state: 'sit', st: d.target, dir: 'down', until: t + 12000 + Math.random() * 14000 });
         } else if (d.target) {
@@ -431,7 +452,11 @@
       this.offset += ms;
     }
 
-    handle(event, now = this.now()) {
+    /**
+     * `restoring`: the events of a panel reopened on an action already over: no party then, the
+     * outcome shows a moment and the office dozes off.
+     */
+    handle(event, now = this.now(), { restoring = false } = {}) {
       const lead = this.lead;
       switch (event.type) {
         case 'run.start':
@@ -477,6 +502,10 @@
         case 'run.end':
           this.atWork.clear();
           Object.assign(this.light, { waiting: false, done: event.status === 'done' });
+          if (event.status === 'done' && !restoring) {
+            this.celebrate(now);
+            break;
+          }
           if (event.status === 'done') Object.assign(lead, { mode: 'happy', bubble: 'ok', until: 0 });
           else if (event.status === 'stopped') Object.assign(lead, { mode: 'idle', bubble: 'stop', until: 0 });
           else Object.assign(lead, { mode: 'upset', bubble: 'bad', until: 0 });
@@ -526,6 +555,110 @@
       fish.leaveAt = at;
     }
 
+    /** The lane nearest to height `y` (where someone standing or seated joins the walkways). */
+    nearestLane(y) {
+      return ROWS.reduce((best, r) => (Math.abs(r.lane - y) < Math.abs(best - y) ? r.lane : best), ROWS[0].lane);
+    }
+
+    /** From (x, y) to a spot of the party lane, by the walkways and the aisle. */
+    partyRoute(x, y, spot) {
+      const lane = this.nearestLane(y);
+      const path = [{ x, y: lane }];
+      if (lane !== PARTY_LANE) path.push({ x: AISLE, y: lane }, { x: AISLE, y: PARTY_LANE });
+      path.push(spot);
+      return path;
+    }
+
+    /** A finished action: everybody comes to the party (see PARTY_MS). */
+    celebrate(now) {
+      const keys = [...new Set([...PARTY_GUESTS, ...this.seen])].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
+      const d = this.dunce;
+      const dunceComes = !['fall', 'grumble', 'helping'].includes(d.state);
+      const count = keys.length + (dunceComes ? 1 : 0);
+      const spots = Array.from({ length: count }, (_, i) => ({
+        x: Math.round(Math.min(W - 20, Math.max(20, AISLE + (i - (count - 1) / 2) * PARTY_GAP))), y: PARTY_LANE,
+      }));
+      this.party = { from: now, until: now + PARTY_MS, spawned: 0 };
+      Object.assign(this.lead, { mode: 'happy', bubble: 'star', until: now + 1800 });
+      this.lead.nextTalk = now + 2600;
+      // Who is still in the office comes from where they are; the others come in by the door.
+      const present = new Map();
+      for (const fish of this.fish.values()) {
+        if (fish.state === 'gone') continue;
+        if (keys.includes(fish.key) && !present.has(fish.key)) present.set(fish.key, fish);
+        else if (fish.state !== 'leave') this.leave(fish, now + 400);
+      }
+      // The dunce in the middle, right in front of the Elephant (it walks slowly: the aisle is near).
+      const middle = Math.floor((count - 1) / 2);
+      const fishSpots = dunceComes ? spots.filter((_, i) => i !== middle) : spots;
+      keys.forEach((key, i) => {
+        const spot = fishSpots[i];
+        let fish = present.get(key);
+        if (fish) {
+          const seated = fish.state === 'working' || fish.state === 'resting';
+          const from = seated ? { x: fish.st.x, y: fish.st.seat } : { x: fish.x, y: fish.y };
+          if (seated) Object.assign(fish, { x: from.x, y: from.y });
+          Object.assign(fish, { path: this.partyRoute(from.x, from.y, spot), alpha: Math.max(fish.alpha, 0.2) });
+        } else {
+          fish = { id: `party-${key}`, key, st: this.station(key), x: DOOR.x, y: DOOR.y, alpha: 0, path: [{ x: DOOR.x, y: PARTY_LANE }, spot] };
+          this.fish.set(fish.id, fish);
+        }
+        Object.assign(fish, {
+          state: 'party-in', party: true, spot, bubble: null, bubbleUntil: 0, leaveAt: 0, pending: null,
+          nextTalk: now + 2000 + Math.random() * 3000, phase: Math.random() * 1000,
+        });
+      });
+      if (dunceComes) {
+        const spot = spots[middle];
+        Object.assign(d, { state: 'walk', path: this.partyRoute(d.x, d.y, spot), target: null, st: null, party: true, awakeUntil: 0, sleeping: false, bubble: null });
+      }
+      // The office dozes off once the Goldfish are gone.
+      this.sleepAt = now + PARTY_MS + PARTY_SLEEP;
+    }
+
+    /** The party is over: the Goldfish leave by the door, the dunce goes back to a chair. */
+    endParty(t) {
+      this.party = null;
+      for (const fish of this.fish.values()) {
+        if (!fish.party || fish.state === 'gone' || fish.state === 'leave') continue;
+        Object.assign(fish, { state: 'leave', bubble: null, path: [{ x: DOOR.x, y: PARTY_LANE }, { x: DOOR.x, y: DOOR.y }] });
+      }
+      Object.assign(this.lead, { bubble: null, until: 0 });
+      this.dunceHome(t);
+    }
+
+    /** The dunce leaves the party for a free chair (where it will fall asleep). */
+    dunceHome(t) {
+      const d = this.dunce;
+      if (!d.party) return;
+      d.party = false;
+      if (d.state === 'fall' || d.state === 'grumble') { d.resume = 'walk'; return; }
+      if (d.state !== 'party' && d.state !== 'walk') return;
+      // From the party lane, as if it came from a chair of the first row.
+      d.st = { lane: PARTY_LANE };
+      d.bubble = null;
+      d.nextBubble = t + 4000;
+      this.dunceLeave(true);
+    }
+
+    /** Confetti falling from the ceiling while the party is on (scene time, not frames). */
+    updateConfetti(t, dt) {
+      const p = this.party;
+      if (p && t > p.from + 1200 && t < p.until - 1500) {
+        const due = Math.floor(((t - p.from - 1200) / 1000) * 45);
+        while (p.spawned < due && this.confetti.length < CONFETTI_MAX) {
+          p.spawned += 1;
+          this.confetti.push({
+            x: Math.random() * W, y: -2 - Math.random() * 10, vx: (Math.random() - 0.5) * 14, vy: 22 + Math.random() * 26,
+            color: CONFETTI[Math.floor(Math.random() * CONFETTI.length)], spin: Math.random() * 600,
+          });
+        }
+        if (p.spawned < due) p.spawned = due;
+      }
+      for (const c of this.confetti) { c.x += c.vx * dt; c.y += c.vy * dt; }
+      this.confetti = this.confetti.filter((c) => c.y < H + 2);
+    }
+
     update(t) {
       const dt = Math.max(0, Math.min(0.1, this.last ? (t - this.last) / 1000 : 0));
       this.last = t;
@@ -535,19 +668,36 @@
       if (this.fade?.to !== dusk) this.fade = { to: dusk, from: this.night, at: t };
       this.night = this.fade.from + (dusk - this.fade.from) * Math.min(1, Math.max(0, t - this.fade.at) / 2000);
       if (this.lead.until && t > this.lead.until) Object.assign(this.lead, { bubble: null, until: 0 });
+      if (this.party && t >= this.party.until) this.endParty(t);
+      if (this.party && !this.lead.bubble && t > this.lead.nextTalk) {
+        // The Elephant cheers from its desk.
+        Object.assign(this.lead, { bubble: pick(PARTY_TALK, this.lead.lastTalk), until: t + 1600 });
+        this.lead.lastTalk = this.lead.bubble;
+        this.lead.nextTalk = t + 2400 + Math.random() * 1200;
+      }
+      this.updateConfetti(t, dt);
       this.updateDunce(t, dt);
       this.updateElephant(t, dt);
       for (const fish of this.fish.values()) {
+        if (fish.state === 'party') {
+          if (fish.bubble && t > fish.bubbleUntil) fish.bubble = null;
+          if (t > fish.nextTalk) {
+            Object.assign(fish, { bubble: pick(PARTY_TALK, fish.bubble), bubbleUntil: t + 1500, nextTalk: t + 2600 + Math.random() * 3200 });
+          }
+          continue;
+        }
         if (fish.leaveAt && t >= fish.leaveAt && fish.state !== 'leave' && fish.state !== 'gone') {
           fish.state = 'leave';
           fish.bubble = null;
           fish.path = [{ x: fish.st.x, y: fish.st.lane }, { x: DOOR.x, y: fish.st.lane }, { x: DOOR.x, y: DOOR.y }];
         }
-        if (fish.state === 'walk-in' || fish.state === 'leave') {
-          fish.alpha = fish.state === 'walk-in' ? Math.min(1, fish.alpha + dt * 3) : fish.alpha;
+        if (fish.state === 'walk-in' || fish.state === 'leave' || fish.state === 'party-in') {
+          fish.alpha = fish.state === 'leave' ? fish.alpha : Math.min(1, fish.alpha + dt * 3);
           const target = fish.path[0];
           if (!target) {
-            if (fish.state === 'walk-in') {
+            if (fish.state === 'party-in') {
+              Object.assign(fish, { state: 'party', dir: 'down' });
+            } else if (fish.state === 'walk-in') {
               fish.state = 'working';
               fish.bubble = 'thinking';
               if (fish.pending) { fish.pending(); fish.pending = null; }
@@ -607,12 +757,23 @@
         if (mail) S.envelope(ctx, st.x - 13, st.desk + 1, mail.read, t);
       }
       drawWalker();
-      const walkers = [...this.fish.values()].filter((f) => f.state === 'walk-in' || f.state === 'leave').sort((a, b) => a.y - b.y);
-      for (const f of walkers) S.goldfish(ctx, f.x, f.y, this.color(f.key), f.dir || 'up', true, false, t, f.alpha);
+      const walkers = [...this.fish.values()].filter((f) => ['walk-in', 'leave', 'party-in', 'party'].includes(f.state)).sort((a, b) => a.y - b.y);
+      for (const f of walkers) {
+        // At the party: little jumps for joy, each one at its own pace.
+        const jump = f.state === 'party' ? Math.round(Math.abs(Math.sin((t + f.phase) / 170)) * 3) : 0;
+        S.goldfish(ctx, f.x, f.y - jump, this.color(f.key), f.state === 'party' ? 'down' : f.dir || 'up', f.state !== 'party', false, t, f.alpha);
+      }
       const d = this.dunce;
       if (d.state === 'fall') S.dunceFallen(ctx, d.x, d.y, d.dir, t);
       else if (d.state === 'grumble') S.dunce(ctx, d.x + (Math.floor(t / 90) % 2 ? 1 : -1), d.y, 'down', false, false, t);
+      else if (d.state === 'party') S.dunce(ctx, d.x, d.y - Math.round(Math.abs(Math.sin(t / 210)) * 2), 'down', false, false, t);
       else if (d.state !== 'sit') S.dunce(ctx, d.x, d.y, d.dir, d.state === 'walk', false, t);
+      for (const c of this.confetti) {
+        // A paper turning over: wide, then narrow.
+        const flat = Math.floor((t + c.spin) / 160) % 2 === 0;
+        ctx.fillStyle = c.color;
+        ctx.fillRect(Math.round(c.x), Math.round(c.y), flat ? 2 : 1, flat ? 1 : 2);
+      }
       // Night: the room darkens (bubbles drawn after it stay readable).
       if (this.night > 0) {
         ctx.save();
@@ -628,6 +789,7 @@
       if (leadBubble && el.state === 'seated') S.bubble(ctx, LEAD.x - 3, LEAD.y - 22, leadBubble, t);
       else if (leadBubble) S.bubble(ctx, el.x, el.y - 13, leadBubble, t);
       for (const f of seated) if (f.bubble) S.bubble(ctx, f.x, f.y - 12, f.bubble, t);
+      for (const f of walkers) if (f.state === 'party' && f.bubble) S.bubble(ctx, f.x, f.y - 15, f.bubble, t);
       this.drawAmbient(ctx, t);
     }
 
@@ -661,6 +823,7 @@
       // runs no animation between its events.
       if (!(event.attempt > 1) && this.atWork.size === 0) this.mail.clear();
       this.atWork.add(event.id);
+      if (event.key) this.seen.add(event.key);
     }
 
     /** A Goldfish ended (reviewed, or not run): it no longer keeps its wave open. */

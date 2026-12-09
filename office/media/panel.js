@@ -549,7 +549,8 @@
    */
   function onEvent(event, replay = false, restoring = false) {
     replayTs = replay || restoring ? event.ts : undefined;
-    if (!replay) scene.handle(event);
+    // A reopened panel (restoring) replays the end of an action without its party.
+    if (!replay) scene.handle(event, undefined, { restoring });
     else if (event.type === 'goldfish.start') scene.waveStart(event);
     else if (event.type === 'goldfish.end') {
       scene.waveEnd(event);

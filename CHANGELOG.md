@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Fête de fin d'action** : une action terminée ne se conclut plus par un simple « V » de
+  l'éléphant. Les sept goldfish (et celui d'une autre lentille qui a travaillé, Style dans une
+  revue) viennent avec Willy devant son bureau, Willy au centre, et sautent de joie sous les
+  confettis ; puis les goldfish repartent
+  et le bureau s'endort. Pas de fête à la réouverture du panneau sur une action déjà finie.
+
 ## 0.18.0 — 2026-12-08
 
 ### EGM Office (extension 0.18.0)
