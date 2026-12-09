@@ -527,7 +527,7 @@ With `egmOffice.engine = "codex"`, the elephant and goldfish run with
   (experimental in Codex, version 0.175 or later), on the same thread, resume included, even
   for an action started with `codex exec`. Commands Codex recognises as plain reads of
   project or EGM package files run without approval; edits inside the project too. On
-  Windows, where Codex recognises no command run through `cmd.exe`, a lone `type`, `dir`,
+  Windows, where Codex recognises no command run through `cmd.exe`, a lone `type`, `dir`, `ls`,
   `findstr` or `rg` (no `&`, `|`, redirection or variable) on such files runs without approval
   as well. The
   workspace-write sandbox stays: nothing written outside the project, no network. A refusal

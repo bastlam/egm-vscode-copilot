@@ -236,7 +236,7 @@ politique d'approbation, le relecteur et le bac à sable vont avec le fil
   Codex). `item/commandExecution/requestApproval` : accordée sans demander si chaque
   `commandActions` est une lecture, une liste ou une recherche dans le projet ou le paquet EGM
   (`freeCommand`), ou, sous Windows où Codex classe `unknown` toute commande passée par
-  `cmd.exe`, si c'est un `type`, `dir`, `findstr` ou `rg` seul, sans opérateur, redirection,
+  `cmd.exe`, si c'est un `type`, `dir`, `ls`, `findstr` ou `rg` seul, sans opérateur, redirection,
   variable ni `rg --pre`, sur des chemins du projet ou du paquet EGM (`freeWindowsRead`) ; sinon
   événement `approval`, commande montrée sans l'enveloppe du terminal
   (`shownCommand`), raison de Codex en description. `item/fileChange/requestApproval` : accordée

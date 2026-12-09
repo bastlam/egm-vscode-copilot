@@ -103,14 +103,14 @@ export function shownCommand(command: string): string {
 
 /**
  * True for a simple read on Windows, where Codex reads no command run through cmd.exe (every one
- * is `unknown`): `type`, `dir`, `findstr` or `rg` alone (no operator, redirection, variable or
+ * is `unknown`): `type`, `dir`, `ls` (Get-ChildItem), `findstr` or `rg` alone (no operator, redirection, variable or
  * `rg --pre`, which runs a program), on paths in the project or the EGM package.
  */
 export function freeWindowsRead(command: string, cwd: string, roots: string[]): boolean {
   const shown = shownCommand(command);
   if (/[&|<>^%!`$;\n\r]/.test(shown)) return false;
   const words = shown.match(/"[^"]*"|\S+/g) ?? [];
-  if (!/^(type|dir|findstr|rg)$/i.test(words[0] ?? '')) return false;
+  if (!/^(type|dir|findstr|rg|ls|gci|Get-ChildItem)$/i.test(words[0] ?? '')) return false;
   if (words.some((word) => /^--pre(=|-glob|$)/i.test(word))) return false;
   return words.slice(1).every((word) => {
     const value = word.replace(/^"|"$/g, '');
