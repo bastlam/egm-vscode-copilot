@@ -64,10 +64,16 @@ if (approvalTool) {
     await call(1, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'fake-claude', version: '1' } });
     const tools = await call(2, 'tools/list', {});
     if (tools.result.tools[0]?.name !== 'approve') fail('the server has no approve tool');
-    const reply = await call(3, 'tools/call', { name: 'approve', arguments: { tool_name: 'Bash', tool_use_id: 'toolu_fake1', input: { command: 'python dump.py', description: 'Lire les classeurs' } } });
+    // FAKE-COMMANDS-2: a second command after the first answer (« always allow » then runs it unasked).
+    const count = prompt.includes('FAKE-COMMANDS-2') ? 2 : 1;
+    const said = [];
+    for (let n = 1; n <= count; n++) {
+      const reply = await call(2 + n, 'tools/call', { name: 'approve', arguments: { tool_name: 'Bash', tool_use_id: `toolu_fake${n}`, input: { command: n === 1 ? 'python dump.py' : 'python -m unittest', description: n === 1 ? 'Lire les classeurs' : 'Lancer les tests' } } });
+      const decision = JSON.parse(reply.result.content[0].text);
+      said.push(`${decision.behavior}${decision.message ? ` (${decision.message})` : ''}`);
+    }
     child.stdin.end();
-    const decision = JSON.parse(reply.result.content[0].text);
-    say(`Commande : ${decision.behavior}${decision.message ? ` (${decision.message})` : ''}\nEGM-OFFICE: DONE\n`);
+    say(`Commande : ${said.join(' / ')}\nEGM-OFFICE: DONE\n`);
   }
 } else {
   if (value('--permission-mode') !== 'bypassPermissions') fail('no permission prompt can be answered in -p');

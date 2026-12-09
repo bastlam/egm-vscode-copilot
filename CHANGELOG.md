@@ -18,7 +18,9 @@
   « Autoriser » la lance, « Refuser » l'en empêche, avec si vous voulez un mot sur ce qu'il
   doit faire à la place. Rien ne s'exécute sans réponse, et l'attente ne compte pas dans le
   délai du tour. Le réglage `egmOffice.elephantCommands` (`ask` par défaut, `never`) permet
-  de revenir à un éléphant sans terminal. Copilot CLI ne permet pas de faire approuver une
+  de revenir à un éléphant sans terminal. « Toujours autoriser pour cette action » lance la
+  commande et toutes les suivantes de l'action sans redemander, y compris après « Reprendre » ;
+  chacune reste notée dans le journal. Copilot CLI ne permet pas de faire approuver une
   commande en mode `-p` : son éléphant reste sans terminal.
 - **Goldfish d'un brainstorm nommés par leur angle** : en brainstorm, EGM fait couvrir à cinq
   lentilles un autre angle que leur nom (« Détails du code » y juge l'observabilité, « Prêt à

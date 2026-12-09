@@ -1019,7 +1019,7 @@ async function onMessage(context, message) {
   if (message?.type === 'answer') answerCurrent(String(message.text ?? ''));
   if (message?.type === 'approval' && typeof message.id === 'string') {
     // The person's choice for a command of the Elephant (see OfficeRun.answerApproval).
-    current?.run.answerApproval?.(message.id, message.allow === true, typeof message.message === 'string' ? message.message.trim() || undefined : undefined);
+    current?.run.answerApproval?.(message.id, message.allow === true, typeof message.message === 'string' ? message.message.trim() || undefined : undefined, message.always === true);
   }
   if (message?.type === 'open' && typeof message.path === 'string') {
     const target = allowedFile(message.path);

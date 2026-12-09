@@ -1,7 +1,7 @@
 // The Claude Code engine: same runs, reviewers and resume as Copilot CLI, with Claude Code's argv.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, readFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { OfficeRun, listRuns } from './engine.ts';
@@ -207,4 +207,22 @@ test('a command still waiting when the action stops is refused, never run', () =
     assert.ok(events.some((e) => e.type === 'approval.done' && !e.allow && e.stopped));
     const id = (events.find((e) => e.type === 'approval') as { id: string }).id;
     assert.deepEqual(JSON.parse(readFileSync(join(run.runDir, 'approvals', `${id}.answer.json`), 'utf8')), { allow: false });
+  }));
+
+test('« always allow » runs the later commands of the action without asking, and a resumed action keeps it', () =>
+  withProject(async (project) => {
+    const events: OfficeEvent[] = [];
+    const run = new OfficeRun(options(project, { args: 'FAKE-COMMAND FAKE-COMMANDS-2', commands: 'ask' }));
+    run.on('event', (event: OfficeEvent) => {
+      events.push(event);
+      if (event.type === 'approval' && !event.auto) setTimeout(() => run.answerApproval(event.id, true, undefined, true), 50);
+    });
+    assert.equal(await run.start(), 'done');
+    const asked = events.filter((e) => e.type === 'approval');
+    assert.deepEqual(asked.map((e) => e.type === 'approval' && Boolean(e.auto)), [false, true], 'the second command is not asked');
+    const done = events.filter((e) => e.type === 'approval.done');
+    assert.deepEqual(done.map((e) => e.type === 'approval.done' && [e.allow, Boolean(e.always), Boolean(e.auto)]), [[true, true, false], [true, false, true]]);
+    const end = events.find((e) => e.type === 'lead.turn.end');
+    assert.match(String(end && end.type === 'lead.turn.end' ? end.output : ''), /^Commande : allow \/ allow/);
+    assert.ok(existsSync(join(run.runDir, 'approvals', 'allow-all')), 'kept in the run folder for a resume');
   }));

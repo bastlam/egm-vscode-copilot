@@ -238,9 +238,9 @@ export type OfficeEvent =
   | { type: 'question'; question: string; message?: string; docs?: Record<string, string> }
   | { type: 'answer'; answer: string }
   /** The Elephant asks to run a tool that needs a permission (a shell command): see answerApproval. */
-  | { type: 'approval'; id: string; tool: string; input: Record<string, unknown> }
+  | { type: 'approval'; id: string; tool: string; input: Record<string, unknown>; auto?: boolean }
   /** The person's choice; `stopped`: the turn ended before any (refused). */
-  | { type: 'approval.done'; id: string; allow: boolean; stopped?: boolean }
+  | { type: 'approval.done'; id: string; allow: boolean; stopped?: boolean; always?: boolean; auto?: boolean }
   | { type: 'deliverable'; path: string; turn: number }
   /** The document the action starts from (a draft's brief, sourceDocument): read, never written. */
   | { type: 'source'; path: string }
@@ -376,16 +376,35 @@ export class OfficeRun extends EventEmitter {
     return file;
   }
 
-  /** The person's choice for an `approval` event: the Elephant's command runs only when allowed. */
-  answerApproval(id: string, allow: boolean, message?: string): void {
+  /**
+   * « Always allow for this action »: a marker in the run folder, so a resumed action keeps it.
+   * The Elephant's later commands then run without asking (they still show in the journal).
+   */
+  private get allowAllFile(): string {
+    return join(this.approvalDir, 'allow-all');
+  }
+  private get allowAll(): boolean {
+    return existsSync(this.allowAllFile);
+  }
+
+  /**
+   * The person's choice for an `approval` event: the Elephant's command runs only when allowed.
+   * `always` also allows every later command of this action, and those already waiting.
+   */
+  answerApproval(id: string, allow: boolean, message?: string, always = false, auto = false): void {
     if (this.approvals.get(id) !== 'asked') return;
+    if (allow && always && !this.allowAll) writeFileSync(this.allowAllFile, `${new Date().toISOString()}
+`);
     const file = join(this.approvalDir, `${id}.answer.json`);
     // A refusal with the person's words: the Elephant reads why (the server's default otherwise).
     const said = !allow && message ? `The person refused this command in EGM Office and says: ${message}\nDo not run it again as is.` : undefined;
     writeFileSync(`${file}.tmp`, JSON.stringify({ allow, ...(said ? { message: said } : {}) }));
     renameSync(`${file}.tmp`, file);
     this.approvals.set(id, 'done');
-    this.emitEvent({ type: 'approval.done', id, allow });
+    this.emitEvent({ type: 'approval.done', id, allow, ...(always && allow ? { always: true } : {}), ...(auto ? { auto: true } : {}) });
+    if (allow && always) {
+      for (const [other, state] of this.approvals) if (state === 'asked') this.answerApproval(other, true, undefined, false, true);
+    }
   }
 
   /** Announces the approval server's new requests (polled while a lead turn runs). */
@@ -397,7 +416,9 @@ export class OfficeRun extends EventEmitter {
       let request: { tool?: string; input?: Record<string, unknown> };
       try { request = JSON.parse(readFileSync(join(this.approvalDir, name), 'utf8')); } catch { continue; }
       this.approvals.set(match[1], 'asked');
-      this.emitEvent({ type: 'approval', id: match[1], tool: String(request.tool ?? ''), input: request.input ?? {} });
+      const auto = this.allowAll;
+      this.emitEvent({ type: 'approval', id: match[1], tool: String(request.tool ?? ''), input: request.input ?? {}, ...(auto ? { auto: true } : {}) });
+      if (auto) this.answerApproval(match[1], true, undefined, false, true);
     }
   }
 

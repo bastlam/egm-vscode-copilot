@@ -633,7 +633,9 @@ pour changer, régler `egmOffice.engine` sur **Claude Code** (`"egmOffice.engine
   garde son terminal, mais **chaque commande attend votre accord**. Le cadre « L'éléphant veut
   lancer une commande » l'affiche telle qu'elle s'exécutera, avec sa raison ; « Autoriser » la
   lance, « Refuser » l'en empêche (avec, si vous voulez, un mot sur ce qu'il doit faire à la
-  place). Rien ne s'exécute sans réponse ; une commande encore en attente à l'arrêt de
+  place). « Toujours autoriser pour cette action » lance la commande et toutes les suivantes
+  de l'action (reprise comprise) sans redemander ; chacune reste notée dans le journal.
+  Rien ne s'exécute sans réponse ; une commande encore en attente à l'arrêt de
   l'action est refusée. Lire et écrire des fichiers ne demande pas d'accord. Avec `never`,
   l'éléphant n'a pas de terminal et vous demande de lancer les commandes vous-même.
   Techniquement : `--permission-mode acceptEdits` et `--permission-prompt-tool`, qui confie

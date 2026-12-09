@@ -486,7 +486,9 @@ EGM Office can run the elephant and goldfish with
 - **Elephant commands** (`egmOffice.elephantCommands`, `ask` by default): the elephant keeps
   its terminal, but **every command waits for your approval**. The "The elephant wants to run
   a command" box shows it as it will run, with its reason; "Allow" runs it, "Refuse" stops it
-  (optionally with a word on what to do instead). Nothing runs without an answer; a command
+  (optionally with a word on what to do instead). "Always allow for this action" runs it and
+  every later command of the action (resume included) without asking; each one still shows
+  in the journal. Nothing runs without an answer; a command
   still waiting when the action stops is refused. Reading and writing files needs no
   approval. With `never`, the elephant has no terminal and asks you to run commands.
 - **Isolation:** the elephant runs with `claude -p`, with subagent, skill and plugin access

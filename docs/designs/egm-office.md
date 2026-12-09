@@ -118,7 +118,9 @@ de fichier) à ce serveur MCP, lancé par le Node de VS Code. Il écrit
 annonce la demande (`approval`), le panneau l'affiche, `answerApproval()` écrit la réponse
 (`approval.done`). Le temps d'attente ne compte pas dans le délai du tour (`paused`), et
 `MCP_TOOL_TIMEOUT` laisse un jour à la personne. À la fin du tour ou à l'arrêt, une demande
-sans réponse est refusée. Le guide de l'éléphant remplace alors « Commands you cannot run »
+sans réponse est refusée. « Toujours autoriser pour cette action » écrit `approvals/allow-all` :
+les demandes suivantes de l'action, reprise comprise, sont autorisées dès leur arrivée
+(`approval` puis `approval.done` avec `auto`). Le guide de l'éléphant remplace alors « Commands you cannot run »
 par « Commands » (`COMMANDS_ASKED`).
 
 Sous Codex, le shell ne peut pas être retiré : une note dédiée (`codexNote`) limite son usage

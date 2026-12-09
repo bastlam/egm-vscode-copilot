@@ -152,12 +152,14 @@
     $('approval-queue').textContent = approvals.length > 1 ? t('p.approvalQueue', { n: approvals.length - 1 }) : '';
     setStatus('p.state.waiting', 'ask');
   }
-  function answerApproval(allow) {
+  function answerApproval(allow, always = false) {
     const item = approvals[0];
     if (!item) return;
-    send({ type: 'approval', id: item.id, allow, message: allow ? '' : $('approval-text').value.trim() });
+    send({ type: 'approval', id: item.id, allow, always, message: allow ? '' : $('approval-text').value.trim() });
     $('approval-text').value = '';
-    approvals.shift();
+    // « Always allow »: the engine allows the commands already waiting too.
+    if (always) approvals.length = 0;
+    else approvals.shift();
     if (!approvals.length) setStatus('p.state.working', 'run');
     renderApproval();
   }
@@ -168,6 +170,7 @@
   }
   $('approval-allow').addEventListener('click', () => answerApproval(true));
   $('approval-deny').addEventListener('click', () => answerApproval(false));
+  $('approval-always').addEventListener('click', () => answerApproval(true, true));
 
   /** Text with clickable Markdown file paths (opened in the editor by the extension). */
   function linkify(parent, text) {
@@ -681,13 +684,19 @@
         setStatus('status.failed', 'bad');
         break;
       case 'approval':
+        // Allowed for the whole action: the command runs at once, the journal says which.
+        if (event.auto) {
+          log('lead', t('p.approvalAuto', { command: approvalText(event).split('\n')[0] }));
+          break;
+        }
         if (!approvals.some((item) => item.id === event.id)) approvals.push(event);
         log('ask', t('p.approvalAsked', { command: approvalText(event).split('\n')[0] }));
         renderApproval();
         break;
       case 'approval.done':
         dropApproval(event.id);
-        log(event.allow ? 'lead' : 'bad', t(event.stopped ? 'p.approvalDropped' : event.allow ? 'p.approvalAllowed' : 'p.approvalRefused'));
+        if (event.auto) break;
+        log(event.allow ? 'lead' : 'bad', t(event.stopped ? 'p.approvalDropped' : event.always ? 'p.approvalAlways' : event.allow ? 'p.approvalAllowed' : 'p.approvalRefused'));
         break;
       case 'run.end': {
         approvals.length = 0;
