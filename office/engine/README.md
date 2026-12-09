@@ -23,6 +23,10 @@ Invariants :
   sortie ; le lead n'a pas d'outil de sous-agent : toute délégation passe par les fichiers
   de `dispatch/`. Willy (l'aide pendant une question) a les mêmes droits qu'un goldfish et ne
   répond jamais à l'éléphant à la place de la personne.
+- Sous Claude Code et Copilot CLI (`egmOffice.elephantCommands = ask`), aucune commande de
+  l'éléphant ne s'exécute sans l'accord de la personne (événements `approval` /
+  `approval.done`, `OfficeRun.answerApproval()`) ; une demande sans réponse à la fin du tour
+  ou à l'arrêt est refusée. Voir [egm-office.md §3.5](../../docs/designs/egm-office.md).
 - Le moteur ne contient aucun workflow EGM : il lit ceux du runtime installé.
 - Modifier `officeGuide()` ou les invites demande de relire les workflows amont surveillés
   par `egm_copilot/upstream.py` (`WATCHED`).

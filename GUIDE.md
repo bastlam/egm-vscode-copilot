@@ -349,7 +349,8 @@ leur sortie standard. L'éléphant n'a pas de sous-agent caché ; ses commandes 
   accord** dans le cadre « L'éléphant veut lancer une commande », qui l'affiche telle qu'elle
   s'exécutera, avec sa raison. « Autoriser » la lance, « Refuser » l'en empêche (avec, si vous
   voulez, un mot sur ce qu'il doit faire à la place) ; « Toujours autoriser pour cette action »
-  lance aussi les suivantes sans redemander. Lire et écrire des fichiers du projet ou
+  lance aussi les suivantes de l'action (reprise comprise) sans redemander ; chacune reste
+  notée dans le journal. Lire et écrire des fichiers du projet ou
   du paquet EGM ne demande pas d'accord ; une adresse web, un outil MCP ou un fichier ailleurs,
   si. Rien ne s'exécute sans réponse, et une demande encore en attente à l'arrêt de l'action
   est refusée. Copilot CLI ne pouvant rien demander en mode `-p`, l'éléphant tourne alors avec
