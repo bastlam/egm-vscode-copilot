@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.20.0 — 2026-12-09
 
-### EGM Office
+### EGM Office (extension 0.20.0)
 
 - **Message complet de l'éléphant** : quand l'éléphant pose une question ouverte, le cadre
   « L'éléphant vous demande » montre maintenant tout son message (constats, listes, points à
