@@ -382,7 +382,8 @@ export function parseTurnEnd(output: string): TurnEnd {
     if (!mark) break;
     asked = asked.slice(0, -mark.length).trimEnd();
   }
-  const gate = /```egm-gate\s*\n([\s\S]*?)\n```\s*$/.exec(asked);
+  // Smaller models (gpt-oss) close the fence right after the JSON (`…]}```): accepted too.
+  const gate = /```egm-gate[ \t]*\r?\n?([\s\S]*?)\s*```\s*$/.exec(asked);
   if (gate) {
     try {
       const value = JSON.parse(gate[1]) as Partial<Gate>;

@@ -19,6 +19,9 @@
   app-server utilisable, ou avec `egmOffice.elephantCommands = never`, l'éléphant reste en
   `codex exec` avec un terminal qui ne sert qu'à lire. Les goldfish restent en `codex exec`,
   en lecture seule.
+- **Choix de l'éléphant mal refermé** : un bloc ` ```egm-gate ` dont le ``` final suit
+  directement le JSON (vu avec `gpt-oss-20b`) s'affiche maintenant comme un choix à options,
+  et plus comme une question brute.
 - **Réglage des commandes changé entre deux reprises** : si l'éléphant d'une action reprise
   n'a plus (ou a désormais) un terminal à commandes approuvées, EGM Office le lui dit au début
   de la reprise.
