@@ -418,7 +418,9 @@ envelopes, and pending approval.
 **Export**, at the top right of the journal (or the command **EGM Office: Export the journal of
 the action shown**), saves the action's journal as a Markdown file where you choose (by default
 `journal.md` in the action's folder): the elephant's turns, questions and answers, goldfish and
-their reports, documents written and consumption, with links to the files. To keep it in git,
+their reports, documents written and consumption, with links to the files. If VS Code still
+holds the agents' live activity ("see what it is doing"), it closes the file, by elephant turn
+and by goldfish; it is missing from an export made after a restart. To keep it in git,
 save it outside `.egm-office/`.
 
 **Live activity**: the line “The elephant is thinking (turn N)…” in the journal unfolds, like a

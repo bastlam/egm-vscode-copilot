@@ -321,7 +321,9 @@ remplacée, « Toujours autoriser », goldfish). Les goldfish et l'aide de Willy
   choisi ([`transcript.cjs`](../../office/transcript.cjs), `transcriptMarkdown()`), à partir de
   `run.json`, `events.jsonl` et `help/` : tours de l'éléphant sans les marqueurs ni le bloc
   `egm-gate`, questions et réponses, goldfish, livrables, consommation, liens relatifs au
-  fichier écrit. Pas de bouton pour la démo ni pour les goldfish du chat (pas de run).
+  fichier écrit. L'activité en direct gardée en mémoire par l'extension (`activity`, jamais
+  écrite sur disque) est ajoutée à la fin si elle est là (`activityMarkdown()`), groupée par tour
+  de l'éléphant et par essai de goldfish. Pas de bouton pour la démo ni pour les goldfish du chat (pas de run).
 - **Journal et rapports** : texte de l'éléphant, constats par goldfish avec gravités
   ([`summarizeReport()`](../../office/engine/protocol.ts)), fichiers lus ou écrits. Les
   rapports s'affichent avec [`markdown.js`](../../office/media/markdown.js) (rendu sans

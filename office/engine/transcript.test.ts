@@ -96,3 +96,21 @@ test('the help conversations are the run\'s help/NN.md files, oldest first', () 
   for (const name of ['02.md', '01.md', 'notes.txt']) writeFileSync(join(dir, 'help', name), 'x');
   assert.deepEqual(helpFiles(dir), [join(dir, 'help', '01.md'), join(dir, 'help', '02.md')]);
 });
+
+test('the agents\' live activity, when still in memory, closes the journal grouped by agent', () => {
+  const start = events.find((e) => e.type === 'goldfish.start') as { id: string } | undefined;
+  const fish = start?.id ?? 'g1';
+  const activity = [
+    { who: 'lead', turn: 1, kind: 'thought', text: 'Read the document first.', ts },
+    { who: 'goldfish', id: fish, attempt: 1, kind: 'tool', tool: 'Grep', text: 'pattern: retry', ts },
+    { who: 'lead', turn: 1, kind: 'output', text: 'line 1\n```js\nx\n```', ts },
+    { who: 'lead', turn: 2, kind: 'output', error: true, text: 'not found', ts },
+  ];
+  const md = render('en', { activity });
+  assert.match(md, /## Agents’ activity\n\n\*What the elephant/);
+  assert.match(md, /### Elephant, turn 1\n\n- \*\*[\d:]+\*\* · \*Thought\* — Read the document first\.\n- \*\*[\d:]+\*\* · \*Result\*\n\n  ````text\n  line 1\n  ```js\n  x\n  ```\n  ````\n/);
+  assert.match(md, /### Goldfish .+ \(attempt 1\)\n\n- \*\*[\d:]+\*\* · \*Grep\* — pattern: retry/);
+  assert.match(md, /### Elephant, turn 2\n\n- \*\*[\d:]+\*\* · \*Error\*/);
+  assert.ok(md.indexOf('## Agents’ activity') > md.indexOf('## Consumption'), 'after the journal and its consumption');
+  assert.doesNotMatch(render('en'), /Agents’ activity/, 'nothing in memory: no section');
+});

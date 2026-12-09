@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **L'activité des agents dans l'export du journal** : si VS Code a encore en mémoire ce que
+  l'éléphant et les goldfish ont fait (« voir ce qu'il fait » : réflexions, outils, résultats),
+  « Exporter » l'ajoute à la fin du fichier, par tour de l'éléphant et par goldfish. Elle n'est
+  jamais enregistrée sur disque : un export fait après un redémarrage de VS Code ne l'a pas.
+
 ## 0.21.0 — 2026-12-09
 
 ### EGM Office (extension 0.21.0)

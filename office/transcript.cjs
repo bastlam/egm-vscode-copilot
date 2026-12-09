@@ -29,6 +29,45 @@ function leadText(output) {
     .trim();
 }
 
+/** A fence for `text` in a code block: longer than any run of backticks inside it. */
+function fence(text) {
+  const longest = Math.max(2, ...(String(text).match(/`+/g) ?? []).map((run) => run.length));
+  return '`'.repeat(longest + 1);
+}
+
+/**
+ * What the agents did, as the panel showed it live (« see what it is doing »): grouped by agent,
+ * the Elephant's turns and each Goldfish attempt, in the order they started. Kept in memory only.
+ */
+function activityMarkdown(activity, { t, clock, lens, goldfish }) {
+  const groups = new Map();
+  for (const item of activity) {
+    if (!item || typeof item.text !== 'string') continue;
+    const key = item.who === 'goldfish' ? `g:${item.id}:${item.attempt ?? 1}` : `l:${item.turn ?? 0}`;
+    if (!groups.has(key)) groups.set(key, { item, lines: [] });
+    const label = item.kind === 'tool' && item.tool ? item.tool : t(`p.act.${item.error ? 'error' : item.kind}`);
+    const time = item.ts ? `**${clock(item.ts)}** · ` : '';
+    const text = item.text.trim();
+    const lines = groups.get(key).lines;
+    if (!text) lines.push(`- ${time}*${label}*`);
+    else if (item.kind === 'output' || text.includes('\n')) {
+      const f = fence(text);
+      lines.push(`- ${time}*${label}*`, '', `  ${f}text`, ...text.split(/\r?\n/).map((line) => (line ? `  ${line}` : '')), `  ${f}`, '');
+    } else lines.push(`- ${time}*${label}* — ${text}`);
+  }
+  if (!groups.size) return [];
+  const out = [`## ${t('md.activity')}`, '', `*${t('md.activityNote')}*`, ''];
+  for (const { item, lines } of groups.values()) {
+    const fish = goldfish.get(item.id);
+    const title = item.who === 'goldfish'
+      ? t('md.activityGoldfish', { lens: lens(fish?.key ?? '', fish?.title ?? item.id), attempt: item.attempt ?? 1 })
+      : t('md.activityLead', { turn: item.turn ?? 0 });
+    out.push(`### ${title}`, '', ...lines);
+    if (lines[lines.length - 1] !== '') out.push('');
+  }
+  return out;
+}
+
 /** An answer as the person gave it: « option 2: Yes » is the option's text. */
 function answerText(answer) {
   return String(answer ?? '').replace(/^option \d+:\s*/i, '').trim();
@@ -59,7 +98,7 @@ function helpFiles(runDir) {
  * `folder`: the project; `target`: where the file will be written (links are relative to it);
  * `label`, `engine`: the action's and the engine's names; `now`: the export's date.
  */
-function transcriptMarkdown({ record, events, folder, target, t, label, engine, help = [], now = new Date() }) {
+function transcriptMarkdown({ record, events, folder, target, t, label, engine, help = [], activity = [], now = new Date() }) {
   const at = { folder, target };
   const clock = (ts) => new Date(ts).toLocaleTimeString(t.locale, { hour: '2-digit', minute: '2-digit' });
   const day = (ts) => new Date(ts).toLocaleString(t.locale, { dateStyle: 'long', timeStyle: 'short' });
@@ -82,6 +121,7 @@ function transcriptMarkdown({ record, events, folder, target, t, label, engine, 
   out.push(`## ${t('md.journal')}`, '');
   const usage = { lead: undefined, goldfish: undefined };
   const titles = new Map();
+  const goldfish = new Map();
   let said = ''; // the lead's last turn: a question it contains is not written twice
   let started = false;
   for (const event of events) {
@@ -115,6 +155,7 @@ function transcriptMarkdown({ record, events, folder, target, t, label, engine, 
         break;
       case 'goldfish.start':
         titles.set(event.id, event.title);
+        goldfish.set(event.id, { key: event.key, title: event.title });
         break;
       case 'goldfish.end':
         if (event.status === 'completed') {
@@ -163,6 +204,8 @@ function transcriptMarkdown({ record, events, folder, target, t, label, engine, 
   });
   if (lines.length) out.push(`## ${t('md.usage')}`, '', ...lines, '');
   if (help.length) out.push(`## ${t('md.help')}`, '', ...help.map((file) => `- ${linkTo(file, at)}`), '');
+  const exact = (ts) => new Date(ts).toLocaleTimeString(t.locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  out.push(...activityMarkdown(activity, { t, clock: exact, lens, goldfish }));
   out.push('---', '', `*${t('md.exported', { date: day(now) })}*`, '');
   return out.join('\n');
 }
