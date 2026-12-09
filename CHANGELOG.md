@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.21.0 — 2026-12-09
 
-### EGM Office
+### EGM Office (extension 0.21.0)
 
 - **Commandes de l'éléphant avec Copilot CLI** : comme avec Claude Code, l'éléphant Copilot
   peut maintenant lancer des commandes, chacune attendant votre accord dans le cadre
