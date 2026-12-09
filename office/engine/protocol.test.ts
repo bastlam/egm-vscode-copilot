@@ -59,6 +59,15 @@ test('an open question keeps the listed questions when the last paragraph only s
   assert.equal(questionText('Contexte.\n\nDécrivez le besoin.'), 'Décrivez le besoin.');
 });
 
+test('a list stuck to its title line belongs to the question that follows it', () => {
+  const turn = [
+    '**Deux autres conflits :**\n- ASCII uniquement interdit les accents.\n- Ctrl+C ne donne pas le code 0.',
+    '**Les points que vous devez trancher :**\n- la version .NET exacte ;\n- la langue des messages ;\n- les saisies acceptées : `" 5 "`, `"oui"`.',
+    'Vous pouvez aussi recentrer le concept. Comment voulez-vous traiter ces objections ?',
+  ].join('\n\n');
+  assert.equal(questionText(turn), turn.split('\n\n').slice(1).join('\n\n'));
+});
+
 test('several questions in a row are all kept, with their lists and their title line', () => {
   const turn = [
     'J’ai intégré vos réponses dans le brief. Deux de vos réponses ont une conséquence :',

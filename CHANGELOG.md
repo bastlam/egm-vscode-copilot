@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Question de l'éléphant complète** : quand la question suit une liste collée à son titre
+  (« **Les points à trancher :** » puis les tirets, sans ligne vide), le cadre « L'éléphant vous
+  demande » montre maintenant le titre et la liste, et plus seulement la dernière phrase.
+
 ## 0.19.0 — 2026-12-09
 
 ### EGM Office (extension 0.19.0)
