@@ -327,7 +327,8 @@ The lead has no hidden subagent; its commands depend on `egmOffice.elephantComma
   still waiting when the action stops is refused. As Copilot CLI cannot ask anything in `-p`
   mode, the lead then runs with `copilot --acp` (Agent Client Protocol), on the same session
   `copilot -p` would resume. A refusal ends Copilot's turn: EGM Office hands it back with your
-  reason, which costs one more request.
+  reason, which costs one more request. Claude Code and Codex CLI work the same way (see their
+  sections below).
 - `never`: the lead runs with `copilot -p`, without a terminal, and asks you to run commands.
 
 **Demo:** at the bottom of the launch menu or with **EGM Office: Demo (no model, no
@@ -519,11 +520,26 @@ With `egmOffice.engine = "codex"`, the elephant and goldfish run with
 - **Models:** `auto` or a model name passed with `-m`.
 - **Isolation:** goldfish run in read-only, ephemeral sessions. The elephant runs in a
   workspace-write sandbox that is restricted to the project and has no network access.
+- **Elephant commands** (`egmOffice.elephantCommands`, `ask` by default): as with the other
+  engines, **every command waits for your approval** in the "The elephant wants to run a
+  command" box ("Allow", "Refuse" with an optional word, "Always allow for this action").
+  As `codex exec` cannot ask anything, the elephant then runs through `codex app-server`
+  (experimental in Codex, version 0.175 or later), on the same thread, resume included, even
+  for an action started with `codex exec`. Commands Codex recognises as plain reads of
+  project or EGM package files run without approval; edits inside the project too. On
+  Windows, where Codex recognises no command run through `cmd.exe`, a lone `type`, `dir`,
+  `findstr` or `rg` (no `&`, `|`, redirection or variable) on such files runs without approval
+  as well. The
+  workspace-write sandbox stays: nothing written outside the project, no network. A refusal
+  lets Codex go on with its turn, and your reason is passed to it. Without a usable
+  app-server, or with `never`, the elephant stays on `codex exec`.
 - **Terminal limit:** Codex reads files through its terminal, so terminal access cannot
-  be completely removed. It is instructed to use it only for reading and to defer testing
-  and Git commands to the user.
+  be completely removed. With `never` (or without app-server), it is instructed to use it only
+  for reading and to defer testing and Git commands to the user.
 - **Windows:** Codex uses an unelevated sandbox. EGM Office excludes Microsoft Store
-  `WindowsApps\pwsh.exe` and uses another PowerShell 7 installation or Windows PowerShell.
+  `WindowsApps\pwsh.exe` from Codex's `PATH`; Codex CLI 0.175 still uses that alias, which
+  cannot start in the sandbox, so when it exists the elephant and goldfish are told to run
+  their commands with `cmd.exe`.
 - **Local models:** local models have been observed to follow EGM inconsistently. They are
   suitable for installation checks, not reliable real reviews.
 

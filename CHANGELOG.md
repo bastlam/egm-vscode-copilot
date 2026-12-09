@@ -1,5 +1,33 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Commandes de l'éléphant avec Codex CLI (expérimental)** : comme avec Claude Code et
+  Copilot CLI, l'éléphant Codex peut maintenant lancer des commandes (tests, script qui lit
+  un .xlsx…), chacune attendant votre accord dans le cadre « L'éléphant veut lancer une
+  commande » (« Autoriser », « Refuser » avec un mot, « Toujours autoriser pour cette
+  action »). `codex exec` ne pouvant rien demander, son éléphant passe pour cela par
+  `codex app-server` (expérimental chez Codex, version 0.175 ou plus) ; le fil reste le même,
+  « Reprendre » compris, y compris pour une action commencée avec `codex exec`. Les commandes
+  que Codex reconnaît comme de simples lectures de fichiers du projet ou du paquet EGM passent
+  sans accord (sous Windows, où Codex n'en reconnaît aucune, un `type`, `dir`, `findstr` ou
+  `rg` seul sur ces fichiers) ; le bac à sable `workspace-write` reste (rien d'écrit hors du
+  projet, pas de réseau). Un refus est transmis à l'éléphant avec votre raison : selon ce que
+  Codex propose, il continue son tour, ou EGM Office le relance (un appel de plus). Sans
+  app-server utilisable, ou avec `egmOffice.elephantCommands = never`, l'éléphant reste en
+  `codex exec` avec un terminal qui ne sert qu'à lire. Les goldfish restent en `codex exec`,
+  en lecture seule.
+- **Réglage des commandes changé entre deux reprises** : si l'éléphant d'une action reprise
+  n'a plus (ou a désormais) un terminal à commandes approuvées, EGM Office le lui dit au début
+  de la reprise.
+- **Codex sous Windows** : Codex CLI 0.175 lance ses commandes avec le PowerShell 7 du
+  Microsoft Store (`WindowsApps\pwsh.exe`) même quand il n'est plus dans le `PATH`, et ce
+  PowerShell ne démarre pas dans son bac à sable (« CreateProcessAsUserW failed: 5 »). Quand
+  cet alias existe, la consigne de l'éléphant et des goldfish Codex leur fait passer leurs
+  commandes par `cmd.exe`.
+
 ## 0.21.0 — 2026-12-09
 
 ### EGM Office (extension 0.21.0)

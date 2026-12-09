@@ -14,6 +14,12 @@ const answer = (text) => {
   process.exit(0);
 };
 
+if (argv[0] === 'app-server') {
+  // The Elephant whose commands the person approves (codex-server.ts).
+  const { serve } = await import('./fake-codex-server.mjs');
+  await serve(argv);
+  process.exit(0);
+}
 if (argv[0] !== 'exec') fail('codex must run as `codex exec`');
 const resuming = argv[1] === 'resume';
 if (!argv.includes('--json') || argv.at(-1) !== '-') fail('JSON events and the prompt on stdin are required');

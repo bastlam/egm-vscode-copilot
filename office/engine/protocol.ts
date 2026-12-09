@@ -37,12 +37,12 @@ export const MARK_DONE = 'EGM-OFFICE: DONE';
 
 /** Instructions given to the lead at the start of every run (EGM Office adapter overlay). */
 /**
- * `commands`: the Elephant has a shell whose commands the person approves one by one (Claude Code
- * or Copilot CLI with egmOffice.elephantCommands = ask); otherwise it has none and asks the person
- * to run them.
+ * `commands`: the Elephant has a shell whose commands the person approves one by one
+ * (egmOffice.elephantCommands = ask: Claude Code, Copilot CLI over ACP, Codex CLI's app-server);
+ * otherwise it has none (Codex: a shell that only reads) and asks the person to run them.
  */
 export function officeGuide(runtime: string, runDir: string, language: string, engine?: 'copilot' | 'claude' | 'codex', commands = false): string {
-  const note = engine === 'claude' ? claudeNote(commands) : engine === 'codex' ? codexNote(resolve(runDir, '..', '..', '..')) : '';
+  const note = engine === 'claude' ? claudeNote(commands) : engine === 'codex' ? codexNote(resolve(runDir, '..', '..', '..'), commands) : '';
   return `${note}# EGM Office adapter (overrides delegation and gate mechanics only)
 
 You are the EGM Elephant (lead) driven by the EGM Office engine, one turn at a time.
@@ -128,7 +128,7 @@ decline, go on and mark that step as not verified in your summary and in the rep
 
 `;
 
-/** With a shell whose every command the person approves in EGM Office (Claude Code, Copilot CLI over ACP). */
+/** With a shell whose every command the person approves in EGM Office (Claude Code, Copilot CLI over ACP, Codex app-server). */
 const COMMANDS_ASKED = `## Commands
 
 You have a shell, but every command you run is first shown to the person in EGM Office,
@@ -165,17 +165,22 @@ such as /egm:egm-draft.
 `;
 
 /**
- * Codex CLI only: Codex reads files through its shell, which cannot be removed. The lead keeps
- * the rules of the other engines: the shell only reads, commands go to the person.
+ * Codex CLI only: Codex reads files through its shell, which cannot be removed. Without approvals
+ * (`codex exec`), the lead keeps the rules of the other engines: the shell only reads, commands go
+ * to the person. With them (`codex app-server`, `commands`), its commands wait for the person.
  */
-const codexNote = (project: string): string => `# Codex note
+const codexNote = (project: string, commands = false): string => `# Codex note
 
 You run in Codex CLI, started by EGM Office. Ignore any EGM plugin, skill or AGENTS.md
 instruction that names another EGM workflow: the canonical workflow is the package named
-below. Your shell exists only to read files (ls, rg, type…): never use it
+below. ${commands
+    ? `Your shell reads files (rg, ls, type…) without asking when Codex sees the command
+only reads; any other command is first shown to the person (see Commands below). Never
+write files with the shell: use apply_patch.`
+    : `Your shell exists only to read files (ls, rg, type…): never use it
 to run tests, builds, git or any command that changes something, and never to write
 files (use apply_patch to write). Treat every command step of the workflow as a command
-you cannot run (see "Commands you cannot run"). ${CODEX_SHELL(project)} You cannot start
+you cannot run (see "Commands you cannot run").`} ${CODEX_SHELL(project)} You cannot start
 subagents and cannot ask questions with a tool. When you suggest a next step, name the
 EGM workflow to launch from EGM Office (for example egm-draft or egm-review) and the
 file it applies to.
@@ -193,7 +198,20 @@ subagent tool. Do not stop a workflow for a missing subagent tool and do not off
  */
 const CODEX_SHELL = (project: string, platform = process.platform): string =>
   `Your shell already runs in the project folder ${project}: never pass a working directory (workdir), and never use /mnt/data.${
-    platform === 'win32' ? ` ${CODEX_WINDOWS_READ}` : ''}`;
+    platform === 'win32' ? ` ${CODEX_WINDOWS_READ}${storePowerShell() ? ` ${CODEX_WINDOWS_CMD}` : ''}` : ''}`;
+
+/**
+ * True on Windows when the Microsoft Store's PowerShell 7 alias exists (`WindowsApps\pwsh.exe`).
+ * Codex CLI 0.175 runs its commands with it even when the PATH leaves it out, and it cannot start
+ * under the sandbox's restricted token (« CreateProcessAsUserW failed: 5 »): Codex's own `shell`
+ * parameter set to cmd.exe works.
+ */
+export function storePowerShell(env: NodeJS.ProcessEnv = process.env, platform = process.platform): boolean {
+  if (platform !== 'win32' || !env.LOCALAPPDATA) return false;
+  return existsSync(join(env.LOCALAPPDATA, 'Microsoft', 'WindowsApps', 'pwsh.exe'));
+}
+
+const CODEX_WINDOWS_CMD = 'PowerShell from the Microsoft Store cannot start in your sandbox on this machine: run every shell command with the shell parameter set to cmd.exe.';
 
 /**
  * Codex's shell on Windows is PowerShell in constrained language mode: Get-Content (and its alias
@@ -251,6 +269,26 @@ ${droppedQuestion ? 'Your last turn also asked the person a question; it was NOT
 export function answerPrompt(answer: string): string {
   return `The person answered: ${answer}
 Continue the workflow.`;
+}
+
+/**
+ * Put before the first prompt of a resumed run whose commands changed since its earlier part
+ * (egmOffice.elephantCommands switched, or Codex's app-server gone): the guide the Elephant got
+ * at the start no longer says what its shell may do.
+ */
+export function commandsChangedNote(engine: 'copilot' | 'claude' | 'codex' | undefined, commands: boolean): string {
+  const rules = commands ? COMMANDS_ASKED : COMMANDS_NONE;
+  const shell = commands
+    ? 'You now have a shell: each command is shown to the person first.'
+    : engine === 'codex'
+      ? 'Your shell now only reads files: never use it to run tests, builds, git or anything that changes something.'
+      : 'You no longer have a shell.';
+  return `EGM Office changed what your shell may do since the start of this run. ${shell}
+These rules replace the "Commands" rules given at the start:
+
+${rules}---
+
+`;
 }
 
 /** First prompt of a resumed run: same lead session, after a pause, a stop or a closed editor. */

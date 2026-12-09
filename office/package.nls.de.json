@@ -31,7 +31,7 @@
   "config.engine.claude": "Der Elefant und die Goldfische laufen mit Claude Code (`claude -p`), eigenständig installiert oder von der Erweiterung Claude Code for VS Code bereitgestellt.",
   "config.engine.codex": "Elefant und Goldfische laufen mit Codex CLI (`codex exec`), bei OpenAI angemeldet oder in `~/.codex/config.toml` auf ein lokales Modell (LM Studio, Ollama) eingestellt. Codex behält eine abgeschottete Shell: Der Elefant soll sie nur zum Lesen verwenden.",
   "config.maxParallel": "Maximale Anzahl gleichzeitig gestarteter Goldfische.",
-  "config.elephantCommands": "Claude-Code- und Copilot-CLI-Engine: Darf der Elefant Befehle ausführen (Tests, ein Skript, das eine .xlsx liest…)? Jeder Befehl wird in EGM Office angezeigt und erst ausgeführt, wenn Sie ihn erlauben. Mit Copilot CLI läuft der Elefant dann über `copilot --acp`. Ohne Wirkung bei Codex.",
+  "config.elephantCommands": "Darf der Elefant Befehle ausführen (Tests, ein Skript, das eine .xlsx liest…)? Jeder Befehl wird in EGM Office angezeigt und erst ausgeführt, wenn Sie ihn erlauben. Mit Copilot CLI läuft der Elefant dann über `copilot --acp`, mit Codex CLI über `codex app-server` (ab Version 0.175; sonst liest sein Terminal nur).",
   "config.elephantCommands.ask": "Bei jedem Befehl fragen",
   "config.elephantCommands.never": "Nie: Der Elefant hat kein Terminal und bittet Sie, die Befehle auszuführen",
   "config.copilotPath": "Ausführbare Datei von GitHub Copilot CLI.",
