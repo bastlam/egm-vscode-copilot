@@ -292,6 +292,19 @@ ${rules}---
 }
 
 /** First prompt of a resumed run: same lead session, after a pause, a stop or a closed editor. */
+/**
+ * First words of a new run that goes on in the lead session of an earlier one (continueSession):
+ * what was decided there stays, the work folder and the workflow are the new ones.
+ */
+export function continuedSessionNote(earlierRunId: string): string {
+  return `The person starts a new EGM Office action in this same session (the earlier one was
+${earlierRunId}). Keep in mind what you wrote and decided there, and why: it is the context of
+this action. This action has its own work folder, dispatch files and workflow, given below:
+use them, not the earlier ones.
+
+`;
+}
+
 export function resumePrompt(message: string, interruptedAnswer?: string): string {
   const answer = interruptedAnswer?.trim()
     ? `The run stopped while you were working on the person's last answer, given again here in case

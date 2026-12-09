@@ -437,6 +437,15 @@ or written, searches and commands, their results (folded) and its messages. EGM 
 none of it: it stays in memory while VS Code is open, and does not exist for the turns played
 before an action was resumed.
 
+**Resolve with the elephant that wrote the document**: a Resolve action asks for the report
+(files whose name says so: `report`, `review`, `goldfish`, `findings`…), then the document to
+fix. When an earlier action wrote that document (a draft, a review that edited it, a resolve),
+EGM Office offers to **continue with that action's elephant**: the resolve is a new action, with
+its own journal and deliverables, but the elephant picks up the session that wrote the document
+and remembers its choices. The author (draft, resolve) comes first; **New elephant** starts
+without that context. The engine must be the same as the earlier action's: its session exists
+in that engine only.
+
 Paused, stopped, or interrupted actions can be resumed with **EGM Office: Resume an EGM
 action**. The lead continues in the same Copilot session with the same models and language.
 A **finished** action (a completed brainstorm, say) can be resumed too: EGM Office then asks

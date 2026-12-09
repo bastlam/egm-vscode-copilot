@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Resolve avec l'éléphant qui a écrit le document** : après le choix du rapport et du
+  document, Resolve propose de continuer avec l'éléphant de l'action qui a écrit ce document
+  (la rédaction en premier, puis une relecture qui l'a modifié). C'est une nouvelle action,
+  avec son journal, mais sur la session de cet éléphant, qui se souvient de ses choix.
+  « Nouvel éléphant » reste possible. Même moteur requis.
+- **Rapports mieux reconnus** dans Resolve : les noms contenant `review`, `relecture`,
+  `revue`, `goldfish`, `findings` ou `constats` sont proposés comme rapports (par exemple
+  `goldfish_review_cap.md`), en plus de `report` et `rapport`.
+
 ## 0.24.1 — 2026-12-09
 
 ### EGM Office (extension 0.24.1)

@@ -97,6 +97,14 @@ if (prompt.startsWith('You are an EGM Goldfish reviewer')) {
 }
 
 if (disallowed.includes('Write')) fail('the lead must be able to write');
+if (prompt.startsWith('The person starts a new EGM Office action in this same session')) {
+  // A new action on an earlier action's session: resumed, never a new one; the new guide follows.
+  if (!value('--resume') || argv.includes('--session-id')) fail('a continued session must be resumed');
+  if (!prompt.includes('Run the EGM workflow')) fail('the guide of the new action is missing');
+  say(`Suite de la session ${value('--resume')}.
+EGM-OFFICE: DONE
+`);
+}
 if (prompt.includes('Run the EGM workflow')) {
   if (!value('--session-id') || argv.includes('--resume')) fail('first lead turn must start a session');
   if (!prompt.startsWith('# Claude Code note')) fail('the Claude lead misses its note');

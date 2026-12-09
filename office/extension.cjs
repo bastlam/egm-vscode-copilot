@@ -629,9 +629,32 @@ async function pickTarget(action, folder) {
  * Resolve: the findings report (a review report of the project, or a Goldfish's raw report), then
  * the document it is about, which the Elephant can also find from the report.
  */
-async function pickResolve(action, folder) {
+/**
+ * The project's EGM Office actions, newest first, with the documents each one wrote (their
+ * `deliverable` events, relative to `folder`): { runId, workflow, engine, sessionId, updated, wrote }.
+ */
+function runsWithDocuments(folder) {
+  const root = path.join(folder, '.egm-office', 'runs');
+  let names = [];
+  try { names = fs.readdirSync(root); } catch { return []; }
+  return names.flatMap((name) => {
+    const runDir = path.join(root, name);
+    let record;
+    try { record = JSON.parse(fs.readFileSync(path.join(runDir, 'run.json'), 'utf8')); } catch { return []; }
+    const wrote = new Set(readHistory(runDir).filter((e) => e?.type === 'deliverable' && typeof e.path === 'string')
+      .map((e) => posix(folder, path.resolve(folder, e.path))));
+    return [{ runId: record.runId ?? name, workflow: record.workflow, engine: record.engine ?? 'copilot', sessionId: record.sessionId, updated: record.updated ?? '', wrote }];
+  }).sort((a, b) => String(b.updated).localeCompare(String(a.updated)));
+}
+
+/** Names that say a findings report (review, Goldfish, synthesis…), in the languages EGM writes. */
+const REPORT_NAME = /report|rapport|review|relecture|revue|goldfish|findings|constats/i;
+
+async function pickResolve(action, folder, engine) {
   const documents = await projectDocuments(folder);
-  const isReport = (rel) => /report|rapport/i.test(path.basename(rel));
+  const runs = runsWithDocuments(folder);
+  // By its name only: a review also rewrites the document it reviews.
+  const isReport = (rel) => REPORT_NAME.test(path.basename(rel));
   const reports = documents.filter(({ rel }) => isReport(rel)).map(documentItem);
   const goldfish = goldfishReports(folder);
   const t = tr();
@@ -647,7 +670,43 @@ async function pickResolve(action, folder) {
   const document = await pickFile(t('resolve.docTitle', { title }), t('resolve.docPrompt'), [none, ...targets]);
   if (document === undefined) return undefined;
   // For the Elephant, whatever the interface language.
-  return document ? `Report: ${report} — Document: ${document}` : `Report: ${report}`;
+  const args = document ? `Report: ${report} — Document: ${document}` : `Report: ${report}`;
+  const continueSession = document ? await pickWriterSession(runs, document, engine) : null;
+  if (continueSession === undefined) return undefined;
+  return continueSession ? { args, continueSession } : args;
+}
+
+/** Workflows whose Elephant writes the document itself (its author), not one that reviews it. */
+const AUTHORS = new Set(['egm-draft', 'egm-resolve', 'egm-brainstorm', 'egm-lite']);
+
+/**
+ * The resolve may go on in the Elephant session of an action that wrote `document`: the author
+ * first (a draft, an earlier resolve: it remembers why it wrote it so), then the others (a review
+ * that rewrote it), newest first. Resolves with { sessionId, runId }, null for a new Elephant,
+ * undefined when cancelled. Only with the same engine: a session exists in its own CLI only.
+ */
+async function pickWriterSession(runs, document, engine) {
+  const wrote = runs.filter((run) => run.sessionId && run.wrote.has(document));
+  if (wrote.length === 0) return null;
+  const t = tr();
+  const writers = wrote.filter((run) => run.engine === engine);
+  if (writers.length === 0) {
+    const [writer] = wrote;
+    vscode.window.showInformationMessage(t('resolve.otherEngine', { action: labelOf(writer.workflow, t), engine: ENGINE_LABELS[writer.engine] ?? writer.engine, current: ENGINE_LABELS[engine] ?? engine }));
+    return null;
+  }
+  writers.sort((a, b) => AUTHORS.has(b.workflow) - AUTHORS.has(a.workflow));
+  const date = (run) => (run.updated ? new Date(run.updated).toLocaleString(t.locale, { dateStyle: 'short', timeStyle: 'short' }) : '');
+  const picked = await vscode.window.showQuickPick([
+    ...writers.map((run, i) => ({
+      label: `$(history) ${t('resolve.continue', { action: labelOf(run.workflow, t), date: date(run) })}`,
+      description: i === 0 ? t('resolve.recommended') : '',
+      detail: t(AUTHORS.has(run.workflow) ? 'resolve.continueDetail' : 'resolve.continueOther', { document: path.basename(document) }),
+      value: { sessionId: run.sessionId, runId: run.runId },
+    })),
+    { label: `$(add) ${t('resolve.fresh')}`, detail: t('resolve.freshDetail'), value: null },
+  ], { title: t('resolve.sessionTitle', { title: `EGM Office: ${labelOf('egm-resolve', t)}` }), placeHolder: t('resolve.sessionPrompt'), ignoreFocusOut: true });
+  return picked ? picked.value : undefined;
 }
 
 /** Where egm-draft looks for its context when none is named, in this order. */
@@ -671,9 +730,9 @@ async function pickDraft(context, action, folder) {
   return [source, instructions.trim()].filter(Boolean).join('\n');
 }
 
-async function askArgs(context, action, folder) {
+async function askArgs(context, action, folder, engine) {
   if (action.target) return pickTarget(action, folder);
-  if (action.workflow === 'egm-resolve') return pickResolve(action, folder);
+  if (action.workflow === 'egm-resolve') return pickResolve(action, folder, engine);
   if (action.workflow === 'egm-draft') return pickDraft(context, action, folder);
   return askInPanel(context, action.label, action.prompt, !!action.optional);
 }
@@ -1222,11 +1281,13 @@ async function start(context) {
   if (!goldfishModel) return;
   const language = await pickLanguage(context);
   if (!language) return;
-  const args = await askArgs(context, action, folder);
-  if (args === undefined) return;
+  const asked = await askArgs(context, action, folder, engine);
+  if (asked === undefined) return;
+  // A resolve may go on in the session of the action that wrote its document (pickWriterSession).
+  const { args, continueSession } = typeof asked === 'object' ? asked : { args: asked };
   const mod = await loadEngine(context);
   if (!mod) return;
-  launch(context, mod, { folder, runtime, engine, workflow: action.workflow, label: action.label, args, model, goldfishModel, language });
+  launch(context, mod, { folder, runtime, engine, workflow: action.workflow, label: action.label, args, model, goldfishModel, language, continueSession });
 }
 
 /** "model X", or "elephant X · goldfish Y" when they differ. */
@@ -1259,7 +1320,7 @@ async function loadEngine(context) {
  * `askInChat`: the action is driven from Copilot Chat (egmOffice tools, @egm-office), which asks the
  * Elephant's questions; the panel then only notes them instead of showing them.
  */
-function launch(context, mod, { folder, runtime, engine = configuredEngine(), workflow, label, args, model, goldfishModel = model, language, resume, history, askInChat = false }) {
+function launch(context, mod, { folder, runtime, engine = configuredEngine(), workflow, label, args, model, goldfishModel = model, language, resume, continueSession, history, askInChat = false }) {
   const settings = vscode.workspace.getConfiguration('egmOffice');
   const bin = engineBinary(engine);
   if (!bin) return undefined;
@@ -1276,6 +1337,7 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
     goldfishModel,
     language,
     resume,
+    continueSession,
     maxParallel: settings.get('maxParallel', 8),
     // Claude Code, Copilot CLI and Codex CLI: the Elephant's shell commands, each one allowed or refused in the panel.
     commands: settings.get('elephantCommands', 'ask') === 'never' ? 'never' : 'ask',
