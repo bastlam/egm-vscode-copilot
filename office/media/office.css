@@ -272,6 +272,9 @@ body:has(#report:not([hidden])) > :not(main), main:has(> #report:not([hidden])) 
 .report-toc button:hover, .report-toc button:focus-visible { background: var(--vscode-list-hoverBackground, rgba(127, 127, 127, 0.15)); }
 .report-toc .toc-2 button { padding-left: 24px; color: var(--muted); }
 .report-toc .current button { color: var(--accent); font-weight: 600; }
+/* A wide panel: the contents stays open in a column on the right, beside the text. */
+.report.toc-side { padding-right: 276px; }
+.report.toc-side .report-toc { position: fixed; top: 12px; right: 16px; bottom: 24px; width: 244px; max-height: none; flex: none; }
 .report-counts { display: flex; gap: 6px; font-size: 0.85rem; font-weight: 600; }
 .report-counts .b { color: var(--bad); } .report-counts .m { color: var(--wait); } .report-counts .n { color: var(--ok); }
 .report-body h3, .report-body h4, .report-body h5 { margin: 12px 0 4px; font-size: 1rem; }

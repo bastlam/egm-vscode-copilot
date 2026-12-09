@@ -365,9 +365,10 @@ comments). While the elephant waits for your answer, its question is recalled in
 stays at the top of its document, even when you scroll, so you read it knowing what it asks
 and can answer with comments. **Answer**
 closes the document and goes to the question. Ctrl+F searches the document being read
-(the rest of the panel is hidden while you read). "Contents", in the document's bar, lists its
-titles (`#`) and subtitles (`##`): a click goes there, and the current one is highlighted (from
-two titles on).
+(the rest of the panel is hidden while you read). The contents lists its titles
+(`#`) and subtitles (`##`): a click goes there, and the title being read is highlighted (from two
+titles on). On a wide panel it stays open on the right and follows the reading; on a narrow one
+it folds into the "Contents" button.
 
 ### Comments for the Elephant
 
