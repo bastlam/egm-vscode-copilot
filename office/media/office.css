@@ -176,6 +176,8 @@ body:not(.no-scene) .columns > .stack { align-self: start; }
 .roster .state.bad { color: var(--bad); }
 
 .log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: var(--log-max, 360px); min-height: 0; overflow: auto; }
+/* For one frame after a block unfolds (panel.js): its own layer, so the webview repaints it. */
+.log.repaint { transform: translateZ(0); }
 .log li { border-left: 2px solid var(--border); padding-left: 8px; }
 .log li.lead { border-color: var(--accent); }
 .log li.ask { border-color: var(--wait); }

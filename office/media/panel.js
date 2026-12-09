@@ -1811,6 +1811,17 @@
   }
   window.addEventListener('resize', fitLog);
   fitLog();
+  // In VS Code's webview, a block unfolded in the journal (a turn, « see what it is doing ») could
+  // leave the journal unpainted: the scroll bar moved, the text stayed, until the window was
+  // resized. Unfolding now rebuilds the journal's layer, as a resize does.
+  $('log').addEventListener('toggle', () => {
+    const list = $('log');
+    list.classList.add('repaint');
+    setTimeout(() => {
+      list.classList.remove('repaint');
+      fitLog();
+    }, 50);
+  }, true);
 
   applyLanguage();
   send({ type: 'ready' });

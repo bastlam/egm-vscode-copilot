@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Journal qui ne se redessinait pas** : après avoir déplié un tour ou « voir ce qu'il fait »,
+  la barre de défilement du journal bougeait mais le texte restait figé jusqu'à un
+  redimensionnement de la fenêtre. Le journal se redessine maintenant à chaque dépliage.
+
 ## 0.22.0 — 2026-12-09
 
 ### EGM Office (extension 0.22.0)
