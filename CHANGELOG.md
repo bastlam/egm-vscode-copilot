@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Documents en couleur** : dans le lecteur du bureau, les titres, sous-titres, le code, les
+  citations et l'en-tête des tableaux sont colorés, avec les couleurs du thème VS Code
+  (claires en thème sombre, foncées en thème clair, aucune en contraste élevé).
+
 ## 0.24.0 — 2026-12-09
 
 ### EGM Office (extension 0.24.0)
