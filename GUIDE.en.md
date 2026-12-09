@@ -320,7 +320,8 @@ The lead has no hidden subagent; its commands depend on `egmOffice.elephantComma
 - `ask` (default): the lead keeps its terminal, but **every command waits for your
   approval** in the "The elephant wants to run a command" box, which shows it as it will run,
   with its reason. "Allow" runs it, "Refuse" stops it (optionally with a word on what to do
-  instead). Reading and writing files of the project or the EGM package needs no approval; a
+  instead); "Always allow for this action" also runs the next ones without asking. Reading
+  and writing files of the project or the EGM package needs no approval; a
   URL, an MCP tool or a file elsewhere does. Nothing runs without an answer, and a request
   still waiting when the action stops is refused. As Copilot CLI cannot ask anything in `-p`
   mode, the lead then runs with `copilot --acp` (Agent Client Protocol), on the same session

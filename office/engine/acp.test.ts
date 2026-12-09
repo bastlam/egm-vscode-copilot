@@ -116,8 +116,7 @@ test('« Always allow for this action » lets the next commands of the Copilot E
     assert.ok(events.some((e) => e.type === 'approval.done' && e.id === 'toolu_two1' && e.always));
     assert.ok(events.some((e) => e.type === 'approval.done' && e.id === 'toolu_two2' && e.allow && e.auto));
     const end = events.find((e) => e.type === 'lead.turn.end');
-    assert.equal(end && end.type === 'lead.turn.end' ? end.output : '', 'Commandes : allow_once allow_once
-EGM-OFFICE: DONE');
+    assert.equal(end && end.type === 'lead.turn.end' ? end.output : '', 'Commandes : allow_once allow_once\nEGM-OFFICE: DONE');
     assert.ok(existsSync(join(run.runDir, 'approvals', 'allow-all')), 'kept for a resumed action');
   }));
 
