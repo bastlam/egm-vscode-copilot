@@ -95,6 +95,13 @@ export interface CopilotRun {
    * JSON events of Claude Code and Codex, and from the session file Copilot CLI keeps anyway.
    */
   onActivity?: (activity: Activity) => void;
+  /** Variables added to the CLI's environment. */
+  env?: Record<string, string>;
+  /**
+   * True while the agent waits for the person (a command to approve): that time does not count
+   * against `timeoutMs`, so a person away for a while does not end the turn.
+   */
+  paused?: () => boolean;
 }
 
 /**
@@ -303,7 +310,8 @@ export function runCopilot(run: CopilotRun): Promise<CopilotResult> {
     const codex = run.engine === 'codex';
     const claude = run.engine === 'claude';
     const usageFile = !codex && !claude ? join(tmpdir(), `egm-office-usage-${randomUUID()}.json`) : undefined;
-    const env = run.home ? { ...process.env, COPILOT_HOME: run.home } : codex ? codexEnv(process.env) : process.env;
+    const base = run.home ? { ...process.env, COPILOT_HOME: run.home } : codex ? codexEnv(process.env) : process.env;
+    const env = run.env ? { ...base, ...run.env } : base;
     const child = spawn(run.bin ?? engineCommand(run.engine), [...(run.binArgs ?? []), ...engineArgs(run, usageFile)], {
       cwd: run.cwd,
       env,
@@ -321,11 +329,20 @@ export function runCopilot(run: CopilotRun): Promise<CopilotResult> {
     child.stdout.setEncoding('utf8').on('data', (chunk: string) => { stdout += chunk; live?.stdout(chunk); });
     child.stderr.setEncoding('utf8').on('data', (chunk: string) => { stderr += chunk; });
     const stop = (): void => { child.kill(); };
-    const timer = setTimeout(() => { timedOut = true; stop(); }, run.timeoutMs);
+    // The time spent waiting for the person (paused) does not count.
+    let waited = 0;
+    let last = Date.now();
+    const TICK = Math.min(1000, run.timeoutMs);
+    const timer = setInterval(() => {
+      const now = Date.now();
+      if (run.paused?.()) waited += now - last;
+      last = now;
+      if (now - started - waited >= run.timeoutMs) { timedOut = true; stop(); }
+    }, TICK);
     run.signal?.addEventListener('abort', stop, { once: true });
     const finish = (code: number | null): void => {
       live?.stop();
-      clearTimeout(timer);
+      clearInterval(timer);
       run.signal?.removeEventListener('abort', stop);
       const ms = Date.now() - started;
       if (usageFile) {
@@ -364,10 +381,17 @@ export function goldfishFlags(): string[] {
   ];
 }
 
-/** Engine flags for the lead (Elephant). `dirs`: extra readable directories (the EGM package), Claude only. */
-export function leadFlagsFor(engine: Engine | undefined, dirs: string[] = []): string[] {
-  return engine === 'claude' ? claudeLeadFlags(dirs) : engine === 'codex' ? codexLeadFlags() : leadFlags();
+/**
+ * Engine flags for the lead (Elephant). `dirs`: extra readable directories (the EGM package), Claude
+ * only. `approvals`: Claude only, the MCP config of the approval server (approval-mcp.mjs): the
+ * Elephant may then run commands, each one approved by the person in the panel.
+ */
+export function leadFlagsFor(engine: Engine | undefined, dirs: string[] = [], approvals?: string): string[] {
+  return engine === 'claude' ? claudeLeadFlags(dirs, approvals) : engine === 'codex' ? codexLeadFlags() : leadFlags();
 }
+
+/** The approval tool Claude Code calls for each permission prompt (server `egm_office`). */
+export const APPROVAL_TOOL = 'mcp__egm_office__approve';
 
 /**
  * Engine flags for a Goldfish reviewer. `dirs`: the EGM package, readable even outside the project
@@ -386,7 +410,16 @@ const addDirs = (dirs: string[]): string[] => (dirs.length > 0 ? ['--add-dir', .
  * outside the project, writes the project and its dispatch files; no shell (Bash, and PowerShell
  * on Windows), no subagent, no plugin skill, no interactive question tool, no MCP server.
  */
-export function claudeLeadFlags(dirs: string[] = []): string[] {
+export function claudeLeadFlags(dirs: string[] = [], approvals?: string): string[] {
+  // With the approval server: file reads and edits run freely (acceptEdits), anything else that
+  // needs a permission (a shell command) is asked to the person through APPROVAL_TOOL.
+  if (approvals) {
+    return [
+      '--permission-mode', 'acceptEdits', '--strict-mcp-config', '--mcp-config', approvals,
+      '--permission-prompt-tool', APPROVAL_TOOL, ...addDirs(dirs),
+      '--disallowedTools', 'Task', 'Agent', 'Skill', 'AskUserQuestion', 'NotebookEdit',
+    ];
+  }
   return [
     '--permission-mode', 'bypassPermissions', '--strict-mcp-config', ...addDirs(dirs),
     '--disallowedTools', 'Bash', 'PowerShell', 'Task', 'Agent', 'Skill', 'AskUserQuestion', 'NotebookEdit',

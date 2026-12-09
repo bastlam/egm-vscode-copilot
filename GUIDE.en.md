@@ -483,8 +483,17 @@ EGM Office can run the elephant and goldfish with
 - **Prerequisites:** Claude Code must be installed and logged in. EGM Office looks for
   `claude` in `PATH`, `~/.local/bin/claude`, and the Claude Code VS Code extension binary.
 - **Models:** `auto` or a Claude model name for the elephant and goldfish.
-- **Isolation:** the elephant runs with `claude -p`, with terminal, subagent, skill, MCP,
-  and plugin access removed. Goldfish run as new read-only processes.
+- **Elephant commands** (`egmOffice.elephantCommands`, `ask` by default): the elephant keeps
+  its terminal, but **every command waits for your approval**. The "The elephant wants to run
+  a command" box shows it as it will run, with its reason; "Allow" runs it, "Refuse" stops it
+  (optionally with a word on what to do instead). "Always allow for this action" runs it and
+  every later command of the action (resume included) without asking; each one still shows
+  in the journal. Nothing runs without an answer; a command
+  still waiting when the action stops is refused. Reading and writing files needs no
+  approval. With `never`, the elephant has no terminal and asks you to run commands.
+- **Isolation:** the elephant runs with `claude -p`, with subagent, skill and plugin access
+  removed; its only MCP server is the approval one (none, and no terminal, with `never`).
+  Goldfish run as new read-only processes without a terminal.
 - **Resume:** resumed actions keep their original engine.
 
 ### Codex CLI Engine (Experimental)

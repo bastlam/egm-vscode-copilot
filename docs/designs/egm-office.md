@@ -94,6 +94,12 @@ Limites (dans [`launch()`](../../office/extension.cjs)) : 60 tours, 20 min par t
 - Le tour suivant reçoit le statut et le chemin de chaque rapport
   ([`resultsPrompt()`](../../office/engine/protocol.ts)) ; le lead synthétise lui-même
   (jamais de sous-agent synthétiseur). Un relecteur « non lancé » n'a pas relu.
+- En `Mode: BRAINSTORM`, cinq personas couvrent un autre angle que leur nom (tableau des lentilles
+  d'`egm-brainstorm` : `codebase_details` l'observabilité, `implementation_readiness` la migration,
+  `structural` la dette technique, `comprehension` l'ergonomie, `design_critic` l'architecture et
+  les coûts). `readDispatches()` repère ce mode dans la tâche (`brainstorm`), `goldfish.start` le
+  transmet (`mode`) et le panneau nomme ces goldfish par leur angle (`lens.bs.*`). Le guide du
+  lead lui demande de juger chaque rapport selon l'angle du mode, jamais selon le nom.
 
 ### 3.3 Moteurs et droits
 
@@ -102,8 +108,20 @@ Limites (dans [`launch()`](../../office/extension.cjs)) : 60 tours, 20 min par t
 | Moteur | Lead | Goldfish |
 | --- | --- | --- |
 | Copilot CLI (défaut) | `-p`, `--allow-all-tools --no-ask-user --deny-tool=shell`, outils de sous-agents exclus | en plus `--deny-tool=write --deny-tool=memory` ; `COPILOT_HOME` temporaire, session supprimée après |
-| Claude Code | `--permission-mode bypassPermissions --strict-mcp-config`, sans Bash, PowerShell, Task, Agent, Skill, AskUserQuestion | en plus sans Edit ni Write, `--no-session-persistence` |
+| Claude Code | `egmOffice.elephantCommands = ask` (défaut) : `--permission-mode acceptEdits --strict-mcp-config --mcp-config approval-mcp.json --permission-prompt-tool mcp__egm_office__approve`, sans Task, Agent, Skill, AskUserQuestion ; `never` : `--permission-mode bypassPermissions --strict-mcp-config`, sans Bash ni PowerShell non plus | `bypassPermissions`, sans Bash, PowerShell, Edit, Write, Task, Agent, `--no-session-persistence` |
 | Codex CLI | `codex exec`, bac à sable `workspace-write`, sous-agents, plugins, hooks, apps, navigateur désactivés | bac à sable `read-only`, `--ephemeral` |
+
+Commandes de l'éléphant sous Claude Code ([`approval-mcp.mjs`](../../office/engine/approval-mcp.mjs)) :
+Claude Code confie chaque demande de permission (une commande, pas une lecture ni une écriture
+de fichier) à ce serveur MCP, lancé par le Node de VS Code. Il écrit
+`approvals/<id>.request.json` dans le dossier du run et attend `<id>.answer.json`. Le moteur
+annonce la demande (`approval`), le panneau l'affiche, `answerApproval()` écrit la réponse
+(`approval.done`). Le temps d'attente ne compte pas dans le délai du tour (`paused`), et
+`MCP_TOOL_TIMEOUT` laisse un jour à la personne. À la fin du tour ou à l'arrêt, une demande
+sans réponse est refusée. « Toujours autoriser pour cette action » écrit `approvals/allow-all` :
+les demandes suivantes de l'action, reprise comprise, sont autorisées dès leur arrivée
+(`approval` puis `approval.done` avec `auto`). Le guide de l'éléphant remplace alors « Commands you cannot run »
+par « Commands » (`COMMANDS_ASKED`).
 
 Sous Codex, le shell ne peut pas être retiré : une note dédiée (`codexNote`) limite son usage
 à la lecture, indique comment lire en UTF-8 sous Windows et précise qu'EGM Office remplit le

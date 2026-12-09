@@ -18,6 +18,7 @@ EXCLUDED = ("dev/", "engine/cli.ts", "engine/fake-copilot.mjs", "engine/fake-cla
             "README.md", "engine/README.md")
 CONTENT_TYPES = {
     ".json": "application/json", ".cjs": "application/javascript", ".js": "application/javascript",
+    ".mjs": "application/javascript",
     ".ts": "text/plain", ".html": "text/html", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png",
     ".vsixmanifest": "text/xml", ".md": "text/markdown", ".txt": "text/plain",
 }

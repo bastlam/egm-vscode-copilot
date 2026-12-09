@@ -1,7 +1,7 @@
 // The Claude Code engine: same runs, reviewers and resume as Copilot CLI, with Claude Code's argv.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, readFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { OfficeRun, listRuns } from './engine.ts';
@@ -153,3 +153,76 @@ test('a chat wave on Claude Code runs read-only reviewers and names the engine t
     rmSync(project, { recursive: true, force: true });
   }
 });
+
+test('with commands asked, the Claude lead keeps its shell and sends each permission prompt to the approval server', () => {
+  const flags = claudeLeadFlags(['/egm'], '/run/approval-mcp.json');
+  assert.equal(flags[flags.indexOf('--permission-mode') + 1], 'acceptEdits', 'file edits need no approval');
+  assert.equal(flags[flags.indexOf('--mcp-config') + 1], '/run/approval-mcp.json');
+  assert.equal(flags[flags.indexOf('--permission-prompt-tool') + 1], 'mcp__egm_office__approve');
+  const denied = flags.slice(flags.indexOf('--disallowedTools') + 1);
+  assert.ok(!denied.includes('Bash') && !denied.includes('PowerShell'), 'the shell stays, behind the approval');
+  for (const tool of ['Task', 'Agent', 'Skill', 'AskUserQuestion']) assert.ok(denied.includes(tool), tool);
+  assert.ok(flags.indexOf('--disallowedTools') > flags.indexOf('--add-dir'), 'variadic deny list comes last');
+  assert.deepEqual(leadFlagsFor('claude', ['/egm'], '/run/approval-mcp.json'), flags);
+  assert.deepEqual(leadFlagsFor('copilot', ['/egm'], '/run/approval-mcp.json'), leadFlags(), 'Copilot CLI cannot ask: unchanged');
+  const guide = officeGuide('/egm', '/run', 'French', 'claude', true);
+  assert.match(guide, /## Commands\n\nYou have a shell, but every command you run is first shown to the person/);
+  assert.doesNotMatch(guide, /you have no shell/);
+  assert.match(officeGuide('/egm', '/run', 'French', 'claude'), /you have no shell/, 'no shell without the setting');
+});
+
+for (const allow of [true, false]) {
+  test(`a command of the Elephant runs only once the person allows it (${allow ? 'allowed' : 'refused'})`, () =>
+    withProject(async (project) => {
+      const events: OfficeEvent[] = [];
+      const run = new OfficeRun(options(project, { args: 'FAKE-COMMAND', commands: 'ask' }));
+      run.on('event', (event: OfficeEvent) => {
+        events.push(event);
+        if (event.type === 'approval') setTimeout(() => run.answerApproval(event.id, allow, allow ? undefined : 'pas de script'), 50);
+      });
+      assert.equal(await run.start(), 'done');
+      const asked = events.find((e) => e.type === 'approval');
+      assert.ok(asked && asked.type === 'approval');
+      assert.equal(asked.tool, 'Bash');
+      assert.deepEqual(asked.input, { command: 'python dump.py', description: 'Lire les classeurs' });
+      assert.ok(events.some((e) => e.type === 'approval.done' && e.allow === allow && !e.stopped));
+      const end = events.find((e) => e.type === 'lead.turn.end');
+      assert.ok(end && end.type === 'lead.turn.end');
+      if (allow) assert.match(String(end.output), /^Commande : allow/);
+      else assert.match(String(end.output), /^Commande : deny \(The person refused this command in EGM Office and says: pas de script/);
+      const config = JSON.parse(readFileSync(join(run.runDir, 'approval-mcp.json'), 'utf8')).mcpServers.egm_office;
+      assert.equal(config.env.EGM_OFFICE_APPROVALS, join(run.runDir, 'approvals'));
+    }));
+}
+
+test('a command still waiting when the action stops is refused, never run', () =>
+  withProject(async (project) => {
+    const events: OfficeEvent[] = [];
+    const run = new OfficeRun(options(project, { args: 'FAKE-COMMAND', commands: 'ask' }));
+    run.on('event', (event: OfficeEvent) => {
+      events.push(event);
+      if (event.type === 'approval') setTimeout(() => run.stop(), 50);
+    });
+    assert.equal(await run.start(), 'stopped');
+    assert.ok(events.some((e) => e.type === 'approval.done' && !e.allow && e.stopped));
+    const id = (events.find((e) => e.type === 'approval') as { id: string }).id;
+    assert.deepEqual(JSON.parse(readFileSync(join(run.runDir, 'approvals', `${id}.answer.json`), 'utf8')), { allow: false });
+  }));
+
+test('« always allow » runs the later commands of the action without asking, and a resumed action keeps it', () =>
+  withProject(async (project) => {
+    const events: OfficeEvent[] = [];
+    const run = new OfficeRun(options(project, { args: 'FAKE-COMMAND FAKE-COMMANDS-2', commands: 'ask' }));
+    run.on('event', (event: OfficeEvent) => {
+      events.push(event);
+      if (event.type === 'approval' && !event.auto) setTimeout(() => run.answerApproval(event.id, true, undefined, true), 50);
+    });
+    assert.equal(await run.start(), 'done');
+    const asked = events.filter((e) => e.type === 'approval');
+    assert.deepEqual(asked.map((e) => e.type === 'approval' && Boolean(e.auto)), [false, true], 'the second command is not asked');
+    const done = events.filter((e) => e.type === 'approval.done');
+    assert.deepEqual(done.map((e) => e.type === 'approval.done' && [e.allow, Boolean(e.always), Boolean(e.auto)]), [[true, true, false], [true, false, true]]);
+    const end = events.find((e) => e.type === 'lead.turn.end');
+    assert.match(String(end && end.type === 'lead.turn.end' ? end.output : ''), /^Commande : allow \/ allow/);
+    assert.ok(existsSync(join(run.runDir, 'approvals', 'allow-all')), 'kept in the run folder for a resume');
+  }));

@@ -79,6 +79,10 @@ body.roomy:not(.no-scene):has(#gate:not([hidden])) .log-export { display: none; 
 .gate-label { margin: 0; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--wait); }
 .gate-question { margin: 6px 0 10px; flex: 0 1 auto; min-height: 3rem; overflow-y: auto; }
 .gate-question > :first-child { margin-top: 0; } .gate-question p { margin: 4px 0; } .gate-question ul, .gate-question ol { margin: 4px 0; padding-left: 20px; }
+/* The Elephant's command waiting for approval: shown as it will run, never shortened. */
+.approval .approval-what { margin: 6px 0 4px; }
+.approval-command { margin: 4px 0 8px; padding: 8px; border-radius: 4px; background: var(--vscode-textCodeBlock-background, rgba(127, 127, 127, 0.15)); font-family: var(--vscode-editor-font-family, monospace); font-size: 12px; white-space: pre-wrap; word-break: break-all; max-height: 40vh; overflow: auto; flex: 0 1 auto; }
+.approval-hint { margin: 0 0 8px; font-size: 12px; }
 .gate-options { flex: 0 0 auto; display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
 .gate-options button { text-align: left; }
 .gate-form { flex: 0 0 auto; display: flex; flex-direction: column; gap: 6px; }

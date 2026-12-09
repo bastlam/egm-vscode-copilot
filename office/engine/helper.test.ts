@@ -54,6 +54,18 @@ test('the context is what the person sees: question, options, last text, reports
   assert.ok(prompt.endsWith('Que choisir ?'));
 });
 
+test('with an open question, Willy reads the whole message shown in the box, long ones included', () => {
+  const { project, runDir } = stoppedRun();
+  const message = `Synthèse.\n\n${'- un constat détaillé des relecteurs.\n'.repeat(250)}\nComment voulez-vous traiter ces objections ?`;
+  const events = readFileSync(join(runDir, 'events.jsonl'), 'utf8').trim().split('\n').map((line) => JSON.parse(line)).slice(0, -1);
+  events.push({ type: 'lead.turn.end', turn: 3, output: 'Autre texte.' });
+  events.push({ type: 'question', question: 'Comment voulez-vous traiter ces objections ?', message });
+  writeFileSync(join(runDir, 'events.jsonl'), events.map((e) => JSON.stringify(e)).join('\n') + '\n');
+  const ctx = helperContext(runDir, project);
+  assert.equal(ctx.leadText, message.trim(), 'the box\'s message, whole');
+  assert.match(helperPrompt(ctx, 'Aide-moi', 'French', 'C:\\egm'), /^Synthèse\.$/m);
+});
+
 test('the help answers pragmatically: a recommendation first, the reply to send apart', () => {
   const { project, runDir } = stoppedRun();
   const ctx = helperContext(runDir, project);

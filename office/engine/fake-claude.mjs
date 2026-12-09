@@ -30,8 +30,55 @@ const disallowed = (() => {
 const model = value('--model') ?? 'default';
 if (model === 'missing-model') fail(`There's an issue with the selected model (${model}). It may not exist or you may not have access to it.`, 1);
 if (process.env.EGM_FAKE_CLAUDE_LOG) appendFileSync(process.env.EGM_FAKE_CLAUDE_LOG, JSON.stringify(argv.slice(2)) + '\n');
-if (value('--permission-mode') !== 'bypassPermissions') fail('no permission prompt can be answered in -p');
-if (!disallowed.includes('Bash') || !disallowed.includes('PowerShell') || !disallowed.includes('Agent')) fail('shell or subagents allowed');
+// The Elephant with commands (egmOffice.elephantCommands = ask): every permission prompt goes to
+// the approval server named in --mcp-config, which waits for the person's answer.
+const approvalTool = value('--permission-prompt-tool');
+if (approvalTool) {
+  if (approvalTool !== 'mcp__egm_office__approve') fail(`unexpected approval tool ${approvalTool}`);
+  if (value('--permission-mode') !== 'acceptEdits') fail('with approvals, edits run freely and commands are asked');
+  if (disallowed.includes('Bash') || !disallowed.includes('Agent')) fail('with approvals, the shell stays and subagents do not');
+  const config = value('--mcp-config');
+  if (!config) fail('the approval server needs its MCP config');
+  if (prompt.includes('Run the EGM workflow') && !prompt.includes('## Commands\n')) fail('the guide misses the Commands section');
+  if (prompt.includes('FAKE-COMMAND')) {
+    // Plays Claude Code: starts the server, asks it about one Bash command, reports the decision.
+    const { spawn } = await import('node:child_process');
+    const { readFileSync } = await import('node:fs');
+    const server = JSON.parse(readFileSync(config, 'utf8')).mcpServers.egm_office;
+    const child = spawn(server.command, server.args, { env: { ...process.env, ...server.env }, stdio: ['pipe', 'pipe', 'inherit'] });
+    const replies = new Map();
+    let buffer = '';
+    child.stdout.setEncoding('utf8').on('data', (chunk) => {
+      buffer += chunk;
+      let end;
+      while ((end = buffer.indexOf('\n')) >= 0) {
+        const message = JSON.parse(buffer.slice(0, end));
+        buffer = buffer.slice(end + 1);
+        replies.get(message.id)?.(message);
+      }
+    });
+    const call = (id, method, params) => new Promise((resolve) => {
+      replies.set(id, resolve);
+      child.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id, method, params })}\n`);
+    });
+    await call(1, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'fake-claude', version: '1' } });
+    const tools = await call(2, 'tools/list', {});
+    if (tools.result.tools[0]?.name !== 'approve') fail('the server has no approve tool');
+    // FAKE-COMMANDS-2: a second command after the first answer (« always allow » then runs it unasked).
+    const count = prompt.includes('FAKE-COMMANDS-2') ? 2 : 1;
+    const said = [];
+    for (let n = 1; n <= count; n++) {
+      const reply = await call(2 + n, 'tools/call', { name: 'approve', arguments: { tool_name: 'Bash', tool_use_id: `toolu_fake${n}`, input: { command: n === 1 ? 'python dump.py' : 'python -m unittest', description: n === 1 ? 'Lire les classeurs' : 'Lancer les tests' } } });
+      const decision = JSON.parse(reply.result.content[0].text);
+      said.push(`${decision.behavior}${decision.message ? ` (${decision.message})` : ''}`);
+    }
+    child.stdin.end();
+    say(`Commande : ${said.join(' / ')}\nEGM-OFFICE: DONE\n`);
+  }
+} else {
+  if (value('--permission-mode') !== 'bypassPermissions') fail('no permission prompt can be answered in -p');
+  if (!disallowed.includes('Bash') || !disallowed.includes('PowerShell') || !disallowed.includes('Agent')) fail('shell or subagents allowed');
+}
 
 const helperFirst = prompt.startsWith('You are Willy, the dunce of EGM Office');
 if (helperFirst || prompt.startsWith('Next message from the person') || prompt.startsWith('A new question from the Elephant')) {

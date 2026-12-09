@@ -629,13 +629,24 @@ pour changer, régler `egmOffice.engine` sur **Claude Code** (`"egmOffice.engine
   ou un autre), `auto` (modèle par défaut de Claude Code, sans `--model`),
   `opus`, `sonnet`, `haiku` ou un autre nom saisi ; les derniers choix sont présélectionnés.
   `egmOffice.goldfishModel` règle les goldfish de `#egmGoldfish` (`auto` conseillé).
-- **Garanties** : l'éléphant tourne avec `claude -p` sans terminal (Bash et PowerShell
-  refusés), sans sous-agent (Task, Agent) ni skill, sans serveur MCP ; il lit le paquet
-  EGM (`--add-dir`) et écrit les livrables du projet. Chaque goldfish est un processus
-  `claude -p` neuf, en **lecture seule** : Edit, Write et NotebookEdit refusés en plus
-  du terminal et des sous-agents, session non conservée. Aucune question de permission
-  n'étant possible en mode `-p`, les deux tournent en `--permission-mode bypassPermissions`
-  ; ce sont les outils refusés qui bornent ce qu'ils peuvent faire.
+- **Commandes de l'éléphant** (`egmOffice.elephantCommands`, `ask` par défaut) : l'éléphant
+  garde son terminal, mais **chaque commande attend votre accord**. Le cadre « L'éléphant veut
+  lancer une commande » l'affiche telle qu'elle s'exécutera, avec sa raison ; « Autoriser » la
+  lance, « Refuser » l'en empêche (avec, si vous voulez, un mot sur ce qu'il doit faire à la
+  place). « Toujours autoriser pour cette action » lance la commande et toutes les suivantes
+  de l'action (reprise comprise) sans redemander ; chacune reste notée dans le journal.
+  Rien ne s'exécute sans réponse ; une commande encore en attente à l'arrêt de
+  l'action est refusée. Lire et écrire des fichiers ne demande pas d'accord. Avec `never`,
+  l'éléphant n'a pas de terminal et vous demande de lancer les commandes vous-même.
+  Techniquement : `--permission-mode acceptEdits` et `--permission-prompt-tool`, qui confie
+  chaque demande de permission à un petit serveur MCP d'EGM Office (`approval-mcp.mjs`).
+- **Garanties** : l'éléphant tourne avec `claude -p` sans sous-agent (Task, Agent) ni skill ;
+  il lit le paquet EGM (`--add-dir`) et écrit les livrables du projet. Son seul serveur MCP
+  est celui des autorisations ; avec `never`, il n'en a aucun et n'a pas de terminal (Bash
+  et PowerShell refusés, `--permission-mode bypassPermissions`). Chaque goldfish est un
+  processus `claude -p` neuf, en **lecture seule** : terminal, Edit, Write, NotebookEdit et
+  sous-agents refusés, session non conservée, `--permission-mode bypassPermissions` (ce sont
+  les outils refusés qui bornent ce qu'il peut faire).
 - **Reprise** : une action garde le moteur avec lequel elle a commencé (sa session
   n'existe que dans ce moteur) ; les actions des versions précédentes sont des actions
   Copilot.

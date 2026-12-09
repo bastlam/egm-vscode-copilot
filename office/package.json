@@ -295,6 +295,13 @@
           "maximum": 16,
           "description": "%config.maxParallel%"
         },
+        "egmOffice.elephantCommands": {
+          "type": "string",
+          "enum": ["ask", "never"],
+          "enumDescriptions": ["%config.elephantCommands.ask%", "%config.elephantCommands.never%"],
+          "default": "ask",
+          "description": "%config.elephantCommands%"
+        },
         "egmOffice.copilotPath": {
           "type": "string",
           "default": "copilot",

@@ -476,10 +476,12 @@
           break;
         case 'gate':
         case 'question':
+        case 'approval': // a command to allow: the Elephant waits for the person too
           Object.assign(lead, { mode: 'waiting', bubble: 'question', until: 0 });
           this.light.waiting = true;
           break;
         case 'answer':
+        case 'approval.done':
           Object.assign(lead, { mode: 'typing', bubble: 'thinking', until: 0 });
           this.light.waiting = false;
           break;

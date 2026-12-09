@@ -13,7 +13,11 @@
   /** Translator of the interface language, set by the extension's 'config' message (egmOffice.uiLanguage). */
   let t = window.EGMI18n.translator('en');
   /** Name of a Goldfish lens in the interface language, or undefined for an unknown lens. */
-  const lensName = (key) => (LENSES.includes(key) ? t(`lens.${key}`) : undefined);
+  // Lenses started in Mode: BRAINSTORM (goldfish.start `mode`): several cover another angle there
+  // than their name says (codebase_details: observability…), named by that angle (`lens.bs.*`).
+  const brainstormLenses = new Set();
+  const brainstormName = (key) => (t(`lens.bs.${key}`) !== `lens.bs.${key}` ? t(`lens.bs.${key}`) : undefined);
+  const lensName = (key) => (LENSES.includes(key) ? (brainstormLenses.has(key) && brainstormName(key)) || t(`lens.${key}`) : undefined);
   const scene = new window.EGMScene($('scene'));
   /** Goldfish of the current wave only (emptied when a new wave starts): id -> item. */
   const roster = new Map();
@@ -126,7 +130,47 @@
     $('stop').disabled = !value;
     $('start').disabled = value;
     $('resume').disabled = value;
+    renderApproval();
   }
+
+  // The Elephant's commands waiting for the person (Claude Code with egmOffice.elephantCommands =
+  // ask, see OfficeRun.answerApproval): the first one is shown, nothing runs without « Allow ».
+  const approvals = [];
+  const approvalText = (item) => {
+    const input = item.input || {};
+    return typeof input.command === 'string' ? input.command : JSON.stringify(input, null, 2);
+  };
+  function renderApproval() {
+    const item = running ? approvals[0] : undefined;
+    $('approval').hidden = !item;
+    if (!item) return;
+    const input = item.input || {};
+    const what = String(input.description || (typeof input.command === 'string' ? '' : t('p.approvalTool', { tool: item.tool })));
+    $('approval-what').textContent = what;
+    $('approval-what').hidden = !what;
+    $('approval-command').textContent = approvalText(item);
+    $('approval-queue').textContent = approvals.length > 1 ? t('p.approvalQueue', { n: approvals.length - 1 }) : '';
+    setStatus('p.state.waiting', 'ask');
+  }
+  function answerApproval(allow, always = false) {
+    const item = approvals[0];
+    if (!item) return;
+    send({ type: 'approval', id: item.id, allow, always, message: allow ? '' : $('approval-text').value.trim() });
+    $('approval-text').value = '';
+    // « Always allow »: the engine allows the commands already waiting too.
+    if (always) approvals.length = 0;
+    else approvals.shift();
+    if (!approvals.length) setStatus('p.state.working', 'run');
+    renderApproval();
+  }
+  function dropApproval(id) {
+    const at = approvals.findIndex((item) => item.id === id);
+    if (at >= 0) approvals.splice(at, 1);
+    renderApproval();
+  }
+  $('approval-allow').addEventListener('click', () => answerApproval(true));
+  $('approval-deny').addEventListener('click', () => answerApproval(false));
+  $('approval-always').addEventListener('click', () => answerApproval(true, true));
 
   /** Text with clickable Markdown file paths (opened in the editor by the extension). */
   function linkify(parent, text) {
@@ -485,7 +529,7 @@
    * Chat-driven action: the question is asked in the chat; the journal notes it, with a link to
    * answer here anyway (for instance when the chat was closed).
    */
-  function noteChatQuestion(question, options) {
+  function noteChatQuestion(question, options, message) {
     const li = document.createElement('li');
     li.className = 'ask';
     const time = document.createElement('time');
@@ -495,11 +539,11 @@
     link.className = 'read-here';
     link.textContent = t('p.answerHere');
     link.title = t('p.showQuestion');
-    link.addEventListener('click', () => { link.remove(); showGate(question, options); });
+    link.addEventListener('click', () => { link.remove(); showGate(question, options, message); });
     li.append(link);
     $('log').append(li);
     li.scrollIntoView({ block: 'nearest' });
-    chatQuestion = { question, options, link };
+    chatQuestion = { question, options, message, link };
     setStatus('p.state.chatQuestion', 'ask');
     renderReportQuestion();
   }
@@ -508,13 +552,18 @@
    * The Elephant's question. With options, each is a button; the text box below stays for a free
    * answer (EGM's « write-in »), or for a precision sent along with the option clicked.
    */
-  function showGate(question, options) {
+  /**
+   * `question`: what the Elephant asks (Willy's help and the document viewer recall it);
+   * `message`: its whole message when it has one (open questions), shown in full in the box.
+   */
+  function showGate(question, options, message) {
     chatQuestion = null;
     closeHelper();
     Object.assign(help, { entries: [], resume: false, question, options, asked: help.asked + 1, file: '' });
     $('gate-helper').hidden = !helpAvailable();
     $('gate').hidden = false;
-    renderMarkdown($('gate-question'), question);
+    renderMarkdown($('gate-question'), message || question);
+    $('gate-question').scrollTop = 0;
     const box = $('gate-options');
     box.replaceChildren();
     $('gate-form').hidden = false;
@@ -589,6 +638,8 @@
         // A new wave (no Goldfish still at work, not a retry): the list shows only the new ones.
         // Earlier reports stay readable from the desks' envelopes and the journal.
         if (!(event.attempt > 1) && ![...roster.values()].some((item) => !item.kind)) roster.clear();
+        if (event.mode === 'brainstorm') brainstormLenses.add(event.key);
+        else brainstormLenses.delete(event.key);
         roster.set(event.id, { id: event.id, key: event.key, title: event.title, attempt: event.attempt });
         if (!replay) liveKeys.add(fishKey(event.id, event.attempt));
         renderRoster();
@@ -619,10 +670,10 @@
         }
         break;
       case 'question':
-        if (askInChat) noteChatQuestion(event.question, null);
+        if (askInChat) noteChatQuestion(event.question, null, event.message);
         else {
           log('ask', event.question);
-          showGate(event.question, null);
+          showGate(event.question, null, event.message);
         }
         break;
       case 'lead.session.new':
@@ -632,7 +683,24 @@
         log('bad', t('p.leadError'), event.detail || t('p.unknown'));
         setStatus('status.failed', 'bad');
         break;
+      case 'approval':
+        // Allowed for the whole action: the command runs at once, the journal says which.
+        if (event.auto) {
+          log('lead', t('p.approvalAuto', { command: approvalText(event).split('\n')[0] }));
+          break;
+        }
+        if (!approvals.some((item) => item.id === event.id)) approvals.push(event);
+        log('ask', t('p.approvalAsked', { command: approvalText(event).split('\n')[0] }));
+        renderApproval();
+        break;
+      case 'approval.done':
+        dropApproval(event.id);
+        if (event.auto) break;
+        log(event.allow ? 'lead' : 'bad', t(event.stopped ? 'p.approvalDropped' : event.always ? 'p.approvalAlways' : event.allow ? 'p.approvalAllowed' : 'p.approvalRefused'));
+        break;
       case 'run.end': {
+        approvals.length = 0;
+        renderApproval();
         hideGate();
         // Nothing works any more: the activity windows say so.
         liveKeys.clear();
@@ -1025,9 +1093,9 @@
     closeReport();
     if (chat) {
       // Asked in the chat: shown in the office, as « answer here » in the journal does.
-      const { question, options, link } = chatQuestion;
+      const { question, options, message, link } = chatQuestion;
       link.remove();
-      showGate(question, options);
+      showGate(question, options, message);
     }
     ($('gate-options').querySelector('button') || $('gate-text')).focus();
   });
@@ -1137,7 +1205,8 @@
       const dot = document.createElement('span');
       dot.className = 'dot';
       dot.style.background = window.EGMSprites.LENS_COLORS[key];
-      li.append(dot, lensName(key));
+      const other = brainstormName(key);
+      li.append(dot, t(`lens.${key}`), other ? ` ${t('help.inBrainstorm', { name: other })}` : '');
       $('help-lenses').append(li);
     }
     setStatus(status.key, status.kind);
@@ -1542,6 +1611,7 @@
       chatQuestion = null;
       Object.assign(help, { previous: null, asked: 0 });
       roster.clear();
+      brainstormLenses.clear();
       reports.clear();
       activity.clear();
       liveKeys.clear();
@@ -1554,6 +1624,8 @@
       renderLeadFiles();
       renderRoster();
       hideGate();
+      approvals.length = 0;
+      renderApproval();
       $('log').replaceChildren();
       $('notes').replaceChildren();
       closeReport();

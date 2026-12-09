@@ -213,6 +213,12 @@
       'lens.style': 'Style',
       'lens.implementation_readiness': 'Implementation readiness',
       'lens.codebase_details': 'Codebase details',
+      'lens.bs.design_critic': 'Architecture & costs',
+      'lens.bs.comprehension': 'UX & ergonomics',
+      'lens.bs.structural': 'Tech debt',
+      'lens.bs.implementation_readiness': 'Migration & compatibility',
+      'lens.bs.codebase_details': 'Observability',
+      'help.inBrainstorm': '(in a brainstorm: {name})',
       'stage.brainstorm': 'Brainstorm',
       'stage.5': 'Stage 5 — Initial big picture',
       'stage.6': 'Stage 6 — Comprehension test',
@@ -269,6 +275,21 @@
       'p.now.error': 'Something went wrong',
       'p.state.starting': 'starting',
       'p.state.working': 'working',
+      'html.approvalTitle': 'The elephant wants to run a command',
+      'html.approvalHint': 'Nothing runs until you allow it. It would run on your computer, in the project folder: read it first.',
+      'html.approvalReason': 'Why you refuse, or what to do instead (optional)',
+      'html.approvalAllow': 'Allow',
+      'html.approvalAlways': 'Always allow for this action',
+      'html.approvalAlwaysTitle': 'Runs this command and every later command of the elephant in this action without asking again (each one still shows in the journal)',
+      'p.approvalAuto': 'Command run without asking (always allowed for this action): {command}',
+      'p.approvalAlways': 'Command allowed, and every later one in this action.',
+      'html.approvalDeny': 'Refuse',
+      'p.approvalAsked': 'The elephant asks to run: {command}',
+      'p.approvalAllowed': 'Command allowed.',
+      'p.approvalRefused': 'Command refused.',
+      'p.approvalDropped': 'Command not run: the elephant’s turn ended first.',
+      'p.approvalTool': 'Tool: {tool}',
+      'p.approvalQueue': '{n} more after this one',
       'p.state.waiting': 'waiting for your answer',
       'p.state.chatQuestion': 'question asked in the chat',
       'p.state.stopping': 'stopping…',
@@ -502,7 +523,7 @@
         <li><code>egmOffice.engine</code>: engine of the elephant and the goldfish, GitHub Copilot CLI (default), Claude Code (<code>egmOffice.claudePath</code>; without <code>claude</code> on the PATH, the binary of the Claude Code for VS Code extension) or Codex CLI (<code>egmOffice.codexPath</code>; OpenAI or a local model set in <code>~/.codex/config.toml</code>). A resumed action keeps its engine.</li>
         <li><code>egmOffice.theme</code>: look of the office (classic office, forest, spaceship, medieval fantasy, funfair, under the sea, pirate ship), the characters in costume to match and the reports left on the desks too (an envelope in the classic office, a folded leaf, a data pad, a sealed scroll, an ice cream, a pearl clam, a tankard of beer); <strong>Random</strong> (default) picks one of these rooms each time the panel opens; or <strong>No theme</strong>: no room, an icon tells what is going on, framed in the stage’s colour, the questions on its right and the journal over the bottom half (click a name in the lists to read its report).</li>
         <li><code>egmOffice.checkUpdates</code>: once a day, looks for a newer EGM Office in the latest release and offers to install it (<code>EGM Office: Check for updates</code> to look now). It does not update EGM itself: when EGM installed for the project or the user is older than EGM Office, EGM Office offers, on opening the project and before an action, to rerun its installer (<em>Update</em>, <em>Later</em> or <em>Don’t ask again for this version</em>).</li>
-        <li><code>egmOffice.language</code> (language of the exchanges and deliverables, or “Ask for each action”), <code>egmOffice.maxParallel</code>, <code>egmOffice.goldfishModel</code> (goldfish started by <code>#egmGoldfish</code>), <code>egmOffice.copilotPath</code>, <code>egmOffice.fontSize</code> (text size of the office, 9 to 24 px; the animation keeps its size).</li>
+        <li><code>egmOffice.language</code> (language of the exchanges and deliverables, or “Ask for each action”), <code>egmOffice.maxParallel</code>, <code>egmOffice.elephantCommands</code> (Claude Code: “ask”, every command of the elephant waits for “Allow” in the office; “never”, no terminal), <code>egmOffice.goldfishModel</code> (goldfish started by <code>#egmGoldfish</code>), <code>egmOffice.copilotPath</code>, <code>egmOffice.fontSize</code> (text size of the office, 9 to 24 px; the animation keeps its size).</li>
         <li>EGM deliverables: in the project, as in classic mode. Working files (requests, goldfish answers, journal): <code>.egm-office/</code>, to ignore in git.</li>
         <li>Each goldfish uses one model request (Copilot, Claude Code or Codex): 7 for a brainstorm, about ten for a full review. The demo uses none.</li>
       </ul>`,
@@ -707,6 +728,12 @@
       'lens.style': 'Style',
       'lens.implementation_readiness': 'Prêt à implémenter',
       'lens.codebase_details': 'Détails du code',
+      'lens.bs.design_critic': 'Architecture et coûts',
+      'lens.bs.comprehension': 'Ergonomie',
+      'lens.bs.structural': 'Dette technique',
+      'lens.bs.implementation_readiness': 'Migration et compatibilité',
+      'lens.bs.codebase_details': 'Observabilité',
+      'help.inBrainstorm': '(en brainstorm : {name})',
       'stage.brainstorm': 'Brainstorm',
       'stage.5': 'Étape 5 — Vue d’ensemble initiale',
       'stage.6': 'Étape 6 — Test de compréhension',
@@ -763,6 +790,21 @@
       'p.now.error': 'Un problème est survenu',
       'p.state.starting': 'démarrage',
       'p.state.working': 'au travail',
+      'html.approvalTitle': 'L’éléphant veut lancer une commande',
+      'html.approvalHint': 'Rien ne s’exécute sans votre accord. Elle s’exécuterait sur votre ordinateur, dans le dossier du projet : lisez-la d’abord.',
+      'html.approvalReason': 'Pourquoi vous refusez, ou que faire à la place (facultatif)',
+      'html.approvalAllow': 'Autoriser',
+      'html.approvalAlways': 'Toujours autoriser pour cette action',
+      'html.approvalAlwaysTitle': 'Lance cette commande et toutes les suivantes de l’éléphant dans cette action sans redemander (chacune reste visible dans le journal)',
+      'p.approvalAuto': 'Commande lancée sans demander (toujours autorisée pour cette action) : {command}',
+      'p.approvalAlways': 'Commande autorisée, ainsi que toutes les suivantes de cette action.',
+      'html.approvalDeny': 'Refuser',
+      'p.approvalAsked': 'L’éléphant demande à lancer : {command}',
+      'p.approvalAllowed': 'Commande autorisée.',
+      'p.approvalRefused': 'Commande refusée.',
+      'p.approvalDropped': 'Commande non lancée : le tour de l’éléphant s’est terminé avant.',
+      'p.approvalTool': 'Outil : {tool}',
+      'p.approvalQueue': 'encore {n} après celle-ci',
       'p.state.waiting': 'attend votre réponse',
       'p.state.chatQuestion': 'question posée dans le chat',
       'p.state.stopping': 'arrêt…',
@@ -995,7 +1037,7 @@
         <li><code>egmOffice.engine</code> : moteur de l’éléphant et des goldfish, GitHub Copilot CLI (par défaut), Claude Code (<code>egmOffice.claudePath</code> ; à défaut de <code>claude</code> dans le PATH, le binaire de l’extension Claude Code for VS Code) ou Codex CLI (<code>egmOffice.codexPath</code> ; OpenAI ou un modèle local réglé dans <code>~/.codex/config.toml</code>). Une action reprise garde son moteur.</li>
         <li><code>egmOffice.theme</code> : apparence du bureau (bureau classique, forêt, vaisseau spatial, Moyen Âge fantasy, fête foraine, fond marin, navire pirate), les personnages en costume assorti, et les rapports laissés sur les bureaux aussi (une enveloppe au bureau classique, une feuille pliée, une tablette, un parchemin scellé, une glace, un coquillage à perle, une chope de bière) ; <strong>Aléatoire</strong> (par défaut) tire une de ces pièces à chaque ouverture du panneau ; ou <strong>Aucun thème</strong> : pas de pièce, une icône dit ce qui se passe, encadrée de la couleur de l’étape, les questions à sa droite et le journal sur la moitié basse (cliquez un nom dans les listes pour lire son rapport).</li>
         <li><code>egmOffice.checkUpdates</code> : une fois par jour, cherche une version plus récente d’EGM Office dans la dernière release et propose de l’installer (<code>EGM Office: Rechercher une mise à jour</code> pour chercher tout de suite). Elle ne met pas EGM lui-même à jour : quand EGM installé pour le projet ou l’utilisateur est plus ancien qu’EGM Office, celle-ci propose, à l’ouverture du projet et avant une action, de relancer son installeur (<em>Mettre à jour</em>, <em>Plus tard</em> ou <em>Ne plus demander pour cette version</em>).</li>
-        <li><code>egmOffice.language</code> (langue des échanges et des livrables, ou « Demander à chaque action »), <code>egmOffice.maxParallel</code>, <code>egmOffice.goldfishModel</code> (goldfish lancés par <code>#egmGoldfish</code>), <code>egmOffice.copilotPath</code>, <code>egmOffice.fontSize</code> (taille du texte du bureau, 9 à 24 px ; l’animation garde sa taille).</li>
+        <li><code>egmOffice.language</code> (langue des échanges et des livrables, ou « Demander à chaque action »), <code>egmOffice.maxParallel</code>, <code>egmOffice.elephantCommands</code> (Claude Code : « ask », chaque commande de l’éléphant attend « Autoriser » dans le bureau ; « never », pas de terminal), <code>egmOffice.goldfishModel</code> (goldfish lancés par <code>#egmGoldfish</code>), <code>egmOffice.copilotPath</code>, <code>egmOffice.fontSize</code> (taille du texte du bureau, 9 à 24 px ; l’animation garde sa taille).</li>
         <li>Livrables EGM : dans le projet, comme en mode classique. Fichiers de travail (requêtes, réponses des goldfish, journal) : <code>.egm-office/</code>, à ignorer dans git.</li>
         <li>Chaque goldfish consomme une requête au modèle (Copilot, Claude Code ou Codex) : 7 pour un brainstorm, une dizaine pour une revue complète. La démo n’en consomme aucune.</li>
       </ul>`,
@@ -1200,6 +1242,12 @@
       'lens.style': 'Estilo',
       'lens.implementation_readiness': 'Listo para implementar',
       'lens.codebase_details': 'Detalles del código',
+      'lens.bs.design_critic': 'Arquitectura y costes',
+      'lens.bs.comprehension': 'Ergonomía',
+      'lens.bs.structural': 'Deuda técnica',
+      'lens.bs.implementation_readiness': 'Migración y compatibilidad',
+      'lens.bs.codebase_details': 'Observabilidad',
+      'help.inBrainstorm': '(en un brainstorm: {name})',
       'stage.brainstorm': 'Lluvia de ideas',
       'stage.5': 'Etapa 5 — Visión de conjunto inicial',
       'stage.6': 'Etapa 6 — Prueba de comprensión',
@@ -1256,6 +1304,21 @@
       'p.now.error': 'Algo ha fallado',
       'p.state.starting': 'iniciando',
       'p.state.working': 'trabajando',
+      'html.approvalTitle': 'El elefante quiere ejecutar un comando',
+      'html.approvalHint': 'Nada se ejecuta sin su permiso. Se ejecutaría en su ordenador, en la carpeta del proyecto: léalo primero.',
+      'html.approvalReason': 'Por qué lo rechaza, o qué hacer en su lugar (opcional)',
+      'html.approvalAllow': 'Permitir',
+      'html.approvalAlways': 'Permitir siempre en esta acción',
+      'html.approvalAlwaysTitle': 'Ejecuta este comando y todos los siguientes del elefante en esta acción sin volver a preguntar (cada uno sigue visible en el registro)',
+      'p.approvalAuto': 'Comando ejecutado sin preguntar (siempre permitido en esta acción): {command}',
+      'p.approvalAlways': 'Comando permitido, y todos los siguientes de esta acción.',
+      'html.approvalDeny': 'Rechazar',
+      'p.approvalAsked': 'El elefante pide ejecutar: {command}',
+      'p.approvalAllowed': 'Comando permitido.',
+      'p.approvalRefused': 'Comando rechazado.',
+      'p.approvalDropped': 'Comando no ejecutado: el turno del elefante terminó antes.',
+      'p.approvalTool': 'Herramienta: {tool}',
+      'p.approvalQueue': '{n} más después de este',
       'p.state.waiting': 'espera su respuesta',
       'p.state.chatQuestion': 'pregunta hecha en el chat',
       'p.state.stopping': 'deteniendo…',
@@ -1488,7 +1551,7 @@
         <li><code>egmOffice.engine</code>: motor del elefante y de los goldfish, GitHub Copilot CLI (por defecto), Claude Code (<code>egmOffice.claudePath</code>; sin <code>claude</code> en el PATH, el binario de la extensión Claude Code for VS Code) o Codex CLI (<code>egmOffice.codexPath</code>; OpenAI o un modelo local configurado en <code>~/.codex/config.toml</code>). Una acción reanudada conserva su motor.</li>
         <li><code>egmOffice.theme</code>: aspecto de la oficina (oficina clásica, bosque, nave espacial, fantasía medieval, feria, fondo marino, barco pirata), con los personajes disfrazados a juego, y también los informes dejados en los escritorios (un sobre en la oficina clásica, una hoja doblada, una tableta, un pergamino sellado, un helado, una almeja con perla, una jarra de cerveza); <strong>Aleatorio</strong> (por defecto) elige una de estas salas cada vez que se abre el panel; o <strong>Sin tema</strong>: sin sala, un icono dice lo que pasa, enmarcado en el color de la etapa, las preguntas a su derecha y el diario en la mitad inferior (pulse un nombre en las listas para leer su informe).</li>
         <li><code>egmOffice.checkUpdates</code>: una vez al día, busca una versión más reciente de EGM Office en la última release y propone instalarla (<code>EGM Office: Buscar actualizaciones</code> para buscar ahora). No actualiza EGM en sí: cuando EGM instalado para el proyecto o el usuario es más antiguo que EGM Office, esta propone, al abrir el proyecto y antes de una acción, volver a ejecutar su instalador (<em>Actualizar</em>, <em>Más tarde</em> o <em>No volver a preguntar para esta versión</em>).</li>
-        <li><code>egmOffice.language</code> (idioma de los intercambios y entregables, o «Preguntar en cada acción»), <code>egmOffice.maxParallel</code>, <code>egmOffice.goldfishModel</code> (goldfish iniciados por <code>#egmGoldfish</code>), <code>egmOffice.copilotPath</code>, <code>egmOffice.fontSize</code> (tamaño del texto de la oficina, de 9 a 24 px; la animación conserva su tamaño).</li>
+        <li><code>egmOffice.language</code> (idioma de los intercambios y entregables, o «Preguntar en cada acción»), <code>egmOffice.maxParallel</code>, <code>egmOffice.elephantCommands</code> (Claude Code: «ask», cada comando del elefante espera «Permitir» en la oficina; «never», sin terminal), <code>egmOffice.goldfishModel</code> (goldfish iniciados por <code>#egmGoldfish</code>), <code>egmOffice.copilotPath</code>, <code>egmOffice.fontSize</code> (tamaño del texto de la oficina, de 9 a 24 px; la animación conserva su tamaño).</li>
         <li>Entregables EGM: en el proyecto, como en el modo clásico. Archivos de trabajo (solicitudes, respuestas de los goldfish, registro): <code>.egm-office/</code>, a ignorar en git.</li>
         <li>Cada goldfish consume una petición al modelo (Copilot, Claude Code o Codex): 7 para una lluvia de ideas, una decena para una revisión completa. La demostración no consume ninguna.</li>
       </ul>`,
@@ -1693,6 +1756,12 @@
       'lens.style': 'Stil',
       'lens.implementation_readiness': 'Umsetzungsreife',
       'lens.codebase_details': 'Code-Details',
+      'lens.bs.design_critic': 'Architektur und Kosten',
+      'lens.bs.comprehension': 'Ergonomie',
+      'lens.bs.structural': 'Technische Schulden',
+      'lens.bs.implementation_readiness': 'Migration und Kompatibilität',
+      'lens.bs.codebase_details': 'Beobachtbarkeit',
+      'help.inBrainstorm': '(im Brainstorming: {name})',
       'stage.brainstorm': 'Brainstorming',
       'stage.5': 'Phase 5 — Erstes Gesamtbild',
       'stage.6': 'Phase 6 — Verständnistest',
@@ -1749,6 +1818,21 @@
       'p.now.error': 'Etwas ist schiefgelaufen',
       'p.state.starting': 'startet',
       'p.state.working': 'bei der Arbeit',
+      'html.approvalTitle': 'Der Elefant möchte einen Befehl ausführen',
+      'html.approvalHint': 'Nichts läuft ohne Ihre Erlaubnis. Er würde auf Ihrem Computer im Projektordner laufen: Lesen Sie ihn zuerst.',
+      'html.approvalReason': 'Warum Sie ablehnen, oder was stattdessen zu tun ist (optional)',
+      'html.approvalAllow': 'Erlauben',
+      'html.approvalAlways': 'Für diese Aktion immer erlauben',
+      'html.approvalAlwaysTitle': 'Führt diesen und alle weiteren Befehle des Elefanten in dieser Aktion ohne erneute Nachfrage aus (jeder bleibt im Protokoll sichtbar)',
+      'p.approvalAuto': 'Befehl ohne Nachfrage ausgeführt (für diese Aktion immer erlaubt): {command}',
+      'p.approvalAlways': 'Befehl erlaubt, ebenso alle weiteren dieser Aktion.',
+      'html.approvalDeny': 'Ablehnen',
+      'p.approvalAsked': 'Der Elefant möchte ausführen: {command}',
+      'p.approvalAllowed': 'Befehl erlaubt.',
+      'p.approvalRefused': 'Befehl abgelehnt.',
+      'p.approvalDropped': 'Befehl nicht ausgeführt: Der Zug des Elefanten endete vorher.',
+      'p.approvalTool': 'Werkzeug: {tool}',
+      'p.approvalQueue': 'noch {n} danach',
       'p.state.waiting': 'wartet auf Ihre Antwort',
       'p.state.chatQuestion': 'Frage im Chat gestellt',
       'p.state.stopping': 'wird gestoppt…',
@@ -1981,7 +2065,7 @@
         <li><code>egmOffice.engine</code>: Engine des Elefanten und der Goldfische, GitHub Copilot CLI (Standard), Claude Code (<code>egmOffice.claudePath</code>; ohne <code>claude</code> im PATH die Binärdatei der Erweiterung Claude Code for VS Code) oder Codex CLI (<code>egmOffice.codexPath</code>; OpenAI oder ein lokales Modell, eingestellt in <code>~/.codex/config.toml</code>). Eine fortgesetzte Aktion behält ihre Engine.</li>
         <li><code>egmOffice.theme</code>: Aussehen des Büros (klassisches Büro, Wald, Raumschiff, Mittelalter-Fantasy, Jahrmarkt, Meeresgrund, Piratenschiff), die Figuren im passenden Kostüm und auch die Berichte auf den Schreibtischen (ein Umschlag im klassischen Büro, ein gefaltetes Blatt, ein Datenpad, eine versiegelte Schriftrolle, ein Eis, eine Muschel mit Perle, ein Bierkrug); <strong>Zufällig</strong> (Standard) wählt bei jedem Öffnen des Panels einen dieser Räume; oder <strong>Kein Thema</strong>: kein Raum, ein Symbol zeigt, was gerade passiert, in der Farbe der Stufe gerahmt, die Fragen rechts davon und das Protokoll in der unteren Hälfte (einen Namen in den Listen anklicken, um seinen Bericht zu lesen).</li>
         <li><code>egmOffice.checkUpdates</code>: sucht einmal täglich im neuesten Release nach einer neueren Version von EGM Office und bietet an, sie zu installieren (<code>EGM Office: Nach Updates suchen</code>, um sofort zu suchen). EGM selbst wird dabei nicht aktualisiert: Ist das für das Projekt oder den Benutzer installierte EGM älter als EGM Office, bietet EGM Office beim Öffnen des Projekts und vor einer Aktion an, sein Installationsprogramm erneut auszuführen (<em>Aktualisieren</em>, <em>Später</em> oder <em>Für diese Version nicht mehr fragen</em>).</li>
-        <li><code>egmOffice.language</code> (Sprache des Austauschs und der Ergebnisse, oder „Bei jeder Aktion fragen“), <code>egmOffice.maxParallel</code>, <code>egmOffice.goldfishModel</code> (über <code>#egmGoldfish</code> gestartete Goldfische), <code>egmOffice.copilotPath</code>, <code>egmOffice.fontSize</code> (Textgröße des Büros, 9 bis 24 px; die Animation behält ihre Größe).</li>
+        <li><code>egmOffice.language</code> (Sprache des Austauschs und der Ergebnisse, oder „Bei jeder Aktion fragen“), <code>egmOffice.maxParallel</code>, <code>egmOffice.elephantCommands</code> (Claude Code: „ask“, jeder Befehl des Elefanten wartet im Büro auf „Erlauben“; „never“, kein Terminal), <code>egmOffice.goldfishModel</code> (über <code>#egmGoldfish</code> gestartete Goldfische), <code>egmOffice.copilotPath</code>, <code>egmOffice.fontSize</code> (Textgröße des Büros, 9 bis 24 px; die Animation behält ihre Größe).</li>
         <li>EGM-Ergebnisse: im Projekt, wie im klassischen Modus. Arbeitsdateien (Anfragen, Antworten der Goldfische, Protokoll): <code>.egm-office/</code>, in git zu ignorieren.</li>
         <li>Jeder Goldfisch verbraucht eine Modellanfrage (Copilot, Claude Code oder Codex): 7 für ein Brainstorming, etwa zehn für eine vollständige Prüfung. Die Demo verbraucht keine.</li>
       </ul>`,

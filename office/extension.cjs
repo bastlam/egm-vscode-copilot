@@ -1017,6 +1017,10 @@ async function onMessage(context, message) {
   if (message?.type === 'stop') return stop();
   if (message?.type === 'export') return exportJournal();
   if (message?.type === 'answer') answerCurrent(String(message.text ?? ''));
+  if (message?.type === 'approval' && typeof message.id === 'string') {
+    // The person's choice for a command of the Elephant (see OfficeRun.answerApproval).
+    current?.run.answerApproval?.(message.id, message.allow === true, typeof message.message === 'string' ? message.message.trim() || undefined : undefined, message.always === true);
+  }
   if (message?.type === 'open' && typeof message.path === 'string') {
     const target = allowedFile(message.path);
     if (target) vscode.window.showTextDocument(vscode.Uri.file(target), { preview: true, viewColumn: vscode.ViewColumn.One });
@@ -1228,6 +1232,8 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
     language,
     resume,
     maxParallel: settings.get('maxParallel', 8),
+    // Claude Code only: the Elephant's shell commands, each one allowed or refused in the panel.
+    commands: settings.get('elephantCommands', 'ask') === 'never' ? 'never' : 'ask',
     leadTimeoutMs: 20 * 60_000,
     goldfishTimeoutMs: 25 * 60_000,
     maxTurns: 60,

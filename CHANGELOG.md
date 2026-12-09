@@ -1,5 +1,34 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Message complet de l'éléphant** : quand l'éléphant pose une question ouverte, le cadre
+  « L'éléphant vous demande » montre maintenant tout son message (constats, listes, points à
+  trancher), et plus seulement la fin. Le cadre défile, et ⛶ l'agrandit. Le journal, le chat et
+  le rappel au-dessus des documents gardent la question seule, mieux extraite aussi quand une
+  liste est collée à son titre. Une question en attente reprise avec « Reprendre » s'affiche
+  aussi en entier.
+- **Willy lit tout le message** : pour vous aider, Willy reçoit exactement le message affiché
+  dans le cadre de la question, en entier même long (avant : ses 6 000 derniers caractères).
+- **Commandes de l'éléphant, avec votre accord (moteur Claude Code)** : l'éléphant peut maintenant
+  lancer des commandes (tests, script qui lit un .xlsx…), mais chacune s'affiche
+  d'abord dans le cadre « L'éléphant veut lancer une commande », telle qu'elle s'exécutera.
+  « Autoriser » la lance, « Refuser » l'en empêche, avec si vous voulez un mot sur ce qu'il
+  doit faire à la place. Rien ne s'exécute sans réponse, et l'attente ne compte pas dans le
+  délai du tour. Le réglage `egmOffice.elephantCommands` (`ask` par défaut, `never`) permet
+  de revenir à un éléphant sans terminal. « Toujours autoriser pour cette action » lance la
+  commande et toutes les suivantes de l'action sans redemander, y compris après « Reprendre » ;
+  chacune reste notée dans le journal. Copilot CLI ne permet pas de faire approuver une
+  commande en mode `-p` : son éléphant reste sans terminal.
+- **Goldfish d'un brainstorm nommés par leur angle** : en brainstorm, EGM fait couvrir à cinq
+  lentilles un autre angle que leur nom (« Détails du code » y juge l'observabilité, « Prêt à
+  implémenter » la migration et la compatibilité, « Structure » la dette technique,
+  « Compréhension » l'ergonomie, « Critique de conception » l'architecture et les coûts). La
+  liste des goldfish les nomme maintenant ainsi, l'aide indique les deux noms, et l'éléphant ne
+  les juge plus hors sujet d'après leur nom. Les revues gardent les noms habituels.
+
 ## 0.19.0 — 2026-12-09
 
 ### EGM Office (extension 0.19.0)

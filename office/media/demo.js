@@ -215,7 +215,7 @@ ${items.join('\n')}
       [100, { type: 'stage', stage: review ? '7' : 'brainstorm', label: '' }],
       [100, { type: 'lead.turn.start', turn: 1 }],
       [2500, { type: 'lead.turn.end', turn: 1, ms: 2500, end: 'wait', output: review ? x.rTurn1 : x.bTurn1 }],
-      ...lenses.map((key, i) => [i === 0 ? 200 : 350, { type: 'goldfish.start', id: `01-${key}`, key, title: key, attempt: 1 }]),
+      ...lenses.map((key, i) => [i === 0 ? 200 : 350, { type: 'goldfish.start', id: `01-${key}`, key, title: key, attempt: 1, ...(review ? {} : { mode: 'brainstorm' }) }]),
       ...ends,
       [1500, { type: 'lead.turn.start', turn: 2 }],
       [3000, { type: 'lead.turn.end', turn: 2, ms: 3000, end: 'gate', output: review ? x.rTurn2 : x.bTurn2 }],

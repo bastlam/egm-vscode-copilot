@@ -38,7 +38,7 @@ test('the lead asks the person to run the commands it cannot run, instead of ski
 
 test('an invalid gate falls back to an open question with the last paragraph', () => {
   const end = parseTurnEnd('Contexte.\n\nQuel est le chemin du document ?');
-  assert.deepEqual(end, { kind: 'question', question: 'Quel est le chemin du document ?' });
+  assert.deepEqual(end, { kind: 'question', question: 'Quel est le chemin du document ?', message: 'Contexte.\n\nQuel est le chemin du document ?' });
   assert.equal(parseTurnEnd('```egm-gate\n{"question": "Q", "options": []}\n```').kind, 'question');
 });
 
@@ -54,9 +54,19 @@ test('an open question keeps the listed questions when the last paragraph only s
   assert.deepEqual(parseTurnEnd(turn), {
     kind: 'question',
     question: '**Questions ouvertes :**\n\n1. Dans quel contexte le GUID sera-t-il utilisé ?\n2. Quel format de sortie voulez-vous ?\n\nRépondez à ces questions dans le chat. Ensuite je proposerai une hypothèse.',
+    message: turn,
   });
   // No question mark at all: the last paragraph, as before.
   assert.equal(questionText('Contexte.\n\nDécrivez le besoin.'), 'Décrivez le besoin.');
+});
+
+test('a list stuck to its title line belongs to the question that follows it', () => {
+  const turn = [
+    '**Deux autres conflits :**\n- ASCII uniquement interdit les accents.\n- Ctrl+C ne donne pas le code 0.',
+    '**Les points que vous devez trancher :**\n- la version .NET exacte ;\n- la langue des messages ;\n- les saisies acceptées : `" 5 "`, `"oui"`.',
+    'Vous pouvez aussi recentrer le concept. Comment voulez-vous traiter ces objections ?',
+  ].join('\n\n');
+  assert.equal(questionText(turn), turn.split('\n\n').slice(1).join('\n\n'));
 });
 
 test('several questions in a row are all kept, with their lists and their title line', () => {
@@ -97,6 +107,20 @@ test('dispatch files are read once, in order, and an unreadable one has no task'
     assert.equal(first[0].task, '');
     assert.equal(first[1].title, 'design_critic');
     assert.deepEqual(readDispatches(dispatch, new Set(first.map((d) => d.id))), []);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a dispatch asking for Mode: BRAINSTORM is marked: its lens is named by its brainstorm angle', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'egm-office-'));
+  try {
+    writeFileSync(join(dir, '01-codebase_details.json'), JSON.stringify({ key: 'codebase_details', task: 'Lis ton persona.\n\nMode: BRAINSTORM\nCible : aucun document.' }));
+    writeFileSync(join(dir, '01-structural.json'), JSON.stringify({ key: 'structural', task: 'Lis ton persona.\n**Mode :** brainstorm' }));
+    writeFileSync(join(dir, '01-style.json'), JSON.stringify({ key: 'style', task: 'Mode: REVIEW. Un brainstorm a eu lieu avant.' }));
+    const found = readDispatches(dir, new Set());
+    assert.deepEqual(found.map((d) => [d.key, !!d.brainstorm]), [['codebase_details', true], ['structural', true], ['style', false]]);
+    assert.match(officeGuide('/egm', dir, 'French'), /codebase_details covers observability/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
