@@ -12,7 +12,7 @@
   `codex app-server` (expérimental chez Codex, version 0.175 ou plus) ; le fil reste le même,
   « Reprendre » compris, y compris pour une action commencée avec `codex exec`. Les commandes
   que Codex reconnaît comme de simples lectures de fichiers du projet ou du paquet EGM passent
-  sans accord (sous Windows, où Codex n'en reconnaît aucune, un `type`, `dir`, `ls`, `findstr` ou
+  sans accord (sous Windows, où Codex n'en reconnaît aucune, un `type`, `Get-Content`, `dir`, `ls`, `findstr` ou
   `rg` seul sur ces fichiers) ; le bac à sable `workspace-write` reste (rien d'écrit hors du
   projet, pas de réseau). Un refus est transmis à l'éléphant avec votre raison : selon ce que
   Codex propose, il continue son tour, ou EGM Office le relance (un appel de plus). Sans

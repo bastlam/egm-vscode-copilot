@@ -702,7 +702,7 @@ Avec `"egmOffice.engine": "codex"`, l'éléphant et les goldfish tournent avec
   relecteur automatique de Codex. Les commandes que Codex reconnaît comme de simples lectures
   (lire, lister, chercher) de fichiers du projet ou du paquet EGM passent sans accord, comme
   les modifications de fichiers du projet ; sous Windows, où Codex ne reconnaît aucune commande
-  passée par `cmd.exe`, EGM Office laisse passer de même un `type`, `dir`, `ls`, `findstr` ou `rg`
+  passée par `cmd.exe`, EGM Office laisse passer de même un `type`, `Get-Content`, `dir`, `ls`, `findstr` ou `rg`
   seul (sans `&`, `|`, redirection ni variable) sur des fichiers du projet ou du paquet EGM ; les autres s'affichent sans l'enveloppe du
   terminal (`pwsh -Command`, `cmd /c`). Le bac à sable `workspace-write` reste : une commande
   autorisée n'écrit rien hors du projet et n'a pas de réseau. Un refus laisse Codex continuer

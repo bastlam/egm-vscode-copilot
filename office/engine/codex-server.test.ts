@@ -86,6 +86,9 @@ test('on Windows, simple reads through cmd.exe (which Codex cannot read) need no
   assert.ok(freeWindowsRead(cmd('type docs\\a.md'), project, roots));
   assert.ok(freeWindowsRead(cmd('dir /b'), project, roots));
   assert.ok(freeWindowsRead('ls "' + resolve('/egm/agents') + '"', project, roots), 'a PowerShell listing');
+  // Seen in VS Code with gpt-oss-20b: a PowerShell read of the EGM skill.
+  assert.ok(freeWindowsRead('Get-Content .github/egm-copilot/runtime/skills/egm-review/SKILL.md', project, [project]));
+  assert.ok(!freeWindowsRead('Get-Content a.md | Set-Content b.md', project, roots));
   assert.ok(freeWindowsRead(cmd(`type "${resolve('/egm/skills/x.md')}"`), project, roots));
   assert.ok(!freeWindowsRead(cmd('type ..\\secret.txt'), project, roots), 'outside the project');
   assert.ok(!freeWindowsRead(cmd(`type ${resolve('/etc/passwd')}`), project, roots));
