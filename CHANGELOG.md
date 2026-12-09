@@ -30,6 +30,10 @@
   PowerShell ne démarre pas dans son bac à sable (« CreateProcessAsUserW failed: 5 »). Quand
   cet alias existe, la consigne de l'éléphant et des goldfish Codex leur fait passer leurs
   commandes par `cmd.exe`.
+- **L'activité des agents dans l'export du journal** : si VS Code a encore en mémoire ce que
+  l'éléphant et les goldfish ont fait (« voir ce qu'il fait » : réflexions, outils, résultats),
+  « Exporter » l'ajoute à la fin du fichier, par tour de l'éléphant et par goldfish. Elle n'est
+  jamais enregistrée sur disque : un export fait après un redémarrage de VS Code ne l'a pas.
 
 ## 0.21.0 — 2026-12-09
 

@@ -1123,6 +1123,8 @@ async function exportJournal() {
     const text = transcriptMarkdown({
       record, events: readHistory(runDir), folder: shown.folder, target: uri.fsPath, t,
       label: labelOf(record.workflow, t), engine: ENGINE_LABELS[record.engine ?? 'copilot'], help: helpFiles(runDir),
+      // The agents' live activity, while VS Code still has it in memory (it is never written to disk).
+      activity,
     });
     fs.writeFileSync(uri.fsPath, text, 'utf8');
     await vscode.window.showTextDocument(uri, { preview: true, viewColumn: vscode.ViewColumn.One });

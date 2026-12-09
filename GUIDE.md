@@ -503,7 +503,9 @@ goldfish, les enveloppes et la validation en attente sont rétablis.
 de l'action affichée**), enregistre le journal de l'action dans un fichier Markdown, à
 l'endroit choisi (par défaut `journal.md` dans le dossier de l'action) : tours de l'éléphant,
 questions et réponses, goldfish et leurs rapports, documents écrits et consommation, avec des
-liens vers les fichiers. Pour le garder dans git, enregistrez-le hors de `.egm-office/`.
+liens vers les fichiers. Si VS Code a encore en mémoire l'activité des agents (« voir ce qu'il
+fait »), elle termine le fichier, par tour de l'éléphant et par goldfish ; elle manque dans un
+export fait après un redémarrage. Pour le garder dans git, enregistrez-le hors de `.egm-office/`.
 
 **Suivi en direct** : la ligne « L'éléphant réfléchit (tour N)… » du journal se déplie, comme
 le récapitulatif d'un tour, et « voir » à côté d'un goldfish dans sa liste déplie de même un
