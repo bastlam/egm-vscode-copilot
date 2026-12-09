@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.19.0 — 2026-12-09
 
-### EGM Office
+### EGM Office (extension 0.19.0)
 
 - **Fête de fin d'action** : une action terminée ne se conclut plus par un simple « V » de
   l'éléphant, qui lève une petite coupe dorée. Les goldfish qui y ont travaillé (sept au
