@@ -256,7 +256,7 @@ politique d'approbation, le relecteur et le bac à sable vont avec le fil
 
 Testé avec Codex CLI 0.175 sous Windows et `openai/gpt-oss-20b` local : fil de `codex exec`
 repris par l'app-server puis de nouveau par `codex exec resume`, commandes demandées et
-acceptées. Les goldfish et l'aide de Willy restent en `codex exec`, en lecture seule.
+acceptées, une refusée puis remplacée (CLI de développement), puis le cadre « Autoriser » dans VS Code. Les goldfish et l'aide de Willy restent en `codex exec`, en lecture seule.
 Sous Windows, Codex 0.175 lance ses commandes avec l'alias `WindowsApps\pwsh.exe` du
 Microsoft Store même hors du `PATH`, et il ne démarre pas dans le bac à sable : quand l'alias
 existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
