@@ -401,6 +401,10 @@
       // Panel page
       'html.noAction': 'No action running: click “Start an action”, or ask the egm agent of Copilot Chat for a review (#egmGoldfish tool).',
       'html.start': 'Start an action',
+      'p.roomHint': 'Little room for the office: hide the bottom panel of VS Code ({key}).',
+      'html.roomHintHide': 'Hide the panel',
+      'html.roomHintNever': 'Don’t offer again',
+      'html.roomHintDismiss': 'Close',
       'html.resume': 'Resume',
       'html.resumeTitle': 'Resume a paused, stopped or interrupted action',
       'p.addComment': 'Comment',
@@ -948,6 +952,10 @@
 
       'html.noAction': 'Aucune action en cours : cliquez sur « Lancer une action », ou demandez une revue à l’agent egm du chat Copilot (outil #egmGoldfish).',
       'html.start': 'Lancer une action',
+      'p.roomHint': 'Peu de place pour le bureau : masquez le panneau du bas de VS Code ({key}).',
+      'html.roomHintHide': 'Masquer le panneau',
+      'html.roomHintNever': 'Ne plus proposer',
+      'html.roomHintDismiss': 'Fermer',
       'html.resume': 'Reprendre',
       'html.resumeTitle': 'Reprendre une action mise en pause, arrêtée ou interrompue',
       'p.addComment': 'Commenter',
@@ -1495,6 +1503,10 @@
 
       'html.noAction': 'Ninguna acción en curso: haga clic en «Iniciar una acción», o pida una revisión al agente egm del chat de Copilot (herramienta #egmGoldfish).',
       'html.start': 'Iniciar una acción',
+      'p.roomHint': 'Poco espacio para la oficina: oculta el panel inferior de VS Code ({key}).',
+      'html.roomHintHide': 'Ocultar el panel',
+      'html.roomHintNever': 'No volver a proponer',
+      'html.roomHintDismiss': 'Cerrar',
       'html.resume': 'Reanudar',
       'html.resumeTitle': 'Reanudar una acción pausada, detenida o interrumpida',
       'p.addComment': 'Comentar',
@@ -2042,6 +2054,10 @@
 
       'html.noAction': 'Keine Aktion läuft: Klicken Sie auf „Aktion starten“, oder bitten Sie den egm-Agenten im Copilot-Chat um ein Review (Werkzeug #egmGoldfish).',
       'html.start': 'Aktion starten',
+      'p.roomHint': 'Wenig Platz für das Büro: das untere Panel von VS Code ausblenden ({key}).',
+      'html.roomHintHide': 'Panel ausblenden',
+      'html.roomHintNever': 'Nicht mehr anbieten',
+      'html.roomHintDismiss': 'Schließen',
       'html.resume': 'Fortsetzen',
       'html.resumeTitle': 'Eine pausierte, gestoppte oder unterbrochene Aktion fortsetzen',
       'p.addComment': 'Kommentieren',

@@ -1013,6 +1013,10 @@ async function chooseEngine() {
 }
 
 /** Display settings of the panel (egmOffice.fontSize: base text size, in pixels; interface language). */
+function panelHintMessage() {
+  return { type: 'panelHint', enabled: vscode.workspace.getConfiguration('egmOffice').get('panelHint', true) };
+}
+
 function panelConfig() {
   const size = Number(vscode.workspace.getConfiguration('egmOffice').get('fontSize', 13));
   return { type: 'config', fontSize: Number.isFinite(size) ? Math.min(24, Math.max(9, Math.round(size))) : 13, lang: uiLanguage(), theme: vscode.workspace.getConfiguration('egmOffice').get('theme', 'random') };
@@ -1098,8 +1102,13 @@ async function onHelp(context, message) {
 
 async function onMessage(context, message) {
   if (typeof message?.type === 'string' && message.type.startsWith('help.')) return onHelp(context, message);
+  if (message?.type === 'closePanel') return vscode.commands.executeCommand('workbench.action.closePanel');
+  // « Don't offer again »: the setting egmOffice.panelHint, turned back on in the settings.
+  if (message?.type === 'panelHint.never') return vscode.workspace.getConfiguration('egmOffice').update('panelHint', false, vscode.ConfigurationTarget.Global);
   if (message?.type === 'ready') {
     panel?.webview.postMessage(panelConfig());
+    // The offer to hide VS Code's bottom panel when the office is low (setting egmOffice.panelHint).
+    panel?.webview.postMessage(panelHintMessage());
     panelReady = true;
     if (!transcript.length && !current) transcript = await lastRun(context);
     if (transcript.length) panel?.webview.postMessage({ type: 'restore', messages: transcript, running: !!current && !current.finished });
@@ -1680,6 +1689,7 @@ function activate(context) {
       if (e.affectsConfiguration('egmOffice.engine') || e.affectsConfiguration('egmOffice.uiLanguage')) button.tooltip = tooltip();
       if (e.affectsConfiguration('egmOffice.engine')) checkEngineAfterChange();
       if (['fontSize', 'uiLanguage', 'theme'].some((key) => e.affectsConfiguration(`egmOffice.${key}`))) panel?.webview.postMessage(panelConfig());
+      if (e.affectsConfiguration('egmOffice.panelHint')) panel?.webview.postMessage(panelHintMessage());
     }),
     vscode.commands.registerCommand('egmOffice.open', () => openPanel(context)),
     vscode.commands.registerCommand('egmOffice.start', () => start(context)),

@@ -57,5 +57,6 @@
   "config.notifications.apprise.server": "With Apprise enabled: address of the Apprise API server, e.g. `http://localhost:8000`.",
   "config.notifications.apprise.key": "With Apprise enabled: key of a configuration saved on the Apprise server (`POST /notify/{key}`): its channels receive the notifications. Takes precedence over the URLs.",
   "config.notifications.apprise.urls": "With Apprise enabled and no key: the Apprise URLs of the channels, separated by commas or spaces (e.g. `tgram://bottoken/ChatID`, `ntfy://topic`), sent to `POST /notify/`.",
-  "config.notifications.apprise.tag": "With Apprise enabled and a key: only the channels of that configuration having this tag (optional)."
+  "config.notifications.apprise.tag": "With Apprise enabled and a key: only the channels of that configuration having this tag (optional).",
+  "config.panelHint": "When the office is low (VS Code's bottom panel open), offer to hide that panel (`Ctrl+J`). « Don't offer again » turns this off."
 }

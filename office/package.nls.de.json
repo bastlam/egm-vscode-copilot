@@ -57,5 +57,6 @@
   "config.notifications.apprise.server": "Bei aktiviertem Apprise: adresse des Apprise-API-Servers, z. B. `http://localhost:8000`.",
   "config.notifications.apprise.key": "Bei aktiviertem Apprise: schlüssel einer auf dem Apprise-Server gespeicherten Konfiguration (`POST /notify/{key}`): ihre Kanäle erhalten die Benachrichtigungen. Hat Vorrang vor den URLs.",
   "config.notifications.apprise.urls": "Bei aktiviertem Apprise ohne Schlüssel: die Apprise-URLs der Kanäle, durch Kommas oder Leerzeichen getrennt (z. B. `tgram://bottoken/ChatID`, `ntfy://thema`), gesendet an `POST /notify/`.",
-  "config.notifications.apprise.tag": "Bei aktiviertem Apprise mit Schlüssel: nur die Kanäle dieser Konfiguration mit diesem Tag (optional)."
+  "config.notifications.apprise.tag": "Bei aktiviertem Apprise mit Schlüssel: nur die Kanäle dieser Konfiguration mit diesem Tag (optional).",
+  "config.panelHint": "Wenn das Büro wenig Höhe hat (unteres Panel von VS Code offen), anbieten, dieses Panel auszublenden (`Ctrl+J`). « Nicht mehr anbieten » schaltet dies aus."
 }

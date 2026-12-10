@@ -1754,6 +1754,42 @@
   }
 
   /** Applies one message from the extension; `restoring` replays a panel closed and opened again. */
+  /**
+   * Little room: the panel is low (most often VS Code's bottom panel is open, see the screenshot
+   * in the guide), so the office gets small. Offers to hide that panel (Ctrl+J), once per opening
+   * of the office, unless the person said « Don't offer again » (kept by the extension).
+   */
+  const ROOM_HINT_BELOW = 640;
+  const roomHint = {
+    enabled: false,
+    dismissed: false,
+    el: document.getElementById('room-hint'),
+    update() {
+      if (!this.el) return;
+      const small = window.innerHeight < ROOM_HINT_BELOW;
+      if (small && this.enabled && !this.dismissed) {
+        const key = /Mac/i.test(navigator.platform || navigator.userAgent) ? '⌘J' : 'Ctrl+J';
+        document.getElementById('room-hint-text').textContent = t('p.roomHint', { key });
+      }
+      this.el.hidden = !(small && this.enabled && !this.dismissed);
+    },
+  };
+  window.addEventListener('resize', () => roomHint.update());
+  document.getElementById('room-hint-close-panel')?.addEventListener('click', () => {
+    post({ type: 'closePanel' });
+    // Still low (a small screen, not the panel): not offered again in this opening.
+    setTimeout(() => { if (window.innerHeight < ROOM_HINT_BELOW) { roomHint.dismissed = true; roomHint.update(); } }, 600);
+  });
+  document.getElementById('room-hint-never')?.addEventListener('click', () => {
+    post({ type: 'panelHint.never' });
+    roomHint.enabled = false;
+    roomHint.update();
+  });
+  document.getElementById('room-hint-dismiss')?.addEventListener('click', () => {
+    roomHint.dismissed = true;
+    roomHint.update();
+  });
+
   function receive(data, restoring = false) {
     if (data.type === 'reset') {
       scene.demo = false; // a real action (the demo sets it again just after)
@@ -1816,6 +1852,9 @@
       const goldfish = reports.get(data.path);
       if (goldfish) scene.markRead(goldfish.key);
       else if (deliverables.some((item) => item.report === data.path)) scene.markLeadRead();
+    } else if (data.type === 'panelHint') {
+      roomHint.enabled = !!data.enabled;
+      roomHint.update();
     } else if (data.type === 'config') {
       // egmOffice.fontSize: base text size of the panel, every other size follows it.
       const size = Number(data.fontSize);

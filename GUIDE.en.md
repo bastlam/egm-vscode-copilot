@@ -292,6 +292,11 @@ version, while **EGM Office: Check for Update** performs an immediate check.
 `egmOffice.checkUpdates` disables automatic checks. Updates do not update EGM itself;
 rerun the installer for project or user updates.
 
+**Little room:** when the office is low (most often because VS Code's bottom panel, terminal
+or output, is open), a bar offers **Hide the panel** (like `Ctrl+J`); **Don't offer again**
+turns the setting `egmOffice.panelHint` off (turn it back on to get the bar again), the cross
+hides it for this opening of the office.
+
 **Notifications:** when the elephant asks a question, asks to run a command, or when an
 action ends, EGM Office can tell you outside VS Code:
 
