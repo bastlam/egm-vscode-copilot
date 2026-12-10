@@ -473,34 +473,39 @@ lucioles allumés pendant le travail, source à la place de l'aquarium, lanterne
 branches), `space` (le pont d'un vaisseau : consoles à hologramme, hublots sur
 l'espace, cuve lumineuse, sas et néons) ou `fantasy` (la salle d'une école de magie :
 vitraux et bannières, pupitres où une chandelle brûle pendant le travail, grimoires,
-bougies flottantes, bassin enchanté), `fair` (une fête foraine : chapiteau et grande roue
-derrière une palissade, stands de jeux à guirlandes d'ampoules, piste de cirque, bocal à
-gagner pour les goldfish), `ocean` (un fond marin : rayons de lumière, récifs et algues,
+bougies flottantes, bassin enchanté), `ocean` (un fond marin : rayons de lumière, récifs et algues,
 tables de roche à lanterne-méduse, éponges pour chaises, bénitier géant pour les
 goldfish), `pirate` (le pont d'un navire : la mer, une île et la voile derrière le
 bastingage, coffres de marin où une carte au trésor s'allume pendant le travail,
-tonneaux pour chaises, lanternes de bord, tonneau d'eau pour les goldfish) ou `construction`
+tonneaux pour chaises, lanternes de bord, tonneau d'eau pour les goldfish), `construction`
 (un chantier : ossature de béton sous échafaudage, grue à tour et baraque de chantier
 derrière la palissade, caisses de chantier où un ordinateur durci s'allume pendant le
-travail, tourets de câble pour chaises, bâche bleue, cuve d'eau en cage pour les goldfish). Les personnages s'habillent selon le décor :
+travail, tourets de câble pour chaises, bâche bleue, cuve d'eau en cage pour les goldfish) ou
+`mountain` (la terrasse d'un chalet de station de ski : sommets enneigés, télésiège et sapins
+derrière la barrière, neige damée jusqu'à l'arche, tables en gros bois où un écran de bulletin
+neige s'allume pendant le travail, chaises à plaid, tapis nordique, bain nordique fumant pour
+les goldfish). Les personnages s'habillent selon le décor :
 en forêt, l'éléphant porte un chapeau à plume de hors-la-loi, les goldfish sont des
 archers en capuche (carquois au dos) et Willy devient un
 écureuil ; dans le vaisseau, l'éléphant porte un casque de commandant à visière, les
 goldfish une combinaison et un casque de verre (un bocal), et Willy devient un
 petit robot de maintenance à antenne conique ; au Moyen Âge, l'éléphant est couronné,
 les goldfish sont des chevaliers en armure et Willy un vagabond en haillons ;
-à la fête foraine, l'éléphant est un clown, les goldfish tiennent un ballon et Willy
-s'est renversé une glace sur la tête ; au fond marin, l'éléphant porte masque et
+au fond marin, l'éléphant porte masque et
 tuba, les goldfish retrouvent leur queue de poisson et Willy est un
 bernard-l'ermite dans un coquillage conique ; sur le navire, l'éléphant est le capitaine
 (tricorne et bandeau sur l'œil), les goldfish sont des matelots en bandana et Willy
 le perroquet du bord, coiffé d'un chapeau de papier plié ; sur le chantier, l'éléphant
 est le chef de chantier (casque blanc, gilet de sécurité), les goldfish portent un casque
-jaune et un gilet à bande réfléchissante, et Willy s'est coiffé d'un cône de signalisation.
+jaune et un gilet à bande réfléchissante, et Willy s'est coiffé d'un cône de signalisation ;
+à la montagne, l'éléphant porte bonnet à pompon, écharpe, anorak et moufles, les goldfish un
+bonnet, des lunettes de ski sur le front et une écharpe, et Willy devient un
+ourson à écharpe rouge.
 Les goldfish gardent la couleur de leur angle de revue (tabard, tunique, plastron). Les
 rapports laissés sur les bureaux suivent aussi le thème : feuille pliée nouée d'un gland en
-forêt, tablette de données dans le vaisseau, parchemin scellé au Moyen Âge, glace à la fête
-foraine, coquillage à perle au fond marin, chope de bière sur le navire pirate, plan roulé sur le chantier. Le bureau
+forêt, tablette de données dans le vaisseau, parchemin scellé au Moyen Âge,
+coquillage à perle au fond marin, chope de bière sur le navire pirate, plan roulé sur le chantier,
+forfait de ski à la montagne. Le bureau
 classique ne change pas (enveloppe à cachet rouge). Les déplacements et les lumières d'étape sont les mêmes
 dans chaque thème, qui s'applique aussitôt au bureau ouvert.
 

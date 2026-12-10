@@ -90,8 +90,8 @@ token.
 ### 5. Make it yours
 
 - **Office theme**: **EGM Office: Change the office theme** offers Random (the default),
-  eight rooms (office, forest, spaceship, medieval, funfair, under the sea, pirate ship,
-  construction site), and
+  eight rooms (office, forest, spaceship, medieval, under the sea, pirate ship,
+  construction site, mountain), and
   No theme, without animation.
 - **Engine**: asked when EGM is installed in a project, then **EGM Office: Change the
   engine** (GitHub Copilot CLI, Claude Code, or Codex CLI).

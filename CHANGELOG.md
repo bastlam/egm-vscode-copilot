@@ -14,6 +14,15 @@
   pour les goldfish. L'éléphant est chef de chantier (casque blanc, gilet), les goldfish portent
   un casque jaune et un gilet de leur couleur, Willy un cône de signalisation ; le rapport est un
   plan roulé.
+- **Thème Montagne** (`mountain`) : la terrasse d'un chalet de station de ski, avec les sommets
+  enneigés, un télésiège et des sapins derrière la barrière, de la neige fraîche et une piste damée
+  jusqu'à une arche en rondins, de grosses tables en bois (un écran de bulletin neige s'allume
+  pendant le travail), des chaises à plaid, des lanternes, un tapis nordique devant l'éléphant et
+  un bain nordique fumant pour les goldfish. L'éléphant porte bonnet à pompon, écharpe, anorak et
+  moufles, les goldfish un bonnet, des lunettes de ski et une écharpe, Willy devient un ourson
+  à écharpe rouge ; le rapport est un forfait de ski.
+- **Thème Fête foraine retiré** : un réglage `egmOffice.theme` resté à `fair` affiche le bureau
+  classique.
 
 ## 0.28.0 — 2026-12-10
 
