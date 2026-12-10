@@ -60,7 +60,7 @@ function activityMarkdown(activity, { t, clock, lens, goldfish }) {
   for (const { item, lines } of groups.values()) {
     const fish = goldfish.get(item.id);
     const title = item.who === 'goldfish'
-      ? t('md.activityGoldfish', { lens: lens(fish?.key ?? '', fish?.title ?? item.id), attempt: item.attempt ?? 1 })
+      ? t('md.activityGoldfish', { lens: lens(fish?.key ?? '', fish?.title ?? item.id, item.id), attempt: item.attempt ?? 1 })
       : t('md.activityLead', { turn: item.turn ?? 0 });
     out.push(`### ${title}`, '', ...lines);
     if (lines[lines.length - 1] !== '') out.push('');
@@ -103,7 +103,14 @@ function transcriptMarkdown({ record, events, folder, target, t, label, engine, 
   const clock = (ts) => new Date(ts).toLocaleTimeString(t.locale, { hour: '2-digit', minute: '2-digit' });
   const day = (ts) => new Date(ts).toLocaleString(t.locale, { dateStyle: 'long', timeStyle: 'short' });
   const models = (lead, goldfish) => (!goldfish || goldfish === lead ? t('models.one', { model: lead }) : t('models.both', { lead, goldfish }));
-  const lens = (key, title) => (LENSES.includes(key) ? t(`lens.${key}`) : title || key);
+  // A Goldfish started in Mode: BRAINSTORM (goldfish.start `mode`) is named by its brainstorm
+  // angle (`lens.bs.*`, codebase_details: observability…), as in the panel.
+  const brainstorm = new Set();
+  const lens = (key, title, id) => {
+    if (!LENSES.includes(key)) return title || key;
+    const bs = brainstorm.has(id) ? t(`lens.bs.${key}`) : undefined;
+    return bs && bs !== `lens.bs.${key}` ? bs : t(`lens.${key}`);
+  };
   const out = [`# ${t('md.title', { action: label })}`, ''];
 
   const source = events.find((e) => e.type === 'source');
@@ -156,18 +163,19 @@ function transcriptMarkdown({ record, events, folder, target, t, label, engine, 
       case 'goldfish.start':
         titles.set(event.id, event.title);
         goldfish.set(event.id, { key: event.key, title: event.title });
+        if (event.mode === 'brainstorm') brainstorm.add(event.id);
         break;
       case 'goldfish.end':
         if (event.status === 'completed') {
           const report = event.report ? ` — ${linkTo(event.report, at)}` : '';
           const s = event.summary;
           const counts = s ? [['sev.blocker', s.blocker], ['sev.major', s.major], ['sev.nit', s.nit]].filter(([, n]) => n).map(([key, n]) => t.n(key, n)) : [];
-          out.push(`- ${time}${t('md.goldfishDone', { lens: lens(event.key, titles.get(event.id)), time: seconds(event.ms) })}${counts.length ? ` (${counts.join(', ')})` : ''}${report}`);
+          out.push(`- ${time}${t('md.goldfishDone', { lens: lens(event.key, titles.get(event.id), event.id), time: seconds(event.ms) })}${counts.length ? ` (${counts.join(', ')})` : ''}${report}`);
           const excerpt = String(s?.excerpt ?? '').replace(/\|/g, ' ').replace(/\s+/g, ' ').trim();
           if (excerpt) out.push(`  > ${excerpt}`);
           out.push('');
         } else {
-          out.push(`- ${time}${t('p.failure', { lens: lens(event.key, titles.get(event.id)), attempt: event.attempt, cause: '', next: '' })}`, '');
+          out.push(`- ${time}${t('p.failure', { lens: lens(event.key, titles.get(event.id), event.id), attempt: event.attempt, cause: '', next: '' })}`, '');
         }
         break;
       case 'deliverable':

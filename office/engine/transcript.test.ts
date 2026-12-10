@@ -97,6 +97,22 @@ test('the help conversations are the run\'s help/NN.md files, oldest first', () 
   assert.deepEqual(helpFiles(dir), [join(dir, 'help', '01.md'), join(dir, 'help', '02.md')]);
 });
 
+test('a brainstorm Goldfish is named by its brainstorm angle, a review one by its persona', () => {
+  const t = i18n.translator('fr');
+  const fish = (mode?: string) => [
+    { ts, type: 'goldfish.start', id: '01-codebase_details', key: 'codebase_details', title: 'Codebase', attempt: 1, ...(mode ? { mode } : {}) },
+    { ts, type: 'goldfish.end', id: '01-codebase_details', key: 'codebase_details', status: 'completed', ms: 1_000, report: '', attempt: 1 },
+  ];
+  const md = (mode?: string) => transcriptMarkdown({
+    record, events: fish(mode), folder, target: join(folder, 'journal.md'), t, label: 'x', engine: 'Claude Code', now: new Date(ts),
+    activity: [{ who: 'goldfish', id: '01-codebase_details', attempt: 1, kind: 'thought', text: 'ok', ts }],
+  });
+  assert.match(md('brainstorm'), /Observabilité/);
+  assert.ok(!md('brainstorm').includes(t('lens.codebase_details')), 'not its persona name');
+  assert.ok(md().includes(t('lens.codebase_details')));
+  assert.doesNotMatch(md(), /Observabilité/);
+});
+
 test('the agents\' live activity, when still in memory, closes the journal grouped by agent', () => {
   const start = events.find((e) => e.type === 'goldfish.start') as { id: string } | undefined;
   const fish = start?.id ?? 'g1';

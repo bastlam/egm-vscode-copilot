@@ -16,6 +16,9 @@
   secondes et 2 minutes), Willy lui apporte un café, qui fume sur son bureau. L'éléphant le
   boit un peu plus tard, à un moment au hasard ; la tasse disparaît et Willy en rapportera un
   autre. Plus rapide dans la démo.
+- **Correction** : le journal exporté d'un brainstorm nomme les goldfish par leur angle de
+  brainstorm (« Observabilité », « Migration et compatibilité »…), comme le panneau, et non
+  plus par le nom de leur persona.
 
 ## 0.25.0 — 2026-12-09
 
