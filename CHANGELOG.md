@@ -5,7 +5,8 @@
 ### EGM Office
 
 - **Peu de place** : quand le bureau a peu de hauteur (panneau du bas de VS Code ouvert), un
-  bandeau propose de masquer ce panneau (comme `Ctrl+J`), ou de ne plus le proposer.
+  bandeau propose de masquer ce panneau (comme `Ctrl+J`), ou de ne plus le proposer
+  (réglage `egmOffice.panelHint`, à réactiver si l'on change d'avis).
 
 ## 0.27.0 — 2026-12-10
 

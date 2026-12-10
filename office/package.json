@@ -325,7 +325,7 @@
           "markdownDescription": "%config.claudePath%"
         },
         "egmOffice.checkUpdates": {
-          "order": 12,
+          "order": 13,
           "type": "boolean",
           "default": true,
           "markdownDescription": "%config.checkUpdates%"
@@ -351,49 +351,55 @@
           "markdownDescription": "%config.fontSize%"
         },
         "egmOffice.notifications.system": {
-          "order": 13,
+          "order": 14,
           "type": "boolean",
           "default": true,
           "markdownDescription": "%config.notifications.system%"
         },
         "egmOffice.notifications.onlyWhenUnfocused": {
-          "order": 14,
+          "order": 15,
           "type": "boolean",
           "default": true,
           "markdownDescription": "%config.notifications.onlyWhenUnfocused%"
         },
         "egmOffice.notifications.apprise.enabled": {
-          "order": 15,
+          "order": 16,
           "type": "boolean",
           "default": false,
           "markdownDescription": "%config.notifications.apprise.enabled%"
         },
         "egmOffice.notifications.apprise.server": {
-          "order": 16,
+          "order": 17,
           "type": "string",
           "default": "",
           "markdownDescription": "%config.notifications.apprise.server%"
         },
         "egmOffice.notifications.apprise.key": {
-          "order": 17,
+          "order": 18,
           "type": "string",
           "default": "",
           "markdownDescription": "%config.notifications.apprise.key%"
         },
         "egmOffice.notifications.apprise.urls": {
-          "order": 18,
+          "order": 19,
           "type": "string",
           "default": "",
           "markdownDescription": "%config.notifications.apprise.urls%"
         },
         "egmOffice.notifications.apprise.tag": {
-          "order": 19,
+          "order": 20,
           "type": "string",
           "default": "",
           "markdownDescription": "%config.notifications.apprise.tag%"
         },
-        "egmOffice.theme": {
+        "egmOffice.panelHint": {
           "order": 11,
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%config.panelHint%"
+        },
+        "egmOffice.theme": {
+          "order": 12,
           "type": "string",
           "default": "random",
           "enum": [

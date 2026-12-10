@@ -457,8 +457,9 @@ l'animation restant visible ; l'icône de réduction (ou un clic sur le titre d'
 les déplie, et le choix est gardé pour les questions suivantes. Le réglage `egmOffice.fontSize` (9 à 24 px) change la taille du
 texte du bureau ; l'animation garde la sienne. Quand le bureau a peu de hauteur (le plus
 souvent parce que le panneau du bas de VS Code, terminal ou sortie, est ouvert), un bandeau
-propose **Masquer le panneau** (comme `Ctrl+J`) ; **Ne plus proposer** le retire pour de bon,
-la croix pour cette ouverture du bureau.
+propose **Masquer le panneau** (comme `Ctrl+J`) ; **Ne plus proposer** désactive le réglage
+`egmOffice.panelHint` (à réactiver pour le retrouver), la croix le masque pour cette ouverture
+du bureau.
 
 L'interface d'EGM Office (bureau, journal, aide, choix et notifications) existe en
 anglais, français, espagnol et allemand : le réglage `egmOffice.uiLanguage` la choisit
