@@ -49,5 +49,13 @@
   "config.theme.ocean": "Meeresgrund",
   "config.theme.pirate": "Piratenschiff",
   "config.theme.random": "Zufällig",
-  "config.theme.none": "Kein Thema (ohne Animation)"
+  "config.theme.none": "Kein Thema (ohne Animation)",
+  "command.testNotifications": "Benachrichtigungen testen",
+  "config.notifications.system": "Desktop-Benachrichtigung (Windows-Toast; auch macOS und Linux), wenn der Elefant eine Frage stellt, einen Befehl ausführen möchte oder eine Aktion endet.",
+  "config.notifications.onlyWhenUnfocused": "Nur benachrichtigen, wenn VS Code nicht im Vordergrund ist (das Büro zeigt die Frage schon). Der Befehl « Benachrichtigungen testen » ignoriert dies.",
+  "config.notifications.apprise.enabled": "Zusätzlich über einen [Apprise](https://github.com/caronc/apprise)-API-Server ([apprise-api](https://github.com/caronc/apprise-api)) benachrichtigen: Slack, Teams, Telegram, ntfy, E-Mail… Server und Konfigurationsschlüssel oder die URLs unten angeben.",
+  "config.notifications.apprise.server": "Adresse des Apprise-API-Servers, z. B. `http://localhost:8000`.",
+  "config.notifications.apprise.key": "Schlüssel einer auf dem Apprise-Server gespeicherten Konfiguration (`POST /notify/{key}`): ihre Kanäle erhalten die Benachrichtigungen. Hat Vorrang vor den URLs.",
+  "config.notifications.apprise.urls": "Ohne Schlüssel: die Apprise-URLs der Kanäle, durch Kommas oder Leerzeichen getrennt (z. B. `tgram://bottoken/ChatID`, `ntfy://thema`), gesendet an `POST /notify/`.",
+  "config.notifications.apprise.tag": "Mit Schlüssel: nur die Kanäle dieser Konfiguration mit diesem Tag (optional)."
 }

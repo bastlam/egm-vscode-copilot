@@ -68,6 +68,11 @@
         "command": "egmOffice.exportJournal",
         "title": "%command.exportJournal%",
         "category": "EGM Office"
+      },
+      {
+        "command": "egmOffice.testNotifications",
+        "title": "%command.testNotifications%",
+        "category": "EGM Office"
       }
     ],
     "languageModelTools": [
@@ -333,6 +338,41 @@
           "minimum": 9,
           "maximum": 24,
           "markdownDescription": "%config.fontSize%"
+        },
+        "egmOffice.notifications.system": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%config.notifications.system%"
+        },
+        "egmOffice.notifications.onlyWhenUnfocused": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "%config.notifications.onlyWhenUnfocused%"
+        },
+        "egmOffice.notifications.apprise.enabled": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "%config.notifications.apprise.enabled%"
+        },
+        "egmOffice.notifications.apprise.server": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "%config.notifications.apprise.server%"
+        },
+        "egmOffice.notifications.apprise.key": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "%config.notifications.apprise.key%"
+        },
+        "egmOffice.notifications.apprise.urls": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "%config.notifications.apprise.urls%"
+        },
+        "egmOffice.notifications.apprise.tag": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "%config.notifications.apprise.tag%"
         },
         "egmOffice.theme": {
           "type": "string",

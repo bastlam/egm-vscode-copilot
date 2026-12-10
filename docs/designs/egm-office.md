@@ -381,6 +381,16 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   Éléphant, Goldfish et Journal en une ligne chacun (classe `roomy` sur `body`, active seulement
   pendant une question) ; la question descend jusqu'à eux (`--room-h`, calculé par `fitRoom()`
   dans [`panel.js`](../../office/media/panel.js)). Le choix est gardé dans l'état du webview.
+- **Notifications** ([`notify.cjs`](../../office/notify.cjs)) : chaque événement d'une action
+  passe par `notifyEvent()` de l'extension. `messageFor()` ne retient que `gate`, `question`,
+  `approval` (sauf `auto`) et `run.end`, et `send()` l'envoie sur les canaux activés
+  (`egmOffice.notifications.*`), sauf VS Code au premier plan avec `onlyWhenUnfocused`.
+  L'API VS Code n'a pas de notification du système : `desktop()` passe par Windows PowerShell
+  (toast WinRT sous l'identifiant de PowerShell, titre et texte par l'environnement, échappés
+  en XML, icône `media/icon.png`), `osascript` sous macOS, `notify-send` puis `gdbus` sous
+  Linux. `apprise()` poste du JSON sur `{server}/notify/{key}` (avec `tag`) ou
+  `{server}/notify/` (avec `urls`). Un canal en échec n'est signalé qu'une fois par session ;
+  la commande `egmOffice.testNotifications` force l'envoi. La démo ne notifie pas.
 - **Export du journal** : « Exporter » (bouton du journal, message `export`) ou la commande
   `egmOffice.exportJournal` écrit le journal de l'action affichée en Markdown, à l'endroit
   choisi ([`transcript.cjs`](../../office/transcript.cjs), `transcriptMarkdown()`), à partir de

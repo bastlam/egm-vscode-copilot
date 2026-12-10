@@ -1360,7 +1360,10 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
     state.helper.all.push(previousHelp.conversation);
     post({ type: 'help.previous', entries: previousHelp.entries });
   }
-  run.on('event', (event) => post({ type: 'event', event: relativize(event, folder) }));
+  run.on('event', (event) => {
+    post({ type: 'event', event: relativize(event, folder) });
+    notifyEvent(event, { label, project: path.basename(folder) });
+  });
   run.on('activity', (item) => postActivity({ ...item, ts: Date.now() }));
   const endHelp = () => {
     state.helper.controller?.abort();
@@ -1382,6 +1385,53 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
   });
   tracker = new (require('./tools.cjs').RunTracker)(run, done, { folder, label });
   return { run, state, done, folder, label };
+}
+
+/** The notification settings (egmOffice.notifications.*). */
+function notificationSettings() {
+  const c = vscode.workspace.getConfiguration('egmOffice.notifications');
+  return {
+    system: c.get('system', true),
+    onlyWhenUnfocused: c.get('onlyWhenUnfocused', true),
+    apprise: {
+      enabled: c.get('apprise.enabled', false),
+      server: c.get('apprise.server', ''),
+      key: c.get('apprise.key', ''),
+      urls: c.get('apprise.urls', ''),
+      tag: c.get('apprise.tag', ''),
+    },
+  };
+}
+
+/** Channels whose failure was already shown in this session: one warning each, not one per question. */
+const notifyWarned = new Set();
+
+/** Notifies a question of the Elephant, a command to approve, or the end of the action. */
+function notifyEvent(event, { label, project }, { force = false } = {}) {
+  const notify = require('./notify.cjs');
+  const t = tr();
+  const message = notify.messageFor(event, { label, project, t, statusWord });
+  if (!message) return Promise.resolve([]);
+  return notify.send(message, notificationSettings(), { focused: !!vscode.window.state?.focused, force }).then((errors) => {
+    for (const { channel, error } of errors) {
+      if (!force && notifyWarned.has(channel)) continue;
+      notifyWarned.add(channel);
+      vscode.window.showWarningMessage(t('notify.failed', { channel: t(`notify.channel.${channel}`), error }));
+    }
+    return errors;
+  });
+}
+
+/** « Test the notifications »: sends one on every channel turned on, even with VS Code in front. */
+async function testNotifications() {
+  const t = tr();
+  const settings = notificationSettings();
+  if (!settings.system && !settings.apprise.enabled) {
+    vscode.window.showInformationMessage(t('notify.noneEnabled'));
+    return;
+  }
+  const errors = await notifyEvent({ type: 'question', question: t('notify.testBody') }, { label: t('notify.testLabel'), project: '' }, { force: true });
+  if (!errors.length) vscode.window.showInformationMessage(t('notify.testSent'));
 }
 
 /** Answers the pending gate or question, from the panel, a chat button or the input box. */
@@ -1629,6 +1679,7 @@ function activate(context) {
     vscode.commands.registerCommand('egmOffice.resume', () => resumeRun(context)),
     vscode.commands.registerCommand('egmOffice.stop', () => stop()),
     vscode.commands.registerCommand('egmOffice.exportJournal', () => exportJournal()),
+    vscode.commands.registerCommand('egmOffice.testNotifications', () => testNotifications()),
     vscode.commands.registerCommand('egmOffice.answer', (text, shown) => {
       if (!answerCurrent(text, shown)) vscode.window.showInformationMessage(tr()('ext.noQuestion'));
     }),

@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Notifications** : une question de l'éléphant, une commande à autoriser ou la fin d'une
+  action peuvent être notifiées hors de VS Code. Notification du système avec l'icône de
+  l'extension (toast Windows, centre de notifications macOS, `notify-send` sous Linux ;
+  activée par défaut), et envoi par un serveur [Apprise API](https://github.com/caronc/apprise-api)
+  (désactivé par défaut : serveur, clé de configuration ou URL des canaux). Rien tant que
+  VS Code est au premier plan (réglable). Commande **Tester les notifications**.
+
 ## 0.26.0 — 2026-12-10
 
 ### EGM Office (extension 0.26.0)

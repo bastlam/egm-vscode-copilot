@@ -15,13 +15,14 @@ Guide utilisateur : [GUIDE.md](../GUIDE.md#egm-office-facultatif-expérimental).
 | [`update.cjs`](update.cjs) | Mise à jour de l'extension depuis la dernière release (SHA-256 vérifié). |
 | [`restore.cjs`](restore.cjs) | Réaffiche la dernière action à partir de `.egm-office/runs/<id>/`. |
 | [`transcript.cjs`](transcript.cjs) | Journal d'une action en Markdown (« Exporter »), à partir de `.egm-office/runs/<id>/`. |
+| [`notify.cjs`](notify.cjs) | Notifications d'une question ou de la fin d'une action : système (toast Windows, macOS, Linux) et serveur Apprise API. |
 | [`engine/`](engine/README.md) | Moteur TypeScript : tours du lead, vagues de goldfish, aide de Willy, contrat avec le lead ; et les tests. |
 | [`media/`](media/) | Panneau (webview) : `panel.js`, scène (`scene.js`, `sprites.js`, `themes.js`), `i18n.js`, `markdown.js`, `demo.js`, `office.html`, `office.css`, icône. |
 | [`dev/`](dev/) | Aperçu du panneau dans un navigateur (`dev/preview.html`), hors VSIX. |
 
 Invariants :
 
-- `engines.cjs`, `project.cjs`, `update.cjs`, `restore.cjs` et `transcript.cjs` n'utilisent pas l'API VS Code,
+- `engines.cjs`, `project.cjs`, `update.cjs`, `restore.cjs`, `transcript.cjs` et `notify.cjs` n'utilisent pas l'API VS Code,
   pour être testés seuls.
 - Toute chaîne affichée passe par `i18n.js`, avec les mêmes clés dans les quatre langues.
 - Le panneau n'insère jamais de HTML venant d'un rapport (`markdown.js` produit des données,
