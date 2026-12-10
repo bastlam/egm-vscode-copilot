@@ -7,6 +7,13 @@
 - **Thèmes** : un fichier par thème dans `office/media/themes/`, avec leurs aides communes et un
   guide pour écrire un nouveau thème (`README.md`, destiné aussi à un agent). Rien ne change à
   l'écran.
+- **Thème Chantier** (`construction`) : une ossature de béton sous échafaudage, une grue à tour
+  et la baraque de chantier derrière la palissade, de la terre battue et un caillebotis jusqu'au
+  portail, des caisses de chantier pour bureaux (un ordinateur durci s'allume pendant le travail),
+  des tourets de câble pour chaises, une bâche bleue devant l'éléphant et une cuve d'eau en cage
+  pour les goldfish. L'éléphant est chef de chantier (casque blanc, gilet), les goldfish portent
+  un casque jaune et un gilet de leur couleur, Willy un cône de signalisation ; le rapport est un
+  plan roulé.
 
 ## 0.28.0 — 2026-12-10
 

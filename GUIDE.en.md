@@ -421,10 +421,10 @@ VS Code display language. `egmOffice.language` separately controls the language 
 responses and deliverables.
 
 The `egmOffice.theme` setting changes the room: `classic`, `forest`, `space`, `fantasy`,
-`fair`, `ocean`, or `pirate`. `random` (the default) chooses a theme for each office
+`fair`, `ocean`, `pirate`, or `construction`. `random` (the default) chooses a theme for each office
 window. `none` removes the animated room and shows compact status lists and icons (Willy with a "?" while he helps you).
 
-The **EGM Office: Change the office theme** command (palette) offers Random, the seven rooms,
+The **EGM Office: Change the office theme** command (palette) offers Random, the eight rooms,
 and No theme, and applies the choice at once to the office; picking Random again draws
 another room than the one shown. The choice is saved in the `egmOffice.theme` setting (in
 the workspace if it is already set there, otherwise in the user settings).
