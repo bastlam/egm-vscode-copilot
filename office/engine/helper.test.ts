@@ -211,3 +211,16 @@ test('forgetting a conversation deletes its Copilot CLI or Claude Code session, 
   forgetHelper({ engine: 'codex', sessionId: other, file: '' }, home, claude);
   assert.ok(existsSync(join(claude, 'projects', 'd--wks-project', `${other}.jsonl`)));
 });
+
+test('the dunce is told what its shell may do: none, or reads only with Codex; checks go to the Elephant', () => {
+  const ctx = { workflow: 'egm-review', args: '', question: 'Q ?', leadText: '', reports: [], deliverables: [] };
+  for (const engine of ['copilot', 'claude'] as const) {
+    const prompt = helperPrompt(ctx, 'Que choisir ?', 'French', undefined, engine);
+    assert.match(prompt, /You have no shell/);
+    assert.match(prompt, /ask the Elephant/);
+  }
+  const codex = helperPrompt(ctx, 'Que choisir ?', 'French', undefined, 'codex');
+  assert.match(codex, /Your shell only reads files/);
+  assert.doesNotMatch(codex, /You have no shell/);
+  assert.doesNotMatch(helperPrompt(ctx, 'Que choisir ?', 'French'), /never run a command that changes anything/);
+});

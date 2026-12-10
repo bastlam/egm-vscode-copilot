@@ -236,7 +236,7 @@ Read it and start from it; do not ask the person for a brief or notes.`
 ---
 
 Run the EGM workflow \`${workflow}\` now: read EGM_ROOT/skills/${workflow}/SKILL.md and execute it.
-Author (from git config user.name; you cannot run commands): ${author || '(not set: ask the person)'}
+Author (read by EGM Office from git config user.name, then GIT_AUTHOR_NAME; use it as is): ${author || '(not set: ask the person)'}
 Workflow arguments from the person: ${args || '(none)'}${start}`;
 }
 
@@ -343,7 +343,7 @@ to find where the run stopped. Do not redo completed steps and do not ask again 
 person already answered. If the last question of the history has no answer, ask it again the same
 way (an egm-gate block with the same options for a choice, plain text otherwise), unless the
 message below answers it.
-Author (from git config user.name; you cannot run commands): ${author || '(not set: ask the person)'}
+Author (read by EGM Office from git config user.name, then GIT_AUTHOR_NAME; use it as is): ${author || '(not set: ask the person)'}
 Workflow arguments from the person: ${args || '(none)'}
 
 ## Run history

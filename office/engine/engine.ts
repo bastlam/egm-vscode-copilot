@@ -304,7 +304,10 @@ export function writtenFiles(project: string, since: number, limit = 20_000): { 
   return found.sort((a, b) => a.path.localeCompare(b.path));
 }
 
-/** The brief's author, as EGM resolves it; the lead has no shell to read it itself. */
+/**
+ * The brief's author, as EGM resolves it (git config user.name, then GIT_AUTHOR_NAME), read here
+ * so the lead needs no command (and no approval) to get it.
+ */
 export function gitAuthor(project: string): string {
   try {
     return execFileSync('git', ['config', 'user.name'], { cwd: project, encoding: 'utf8', windowsHide: true }).trim();

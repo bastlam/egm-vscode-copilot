@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, utimesSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { parseTurnEnd, normalizeMarkers, questionText, readDispatches, officeGuide, firstLeadPrompt, MARK_WAIT, MARK_DONE, summarizeReport, detectStage } from './protocol.ts';
+import { parseTurnEnd, normalizeMarkers, questionText, readDispatches, officeGuide, firstLeadPrompt, recoveryPrompt, MARK_WAIT, MARK_DONE, summarizeReport, detectStage } from './protocol.ts';
 import { goldfishFlags, leadFlags, copilotArgs } from './copilot.ts';
 
 test('a fenced egm-gate block at the end is a single-select gate', () => {
@@ -240,5 +240,12 @@ test('a dispatch whose task is an object is run with that object as its task', (
     assert.match(dispatch.task, /"target_file"/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the author line does not tell the Elephant it cannot run commands (elephantCommands may allow them)', () => {
+  for (const prompt of [firstLeadPrompt('guide', 'egm-draft', '', 'Bastien'), recoveryPrompt('guide', 'egm-draft', '', '', 'history', 'next')]) {
+    assert.match(prompt, /Author \(read by EGM Office from git config user\.name/);
+    assert.doesNotMatch(prompt, /cannot run commands/);
   }
 });
