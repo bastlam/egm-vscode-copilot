@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Correction** : le journal exporté d'un brainstorm nomme les goldfish par leur angle de
+  brainstorm (« Observabilité », « Migration et compatibilité »…), comme le panneau, et non
+  plus par le nom de leur persona.
+
 ## 0.25.0 — 2026-12-09
 
 ### EGM Office (extension 0.25.0)

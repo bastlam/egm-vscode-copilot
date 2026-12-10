@@ -52,6 +52,7 @@ Traiter chaque point du rapport, puis seulement ce qui en découle :
 | Persona nouveau | L'ajouter à `REVIEWERS` (`"egm-<nom>": "<fichier>.md"`) ; dans EGM Office, lui donner un poste, une couleur et un libellé (8 postes aujourd'hui : en ajouter si besoin). |
 | `resources/execution_instructions.md`, `docs/harnesses.md`, `docs/copilot.md` | Relire `adapter_guide()` : délégation directe, profils en lecture seule, validations, langue. Mettre à jour le texte si une règle amont change. |
 | `agents/synthesizer.md`, `skills/egm-review` ou `skills/egm-brainstorm` | Relire `office/engine/protocol.ts` (`officeGuide`) : nombre de lentilles, format des rapports, validations à traduire. |
+| Tableau des lentilles de `skills/egm-brainstorm` (angle de chaque persona en `Mode: BRAINSTORM`) | Mettre à jour la correspondance persona → angle à deux endroits : la consigne de `officeGuide` (`office/engine/protocol.ts`) et les libellés `lens.bs.*` de `office/media/i18n.js`, dans les 4 langues (panneau et export du journal). Une persona sans angle propre en brainstorm n'a pas de `lens.bs.*`. |
 | Normes de documents | En général rien à faire ; le signaler dans la PR. |
 
 Puis mettre à jour l'épinglage :
