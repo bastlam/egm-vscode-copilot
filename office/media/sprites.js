@@ -199,6 +199,25 @@
     ctx.globalAlpha = 1;
   }
 
+  /** The coffee the dunce brought, on a desk: steaming while `hot`. */
+  function coffeeCup(ctx, x, y, t, hot) {
+    rect(ctx, x - 1, y - 1, 6, 5, P.outline);
+    rect(ctx, x, y, 4, 3, '#f4efe6'); rect(ctx, x, y, 4, 1, '#7a4a2a');
+    rect(ctx, x + 4, y + 1, 2, 1, P.outline);
+    if (!hot) return;
+    const s = Math.floor(t / 350) % 3;
+    rect(ctx, x + 1 + (s === 1 ? 1 : 0), y - 2 - (s % 2), 1, 1, '#c9c4d1');
+    rect(ctx, x + 2 - (s === 2 ? 1 : 0), y - 4 + (s % 2), 1, 1, '#c9c4d1');
+  }
+
+  /** A sheet the Elephant holds up to read, its lines going by. */
+  function heldSheet(ctx, x, y, t) {
+    rect(ctx, x - 5, y - 1, 10, 9, P.outline);
+    rect(ctx, x - 4, y, 8, 7, P.paper);
+    const s = Math.floor(t / 600) % 3;
+    for (let i = 0; i < 3; i += 1) rect(ctx, x - 3, y + 1 + ((i + s) % 3) * 2, i === 1 ? 4 : 6, 1, '#9a93a6');
+  }
+
   /** Speech bubble above a character: kind = thinking | question | ok | cup | bad | paper | stop… */
   function bubble(ctx, x, y, kind, t) {
     const lift = kind === 'question' ? Math.round(Math.sin(t / 150)) : 0;
@@ -225,6 +244,32 @@
       rect(ctx, x - 1, by + 1, 2, 4, P.bad); rect(ctx, x - 1, by + 6, 2, 1, P.bad);
     } else if (kind === 'paper') {
       rect(ctx, x - 3, by + 1, 6, 6, P.paper); rect(ctx, x - 2, by + 2, 4, 1, '#9a93a6'); rect(ctx, x - 2, by + 4, 4, 1, '#9a93a6');
+    } else if (kind === 'read') {
+      // A magnifying glass going over a line.
+      const m = Math.floor(t / 400) % 2;
+      rect(ctx, x - 4, by + 2, 6, 1, '#c9c4d1'); rect(ctx, x - 4, by + 5, 5, 1, '#c9c4d1');
+      rect(ctx, x - 3 + m, by + 1, 4, 1, P.ink); rect(ctx, x - 4 + m, by + 2, 1, 2, P.ink); rect(ctx, x + m, by + 2, 1, 2, P.ink);
+      rect(ctx, x - 3 + m, by + 4, 4, 1, P.ink); rect(ctx, x - 3 + m, by + 2, 3, 2, '#cfeffa');
+      rect(ctx, x + 1 + m, by + 5, 1, 1, '#7a4a2a'); rect(ctx, x + 2 + m, by + 6, 1, 1, '#7a4a2a');
+    } else if (kind === 'write') {
+      // A pencil writing a line that grows.
+      const n = 1 + (Math.floor(t / 250) % 4);
+      rect(ctx, x - 4, by + 6, n * 2, 1, P.ink);
+      const px = x - 4 + n * 2;
+      rect(ctx, px, by + 5, 1, 1, '#2b2233'); rect(ctx, px + 1, by + 4, 1, 1, '#f3c969'); rect(ctx, px + 2, by + 3, 1, 1, '#f3c969');
+      rect(ctx, px + 3, by + 2, 1, 1, '#f3c969'); rect(ctx, px + 4, by + 1, 1, 1, '#e86fa8');
+    } else if (kind === 'terminal') {
+      // A small screen: prompt and blinking cursor.
+      rect(ctx, x - 4, by + 1, 8, 6, '#1d2b24');
+      rect(ctx, x - 3, by + 2, 1, 1, '#7fe6b8'); rect(ctx, x - 2, by + 3, 1, 1, '#7fe6b8'); rect(ctx, x - 3, by + 4, 1, 1, '#7fe6b8');
+      if (Math.floor(t / 400) % 2) rect(ctx, x, by + 4, 2, 1, '#7fe6b8');
+    } else if (kind === 'globe') {
+      // The world, its meridian turning.
+      const c = '#4f8fe8';
+      rect(ctx, x - 2, by + 1, 4, 6, c); rect(ctx, x - 3, by + 2, 6, 4, c);
+      rect(ctx, x - 3, by + 4, 6, 1, '#9fd4ff');
+      rect(ctx, x - 2 + (Math.floor(t / 300) % 4), by + 1, 1, 6, '#9fd4ff');
+      rect(ctx, x - 1, by + 2, 2, 1, '#5bb34a');
     } else if (kind === 'stop') {
       rect(ctx, x - 2, by + 2, 4, 4, P.bad);
     } else if (kind === 'zzz') {
@@ -428,6 +473,6 @@
     // The report waiting on a desk, drawn the theme's way (the classic office keeps its envelope).
     envelope: (...args) => THEMES[current].envelope(...args),
     elephant: dressed('elephant'), goldfish: dressed('goldfish'), dunce: dressed('dunce'), dunceFallen: dressed('dunceFallen'),
-    characters: CHARACTERS, bubble, addTheme, setTheme, decor, theme: () => current,
+    characters: CHARACTERS, bubble, heldSheet, coffeeCup, addTheme, setTheme, decor, theme: () => current,
   };
 }());

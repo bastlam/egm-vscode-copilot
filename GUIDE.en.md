@@ -333,7 +333,8 @@ The lead has no hidden subagent; its commands depend on `egmOffice.elephantComma
 
 **Demo:** at the bottom of the launch menu or with **EGM Office: Demo (no model, no
 tokens)**, play a simulated brainstorm or review, with two elephant questions to try
-Willy's help. The brainstorm starts like a real one, with its idea already typed in the
+Willy's help. Each answer to them shows the elephant at another task (reading, writing, a
+command, the web, thinking): play the demo again with other answers to see them all. The brainstorm starts like a real one, with its idea already typed in the
 office: **Start** to go. No model is called and no tokens are consumed.
 
 **Ask Willy for help:** during an elephant question, **Ask for
@@ -428,6 +429,15 @@ their reports, documents written and consumption, with links to the files. If VS
 holds the agents' live activity ("see what it is doing"), it closes the file, by elephant turn
 and by goldfish; it is missing from an export made after a restart. To keep it in git,
 save it outside `.egm-office/`.
+
+**The elephant at work**: in its turn, its bubble in the office shows what it is doing, from
+that same live activity: a magnifying glass when it reads or searches (it holds a sheet up), a
+pencil when it writes (a sheet more on the pile on its desk), a small screen for a command, a
+globe for the web, dots when it thinks. Each posture lasts a few seconds at least; hovering over
+it shows the file or command at hand. Once it has worked a while (at random, between 30 seconds
+and 2 minutes), Willy brings it a coffee, which steams on its desk. The elephant drinks it a
+little later, at a random moment, and the cup is gone; Willy brings another one after another
+while of work.
 
 **Live activity**: the line “The elephant is thinking (turn N)…” in the journal unfolds, like a
 turn's summary, and “see” beside a goldfish in its list unfolds a block under it. They show what

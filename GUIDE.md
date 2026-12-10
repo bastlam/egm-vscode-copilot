@@ -363,7 +363,9 @@ leur sortie standard. L'éléphant n'a pas de sous-agent caché ; ses commandes 
 
 **Démo** : en bas du menu **Lancer une action** (ou par la commande **EGM Office: Démo
 (aucun modèle, aucun jeton)**), **Démo brainstorm** et **Démo revue** jouent un brainstorm ou une revue simulés : goldfish, constats, rapports
-à lire, deux questions de l'éléphant pour essayer l'aide de Willy. Le brainstorm commence
+à lire, deux questions de l'éléphant pour essayer l'aide de Willy. Chaque réponse à ces
+questions montre l'éléphant à une autre tâche (lire, écrire, lancer une commande, chercher sur
+le web, réfléchir) : rejouez la démo avec d'autres réponses pour les voir toutes. Le brainstorm commence
 comme un vrai, par son idée déjà saisie dans le bureau : **Lancer** pour démarrer. Rien n'est envoyé à un modèle, aucun
 jeton n'est consommé, et il ne faut ni dossier ouvert ni EGM installé. Une vraie action
 lancée ensuite remplace la démo.
@@ -511,6 +513,15 @@ questions et réponses, goldfish et leurs rapports, documents écrits et consomm
 liens vers les fichiers. Si VS Code a encore en mémoire l'activité des agents (« voir ce qu'il
 fait »), elle termine le fichier, par tour de l'éléphant et par goldfish ; elle manque dans un
 export fait après un redémarrage. Pour le garder dans git, enregistrez-le hors de `.egm-office/`.
+
+**L'éléphant au travail** : pendant son tour, sa bulle dans le bureau montre ce qu'il fait,
+d'après ce même suivi en direct : une loupe quand il lit ou cherche (il tient une feuille), un
+crayon quand il écrit (une feuille de plus sur la pile de son bureau), un petit écran pour une
+commande, un globe pour le web, des points quand il réfléchit. Chaque posture dure quelques
+secondes au moins ; le survoler affiche le fichier ou la commande en cours. Quand il travaille
+depuis un moment (au hasard, entre 30 secondes et 2 minutes), Willy lui apporte un café, qui fume
+sur son bureau. L'éléphant le boit un peu plus tard, à un moment au hasard, et la tasse
+disparaît ; Willy en rapportera un autre après un nouveau moment de travail.
 
 **Suivi en direct** : la ligne « L'éléphant réfléchit (tour N)… » du journal se déplie, comme
 le récapitulatif d'un tour, et « voir » à côté d'un goldfish dans sa liste déplie de même un

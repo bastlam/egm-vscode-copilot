@@ -4,6 +4,18 @@
 
 ### EGM Office
 
+- **L'éléphant au travail** : pendant son tour, l'éléphant montre ce qu'il fait d'après son
+  activité en direct : loupe et feuille tenue quand il lit ou cherche, crayon et pile de
+  feuilles qui grandit quand il écrit, petit écran pour une commande, globe pour le web,
+  points quand il réfléchit. Chaque posture dure au moins 3,5 secondes. Le survoler affiche le
+  fichier ou la commande en cours. Identique dans tous les thèmes.
+- **Démo** : les tours de l'éléphant y montrent ces postures. Chaque réponse à ses deux
+  questions déclenche une tâche différente (lire, écrire, commande, web, réfléchir) : rejouer
+  la démo avec d'autres réponses les montre toutes, sans l'allonger.
+- **Le café de Willy** : à un moment au hasard pendant que l'éléphant travaille (entre 30
+  secondes et 2 minutes), Willy lui apporte un café, qui fume sur son bureau. L'éléphant le
+  boit un peu plus tard, à un moment au hasard ; la tasse disparaît et Willy en rapportera un
+  autre. Plus rapide dans la démo.
 - **Correction** : le journal exporté d'un brainstorm nomme les goldfish par leur angle de
   brainstorm (« Observabilité », « Migration et compatibilité »…), comme le panneau, et non
   plus par le nom de leur persona.

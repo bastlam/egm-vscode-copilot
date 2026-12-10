@@ -22,9 +22,51 @@ function loadScene() {
     handle(e: Record<string, unknown>): void; mail: Map<string, { read: boolean }>;
     leadMail: { read: boolean } | null; markLeadRead(): void; leadAtPoint(x: number, y: number): boolean;
     asleep: boolean; update(t: number): void; dunce: { state: string; bubble: string | null };
+    leadActivity(item: Record<string, unknown>, now?: number): void; leadDoing(): { what: string; text: string } | null;
+    updateDoing(t: number): void; sheets: number; cup: { at: number } | null;
   };
   return new Scene(canvas);
 }
+
+test('in its turn, the Elephant shows what it does: each posture held a while, gone at the end of the turn', () => {
+  const scene = loadScene();
+  scene.handle({ type: 'run.start', resumed: false });
+  const tool = (name: string, text = '') => ({ who: 'lead', kind: 'tool', tool: name, text });
+  scene.leadActivity(tool('Read', 'file_path: docs/a.md'), 0);
+  assert.equal(scene.leadDoing(), null, 'not in a turn: nothing');
+  scene.handle({ type: 'lead.turn.start', turn: 1 });
+  scene.leadActivity(tool('Read', 'file_path: docs/a.md'), 0);
+  assert.deepEqual({ ...scene.leadDoing() }, { what: 'read', text: 'docs/a.md' });
+  scene.leadActivity(tool('Bash', 'command: npm test'), 1000);
+  assert.equal(scene.leadDoing()?.what, 'read', 'held at least a while');
+  scene.updateDoing(4000);
+  assert.deepEqual({ ...scene.leadDoing() }, { what: 'command', text: 'npm test' });
+  for (const [name, what] of [['WebSearch', 'web'], ['web_search', 'web'], ['str_replace_editor', 'write'], ['view', 'read'], ['shell', 'command'], ['TodoWrite', 'think']]) {
+    scene.leadActivity(tool(name, 'x'), 100_000 + Math.random());
+    scene.updateDoing(200_000);
+    scene.leadActivity(tool(name, 'x'), 300_000);
+    assert.equal(scene.leadDoing()?.what, what, name);
+    scene.updateDoing(400_000);
+  }
+  scene.handle({ type: 'lead.turn.start', turn: 2 });
+  scene.leadActivity({ who: 'lead', kind: 'thought', text: 'hmm' }, 0);
+  assert.deepEqual({ ...scene.leadDoing() }, { what: 'think', text: '' });
+  scene.updateDoing(25_000);
+  assert.equal(scene.leadDoing(), null, 'no activity for a while: the usual thinking');
+  scene.leadActivity(tool('Write', 'file_path: a.md'), 30_000);
+  scene.handle({ type: 'lead.turn.end', turn: 2, end: 'done' });
+  assert.equal(scene.leadDoing(), null, 'the turn is over');
+});
+
+test('the Elephant piles a sheet on its desk each time it writes, a few at most, until the next action', () => {
+  const scene = loadScene();
+  scene.handle({ type: 'run.start', resumed: false });
+  scene.handle({ type: 'lead.turn.start', turn: 1 });
+  for (let i = 0; i < 6; i += 1) scene.leadActivity({ who: 'lead', kind: 'tool', tool: 'Edit', text: 'a.md' }, i * 10_000);
+  assert.equal(scene.sheets, 4);
+  scene.handle({ type: 'run.start', resumed: false });
+  assert.equal(scene.sheets, 0);
+});
 
 test('a finished report leaves an envelope that becomes read', () => {
   const scene = loadScene();
@@ -308,4 +350,24 @@ test('the seven lenses come when no Goldfish worked, seven at most otherwise; a 
   assert.equal(reopened.fish.size, 0);
   assert.equal(reopened.party, null);
   assert.equal(reopened.lead.bubble, 'cup');
+});
+
+test('the coffee: the dunce brings one at a random moment, the Elephant drinks it later, then another comes', () => {
+  const scene = loadScene() as Any;
+  scene.handle({ type: 'run.start', resumed: false });
+  scene.handle({ type: 'lead.turn.start', turn: 1 });
+  let t = 0;
+  const runUntil = (done: () => boolean, max: number) => { const end = t + max; for (; t <= end && !done(); t += 50) scene.update(t); return done(); };
+  const delivered: number[] = [];
+  for (let round = 0; round < 2; round += 1) {
+    assert.ok(runUntil(() => scene.dunce.coffee === true, 125000), 'the dunce gets up with a coffee within the random wait');
+    assert.ok(t >= (delivered.length ? delivered[delivered.length - 1] : 0) + 30000 - 1, 'not before 30 s of work');
+    assert.equal(scene.dunce.bubble, 'coffee');
+    assert.ok(runUntil(() => !!scene.cup, 30000), 'the cup is put on the desk');
+    delivered.push(t);
+    assert.equal(scene.dunce.coffee, false, 'it goes back to a chair');
+    assert.ok(runUntil(() => !!scene.cup?.sip, 95000), 'the Elephant drinks it a random while later');
+    assert.equal(scene.dunce.coffee, false, 'no second cup while one is on the desk');
+    assert.ok(runUntil(() => scene.cup === null, 3000), 'drunk: the cup is gone');
+  }
 });

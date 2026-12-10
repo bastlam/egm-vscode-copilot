@@ -237,6 +237,8 @@
       list.push(item);
       if (list.length > ACTIVITY_PER_KEY) list.splice(0, list.length - ACTIVITY_PER_KEY);
       activity.set(key, list);
+      // The Elephant's posture in the office (reading, writing…): live items only, not a replay.
+      if (item.who === 'lead' && (!item.ts || Date.now() - item.ts < 30_000)) scene.leadActivity(item);
       const view = activityViews.get(key);
       if (view && document.contains(view.box)) appendActivity(view, item);
       else if (view) activityViews.delete(key);
@@ -1281,7 +1283,12 @@
     const dunce = onDunce(e);
     const item = dunce ? undefined : itemAt(e);
     canvas.classList.toggle('clickable', dunce || !!item);
-    canvas.title = dunce ? t(scene.helper() ? 'p.dunceHelping' : 'p.dunce') : !item ? '' : item.deliverable ? t('p.readDeliverable', { name: item.title }) : t('p.readReport', { name: lensName(item.key) || item.key });
+    const read = !item ? '' : item.deliverable ? t('p.readDeliverable', { name: item.title }) : t('p.readReport', { name: lensName(item.key) || item.key });
+    // Over the Elephant in its turn: what it is doing (its live activity), then its document.
+    const { x, y } = pointOf(e);
+    const doing = !dunce && scene.leadAtPoint(x, y) ? scene.leadDoing() : null;
+    const now = doing ? t(`p.doing.${doing.what}`, { text: doing.text }) : '';
+    canvas.title = dunce ? t(scene.helper() ? 'p.dunceHelping' : 'p.dunce') : [now, read].filter(Boolean).join('\n');
   });
 
   /** Where the help starts: just below the header bar (whose height changes with its wrapping). */
@@ -1642,7 +1649,12 @@
     // Like a real action, the demo starts once its text (a brainstorm's idea) is given: cancelling
     // it leaves the panel as it was.
     let started = false;
-    const start = () => { if (!started) receive(demo.reset); started = true; };
+    const start = () => {
+      if (!started) receive(demo.reset);
+      // The demo's turns are short: the dunce brings the Elephant its coffee sooner.
+      if (!started) scene.demo = true;
+      started = true;
+    };
     (async () => {
       for (const step of demo.steps) {
         if (step.ask !== undefined) {
@@ -1675,8 +1687,10 @@
     const who = event.type === 'lead.turn.start' ? { who: 'lead', turn: event.turn }
       : event.type === 'goldfish.start' ? { who: 'goldfish', id: event.id, attempt: event.attempt } : null;
     if (!who) return;
-    for (const item of window.EGMDemo.activity(event, t.lang)) {
-      await new Promise((resolve) => setTimeout(resolve, 300 + Math.random() * 500));
+    // The Elephant's turn after a question shows what the answer asked for (see demo.js).
+    for (const { wait, ...item } of window.EGMDemo.activity(event, t.lang, me.name, me.lastAnswer)) {
+      // The Elephant's lines come at their pace (its postures in the office); the others, quickly.
+      await new Promise((resolve) => setTimeout(resolve, wait ?? 300 + Math.random() * 500));
       if (me.cancelled) return;
       addActivity([{ ...item, ...who }]);
     }
@@ -1725,6 +1739,7 @@
       return true;
     }
     if (message.type === 'answer') {
+      demoRun.lastAnswer = message.text;
       receive({ type: 'event', event: { type: 'answer', answer: message.text } });
       demoRun.answer?.();
       return true;
@@ -1739,6 +1754,7 @@
   /** Applies one message from the extension; `restoring` replays a panel closed and opened again. */
   function receive(data, restoring = false) {
     if (data.type === 'reset') {
+      scene.demo = false; // a real action (the demo sets it again just after)
       askInChat = !!data.askInChat;
       help.extension = !!data.help;
       chatQuestion = null;
