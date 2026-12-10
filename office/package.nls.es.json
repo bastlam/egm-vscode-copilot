@@ -49,5 +49,13 @@
   "config.theme.ocean": "Fondo marino",
   "config.theme.pirate": "Barco pirata",
   "config.theme.random": "Aleatorio",
-  "config.theme.none": "Sin tema (sin animación)"
+  "config.theme.none": "Sin tema (sin animación)",
+  "command.testNotifications": "Probar las notificaciones",
+  "config.notifications.system": "Notificación de escritorio (toast de Windows; también macOS y Linux) cuando el elefante hace una pregunta, pide ejecutar un comando o cuando termina una acción. [Probar la notificación de escritorio](command:egmOffice.testNotifications?%5B%22system%22%5D)",
+  "config.notifications.onlyWhenUnfocused": "Notificar solo si VS Code no está en primer plano (la oficina ya muestra la pregunta). El comando « Probar las notificaciones » lo ignora.",
+  "config.notifications.apprise.enabled": "Notificar también mediante un servidor [Apprise](https://github.com/caronc/apprise) ([apprise-api](https://github.com/caronc/apprise-api)): Slack, Teams, Telegram, ntfy, correo… Indica el servidor y la clave de configuración o las URL de abajo. [Probar Apprise](command:egmOffice.testNotifications?%5B%22apprise%22%5D)",
+  "config.notifications.apprise.server": "Con Apprise activado: dirección del servidor Apprise API, por ejemplo `http://localhost:8000`.",
+  "config.notifications.apprise.key": "Con Apprise activado: clave de una configuración guardada en el servidor Apprise (`POST /notify/{key}`): sus canales reciben las notificaciones. Tiene prioridad sobre las URL.",
+  "config.notifications.apprise.urls": "Con Apprise activado y sin clave: las URL Apprise de los canales, separadas por comas o espacios (por ejemplo `tgram://bottoken/ChatID`, `ntfy://tema`), enviadas a `POST /notify/`.",
+  "config.notifications.apprise.tag": "Con Apprise activado y una clave: solo los canales de esa configuración que tienen esta etiqueta (opcional)."
 }

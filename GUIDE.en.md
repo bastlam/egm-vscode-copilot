@@ -292,6 +292,27 @@ version, while **EGM Office: Check for Update** performs an immediate check.
 `egmOffice.checkUpdates` disables automatic checks. Updates do not update EGM itself;
 rerun the installer for project or user updates.
 
+**Notifications:** when the elephant asks a question, asks to run a command, or when an
+action ends, EGM Office can tell you outside VS Code:
+
+- `egmOffice.notifications.system` (on by default): a system notification with the
+  extension's icon. On Windows, a toast (through Windows PowerShell, nothing to install); on
+  macOS, Notification Center (through `osascript`, with Script Editor's icon); on Linux,
+  `notify-send` (package `libnotify-bin` or `libnotify`), otherwise `gdbus`.
+- `egmOffice.notifications.apprise.enabled` (off by default): sends through an
+  [Apprise API](https://github.com/caronc/apprise-api) server, which relays to Slack, Teams,
+  Telegram, ntfy, e-mail… Set `egmOffice.notifications.apprise.server` (e.g.
+  `http://localhost:8000`) and either `…apprise.key`, the key of a configuration saved on the
+  server (with `…apprise.tag` to target part of it), or `…apprise.urls`, the
+  [Apprise](https://github.com/caronc/apprise) URLs of the channels.
+- `egmOffice.notifications.onlyWhenUnfocused` (on by default): nothing while VS Code is in
+  front, since the office already shows the question.
+
+**EGM Office: Test the notifications** sends one on every channel turned on, even with VS Code
+in front. In the settings, the links **Test the desktop notification** and **Test Apprise**
+try their channel alone, even when it is off. The demo notifies its questions and its end too, with the same settings: switch to
+another window while it plays to get them. A failing channel is reported once per session.
+
 When a project is opened and before an action starts, EGM Office reads the EGM version from
 the `manifest.json` of the install it finds (the project's `.github/egm-copilot/`, otherwise
 `~/.copilot/egm-copilot/`). If it is older than EGM Office, a notification says so, once per

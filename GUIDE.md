@@ -314,6 +314,28 @@ réglage `egmOffice.checkUpdates` coupe la vérification quotidienne. Elle ne me
 que l'extension : EGM installé dans un projet ou pour l'utilisateur se met à jour en
 relançant l'installeur.
 
+**Notifications** : quand l'éléphant pose une question, demande à lancer une commande, ou
+quand une action se termine, EGM Office peut vous prévenir hors de VS Code :
+
+- `egmOffice.notifications.system` (activé par défaut) : notification du système, avec
+  l'icône de l'extension. Sous Windows, un toast (par Windows PowerShell, rien à installer) ;
+  sous macOS, le centre de notifications (par `osascript`, icône de l'Éditeur de scripts) ;
+  sous Linux, `notify-send` (paquet `libnotify-bin` ou `libnotify`), sinon `gdbus`.
+- `egmOffice.notifications.apprise.enabled` (désactivé par défaut) : envoi par un serveur
+  [Apprise API](https://github.com/caronc/apprise-api), qui relaie vers Slack, Teams,
+  Telegram, ntfy, e-mail… Renseignez `egmOffice.notifications.apprise.server` (par exemple
+  `http://localhost:8000`) et soit `…apprise.key`, la clé d'une configuration enregistrée sur
+  le serveur (avec `…apprise.tag` pour n'en viser qu'une partie), soit `…apprise.urls`, les
+  URL [Apprise](https://github.com/caronc/apprise) des canaux.
+- `egmOffice.notifications.onlyWhenUnfocused` (activé par défaut) : rien tant que VS Code est
+  au premier plan, puisque le bureau montre déjà la question.
+
+La commande **EGM Office: Tester les notifications** en envoie une sur chaque canal activé,
+même VS Code au premier plan. Dans les réglages, les liens **Tester la notification du
+système** et **Tester Apprise** essaient chacun son canal seul, même désactivé. La démo notifie aussi ses questions et sa fin, avec les mêmes
+réglages : passez à une autre fenêtre pendant qu'elle joue pour les recevoir. Un canal en
+échec est signalé une fois par session.
+
 **Mise à jour d'EGM** : à l'ouverture d'un projet et avant de lancer une action,
 l'extension lit la version d'EGM dans le `manifest.json` de l'installation trouvée
 (`.github/egm-copilot/` du projet, sinon `~/.copilot/egm-copilot/`). Si elle est plus

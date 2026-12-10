@@ -1675,6 +1675,8 @@
         if (me.cancelled) return;
         if (!step.waitAnswer) {
           receive({ type: 'event', event: { ts: Date.now(), ...step[1] } });
+          // Its questions and its end notify like a real action's (the extension sends them).
+          if (['gate', 'question', 'run.end'].includes(step[1].type)) post({ type: 'demo.notify', event: step[1], label: demo.reset.action });
           playDemoActivity(step[1], me);
         }
       }
