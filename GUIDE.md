@@ -455,7 +455,10 @@ n'apparaît qu'une fois ce document écrit. Avec un thème, l'icône d'agrandiss
 blocs Éléphant, Goldfish et Journal : la question prend toute la hauteur du panneau,
 l'animation restant visible ; l'icône de réduction (ou un clic sur le titre d'un bloc)
 les déplie, et le choix est gardé pour les questions suivantes. Le réglage `egmOffice.fontSize` (9 à 24 px) change la taille du
-texte du bureau ; l'animation garde la sienne.
+texte du bureau ; l'animation garde la sienne. Quand le bureau a peu de hauteur (le plus
+souvent parce que le panneau du bas de VS Code, terminal ou sortie, est ouvert), un bandeau
+propose **Masquer le panneau** (comme `Ctrl+J`) ; **Ne plus proposer** le retire pour de bon,
+la croix pour cette ouverture du bureau.
 
 L'interface d'EGM Office (bureau, journal, aide, choix et notifications) existe en
 anglais, français, espagnol et allemand : le réglage `egmOffice.uiLanguage` la choisit

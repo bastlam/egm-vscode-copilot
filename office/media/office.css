@@ -31,6 +31,12 @@ h2 { font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; colo
 .muted { color: var(--muted); }
 
 .bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+/* Little room (the bottom panel of VS Code open): an offer to hide it. */
+.room-hint { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: -4px 0 10px; padding: 6px 10px; border-radius: 6px;
+  border: 1px solid var(--vscode-notificationsInfoIcon-foreground, var(--vscode-focusBorder)); background: var(--vscode-editorWidget-background); }
+.room-hint[hidden] { display: none; }
+.room-hint span { flex: 1 1 16em; }
+.room-hint .icon { padding: 0 6px; background: transparent; border: none; color: inherit; font-size: 1.2em; cursor: pointer; }
 .title { display: flex; flex-direction: column; flex: 1 1 200px; min-width: 0; }
 .title #meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pill { font-size: 0.85rem; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--border); white-space: nowrap; }

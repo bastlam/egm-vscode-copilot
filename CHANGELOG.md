@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Peu de place** : quand le bureau a peu de hauteur (panneau du bas de VS Code ouvert), un
+  bandeau propose de masquer ce panneau (comme `Ctrl+J`), ou de ne plus le proposer.
+
 ## 0.27.0 — 2026-12-10
 
 ### EGM Office (extension 0.27.0)

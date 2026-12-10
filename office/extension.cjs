@@ -1098,8 +1098,12 @@ async function onHelp(context, message) {
 
 async function onMessage(context, message) {
   if (typeof message?.type === 'string' && message.type.startsWith('help.')) return onHelp(context, message);
+  if (message?.type === 'closePanel') return vscode.commands.executeCommand('workbench.action.closePanel');
+  if (message?.type === 'panelHint.never') return context.globalState.update('egmOffice.noPanelHint', true);
   if (message?.type === 'ready') {
     panel?.webview.postMessage(panelConfig());
+    // The offer to hide VS Code's bottom panel when the office is low, unless refused for good.
+    panel?.webview.postMessage({ type: 'panelHint', enabled: !context.globalState.get('egmOffice.noPanelHint', false) });
     panelReady = true;
     if (!transcript.length && !current) transcript = await lastRun(context);
     if (transcript.length) panel?.webview.postMessage({ type: 'restore', messages: transcript, running: !!current && !current.finished });
