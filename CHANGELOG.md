@@ -9,6 +9,9 @@
   feuilles qui grandit quand il écrit, petit écran pour une commande, globe pour le web,
   points quand il réfléchit. Chaque posture dure au moins 3,5 secondes. Le survoler affiche le
   fichier ou la commande en cours. Identique dans tous les thèmes.
+- **Démo** : les tours de l'éléphant y montrent ces postures. Chaque réponse à ses deux
+  questions déclenche une tâche différente (lire, écrire, commande, web, réfléchir) : rejouer
+  la démo avec d'autres réponses les montre toutes, sans l'allonger.
 
 ## 0.25.0 — 2026-12-09
 

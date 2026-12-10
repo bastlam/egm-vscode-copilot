@@ -333,7 +333,8 @@ The lead has no hidden subagent; its commands depend on `egmOffice.elephantComma
 
 **Demo:** at the bottom of the launch menu or with **EGM Office: Demo (no model, no
 tokens)**, play a simulated brainstorm or review, with two elephant questions to try
-Willy's help. The brainstorm starts like a real one, with its idea already typed in the
+Willy's help. Each answer to them shows the elephant at another task (reading, writing, a
+command, the web, thinking): play the demo again with other answers to see them all. The brainstorm starts like a real one, with its idea already typed in the
 office: **Start** to go. No model is called and no tokens are consumed.
 
 **Ask Willy for help:** during an elephant question, **Ask for

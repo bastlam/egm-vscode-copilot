@@ -38,6 +38,13 @@
         excerpt: '# Export des commandes\n\n## Objectif\nPermettre d’exporter les commandes en CSV et en PDF…',
         written: 'Fichier écrit.',
         missing: 'Fichier introuvable : src/export/pdf.ts',
+        webQuery: 'export comptable commandes remboursées bonnes pratiques',
+        webFound: '3 résultats : avoirs en comptabilité, exports par période, commandes annulées.',
+        synthThought: 'Je rassemble les rapports avant d’écrire la synthèse.',
+        history: 'a1b2c3d Export : CSV d’abord\n9f8e7d6 Commandes : modèle de données',
+        refunds: 'src/orders/order.ts:9:  refundedAt?: Date',
+        pauseThought: 'Je note où nous en sommes, pour reprendre au même endroit.',
+        lastThought: 'Je note la réponse avant de continuer.',
       },
       helpCost: 'aucune requête en démo',
       helpIntro: 'Démo : je ne lis rien, cette réponse est écrite d’avance.\n\n',
@@ -115,6 +122,13 @@
         excerpt: '# Order export\n\n## Goal\nLet orders be exported as CSV and PDF…',
         written: 'File written.',
         missing: 'File not found: src/export/pdf.ts',
+        webQuery: 'accounting export refunded orders best practices',
+        webFound: '3 results: credit notes in accounting, exports by period, cancelled orders.',
+        synthThought: 'I gather the reports before writing the synthesis.',
+        history: 'a1b2c3d Export: CSV first\n9f8e7d6 Orders: data model',
+        refunds: 'src/orders/order.ts:9:  refundedAt?: Date',
+        pauseThought: 'I note where we stand, to resume at the same point.',
+        lastThought: 'I note the answer before going on.',
       },
       helpCost: 'no request in the demo',
       helpIntro: 'Demo: I read nothing, this answer is written in advance.\n\n',
@@ -214,21 +228,23 @@ ${items.join('\n')}
       [0, { type: 'run.start', model: x.model, workflow }],
       [100, { type: 'stage', stage: review ? '7' : 'brainstorm', label: '' }],
       [100, { type: 'lead.turn.start', turn: 1 }],
-      [2500, { type: 'lead.turn.end', turn: 1, ms: 2500, end: 'wait', output: review ? x.rTurn1 : x.bTurn1 }],
+      // The Elephant's turns last long enough to see what it does (activity below: reading, the
+      // web, writing…), each posture held a few seconds as in a real action.
+      [turnMs(name, 1), { type: 'lead.turn.end', turn: 1, ms: turnMs(name, 1), end: 'wait', output: review ? x.rTurn1 : x.bTurn1 }],
       ...lenses.map((key, i) => [i === 0 ? 200 : 350, { type: 'goldfish.start', id: `01-${key}`, key, title: key, attempt: 1, ...(review ? {} : { mode: 'brainstorm' }) }]),
       ...ends,
       [1500, { type: 'lead.turn.start', turn: 2 }],
-      [3000, { type: 'lead.turn.end', turn: 2, ms: 3000, end: 'gate', output: review ? x.rTurn2 : x.bTurn2 }],
+      [turnMs(name, 2), { type: 'lead.turn.end', turn: 2, ms: turnMs(name, 2), end: 'gate', output: review ? x.rTurn2 : x.bTurn2 }],
       [100, { type: 'deliverable', path: deliverable, turn: 2 }],
       [100, { type: 'gate', gate: { question: review ? x.rGate : x.bGate, options: review ? x.rOptions : x.bOptions } }],
       { waitAnswer: true },
       [300, { type: 'lead.turn.start', turn: 3 }],
       // A second question, so that « Resume the previous conversation » of the dunce's help shows.
-      [2500, { type: 'lead.turn.end', turn: 3, ms: 2500, end: 'gate', output: review ? x.rTurn3 : x.bTurn3 }],
+      [turnMs(name, 3), { type: 'lead.turn.end', turn: 3, ms: turnMs(name, 3), end: 'gate', output: review ? x.rTurn3 : x.bTurn3 }],
       [100, { type: 'gate', gate: { question: review ? x.rGate2 : x.bGate2, options: review ? x.rOptions2 : x.bOptions2 } }],
       { waitAnswer: true },
       [300, { type: 'lead.turn.start', turn: 4 }],
-      [2000, { type: 'lead.turn.end', turn: 4, ms: 2000, end: 'done', output: review ? x.rTurn4 : x.bTurn4 }],
+      [turnMs(name, 4), { type: 'lead.turn.end', turn: 4, ms: turnMs(name, 4), end: 'done', output: review ? x.rTurn4 : x.bTurn4 }],
       [200, { type: 'run.end', status: 'done', turns: 4 }],
     ];
     return {
@@ -260,21 +276,9 @@ ${items.join('\n')}
    * What the Elephant (a turn) or a Goldfish (a review) does in the demo's live activity: made-up
    * thoughts, tools and results, played one by one by panel.js. Written in advance: no model runs.
    */
-  function activity(event, lang) {
+  function activity(event, lang, name = 'review', answer = '') {
     const a = (TEXT[String(lang || '').slice(0, 2)] || TEXT.en).activity;
-    if (event.type === 'lead.turn.start') {
-      return [
-        { kind: 'thought', text: a.leadThought },
-        { kind: 'tool', tool: 'Read', text: 'docs/design-export.md' },
-        { kind: 'output', text: a.excerpt },
-        { kind: 'tool', tool: 'Grep', text: 'export  (src)' },
-        { kind: 'output', text: 'src/export/csv.ts:12: export function exportCsv(rows)\nsrc/orders/order.ts:4: export interface Order' },
-        { kind: 'thought', text: a.leadThought2 },
-        { kind: 'tool', tool: 'Write', text: `.egm-office/runs/demo/dispatch/0${event.turn}-design_critic.json` },
-        { kind: 'output', text: a.written },
-        { kind: 'text', text: a.leadMessage },
-      ];
-    }
+    if (event.type === 'lead.turn.start') return leadActivity(a, event.turn, name, answer);
     if (event.type === 'goldfish.start') {
       return [
         { kind: 'thought', text: a.fishThought },
@@ -288,6 +292,67 @@ ${items.join('\n')}
       ];
     }
     return [];
+  }
+
+  /**
+   * The Elephant's made-up activity in turn `turn` of the demo `name`: { wait } is the time before
+   * each line (ms), long enough between postures (reading, writing, a command, the web, thinking)
+   * for the office to show each one (scene.js holds a posture 3.5 s at least). Turns 3 and 4 follow
+   * the answer to the question before them (`option N: …`): each option shows another posture.
+   */
+  function leadActivity(a, turn, name, answer = '') {
+    const review = name === 'review';
+    const deliverable = review ? 'docs/critic_report.md' : 'docs/brief-export.md';
+    const write = (file) => [{ wait: 3800, kind: 'tool', tool: 'Edit', text: file }, { wait: 500, kind: 'output', text: a.written }];
+    if (turn === 1) {
+      return [
+        { wait: 300, kind: 'thought', text: a.leadThought },
+        { wait: 3800, kind: 'tool', tool: 'Read', text: 'docs/design-export.md' },
+        { wait: 600, kind: 'output', text: a.excerpt },
+        { wait: 1200, kind: 'tool', tool: 'Grep', text: 'export  (src)' },
+        { wait: 400, kind: 'output', text: 'src/export/csv.ts:12: export function exportCsv(rows)\nsrc/orders/order.ts:4: export interface Order' },
+        { wait: 1500, kind: 'tool', tool: 'Write', text: '.egm-office/runs/demo/dispatch/01-design_critic.json' },
+        { wait: 400, kind: 'output', text: a.written },
+        { wait: 1200, kind: 'text', text: a.leadMessage },
+      ];
+    }
+    if (turn === 2) {
+      return [
+        { wait: 300, kind: 'thought', text: a.synthThought },
+        { wait: 3800, kind: 'tool', tool: 'Read', text: `.egm-office/demo/${name}/design_critic.md` },
+        { wait: 3700, kind: 'tool', tool: 'Write', text: deliverable },
+        { wait: 400, kind: 'output', text: a.written },
+      ];
+    }
+    const option = Number(/^option (\d+)/.exec(String(answer))?.[1] ?? -1);
+    const think = (text) => [{ wait: 300, kind: 'thought', text }];
+    let doing;
+    if (turn === 3) {
+      // First question: go on (reading), rework with the agent (writing), pause (thinking).
+      doing = option === 0 ? [{ wait: 3800, kind: 'tool', tool: 'Read', text: 'docs/design-export.md' }, { wait: 600, kind: 'output', text: a.excerpt }]
+        : option === 1 ? write(review ? 'docs/design-export.md' : deliverable)
+          : think(a.pauseThought);
+    } else if (review) {
+      // Keep the blockers open (a command: the report kept in git), or mark them accepted (writing).
+      doing = option === 0
+        ? [{ wait: 3800, kind: 'tool', tool: 'Bash', text: 'git log --oneline -3 -- docs/critic_report.md' }, { wait: 600, kind: 'output', text: a.history }]
+        : write(deliverable);
+    } else {
+      // Refunded orders: look for them in the code (reading), on the web, or note them in the brief.
+      doing = option === 0 ? [{ wait: 3800, kind: 'tool', tool: 'Grep', text: 'refund  (src)' }, { wait: 600, kind: 'output', text: a.refunds }]
+        : option === 1 ? [{ wait: 3800, kind: 'tool', tool: 'WebSearch', text: a.webQuery }, { wait: 600, kind: 'output', text: a.webFound }]
+          : write(deliverable);
+    }
+    return [...think(a.lastThought), ...doing];
+  }
+
+  /**
+   * How long the Elephant's turn `turn` lasts in the demo `name` (ms): its longest activity (turns
+   * 3 and 4 depend on the answer), and a little more.
+   */
+  function turnMs(name, turn) {
+    const length = (answer) => leadActivity(TEXT.en.activity, turn, name, answer).reduce((sum, line) => sum + line.wait, 0);
+    return Math.max(...['', 'option 0', 'option 1', 'option 2'].map(length)) + 1500;
   }
 
   window.EGMDemo = { demo, activity, helpReply, helpModels, names: ['brainstorm', 'review'] };

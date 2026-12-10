@@ -12,10 +12,11 @@ const window: { EGMDemo?: {
   demo(name: string, lang: string): Demo;
   helpReply(name: string, lang: string, o?: { question?: number; first?: boolean; resumed?: boolean }): string;
   helpModels(lang: string): Help;
+  activity(event: Record<string, unknown>, lang: string, name?: string, answer?: string): { wait?: number; kind: string; tool?: string }[];
   names: string[];
 } } = {};
 vm.runInNewContext(readFileSync(resolve(import.meta.dirname, '..', 'media', 'demo.js'), 'utf8'), { window });
-const { demo, helpReply, helpModels, names } = window.EGMDemo!;
+const { demo, helpReply, helpModels, activity, names } = window.EGMDemo!;
 
 for (const name of names) {
   for (const lang of ['fr', 'en', 'de']) {
@@ -76,3 +77,16 @@ for (const name of names) {
     });
   }
 }
+
+test('the demo shows each posture of the Elephant: its first turns, then one per answer to its questions', () => {
+  const tools = (name: string, turn: number, answer = '') =>
+    JSON.parse(JSON.stringify(activity({ type: 'lead.turn.start', turn }, 'fr', name, answer))).filter((l: { kind: string }) => l.kind === 'tool').map((l: { tool: string }) => l.tool);
+  for (const name of names) {
+    assert.deepEqual(tools(name, 1), ['Read', 'Grep', 'Write'], `${name}: reads, then writes the dispatch`);
+    assert.deepEqual(tools(name, 2), ['Read', 'Write'], `${name}: reads the reports, writes the synthesis`);
+    assert.deepEqual([0, 1, 2].map((i) => tools(name, 3, `option ${i}: x`)), [['Read'], ['Edit'], []], `${name}: go on, rework, pause`);
+  }
+  assert.deepEqual([0, 1].map((i) => tools('review', 4, `option ${i}: x`)), [['Bash'], ['Edit']], 'review: a command, or writing');
+  assert.deepEqual([0, 1, 2].map((i) => tools('brainstorm', 4, `option ${i}: x`)), [['Grep'], ['WebSearch'], ['Edit']], 'brainstorm: the code, the web, the brief');
+  assert.deepEqual(tools('review', 4, 'a free answer'), ['Edit'], 'a free answer: still something to see');
+});

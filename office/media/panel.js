@@ -1682,8 +1682,10 @@
     const who = event.type === 'lead.turn.start' ? { who: 'lead', turn: event.turn }
       : event.type === 'goldfish.start' ? { who: 'goldfish', id: event.id, attempt: event.attempt } : null;
     if (!who) return;
-    for (const item of window.EGMDemo.activity(event, t.lang)) {
-      await new Promise((resolve) => setTimeout(resolve, 300 + Math.random() * 500));
+    // The Elephant's turn after a question shows what the answer asked for (see demo.js).
+    for (const { wait, ...item } of window.EGMDemo.activity(event, t.lang, me.name, me.lastAnswer)) {
+      // The Elephant's lines come at their pace (its postures in the office); the others, quickly.
+      await new Promise((resolve) => setTimeout(resolve, wait ?? 300 + Math.random() * 500));
       if (me.cancelled) return;
       addActivity([{ ...item, ...who }]);
     }
@@ -1732,6 +1734,7 @@
       return true;
     }
     if (message.type === 'answer') {
+      demoRun.lastAnswer = message.text;
       receive({ type: 'event', event: { type: 'answer', answer: message.text } });
       demoRun.answer?.();
       return true;
