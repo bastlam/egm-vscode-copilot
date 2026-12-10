@@ -352,24 +352,22 @@ test('the seven lenses come when no Goldfish worked, seven at most otherwise; a 
   assert.equal(reopened.lead.bubble, 'cup');
 });
 
-test('a long turn: the dunce brings the Elephant a coffee, once, and goes back to a chair', () => {
+test('the coffee: the dunce brings one at a random moment, the Elephant drinks it later, then another comes', () => {
   const scene = loadScene() as Any;
   scene.handle({ type: 'run.start', resumed: false });
   scene.handle({ type: 'lead.turn.start', turn: 1 });
   let t = 0;
-  const run = (until: number) => { for (; t <= until; t += 50) scene.update(t); };
-  run(40000);
-  assert.equal(scene.dunce.coffee, undefined, 'not yet: 40 s is a short think');
-  run(46000);
-  assert.equal(scene.dunce.coffee, true, 'after 45 s, it gets up with the coffee');
-  assert.equal(scene.dunce.bubble, 'coffee');
-  run(90000);
-  assert.ok(scene.cup, 'the cup is on the desk');
-  assert.equal(scene.dunce.coffee, false);
-  assert.notEqual(scene.dunce.state, 'serve', 'it left the desk');
-  const cup = scene.cup.at;
-  scene.handle({ type: 'lead.turn.end', turn: 1 });
-  scene.handle({ type: 'lead.turn.start', turn: 2 });
-  run(150000);
-  assert.equal(scene.cup.at, cup, 'no second coffee within five minutes');
+  const runUntil = (done: () => boolean, max: number) => { const end = t + max; for (; t <= end && !done(); t += 50) scene.update(t); return done(); };
+  const delivered: number[] = [];
+  for (let round = 0; round < 2; round += 1) {
+    assert.ok(runUntil(() => scene.dunce.coffee === true, 125000), 'the dunce gets up with a coffee within the random wait');
+    assert.ok(t >= (delivered.length ? delivered[delivered.length - 1] : 0) + 30000 - 1, 'not before 30 s of work');
+    assert.equal(scene.dunce.bubble, 'coffee');
+    assert.ok(runUntil(() => !!scene.cup, 30000), 'the cup is put on the desk');
+    delivered.push(t);
+    assert.equal(scene.dunce.coffee, false, 'it goes back to a chair');
+    assert.ok(runUntil(() => !!scene.cup?.sip, 95000), 'the Elephant drinks it a random while later');
+    assert.equal(scene.dunce.coffee, false, 'no second cup while one is on the desk');
+    assert.ok(runUntil(() => scene.cup === null, 3000), 'drunk: the cup is gone');
+  }
 });

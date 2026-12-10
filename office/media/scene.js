@@ -52,14 +52,16 @@
   /** Sheets the Elephant piles on its desk as it writes, at most. */
   const SHEETS_MAX = 4;
   /**
-   * A long think: once the Elephant has worked COFFEE_AFTER on one stretch of its turn, the dunce
-   * brings it a coffee, left steaming on its desk for COFFEE_HOT; none again within COFFEE_AGAIN.
+   * The coffee, at random moments: once the Elephant has worked a random while (COFFEE.bring) on
+   * one stretch of its turn, and no cup is on its desk, the dunce brings it one. The Elephant
+   * drinks it a random while later (COFFEE.drink), seated at its desk, in SIP_MS: the cup is gone,
+   * and the next one comes after another random while of work. [min, max] in ms; shorter in the
+   * demo (`demo`, set by the panel), whose turns are short.
    */
-  const COFFEE_AFTER = 45000;
-  const COFFEE_HOT = 180000;
-  const COFFEE_AGAIN = 300000;
-  /** The demo's turns are short: the coffee comes sooner there (`demo`, set by the panel). */
-  const DEMO_COFFEE_AFTER = 6000;
+  const COFFEE = { bring: [30000, 120000], drink: [20000, 90000] };
+  const DEMO_COFFEE = { bring: [4000, 12000], drink: [5000, 15000] };
+  const SIP_MS = 2200;
+  const between = ([min, max]) => min + Math.random() * (max - min);
 
   /** The posture of an activity item (Claude Code, Copilot CLI or Codex CLI names), or null. */
   function doingOf(item) {
@@ -129,7 +131,9 @@
       this.leadMail = null; // { read }: deliverables the Elephant wrote
       this.doing = null; // { what, text, since, last, next? }: what the Elephant does in its turn
       this.workingSince = null; // when the Elephant's current stretch of work began (its turn, an answer)
-      this.cup = null; // { at }: the coffee the dunce brought, on the Elephant's desk
+      this.cup = null; // { at, drinkAt, sip? }: the coffee the dunce brought, on the Elephant's desk
+      this.coffeeFrom = 0; // the last cup was drunk then: the wait for the next one counts from there
+      this.coffeeWait = null; // how long the Elephant works before the next cup (drawn when needed)
       this.sheets = 0; // sheets on its desk, one more each time it writes (SHEETS_MAX)
       this.atWork = new Set(); // ids of the Goldfish started and not ended yet (from the events)
       this.seen = new Set(); // lenses that worked in this action (guests of its party)
@@ -385,8 +389,11 @@
      */
     maybeCoffee(t) {
       const d = this.dunce;
-      if (this.asleep || this.lead.mode !== 'typing' || this.workingSince === null || t - this.workingSince < (this.demo ? DEMO_COFFEE_AFTER : COFFEE_AFTER)) return;
-      if (d.coffee || (this.cup && t - this.cup.at < COFFEE_AGAIN)) return;
+      const times = this.demo ? DEMO_COFFEE : COFFEE;
+      this.coffeeWait ??= between(times.bring);
+      if (this.asleep || this.lead.mode !== 'typing' || this.workingSince === null) return;
+      if (t - Math.max(this.workingSince, this.coffeeFrom) < this.coffeeWait) return;
+      if (d.coffee || this.cup) return;
       if (d.sleeping || d.party || !['sit', 'stand', 'walk'].includes(d.state)) return;
       // From where it is, always on its routes: a lane, the aisle, or between a chair (or the
       // corner) and the nearest lane.
@@ -405,12 +412,31 @@
       Object.assign(d, { state: 'walk', path, target: null, st: null, coffee: true, bubble: 'coffee', bubbleUntil: Infinity, nextBubble: Infinity });
     }
 
+    /** Time to drink: the Elephant, awake at its desk, lifts the cup, then it is gone. */
+    drinkCoffee(t) {
+      const cup = this.cup;
+      if (!cup) return;
+      if (cup.sip) {
+        if (t < cup.sip) return;
+        this.cup = null;
+        this.coffeeFrom = t;
+        this.coffeeWait = null;
+        return;
+      }
+      if (t >= cup.drinkAt && !this.asleep && this.el.state === 'seated') cup.sip = t + SIP_MS;
+    }
+
+    /** True while the Elephant drinks its coffee. */
+    sipping() {
+      return !!this.cup?.sip;
+    }
+
     updateDunce(t, dt) {
       const d = this.dunce;
       if (d.state === 'serve') {
         // At the Elephant's desk: the cup put down, then back to a free chair.
         if (t > d.until) {
-          this.cup = { at: t };
+          this.cup = { at: t, drinkAt: t + between((this.demo ? DEMO_COFFEE : COFFEE).drink) };
           Object.assign(d, { coffee: false, bubble: null, nextBubble: t + 5000, st: { lane: ROWS[0].lane } });
           this.dunceLeave(true);
         }
@@ -794,6 +820,7 @@
       }
       this.updateConfetti(t, dt);
       this.maybeCoffee(t);
+      this.drinkCoffee(t);
       this.updateDunce(t, dt);
       this.updateElephant(t, dt);
       for (const fish of this.fish.values()) {
@@ -869,7 +896,9 @@
         ctx.fillRect(LEAD.x - 14 + (i % 2), LEAD.y - 2 - i * 2, 8, 1);
       }
       if (this.leadMail) S.envelope(ctx, LEAD.x - 13, LEAD.y + 1, this.leadMail.read, t);
-      if (this.cup) S.coffeeCup(ctx, LEAD.x + 8, LEAD.y + 4, t, t - this.cup.at < COFFEE_HOT);
+      // On the desk, or lifted to the Elephant's trunk while it drinks.
+      if (this.cup && !this.cup.sip) S.coffeeCup(ctx, LEAD.x + 8, LEAD.y + 4, t, true);
+      else if (this.cup) S.coffeeCup(ctx, LEAD.x - 7, LEAD.y - 15, t, true);
       // Reading at its desk: a sheet held up, its lines going by.
       if (el.state === 'seated' && !this.asleep && this.leadDoing()?.what === 'read') S.heldSheet(ctx, LEAD.x - 3, LEAD.y - 6, t);
       const seated = [...this.fish.values()].filter((f) => f.state === 'working' || f.state === 'resting');
@@ -914,7 +943,7 @@
       }
       if (d.bubble) S.bubble(ctx, d.x, d.y - (d.state === 'fall' ? 2 : 18), d.bubble, t);
       const doing = this.leadDoing();
-      const leadBubble = this.asleep ? (Math.floor(t / 1800) % 3 === 2 ? null : 'zzz') : ((doing && DOING_BUBBLE[doing.what]) || this.lead.bubble || el.bubble);
+      const leadBubble = this.asleep ? (Math.floor(t / 1800) % 3 === 2 ? null : 'zzz') : (this.sipping() ? 'coffee' : (doing && DOING_BUBBLE[doing.what]) || this.lead.bubble || el.bubble);
       if (leadBubble && el.state === 'seated') S.bubble(ctx, LEAD.x - 3, LEAD.y - 22, leadBubble, t);
       else if (leadBubble) S.bubble(ctx, el.x, el.y - 13, leadBubble, t);
       for (const f of seated) if (f.bubble) S.bubble(ctx, f.x, f.y - 12, f.bubble, t);

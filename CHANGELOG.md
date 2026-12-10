@@ -12,9 +12,10 @@
 - **Démo** : les tours de l'éléphant y montrent ces postures. Chaque réponse à ses deux
   questions déclenche une tâche différente (lire, écrire, commande, web, réfléchir) : rejouer
   la démo avec d'autres réponses les montre toutes, sans l'allonger.
-- **Le café de Willy** : quand l'éléphant travaille depuis 45 secondes d'affilée, Willy lui
-  apporte un café, qui fume sur son bureau (au plus un toutes les cinq minutes ; plus vite
-  dans la démo).
+- **Le café de Willy** : à un moment au hasard pendant que l'éléphant travaille (entre 30
+  secondes et 2 minutes), Willy lui apporte un café, qui fume sur son bureau. L'éléphant le
+  boit un peu plus tard, à un moment au hasard ; la tasse disparaît et Willy en rapportera un
+  autre. Plus rapide dans la démo.
 
 ## 0.25.0 — 2026-12-09
 
