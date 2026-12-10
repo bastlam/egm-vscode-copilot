@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.29.0 — 2026-12-10
 
-### EGM Office
+### EGM Office (extension 0.29.0)
 
 - **Thèmes** : un fichier par thème dans `office/media/themes/`, avec leurs aides communes et un
   guide pour écrire un nouveau thème (`README.md`, destiné aussi à un agent). Rien ne change à
@@ -21,6 +21,7 @@
   un bain nordique fumant pour les goldfish. L'éléphant porte bonnet à pompon, écharpe, anorak et
   moufles, les goldfish un bonnet, des lunettes de ski et une écharpe, Willy devient un ourson
   à écharpe rouge ; le rapport est un forfait de ski.
+- **Moyen Âge** : des vitraux plus discrets (verre clair, quelques teintes éteintes).
 - **Thème Fête foraine retiré** : un réglage `egmOffice.theme` resté à `fair` affiche le bureau
   classique.
 
