@@ -1411,12 +1411,16 @@ function notificationSettings() {
 const notifyWarned = new Set();
 
 /** Notifies a question of the Elephant, a command to approve, or the end of the action. */
-function notifyEvent(event, { label, project }, { force = false } = {}) {
+function notifyEvent(event, { label, project }, { force = false, only } = {}) {
   const notify = require('./notify.cjs');
   const t = tr();
   const message = notify.messageFor(event, { label, project, t, statusWord });
   if (!message) return Promise.resolve([]);
-  return notify.send(message, notificationSettings(), { focused: !!vscode.window.state?.focused, force }).then((errors) => {
+  const settings = notificationSettings();
+  // A test of one channel (a link in its setting): that channel alone, even turned off.
+  if (only === 'system') Object.assign(settings, { system: true, apprise: { ...settings.apprise, enabled: false } });
+  if (only === 'apprise') Object.assign(settings, { system: false, apprise: { ...settings.apprise, enabled: true } });
+  return notify.send(message, settings, { focused: !!vscode.window.state?.focused, force }).then((errors) => {
     for (const { channel, error } of errors) {
       if (!force && notifyWarned.has(channel)) continue;
       notifyWarned.add(channel);
@@ -1426,15 +1430,19 @@ function notifyEvent(event, { label, project }, { force = false } = {}) {
   });
 }
 
-/** « Test the notifications »: sends one on every channel turned on, even with VS Code in front. */
-async function testNotifications() {
+/**
+ * « Test the notifications »: sends one on every channel turned on, even with VS Code in front;
+ * `only` ('system' or 'apprise', from the link in that setting): that channel alone.
+ */
+async function testNotifications(only) {
   const t = tr();
   const settings = notificationSettings();
-  if (!settings.system && !settings.apprise.enabled) {
+  if (only !== 'system' && only !== 'apprise') only = undefined;
+  if (!only && !settings.system && !settings.apprise.enabled) {
     vscode.window.showInformationMessage(t('notify.noneEnabled'));
     return;
   }
-  const errors = await notifyEvent({ type: 'question', question: t('notify.testBody') }, { label: t('notify.testLabel'), project: '' }, { force: true });
+  const errors = await notifyEvent({ type: 'question', question: t('notify.testBody') }, { label: t('notify.testLabel'), project: '' }, { force: true, only });
   if (!errors.length) vscode.window.showInformationMessage(t('notify.testSent'));
 }
 
@@ -1683,7 +1691,7 @@ function activate(context) {
     vscode.commands.registerCommand('egmOffice.resume', () => resumeRun(context)),
     vscode.commands.registerCommand('egmOffice.stop', () => stop()),
     vscode.commands.registerCommand('egmOffice.exportJournal', () => exportJournal()),
-    vscode.commands.registerCommand('egmOffice.testNotifications', () => testNotifications()),
+    vscode.commands.registerCommand('egmOffice.testNotifications', (only) => testNotifications(only)),
     vscode.commands.registerCommand('egmOffice.answer', (text, shown) => {
       if (!answerCurrent(text, shown)) vscode.window.showInformationMessage(tr()('ext.noQuestion'));
     }),

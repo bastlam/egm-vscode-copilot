@@ -331,7 +331,8 @@ quand une action se termine, EGM Office peut vous prévenir hors de VS Code :
   au premier plan, puisque le bureau montre déjà la question.
 
 La commande **EGM Office: Tester les notifications** en envoie une sur chaque canal activé,
-même VS Code au premier plan. La démo notifie aussi ses questions et sa fin, avec les mêmes
+même VS Code au premier plan. Dans les réglages, les liens **Tester la notification du
+système** et **Tester Apprise** essaient chacun son canal seul, même désactivé. La démo notifie aussi ses questions et sa fin, avec les mêmes
 réglages : passez à une autre fenêtre pendant qu'elle joue pour les recevoir. Un canal en
 échec est signalé une fois par session.
 

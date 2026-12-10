@@ -9,7 +9,7 @@
   l'extension (toast Windows, centre de notifications macOS, `notify-send` sous Linux ;
   activée par défaut), et envoi par un serveur [Apprise API](https://github.com/caronc/apprise-api)
   (désactivé par défaut : serveur, clé de configuration ou URL des canaux). Rien tant que
-  VS Code est au premier plan (réglable). Commande **Tester les notifications** ; la démo
+  VS Code est au premier plan (réglable). Commande **Tester les notifications**, et un lien de test par canal dans les réglages ; la démo
   notifie aussi ses questions et sa fin.
 
 ## 0.26.0 — 2026-12-10
