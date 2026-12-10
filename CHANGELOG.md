@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.27.0 — 2026-12-10
 
-### EGM Office
+### EGM Office (extension 0.27.0)
 
 - **Notifications** : une question de l'éléphant, une commande à autoriser ou la fin d'une
   action peuvent être notifiées hors de VS Code. Notification du système avec l'icône de
