@@ -129,7 +129,19 @@ function workflowRule(ctx: HelperContext, egmRoot?: string): string[] {
 }
 
 /** First message of a new conversation: the role, the rules, the context, then the person's message. */
-export function helperPrompt(ctx: HelperContext, message: string, language: string, egmRoot?: string): string {
+/**
+ * What Willy may run. He has no shell, except with Codex, whose shell (read-only sandbox) is how
+ * it reads files. A check that needs a command belongs to the Elephant, which may run commands.
+ */
+function shellRule(engine?: Engine): string[] {
+  return engine === 'codex'
+    ? ['- Your shell only reads files (ls, rg, type): never use it to run tests, builds, git or anything',
+      '  else. If checking something needs such a command, advise the person to ask the Elephant for it.']
+    : ['- You have no shell. If checking something needs a command (tests, a build, git diff), advise',
+      '  the person to ask the Elephant for it in their answer.'];
+}
+
+export function helperPrompt(ctx: HelperContext, message: string, language: string, egmRoot?: string, engine?: Engine): string {
   return [
     'You are Willy, the dunce of EGM Office: the person running an EGM workflow asks you for advice',
     "before answering a question of the Elephant (EGM's lead agent).",
@@ -137,7 +149,8 @@ export function helperPrompt(ctx: HelperContext, message: string, language: stri
     'Rules:',
     '- You only advise. You never answer the Elephant: the person decides and sends the answer.',
     '- Read-only: read the project files and the reports listed below when useful; never write,',
-    '  edit or delete a file, never run a command that changes anything, never start a subagent.',
+    '  edit or delete a file, never start a subagent.',
+    ...shellRule(engine),
     '- The Elephant may have changed the documents since the reports were written: check the files.',
     ...workflowRule(ctx, egmRoot),
     `- Write in ${language}.`,
@@ -234,7 +247,7 @@ export function lastHelperConversation(runDir: string): { conversation: HelperCo
 /** A new session for a conversation whose own is gone: the context now, the exchanges so far, the message. */
 function recoveredPrompt(ctx: HelperContext, o: HelperAsk, file: string): string {
   const earlier = helperEntries(file).map((e) => `### ${e.who === 'you' ? 'The person' : 'You'}\n\n${e.text}`).join('\n\n');
-  const prompt = helperPrompt(ctx, o.message, o.language, o.readDirs?.[0]);
+  const prompt = helperPrompt(ctx, o.message, o.language, o.readDirs?.[0], o.engine ?? 'copilot');
   if (!earlier) return prompt;
   const at = prompt.lastIndexOf('# The person asks');
   return `${prompt.slice(0, at)}# Your earlier conversation with the person (for an earlier question; the documents may have changed since)\n\n${earlier}\n\n${prompt.slice(at)}`;
@@ -311,7 +324,7 @@ export async function askHelper(o: HelperAsk): Promise<HelperReply> {
   let fresh = !conversation || !!earlier;
   if (!conversation) conversation = newConversation(engine, o.runDir);
   const prompt = earlier ? recoveredPrompt(ctx, o, conversation.file)
-    : fresh ? helperPrompt(ctx, o.message, o.language, o.readDirs?.[0])
+    : fresh ? helperPrompt(ctx, o.message, o.language, o.readDirs?.[0], o.engine ?? 'copilot')
       : o.newQuestion ? helperResumePrompt(ctx, o.message, o.readDirs?.[0]) : helperFollowUp(o.message);
   let result = await call(o, engine, conversation, prompt, fresh);
   if (!o.signal?.aborted && result.code !== 0 && !result.timedOut && !fresh && LOST_SESSION.test(`${result.stderr}\n${result.stdout}`)) {
