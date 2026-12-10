@@ -21,13 +21,14 @@
     teal: '#1f5f6b', tealLight: '#2c7a87', tealDark: '#163f48', counter: '#5a3420', counterLight: '#7a4a2c',
   };
 
+  /** Sawdust of one tone with a few grains (the confetti are in the ring only). */
   function fairFloor(ctx, w, h, top) {
     for (let y = top; y < h; y += 8) {
       for (let x = 0; x < w; x += 8) {
         const r = hash(x + 3, y + 5);
-        rect(ctx, x, y, 8, 8, r % 3 ? Z.sand : Z.sandDark);
-        if (r % 4 === 0) rect(ctx, x + (r % 6), y + ((r >>> 3) % 6), 1, 1, Z.sandDark);
-        if (r % 9 === 0) rect(ctx, x + ((r >>> 4) % 7), y + ((r >>> 7) % 7), 1, 1, Z.confetti[(r >>> 9) % 4]);
+        rect(ctx, x, y, 8, 8, Z.sand);
+        // A few grains only: a calm ground, so the characters and the booths stand out.
+        if (r % 5 === 0) rect(ctx, x + (r % 6), y + ((r >>> 3) % 6), 1, 1, Z.sandDark);
       }
     }
   }
@@ -68,11 +69,11 @@
     rect(ctx, tx - 26, 20, 52, 1, Z.redDark);
     rect(ctx, tx - 4, height - 14, 8, 8, '#2b1d2e'); rect(ctx, tx - 3, height - 15, 6, 1, '#2b1d2e');
     rect(ctx, tx, 1, 1, 6, Z.woodDark); rect(ctx, tx + 1, 1, 4, 3, Z.confetti[0]);
-    // Bunting along the top.
-    for (let x = 0; x < w; x += 8) {
+    // Bunting along the top: one string, spaced pennants.
+    for (let x = 0; x < w; x += 16) {
       const y = 3 + Math.round(Math.sin(x / 26) * 1.5);
-      rect(ctx, x, y - 1, 8, 1, Z.woodDark);
-      rect(ctx, x + 2, y, 4, 2, Z.confetti[(x / 8) % 4]); rect(ctx, x + 3, y + 2, 2, 1, Z.confetti[(x / 8) % 4]);
+      rect(ctx, x, y - 1, 16, 1, Z.string);
+      rect(ctx, x + 6, y, 4, 2, Z.confetti[(x / 16) % 4]); rect(ctx, x + 7, y + 2, 2, 1, Z.confetti[(x / 16) % 4]);
     }
     // Fence.
     rect(ctx, 0, height - 6, w, 6, Z.wood);
@@ -121,27 +122,33 @@
 
   /**
    * A game booth, dark so it stands out on the sawdust: a dark wood counter on a deep teal front
-   * with a gold trim, a marquee of bulbs blinking while the reviewer works (the office's monitor),
-   * a rubber duck to win, a ticket marked with the lens colour.
+   * with a gold trim, a small sign under a red and white awning (the office's monitor) whose three
+   * bulbs blink while the reviewer works, a rubber duck to win, a ticket marked with the lens colour.
    */
   function fairDesk(ctx, x, y, accent, lit, t) {
     rect(ctx, x - 14, y + 2, 28, 12, Z.tealDark);
     rect(ctx, x - 14, y + 11, 28, 3, Z.teal); rect(ctx, x - 14, y + 11, 28, 1, Z.gold);
     rect(ctx, x - 14, y, 28, 11, Z.counter); rect(ctx, x - 14, y + 10, 28, 1, Z.woodDark); rect(ctx, x - 14, y, 28, 1, Z.counterLight);
-    rect(ctx, x + 3, y - 8, 11, 8, Z.purple);
-    const bulbs = [[4, -7], [8, -7], [12, -7], [4, -2], [8, -2], [12, -2]];
-    bulbs.forEach(([bx, by], k) => rect(ctx, x + bx, y + by, 1, 1, lit ? ((Math.floor(t / 250) + k) % 2 ? Z.bulbOn : Z.gold) : Z.bulbOff));
-    rect(ctx, x + 7, y - 6, 3, 3, lit ? Z.red : '#5a4a5a'); rect(ctx, x + 8, y - 5, 1, 1, lit ? Z.white : '#7a6a7a');
-    rect(ctx, x + 8, y, 1, 1, Z.purple);
+    // Sign on two posts, under a striped awning with a scalloped edge.
+    rect(ctx, x + 3, y - 8, 11, 3, Z.redDark);
+    for (let i = 0; i < 11; i += 2) rect(ctx, x + 3 + i, y - 8, 1, 3, Z.white);
+    for (let i = 0; i < 11; i += 2) rect(ctx, x + 3 + i, y - 5, 1, 1, i % 4 ? Z.white : Z.red);
+    rect(ctx, x + 4, y - 4, 9, 4, Z.woodDark); rect(ctx, x + 5, y - 4, 7, 3, Z.white);
+    [5, 8, 11].forEach((bx, k) => rect(ctx, x + bx, y - 3, 1, 1, lit ? ((Math.floor(t / 250) + k) % 2 ? Z.bulbOn : Z.gold) : Z.bulbOff));
     rect(ctx, x - 4, y + 4, 4, 3, Z.confetti[2]); rect(ctx, x - 3, y + 3, 2, 1, Z.confetti[2]); rect(ctx, x, y + 4, 1, 1, '#f08a24'); rect(ctx, x - 2, y + 3, 1, 1, P.eye);
     rect(ctx, x - 13, y + 2, 6, 5, P.paper);
     rect(ctx, x - 13, y + 1, 4, 1, accent);
   }
 
-  /** A circus ring of sawdust, its edge red with white studs. */
+  /** A circus ring of sawdust, its edge red with white studs, confetti inside. */
   function fairRug(ctx, x, y, w, h) {
     rect(ctx, x + 1, y, w - 2, h, Z.red); rect(ctx, x, y + 1, w, h - 2, Z.red);
     rect(ctx, x + 2, y + 2, w - 4, h - 4, Z.sandLight);
+    // Confetti fallen in the ring.
+    for (let i = 0; i < 14; i += 1) {
+      const r = hash(x + i * 7, y + i * 3);
+      rect(ctx, x + 3 + (r % (w - 6)), y + 3 + ((r >>> 5) % (h - 6)), 1, 1, Z.confetti[(r >>> 9) % 4]);
+    }
     for (let i = 3; i < w - 3; i += 4) { rect(ctx, x + i, y, 1, 1, Z.white); rect(ctx, x + i, y + h - 1, 1, 1, Z.white); }
   }
 
