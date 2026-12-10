@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.29.1 — 2026-12-10
 
-### EGM Office
+### EGM Office (extension 0.29.1)
 
 - **Nom d'auteur** : la consigne de l'éléphant ne lui dit plus qu'il ne peut pas lancer de
   commandes (c'était faux quand `egmOffice.elephantCommands` les permet) ; elle précise que le nom
