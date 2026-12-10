@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## Non publié
+
+### Installateur
+
+- **`install-egm.sh` sur macOS** : l'archive se télécharge avec `curl`, qui utilise les certificats
+  du système. Le Python de python.org n'en a pas tant que « Install Certificates.command » n'a pas
+  été lancé, et échouait avec `CERTIFICATE_VERIFY_FAILED`. Sans `curl`, Python reste utilisé et, en
+  cas d'échec, le message dit quoi faire.
+
 ## 0.29.1 — 2026-12-10
 
 ### EGM Office (extension 0.29.1)
