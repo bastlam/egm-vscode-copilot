@@ -518,7 +518,10 @@ export fait après un redémarrage. Pour le garder dans git, enregistrez-le hors
 d'après ce même suivi en direct : une loupe quand il lit ou cherche (il tient une feuille), un
 crayon quand il écrit (une feuille de plus sur la pile de son bureau), un petit écran pour une
 commande, un globe pour le web, des points quand il réfléchit. Chaque posture dure quelques
-secondes au moins ; le survoler affiche le fichier ou la commande en cours.
+secondes au moins ; le survoler affiche le fichier ou la commande en cours. Quand il travaille
+depuis 45 secondes d'affilée, Willy lui apporte un café, qui fume un moment sur son bureau (pas
+plus d'un toutes les cinq minutes). Une horloge au mur donne l'heure ; le bureau sous-marin n'a
+pas de mur où l'accrocher.
 
 **Suivi en direct** : la ligne « L'éléphant réfléchit (tour N)… » du journal se déplie, comme
 le récapitulatif d'un tour, et « voir » à côté d'un goldfish dans sa liste déplie de même un

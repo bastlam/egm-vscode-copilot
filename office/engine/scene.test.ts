@@ -23,7 +23,7 @@ function loadScene() {
     leadMail: { read: boolean } | null; markLeadRead(): void; leadAtPoint(x: number, y: number): boolean;
     asleep: boolean; update(t: number): void; dunce: { state: string; bubble: string | null };
     leadActivity(item: Record<string, unknown>, now?: number): void; leadDoing(): { what: string; text: string } | null;
-    updateDoing(t: number): void; sheets: number;
+    updateDoing(t: number): void; sheets: number; cup: { at: number } | null;
   };
   return new Scene(canvas);
 }
@@ -350,4 +350,26 @@ test('the seven lenses come when no Goldfish worked, seven at most otherwise; a 
   assert.equal(reopened.fish.size, 0);
   assert.equal(reopened.party, null);
   assert.equal(reopened.lead.bubble, 'cup');
+});
+
+test('a long turn: the dunce brings the Elephant a coffee, once, and goes back to a chair', () => {
+  const scene = loadScene() as Any;
+  scene.handle({ type: 'run.start', resumed: false });
+  scene.handle({ type: 'lead.turn.start', turn: 1 });
+  let t = 0;
+  const run = (until: number) => { for (; t <= until; t += 50) scene.update(t); };
+  run(40000);
+  assert.equal(scene.dunce.coffee, undefined, 'not yet: 40 s is a short think');
+  run(46000);
+  assert.equal(scene.dunce.coffee, true, 'after 45 s, it gets up with the coffee');
+  assert.equal(scene.dunce.bubble, 'coffee');
+  run(90000);
+  assert.ok(scene.cup, 'the cup is on the desk');
+  assert.equal(scene.dunce.coffee, false);
+  assert.notEqual(scene.dunce.state, 'serve', 'it left the desk');
+  const cup = scene.cup.at;
+  scene.handle({ type: 'lead.turn.end', turn: 1 });
+  scene.handle({ type: 'lead.turn.start', turn: 2 });
+  run(150000);
+  assert.equal(scene.cup.at, cup, 'no second coffee within five minutes');
 });

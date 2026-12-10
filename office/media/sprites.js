@@ -199,6 +199,41 @@
     ctx.globalAlpha = 1;
   }
 
+  /** Line of pixels from (x0, y0) to (x1, y1), for the clock's hands. */
+  function line(ctx, x0, y0, x1, y1, color) {
+    const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) || 1;
+    for (let i = 0; i <= n; i += 1) rect(ctx, Math.round(x0 + ((x1 - x0) * i) / n), Math.round(y0 + ((y1 - y0) * i) / n), 1, 1, color);
+  }
+
+  /** A round wall clock at (x, y), its centre, showing the time of `now`, its second hand going round. */
+  function clock(ctx, x, y, now) {
+    rect(ctx, x - 3, y - 6, 7, 13, P.outline); rect(ctx, x - 6, y - 3, 13, 7, P.outline);
+    rect(ctx, x - 5, y - 5, 11, 11, P.outline);
+    rect(ctx, x - 2, y - 5, 5, 11, '#f4efe2'); rect(ctx, x - 5, y - 2, 11, 5, '#f4efe2'); rect(ctx, x - 4, y - 4, 9, 9, '#f4efe2');
+    for (const [dx, dy] of [[0, -4], [4, 0], [0, 4], [-4, 0]]) rect(ctx, x + dx, y + dy, 1, 1, '#9a93a6');
+    const hand = (turns, length, color) => {
+      const a = turns * Math.PI * 2;
+      line(ctx, x, y, x + Math.sin(a) * length, y - Math.cos(a) * length, color);
+    };
+    const s = now.getSeconds();
+    const m = now.getMinutes() + s / 60;
+    hand(((now.getHours() % 12) + m / 60) / 12, 2.4, P.ink);
+    hand(m / 60, 3.6, P.ink);
+    hand(s / 60, 4, '#e0524f');
+    rect(ctx, x, y, 1, 1, P.ink);
+  }
+
+  /** The coffee the dunce brought, on a desk: steaming while `hot`. */
+  function coffeeCup(ctx, x, y, t, hot) {
+    rect(ctx, x - 1, y - 1, 6, 5, P.outline);
+    rect(ctx, x, y, 4, 3, '#f4efe6'); rect(ctx, x, y, 4, 1, '#7a4a2a');
+    rect(ctx, x + 4, y + 1, 2, 1, P.outline);
+    if (!hot) return;
+    const s = Math.floor(t / 350) % 3;
+    rect(ctx, x + 1 + (s === 1 ? 1 : 0), y - 2 - (s % 2), 1, 1, '#c9c4d1');
+    rect(ctx, x + 2 - (s === 2 ? 1 : 0), y - 4 + (s % 2), 1, 1, '#c9c4d1');
+  }
+
   /** A sheet the Elephant holds up to read, its lines going by. */
   function heldSheet(ctx, x, y, t) {
     rect(ctx, x - 5, y - 1, 10, 9, P.outline);
@@ -437,7 +472,8 @@
   // arguments and footprint): a crown, armour, a robot in place of the dunce…
   const CHARACTERS = { elephant, goldfish, dunce, dunceFallen };
   const THEMES = {
-    classic: { floor, wall, aquarium, plant, door, chair, desk, rug, lamp, envelope, night: '#0b0f2a', palette: {}, characters: {} },
+    // clockAt: where the wall clock hangs, on a solid part of the wall (never a window), or null.
+    classic: { floor, wall, aquarium, plant, door, chair, desk, rug, lamp, envelope, night: '#0b0f2a', palette: {}, characters: {}, clockAt: { x: 204, y: 18 } },
   };
   const dressed = (name) => (...args) => (THEMES[current].characters[name] ?? CHARACTERS[name])(...args);
   let current = 'classic';
@@ -462,6 +498,6 @@
     // The report waiting on a desk, drawn the theme's way (the classic office keeps its envelope).
     envelope: (...args) => THEMES[current].envelope(...args),
     elephant: dressed('elephant'), goldfish: dressed('goldfish'), dunce: dressed('dunce'), dunceFallen: dressed('dunceFallen'),
-    characters: CHARACTERS, bubble, heldSheet, addTheme, setTheme, decor, theme: () => current,
+    characters: CHARACTERS, bubble, heldSheet, clock, coffeeCup, addTheme, setTheme, decor, theme: () => current,
   };
 }());

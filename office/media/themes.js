@@ -184,6 +184,7 @@
   }
 
   S.addTheme('forest', {
+    clockAt: { x: 202, y: 20 }, // nailed to a tree trunk
     floor: forestFloor, wall: forestWall, aquarium: forestSpring, plant: forestPlant, door: forestDoor,
     chair: forestChair, desk: forestDesk, rug: forestRug, lamp: forestLamp, night: '#04160e',
   });
@@ -511,6 +512,7 @@
   }
 
   S.addTheme('fantasy', {
+    clockAt: { x: 65, y: 18 }, // on the stone, between a window and the next one
     floor: fantasyFloor, wall: fantasyWall, aquarium: fantasyBasin, plant: fantasyPlant, door: fantasyDoor,
     chair: fantasyChair, desk: fantasyDesk, rug: fantasyRug, lamp: fantasyLamp, night: '#120a24',
   });
@@ -954,6 +956,7 @@
   }
 
   S.addTheme('fair', {
+    clockAt: { x: 44, y: 27 }, // on the big top's canvas
     floor: fairFloor, wall: fairWall, aquarium: fairPrizeStand, plant: fairPlant, door: fairDoor,
     chair: fairChair, desk: fairDesk, rug: fairRug, lamp: fairLamp, night: '#140a24',
     characters: { elephant: clownElephant, goldfish: balloonGoldfish, dunce: iceCreamDunce, dunceFallen: iceCreamDunceFallen },
@@ -1161,6 +1164,7 @@
   }
 
   S.addTheme('ocean', {
+    clockAt: null, // open water, no wall to hang it on
     floor: oceanFloor, wall: oceanWall, aquarium: oceanClam, plant: oceanPlant, door: oceanDoor,
     chair: oceanChair, desk: oceanDesk, rug: oceanRug, lamp: oceanLamp, night: '#020a1e',
     characters: { elephant: diverElephant, goldfish: merGoldfish, dunce: hermitCrab, dunceFallen: hermitCrabFallen },
@@ -1375,6 +1379,7 @@
   }
 
   S.addTheme('pirate', {
+    clockAt: { x: 27, y: 24 }, // on the mast, under the sail
     floor: pirateFloor, wall: pirateWall, aquarium: pirateButt, plant: piratePlant, door: pirateDoor,
     chair: pirateChair, desk: pirateDesk, rug: pirateRug, lamp: pirateLamp, night: '#06101f',
     characters: { elephant: captainElephant, goldfish: sailorGoldfish, dunce: parrot, dunceFallen: parrotFallen },

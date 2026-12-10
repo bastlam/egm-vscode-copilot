@@ -51,6 +51,15 @@
   const DOING_STALE = 20000;
   /** Sheets the Elephant piles on its desk as it writes, at most. */
   const SHEETS_MAX = 4;
+  /**
+   * A long think: once the Elephant has worked COFFEE_AFTER on one stretch of its turn, the dunce
+   * brings it a coffee, left steaming on its desk for COFFEE_HOT; none again within COFFEE_AGAIN.
+   */
+  const COFFEE_AFTER = 45000;
+  const COFFEE_HOT = 180000;
+  const COFFEE_AGAIN = 300000;
+  /** The demo's turns are short: the coffee comes sooner there (`demo`, set by the panel). */
+  const DEMO_COFFEE_AFTER = 6000;
 
   /** The posture of an activity item (Claude Code, Copilot CLI or Codex CLI names), or null. */
   function doingOf(item) {
@@ -65,6 +74,8 @@
     return null;
   }
   const CORNER = { x: 26, y: 150 };
+  /** Where the dunce stands to hand the Elephant its coffee: right of the lead desk. */
+  const COFFEE_SPOT = { x: 160 + 24, y: 70 };
   const ORDER = ['zoom_out', 'inventive_catalyst', 'design_critic', 'structural', 'comprehension', 'style', 'implementation_readiness', 'codebase_details'];
   const COLUMNS = [48, 112, 208, 272];
   const ROWS = [{ desk: 104, lane: 80 }, { desk: 150, lane: 126 }];
@@ -117,6 +128,8 @@
       this.mail = new Map(); // lens key -> { read }: reports waiting on the desks
       this.leadMail = null; // { read }: deliverables the Elephant wrote
       this.doing = null; // { what, text, since, last, next? }: what the Elephant does in its turn
+      this.workingSince = null; // when the Elephant's current stretch of work began (its turn, an answer)
+      this.cup = null; // { at }: the coffee the dunce brought, on the Elephant's desk
       this.sheets = 0; // sheets on its desk, one more each time it writes (SHEETS_MAX)
       this.atWork = new Set(); // ids of the Goldfish started and not ended yet (from the events)
       this.seen = new Set(); // lenses that worked in this action (guests of its party)
@@ -218,7 +231,7 @@
         // Up from its chair (beside it, between the desks), or stopped where it walks.
         const seated = d.state === 'sit' && d.st;
         Object.assign(d, {
-          state: 'helping', path: [], target: null, dir: 'down', falls: [], sleeping: false,
+          state: 'helping', path: [], target: null, dir: 'down', falls: [], sleeping: false, coffee: false,
           x: seated ? d.st.x + HELP_SIDE : d.x, y: seated ? d.st.seat + 2 : d.y,
         });
         if (!seated) d.st = null;
@@ -366,8 +379,43 @@
       this.dunce.until = 0;
     }
 
+    /**
+     * The Elephant has worked long on this stretch: the dunce, seated or standing in its corner,
+     * gets up and brings it a coffee (a walk to the right of its desk, see updateDunce 'serve').
+     */
+    maybeCoffee(t) {
+      const d = this.dunce;
+      if (this.asleep || this.lead.mode !== 'typing' || this.workingSince === null || t - this.workingSince < (this.demo ? DEMO_COFFEE_AFTER : COFFEE_AFTER)) return;
+      if (d.coffee || (this.cup && t - this.cup.at < COFFEE_AGAIN)) return;
+      if (d.sleeping || d.party || !['sit', 'stand', 'walk'].includes(d.state)) return;
+      // From where it is, always on its routes: a lane, the aisle, or between a chair (or the
+      // corner) and the nearest lane.
+      const top = ROWS[0].lane;
+      const lanes = ROWS.map((r) => r.lane);
+      const path = [];
+      if (d.state === 'walk' && Math.abs(d.x - AISLE) < 0.5 && !lanes.includes(Math.round(d.y))) {
+        path.push({ x: AISLE, y: top });
+      } else {
+        const lane = d.state === 'sit' && d.st ? d.st.lane
+          : lanes.reduce((best, l) => (Math.abs(l - d.y) < Math.abs(best - d.y) ? l : best));
+        path.push({ x: d.x, y: lane });
+        if (lane !== top) path.push({ x: AISLE, y: lane }, { x: AISLE, y: top });
+      }
+      path.push({ x: COFFEE_SPOT.x, y: top }, COFFEE_SPOT);
+      Object.assign(d, { state: 'walk', path, target: null, st: null, coffee: true, bubble: 'coffee', bubbleUntil: Infinity, nextBubble: Infinity });
+    }
+
     updateDunce(t, dt) {
       const d = this.dunce;
+      if (d.state === 'serve') {
+        // At the Elephant's desk: the cup put down, then back to a free chair.
+        if (t > d.until) {
+          this.cup = { at: t };
+          Object.assign(d, { coffee: false, bubble: null, nextBubble: t + 5000, st: { lane: ROWS[0].lane } });
+          this.dunceLeave(true);
+        }
+        return;
+      }
       if (d.state === 'helping') {
         // Standing by for the person: back to its « ? » after an idea or a drop of sweat.
         if (t > d.bubbleUntil) Object.assign(d, { bubble: d.help === 'thinking' ? 'thinking' : 'question', bubbleUntil: Infinity });
@@ -430,6 +478,10 @@
       if (!next) {
         if (d.party) {
           Object.assign(d, { state: 'party', dir: 'down', nextBubble: t + 800 });
+          return;
+        }
+        if (d.coffee) {
+          Object.assign(d, { state: 'serve', dir: 'left', until: t + 2200, bubble: 'coffee', bubbleUntil: t + 2200 });
           return;
         }
         if (d.target && !this.claimed(d.target)) {
@@ -514,7 +566,11 @@
     handle(event, now = this.now(), { restoring = false } = {}) {
       const lead = this.lead;
       // A new turn, a question, an answer, the end: the posture of the previous moment is over.
-      if (['lead.turn.start', 'lead.turn.end', 'gate', 'question', 'approval', 'answer', 'approval.done', 'lead.error', 'run.end'].includes(event.type)) this.doing = null;
+      if (['lead.turn.start', 'lead.turn.end', 'gate', 'question', 'approval', 'answer', 'approval.done', 'lead.error', 'run.end'].includes(event.type)) {
+        this.doing = null;
+        // A stretch of work starts with a turn or an answer (see maybeCoffee).
+        this.workingSince = ['lead.turn.start', 'answer', 'approval.done'].includes(event.type) ? now : null;
+      }
       switch (event.type) {
         case 'run.start':
           this.wake();
@@ -670,7 +726,7 @@
       });
       if (dunceComes) {
         const spot = spots[middle];
-        Object.assign(d, { state: 'walk', path: this.partyRoute(d.x, d.y, spot), target: null, st: null, party: true, awakeUntil: 0, sleeping: false, bubble: null });
+        Object.assign(d, { state: 'walk', path: this.partyRoute(d.x, d.y, spot), target: null, st: null, party: true, awakeUntil: 0, sleeping: false, bubble: null, coffee: false });
       }
       // The office dozes off once the Goldfish are gone.
       this.sleepAt = now + PARTY_MS + PARTY_SLEEP;
@@ -737,6 +793,7 @@
         this.lead.nextTalk = t + 2400 + Math.random() * 1200;
       }
       this.updateConfetti(t, dt);
+      this.maybeCoffee(t);
       this.updateDunce(t, dt);
       this.updateElephant(t, dt);
       for (const fish of this.fish.values()) {
@@ -786,6 +843,7 @@
       D.floor(ctx, W, H, WALL);
       D.wall(ctx, W, WALL, this.night);
       D.aquarium(ctx, 140, 10, t);
+      if (D.clockAt) S.clock(ctx, D.clockAt.x, D.clockAt.y, new Date());
       const light = this.ambient(t);
       for (const x of [60, 120, 200, 262]) D.lamp(ctx, x, light, t);
       D.rug(ctx, 136, 52, 48, 26);
@@ -812,6 +870,7 @@
         ctx.fillRect(LEAD.x - 14 + (i % 2), LEAD.y - 2 - i * 2, 8, 1);
       }
       if (this.leadMail) S.envelope(ctx, LEAD.x - 13, LEAD.y + 1, this.leadMail.read, t);
+      if (this.cup) S.coffeeCup(ctx, LEAD.x + 8, LEAD.y + 4, t, t - this.cup.at < COFFEE_HOT);
       // Reading at its desk: a sheet held up, its lines going by.
       if (el.state === 'seated' && !this.asleep && this.leadDoing()?.what === 'read') S.heldSheet(ctx, LEAD.x - 3, LEAD.y - 6, t);
       const seated = [...this.fish.values()].filter((f) => f.state === 'working' || f.state === 'resting');

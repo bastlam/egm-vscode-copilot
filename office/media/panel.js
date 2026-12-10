@@ -1649,7 +1649,12 @@
     // Like a real action, the demo starts once its text (a brainstorm's idea) is given: cancelling
     // it leaves the panel as it was.
     let started = false;
-    const start = () => { if (!started) receive(demo.reset); started = true; };
+    const start = () => {
+      if (!started) receive(demo.reset);
+      // The demo's turns are short: the dunce brings the Elephant its coffee sooner.
+      if (!started) scene.demo = true;
+      started = true;
+    };
     (async () => {
       for (const step of demo.steps) {
         if (step.ask !== undefined) {
@@ -1749,6 +1754,7 @@
   /** Applies one message from the extension; `restoring` replays a panel closed and opened again. */
   function receive(data, restoring = false) {
     if (data.type === 'reset') {
+      scene.demo = false; // a real action (the demo sets it again just after)
       askInChat = !!data.askInChat;
       help.extension = !!data.help;
       chatQuestion = null;
