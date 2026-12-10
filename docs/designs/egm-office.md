@@ -372,7 +372,7 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   pour savoir où mène une option. Étude :
   [egm-office-aide-etude.md](egm-office-aide-etude.md).
 - **Thèmes** (`egmOffice.theme`, commande « Changer le thème du bureau ») : `classic`,
-  `forest`, `space`, `fantasy`, `fair`, `ocean`, `pirate` : un fichier par thème dans
+  `forest`, `space`, `fantasy`, `fair`, `ocean`, `pirate`, `construction` : un fichier par thème dans
   [`media/themes/`](../../office/media/themes/) (décor, costumes, objet de rapport), avec leurs
   aides communes dans `kit.js` ; l'extension les charge tous (`themeFiles()`), et
   [`README.md`](../../office/media/themes/README.md) explique comment écrire un nouveau thème ; `random`

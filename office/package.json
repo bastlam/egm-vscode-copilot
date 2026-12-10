@@ -410,6 +410,7 @@
             "fair",
             "ocean",
             "pirate",
+            "construction",
             "random",
             "none"
           ],
@@ -421,6 +422,7 @@
             "%config.theme.fair%",
             "%config.theme.ocean%",
             "%config.theme.pirate%",
+            "%config.theme.construction%",
             "%config.theme.random%",
             "%config.theme.none%"
           ],

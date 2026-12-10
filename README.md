@@ -90,8 +90,8 @@ un brainstorm ou une revue joués dans le bureau, sans modèle ni jeton.
 ### 5. Personnaliser
 
 - **Thème du bureau** : **EGM Office: Changer le thème du bureau** propose « Aléatoire »
-  (par défaut), sept pièces (bureau, forêt, vaisseau, Moyen Âge, fête foraine, fond marin,
-  navire pirate) et « Aucun thème », sans animation.
+  (par défaut), huit pièces (bureau, forêt, vaisseau, Moyen Âge, fête foraine, fond marin,
+  navire pirate, chantier) et « Aucun thème », sans animation.
 - **Moteur** : demandé à l'installation d'EGM dans un projet, puis **EGM Office: Changer le
   moteur** (GitHub Copilot CLI, Claude Code ou Codex CLI).
 - **Langues** : `egmOffice.uiLanguage` pour l'interface, `egmOffice.language` pour les

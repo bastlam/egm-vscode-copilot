@@ -477,9 +477,12 @@ bougies flottantes, bassin enchanté), `fair` (une fête foraine : chapiteau et 
 derrière une palissade, stands de jeux à guirlandes d'ampoules, piste de cirque, bocal à
 gagner pour les goldfish), `ocean` (un fond marin : rayons de lumière, récifs et algues,
 tables de roche à lanterne-méduse, éponges pour chaises, bénitier géant pour les
-goldfish) ou `pirate` (le pont d'un navire : la mer, une île et la voile derrière le
+goldfish), `pirate` (le pont d'un navire : la mer, une île et la voile derrière le
 bastingage, coffres de marin où une carte au trésor s'allume pendant le travail,
-tonneaux pour chaises, lanternes de bord, tonneau d'eau pour les goldfish). Les personnages s'habillent selon le décor :
+tonneaux pour chaises, lanternes de bord, tonneau d'eau pour les goldfish) ou `construction`
+(un chantier : ossature de béton sous échafaudage, grue à tour et baraque de chantier
+derrière la palissade, caisses de chantier où un ordinateur durci s'allume pendant le
+travail, tourets de câble pour chaises, bâche bleue, cuve d'eau en cage pour les goldfish). Les personnages s'habillent selon le décor :
 en forêt, l'éléphant porte un chapeau à plume de hors-la-loi, les goldfish sont des
 archers en capuche (carquois au dos) et Willy devient un
 écureuil ; dans le vaisseau, l'éléphant porte un casque de commandant à visière, les
@@ -491,11 +494,13 @@ s'est renversé une glace sur la tête ; au fond marin, l'éléphant porte masqu
 tuba, les goldfish retrouvent leur queue de poisson et Willy est un
 bernard-l'ermite dans un coquillage conique ; sur le navire, l'éléphant est le capitaine
 (tricorne et bandeau sur l'œil), les goldfish sont des matelots en bandana et Willy
-le perroquet du bord, coiffé d'un chapeau de papier plié.
+le perroquet du bord, coiffé d'un chapeau de papier plié ; sur le chantier, l'éléphant
+est le chef de chantier (casque blanc, gilet de sécurité), les goldfish portent un casque
+jaune et un gilet à bande réfléchissante, et Willy s'est coiffé d'un cône de signalisation.
 Les goldfish gardent la couleur de leur angle de revue (tabard, tunique, plastron). Les
 rapports laissés sur les bureaux suivent aussi le thème : feuille pliée nouée d'un gland en
 forêt, tablette de données dans le vaisseau, parchemin scellé au Moyen Âge, glace à la fête
-foraine, coquillage à perle au fond marin, chope de bière sur le navire pirate. Le bureau
+foraine, coquillage à perle au fond marin, chope de bière sur le navire pirate, plan roulé sur le chantier. Le bureau
 classique ne change pas (enveloppe à cachet rouge). Les déplacements et les lumières d'étape sont les mêmes
 dans chaque thème, qui s'applique aussitôt au bureau ouvert.
 
@@ -504,7 +509,7 @@ la fenêtre EGM Office, puis la garde tant que la fenêtre reste ouverte ; il ne
 jamais « Aucun thème ».
 
 La commande **EGM Office: Changer le thème du bureau** (palette) propose « Aléatoire », les
-sept pièces et « Aucun thème », puis l'applique aussitôt au bureau ; choisir à nouveau
+huit pièces et « Aucun thème », puis l'applique aussitôt au bureau ; choisir à nouveau
 « Aléatoire » tire une autre pièce que celle affichée. Le choix est enregistré dans le
 réglage `egmOffice.theme` (de l'espace de travail s'il y est déjà fixé, sinon de
 l'utilisateur).
