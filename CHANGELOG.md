@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **L'éléphant au travail** : pendant son tour, l'éléphant montre ce qu'il fait d'après son
+  activité en direct : loupe et feuille tenue quand il lit ou cherche, crayon et pile de
+  feuilles qui grandit quand il écrit, petit écran pour une commande, globe pour le web,
+  points quand il réfléchit. Chaque posture dure au moins 3,5 secondes. Le survoler affiche le
+  fichier ou la commande en cours. Identique dans tous les thèmes.
+
 ## 0.25.0 — 2026-12-09
 
 ### EGM Office (extension 0.25.0)

@@ -512,6 +512,12 @@ liens vers les fichiers. Si VS Code a encore en mémoire l'activité des agents 
 fait »), elle termine le fichier, par tour de l'éléphant et par goldfish ; elle manque dans un
 export fait après un redémarrage. Pour le garder dans git, enregistrez-le hors de `.egm-office/`.
 
+**L'éléphant au travail** : pendant son tour, sa bulle dans le bureau montre ce qu'il fait,
+d'après ce même suivi en direct : une loupe quand il lit ou cherche (il tient une feuille), un
+crayon quand il écrit (une feuille de plus sur la pile de son bureau), un petit écran pour une
+commande, un globe pour le web, des points quand il réfléchit. Chaque posture dure quelques
+secondes au moins ; le survoler affiche le fichier ou la commande en cours.
+
 **Suivi en direct** : la ligne « L'éléphant réfléchit (tour N)… » du journal se déplie, comme
 le récapitulatif d'un tour, et « voir » à côté d'un goldfish dans sa liste déplie de même un
 bloc sous lui. On y voit ce qu'il fait concrètement, au fil de l'eau : sa réflexion quand le modèle la montre (certains n'en donnent qu'un résumé, d'autres

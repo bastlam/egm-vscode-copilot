@@ -237,6 +237,8 @@
       list.push(item);
       if (list.length > ACTIVITY_PER_KEY) list.splice(0, list.length - ACTIVITY_PER_KEY);
       activity.set(key, list);
+      // The Elephant's posture in the office (reading, writing…): live items only, not a replay.
+      if (item.who === 'lead' && (!item.ts || Date.now() - item.ts < 30_000)) scene.leadActivity(item);
       const view = activityViews.get(key);
       if (view && document.contains(view.box)) appendActivity(view, item);
       else if (view) activityViews.delete(key);
@@ -1281,7 +1283,12 @@
     const dunce = onDunce(e);
     const item = dunce ? undefined : itemAt(e);
     canvas.classList.toggle('clickable', dunce || !!item);
-    canvas.title = dunce ? t(scene.helper() ? 'p.dunceHelping' : 'p.dunce') : !item ? '' : item.deliverable ? t('p.readDeliverable', { name: item.title }) : t('p.readReport', { name: lensName(item.key) || item.key });
+    const read = !item ? '' : item.deliverable ? t('p.readDeliverable', { name: item.title }) : t('p.readReport', { name: lensName(item.key) || item.key });
+    // Over the Elephant in its turn: what it is doing (its live activity), then its document.
+    const { x, y } = pointOf(e);
+    const doing = !dunce && scene.leadAtPoint(x, y) ? scene.leadDoing() : null;
+    const now = doing ? t(`p.doing.${doing.what}`, { text: doing.text }) : '';
+    canvas.title = dunce ? t(scene.helper() ? 'p.dunceHelping' : 'p.dunce') : [now, read].filter(Boolean).join('\n');
   });
 
   /** Where the help starts: just below the header bar (whose height changes with its wrapping). */

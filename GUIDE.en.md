@@ -429,6 +429,12 @@ holds the agents' live activity ("see what it is doing"), it closes the file, by
 and by goldfish; it is missing from an export made after a restart. To keep it in git,
 save it outside `.egm-office/`.
 
+**The elephant at work**: in its turn, its bubble in the office shows what it is doing, from
+that same live activity: a magnifying glass when it reads or searches (it holds a sheet up), a
+pencil when it writes (a sheet more on the pile on its desk), a small screen for a command, a
+globe for the web, dots when it thinks. Each posture lasts a few seconds at least; hovering over
+it shows the file or command at hand.
+
 **Live activity**: the line “The elephant is thinking (turn N)…” in the journal unfolds, like a
 turn's summary, and “see” beside a goldfish in its list unfolds a block under it. They show what
 it is actually doing, as it happens: its

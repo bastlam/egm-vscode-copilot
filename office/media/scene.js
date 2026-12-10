@@ -41,6 +41,29 @@
   /** Seconds the Elephant stays seated, with Goldfish at work, before it gets up. */
   const STROLL_AFTER = 4000;
   const ELEPHANT_TALK = ['idea', 'note', 'smile', 'coffee', 'star'];
+  /**
+   * What the Elephant does in its turn, from its live activity (the panel's `activity` items):
+   * the bubble shown for each. A posture lasts at least DOING_MIN (ten reads in a row are not ten
+   * flickers); with no activity for DOING_STALE, the usual « thinking » comes back.
+   */
+  const DOING_BUBBLE = { read: 'read', write: 'write', command: 'terminal', web: 'globe', think: 'thinking' };
+  const DOING_MIN = 3500;
+  const DOING_STALE = 20000;
+  /** Sheets the Elephant piles on its desk as it writes, at most. */
+  const SHEETS_MAX = 4;
+
+  /** The posture of an activity item (Claude Code, Copilot CLI or Codex CLI names), or null. */
+  function doingOf(item) {
+    if (item?.kind === 'thought') return 'think';
+    if (item?.kind !== 'tool') return null;
+    const tool = String(item.tool || '').toLowerCase();
+    if (/todo|task|agent/.test(tool)) return 'think';
+    if (/web|fetch|browse|http/.test(tool)) return 'web';
+    if (/bash|shell|powershell|command|exec|terminal|^run/.test(tool)) return 'command';
+    if (/write|edit|patch|create|replace|insert/.test(tool)) return 'write';
+    if (/read|view|grep|glob|search|find|^ls$|list|open|cat/.test(tool)) return 'read';
+    return null;
+  }
   const CORNER = { x: 26, y: 150 };
   const ORDER = ['zoom_out', 'inventive_catalyst', 'design_critic', 'structural', 'comprehension', 'style', 'implementation_readiness', 'codebase_details'];
   const COLUMNS = [48, 112, 208, 272];
@@ -93,6 +116,8 @@
       this.light = { stage: null, color: null, waiting: false, done: false };
       this.mail = new Map(); // lens key -> { read }: reports waiting on the desks
       this.leadMail = null; // { read }: deliverables the Elephant wrote
+      this.doing = null; // { what, text, since, last, next? }: what the Elephant does in its turn
+      this.sheets = 0; // sheets on its desk, one more each time it writes (SHEETS_MAX)
       this.atWork = new Set(); // ids of the Goldfish started and not ended yet (from the events)
       this.seen = new Set(); // lenses that worked in this action (guests of its party)
       this.party = null;
@@ -457,8 +482,39 @@
      * `restoring`: the events of a panel reopened on an action already over: no party then, the
      * outcome shows a moment and the office dozes off.
      */
+    /**
+     * An item of the Elephant's live activity (who: 'lead'): in its turn, the posture it shows
+     * (reading, writing, a command, the web, thinking). Items of a past turn are not given.
+     */
+    leadActivity(item, now = this.now()) {
+      if (this.asleep || this.lead.mode !== 'typing') return;
+      const what = doingOf(item);
+      if (!what) return;
+      if (what === 'write') this.sheets = Math.min(SHEETS_MAX, this.sheets + 1);
+      const text = what === 'think' ? '' : String(item.text || '').split(/\r?\n/)[0].replace(/^\w+:\s*/, '').slice(0, 90);
+      const d = this.doing;
+      if (!d || now - d.since >= DOING_MIN) this.doing = { what, text, since: now, last: now };
+      else Object.assign(d, { next: { what, text }, last: now });
+    }
+
+    /** What the Elephant is doing in its turn, { what, text }, or null (for its tooltip). */
+    leadDoing() {
+      const d = this.lead.mode === 'typing' && !this.asleep ? this.doing : null;
+      return d ? { what: d.what, text: d.text } : null;
+    }
+
+    /** The posture moves on to the latest activity once shown long enough; gone when stale. */
+    updateDoing(t) {
+      const d = this.doing;
+      if (!d) return;
+      if (this.lead.mode !== 'typing' || t - d.last > DOING_STALE) { this.doing = null; return; }
+      if (d.next && t - d.since >= DOING_MIN) this.doing = { ...d.next, since: t, last: d.last };
+    }
+
     handle(event, now = this.now(), { restoring = false } = {}) {
       const lead = this.lead;
+      // A new turn, a question, an answer, the end: the posture of the previous moment is over.
+      if (['lead.turn.start', 'lead.turn.end', 'gate', 'question', 'approval', 'answer', 'approval.done', 'lead.error', 'run.end'].includes(event.type)) this.doing = null;
       switch (event.type) {
         case 'run.start':
           this.wake();
@@ -667,6 +723,7 @@
       const dt = Math.max(0, Math.min(0.1, this.last ? (t - this.last) / 1000 : 0));
       this.last = t;
       if (this.sleepAt && t > this.sleepAt) this.sleep();
+      this.updateDoing(t);
       // Dusk or dawn over two seconds of scene time (not frames: a hidden panel draws few).
       const dusk = this.asleep ? 1 : 0;
       if (this.fade?.to !== dusk) this.fade = { to: dusk, from: this.night, at: t };
@@ -747,7 +804,16 @@
       if (el.state === 'seated') S.elephant(ctx, LEAD.x - 3, LEAD.y - 13, mode, t);
       else if (el.y < LEAD.y) drawWalker();
       D.desk(ctx, LEAD.x, LEAD.y, S.P.gold, this.lead.mode === 'typing' && el.state === 'seated', t);
+      // The sheets it wrote in this action, piled on the left of its desk.
+      for (let i = 0; i < this.sheets; i += 1) {
+        ctx.fillStyle = S.P.outline;
+        ctx.fillRect(LEAD.x - 14 + (i % 2), LEAD.y - 1 - i * 2, 8, 1);
+        ctx.fillStyle = S.P.paper;
+        ctx.fillRect(LEAD.x - 14 + (i % 2), LEAD.y - 2 - i * 2, 8, 1);
+      }
       if (this.leadMail) S.envelope(ctx, LEAD.x - 13, LEAD.y + 1, this.leadMail.read, t);
+      // Reading at its desk: a sheet held up, its lines going by.
+      if (el.state === 'seated' && !this.asleep && this.leadDoing()?.what === 'read') S.heldSheet(ctx, LEAD.x - 3, LEAD.y - 6, t);
       const seated = [...this.fish.values()].filter((f) => f.state === 'working' || f.state === 'resting');
       const stations = [...STATIONS, ...this.extra.filter((e) => !STATIONS.includes(e))].sort((a, b) => a.seat - b.seat);
       for (const st of stations) {
@@ -789,7 +855,8 @@
         ctx.restore();
       }
       if (d.bubble) S.bubble(ctx, d.x, d.y - (d.state === 'fall' ? 2 : 18), d.bubble, t);
-      const leadBubble = this.asleep ? (Math.floor(t / 1800) % 3 === 2 ? null : 'zzz') : (this.lead.bubble || el.bubble);
+      const doing = this.leadDoing();
+      const leadBubble = this.asleep ? (Math.floor(t / 1800) % 3 === 2 ? null : 'zzz') : ((doing && DOING_BUBBLE[doing.what]) || this.lead.bubble || el.bubble);
       if (leadBubble && el.state === 'seated') S.bubble(ctx, LEAD.x - 3, LEAD.y - 22, leadBubble, t);
       else if (leadBubble) S.bubble(ctx, el.x, el.y - 13, leadBubble, t);
       for (const f of seated) if (f.bubble) S.bubble(ctx, f.x, f.y - 12, f.bubble, t);

@@ -246,6 +246,11 @@
       'p.openReport': 'Open the report',
       'p.readReport': 'Read the report: {name}',
       'p.readDeliverable': 'Read the deliverable: {name}',
+      'p.doing.read': 'The elephant reads: {text}',
+      'p.doing.write': 'The elephant writes: {text}',
+      'p.doing.command': 'The elephant runs a command: {text}',
+      'p.doing.web': 'The elephant searches the web: {text}',
+      'p.doing.think': 'The elephant thinks…',
       'p.readSource': 'Read the document the action starts from: {name}',
       'p.source': 'start',
       'p.sourceHeading': 'Start document — {title}',
@@ -509,7 +514,7 @@
 
       <h3>Who does what</h3>
       <ul>
-        <li><strong>The elephant</strong> (top desk): the lead. It follows the official EGM workflow, writes the deliverables, sums up the reports and asks you the questions (“?” bubble). While the goldfish work, it gets up after a few seconds and strolls through the office, stopping behind a goldfish to look over its shoulder; it hurries back to its desk as soon as it has something to do (its turn, a question, the end of the action).</li>
+        <li><strong>The elephant</strong> (top desk): the lead. It follows the official EGM workflow, writes the deliverables, sums up the reports and asks you the questions (“?” bubble). While the goldfish work, it gets up after a few seconds and strolls through the office, stopping behind a goldfish to look over its shoulder; it hurries back to its desk as soon as it has something to do (its turn, a question, the end of the action). In its turn, its bubble shows what it is doing: a magnifying glass when it reads or searches (a sheet held up at its desk), a pencil when it writes (a sheet more on its pile), a small screen for a command, a globe on the web, dots when it thinks; hover over it to see the file or the command.</li>
         <li><strong>The goldfish</strong>: the reviewers, one desk and one colour per lens. Each arrives with a fresh context, read-only, reviews, shows its findings in a bubble then leaves an envelope on its desk (closed until the report is read). Only the latest wave’s envelopes stay on the desks. Click a goldfish or its desk, its bubble or its name in the list to read its findings full-panel (“Close” or <kbd>Esc</kbd> to go back); “file” in the list, or “Open in the editor”, opens the report. Reports of earlier waves are under “Earlier reports”, with their wave number. After VS Code is reopened, the last action is shown as it was left (paused, stopped…). The files the elephant wrote are in the “Elephant” card above.</li>
         <li><strong>Earlier documents</strong>: under the elephant’s documents, what the last 10 actions wrote and the project’s design documents (<code>docs/designs/</code>), unfolded when an action starts; they open read-only.</li>
         <li><strong>The elephant’s deliverables</strong>: when the elephant writes a document (summary, report, brief…), an envelope appears on its desk. Click its desk, or “read” in the journal, to read it here; with several, the list at the top of the viewer switches between them. While the elephant waits for your answer, its question stays at the top of the document, even when you scroll, so you can read it with the question in mind (and answer with comments); “Answer” closes the document and goes to the question. Ctrl+F searches the document being read, and the contents lists its titles (#) and subtitles (##) to jump to one: open on the right on a wide panel, folded into “Contents” on a narrow one.</li>
@@ -779,6 +784,11 @@
       'p.openReport': 'Ouvrir le rapport',
       'p.readReport': 'Lire le rapport : {name}',
       'p.readDeliverable': 'Lire le livrable : {name}',
+      'p.doing.read': 'L’éléphant lit : {text}',
+      'p.doing.write': 'L’éléphant écrit : {text}',
+      'p.doing.command': 'L’éléphant lance une commande : {text}',
+      'p.doing.web': 'L’éléphant cherche sur le web : {text}',
+      'p.doing.think': 'L’éléphant réfléchit…',
       'p.readSource': 'Lire le document de départ : {name}',
       'p.source': 'départ',
       'p.sourceHeading': 'Document de départ — {title}',
@@ -1041,7 +1051,7 @@
 
       <h3>Qui fait quoi</h3>
       <ul>
-        <li><strong>L’éléphant</strong> (bureau du haut) : le lead. Il suit le workflow EGM officiel, écrit les livrables, synthétise les rapports et vous pose les questions (bulle « ? »). Pendant que les goldfish travaillent, il se lève au bout de quelques secondes et se promène dans le bureau, s’arrête derrière un goldfish pour regarder par-dessus son épaule, puis regagne vite son bureau dès qu’il a quelque chose à faire (son tour, une question, la fin de l’action).</li>
+        <li><strong>L’éléphant</strong> (bureau du haut) : le lead. Il suit le workflow EGM officiel, écrit les livrables, synthétise les rapports et vous pose les questions (bulle « ? »). Pendant que les goldfish travaillent, il se lève au bout de quelques secondes et se promène dans le bureau, s’arrête derrière un goldfish pour regarder par-dessus son épaule, puis regagne vite son bureau dès qu’il a quelque chose à faire (son tour, une question, la fin de l’action). Pendant son tour, sa bulle montre ce qu’il fait : une loupe quand il lit ou cherche (une feuille tenue à son bureau), un crayon quand il écrit (une feuille de plus sur sa pile), un petit écran pour une commande, un globe sur le web, des points quand il réfléchit ; survolez-le pour voir le fichier ou la commande.</li>
         <li><strong>Les goldfish</strong> : les relecteurs, un poste et une couleur par lentille. Chacun arrive avec un contexte neuf, en lecture seule, relit, affiche ses constats en bulle puis repart en laissant une enveloppe sur son bureau (fermée tant que le rapport n’est pas lu). Seules les enveloppes de la dernière vague restent sur les bureaux. Cliquez sur un goldfish ou son poste, sa bulle ou son nom dans la liste pour lire ses constats sur tout le bureau (« Fermer » ou <kbd>Échap</kbd> pour revenir) ; « fichier » dans la liste, ou « Ouvrir dans l’éditeur », ouvre le rapport. Les rapports des vagues précédentes sont dans « Rapports précédents », avec leur numéro de vague. Après la réouverture de VS Code, la dernière action est réaffichée telle qu’elle a été laissée (en pause, arrêtée…). Les fichiers écrits par l’éléphant sont dans l’encart « Éléphant », au-dessus.</li>
         <li><strong>Documents précédents</strong> : sous les documents de l’éléphant, ce qu’ont écrit les 10 dernières actions et les documents de conception du projet (<code>docs/designs/</code>), dépliés au lancement d’une action ; ils se lisent en lecture seule.</li>
         <li><strong>Les livrables de l’éléphant</strong> : quand l’éléphant écrit un document (synthèse, rapport, brief…), une enveloppe apparaît sur son bureau. Cliquez sur son bureau, ou sur « lire » dans le journal, pour le lire ici ; s’il y en a plusieurs, la liste en haut du lecteur permet de passer de l’un à l’autre. Quand l’éléphant attend votre réponse, sa question reste en haut du document, même en le faisant défiler, pour le lire en l’ayant en tête (et y répondre par des commentaires) ; « Répondre » ferme le document et va à la question. Ctrl+F cherche dans le document affiché, et le sommaire liste ses titres (#) et sous-titres (##) pour y aller : ouvert à droite sur un panneau large, replié dans « Sommaire » sur un panneau étroit.</li>
@@ -1311,6 +1321,11 @@
       'p.openReport': 'Abrir el informe',
       'p.readReport': 'Leer el informe: {name}',
       'p.readDeliverable': 'Leer el entregable: {name}',
+      'p.doing.read': 'El elefante lee: {text}',
+      'p.doing.write': 'El elefante escribe: {text}',
+      'p.doing.command': 'El elefante ejecuta un comando: {text}',
+      'p.doing.web': 'El elefante busca en la web: {text}',
+      'p.doing.think': 'El elefante piensa…',
       'p.readSource': 'Leer el documento de partida: {name}',
       'p.source': 'partida',
       'p.sourceHeading': 'Documento de partida — {title}',
@@ -1573,7 +1588,7 @@
 
       <h3>Quién hace qué</h3>
       <ul>
-        <li><strong>El elefante</strong> (escritorio de arriba): el lead. Sigue el workflow EGM oficial, escribe los entregables, sintetiza los informes y le hace las preguntas (burbuja «?»). Mientras los goldfish trabajan, se levanta al cabo de unos segundos y pasea por la oficina, se detiene detrás de un goldfish para mirar por encima de su hombro y vuelve deprisa a su escritorio en cuanto tiene algo que hacer (su turno, una pregunta, el fin de la acción).</li>
+        <li><strong>El elefante</strong> (escritorio de arriba): el lead. Sigue el workflow EGM oficial, escribe los entregables, sintetiza los informes y le hace las preguntas (burbuja «?»). Mientras los goldfish trabajan, se levanta al cabo de unos segundos y pasea por la oficina, se detiene detrás de un goldfish para mirar por encima de su hombro y vuelve deprisa a su escritorio en cuanto tiene algo que hacer (su turno, una pregunta, el fin de la acción). Durante su turno, su burbuja muestra lo que hace: una lupa cuando lee o busca (una hoja en la mano en su escritorio), un lápiz cuando escribe (una hoja más en su pila), una pantallita para un comando, un globo en la web, puntos cuando piensa; páselo el ratón por encima para ver el archivo o el comando.</li>
         <li><strong>Los goldfish</strong>: los revisores, un puesto y un color por lente. Cada uno llega con un contexto nuevo, de solo lectura, revisa, muestra sus hallazgos en una burbuja y se va dejando un sobre en su escritorio (cerrado mientras no se lea el informe). Solo los sobres de la última oleada quedan en los escritorios. Haga clic en un goldfish o su puesto, su burbuja o su nombre en la lista para leer sus hallazgos en toda la oficina («Cerrar» o <kbd>Esc</kbd> para volver); «archivo» en la lista, o «Abrir en el editor», abre el informe. Los informes de oleadas anteriores están en «Informes anteriores», con su número de oleada. Al reabrir VS Code, la última acción se muestra tal como quedó (en pausa, detenida…). Los archivos escritos por el elefante están en el recuadro «Elefante», arriba.</li>
         <li><strong>Documentos anteriores</strong>: bajo los documentos del elefante, lo que escribieron las 10 últimas acciones y los documentos de diseño del proyecto (<code>docs/designs/</code>), desplegados al lanzar una acción; se leen en solo lectura.</li>
         <li><strong>Los entregables del elefante</strong>: cuando el elefante escribe un documento (síntesis, informe, brief…), aparece un sobre en su escritorio. Haga clic en su escritorio, o en «leer» en el registro, para leerlo aquí; si hay varios, la lista de arriba del lector permite pasar de uno a otro. Cuando el elefante espera tu respuesta, su pregunta queda arriba del documento, aunque te desplaces, para leerlo con ella en mente (y responder con comentarios); «Responder» cierra el documento y va a la pregunta. Ctrl+F busca en el documento mostrado, y el índice lista sus títulos (#) y subtítulos (##) para ir a uno: abierto a la derecha en un panel ancho, plegado en «Índice» en uno estrecho.</li>
@@ -1843,6 +1858,11 @@
       'p.openReport': 'Bericht öffnen',
       'p.readReport': 'Bericht lesen: {name}',
       'p.readDeliverable': 'Ergebnis lesen: {name}',
+      'p.doing.read': 'Der Elefant liest: {text}',
+      'p.doing.write': 'Der Elefant schreibt: {text}',
+      'p.doing.command': 'Der Elefant führt einen Befehl aus: {text}',
+      'p.doing.web': 'Der Elefant sucht im Web: {text}',
+      'p.doing.think': 'Der Elefant denkt nach…',
       'p.readSource': 'Ausgangsdokument lesen: {name}',
       'p.source': 'Ausgang',
       'p.sourceHeading': 'Ausgangsdokument — {title}',
@@ -2105,7 +2125,7 @@
 
       <h3>Wer macht was</h3>
       <ul>
-        <li><strong>Der Elefant</strong> (oberer Schreibtisch): der Lead. Er folgt dem offiziellen EGM-Workflow, schreibt die Ergebnisse, fasst die Berichte zusammen und stellt Ihnen die Fragen (Blase „?“). Während die Goldfische arbeiten, steht er nach ein paar Sekunden auf, spaziert durch das Büro und bleibt hinter einem Goldfisch stehen, um ihm über die Schulter zu schauen; sobald er etwas zu tun hat (sein Zug, eine Frage, das Ende der Aktion), eilt er an seinen Schreibtisch zurück.</li>
+        <li><strong>Der Elefant</strong> (oberer Schreibtisch): der Lead. Er folgt dem offiziellen EGM-Workflow, schreibt die Ergebnisse, fasst die Berichte zusammen und stellt Ihnen die Fragen (Blase „?“). Während die Goldfische arbeiten, steht er nach ein paar Sekunden auf, spaziert durch das Büro und bleibt hinter einem Goldfisch stehen, um ihm über die Schulter zu schauen; sobald er etwas zu tun hat (sein Zug, eine Frage, das Ende der Aktion), eilt er an seinen Schreibtisch zurück. In seinem Zug zeigt seine Blase, was er tut: eine Lupe, wenn er liest oder sucht (ein Blatt in der Hand am Schreibtisch), einen Stift, wenn er schreibt (ein Blatt mehr auf seinem Stapel), einen kleinen Bildschirm für einen Befehl, einen Globus im Web, Punkte, wenn er nachdenkt; fahren Sie mit der Maus darüber, um Datei oder Befehl zu sehen.</li>
         <li><strong>Die Goldfische</strong>: die Prüfer, ein Platz und eine Farbe pro Linse. Jeder kommt mit frischem Kontext, schreibgeschützt, prüft, zeigt seine Befunde in einer Blase und geht wieder, wobei er einen Umschlag auf seinem Schreibtisch lässt (geschlossen, solange der Bericht nicht gelesen ist). Nur die Umschläge der letzten Welle bleiben auf den Schreibtischen. Klicken Sie auf einen Goldfisch oder seinen Platz, seine Blase oder seinen Namen in der Liste, um seine Befunde im ganzen Büro zu lesen („Schließen“ oder <kbd>Esc</kbd> zum Zurückkehren); „Datei“ in der Liste oder „Im Editor öffnen“ öffnet den Bericht. Berichte früherer Wellen stehen unter „Frühere Berichte“, mit ihrer Wellennummer. Nach dem erneuten Öffnen von VS Code wird die letzte Aktion so angezeigt, wie sie verlassen wurde (pausiert, gestoppt…). Die vom Elefanten geschriebenen Dateien stehen oben im Kasten „Elefant“.</li>
         <li><strong>Frühere Dokumente</strong>: unter den Dokumenten des Elefanten, was die letzten 10 Aktionen geschrieben haben, und die Entwurfsdokumente des Projekts (<code>docs/designs/</code>), beim Start einer Aktion aufgeklappt; sie öffnen sich schreibgeschützt.</li>
         <li><strong>Die Ergebnisse des Elefanten</strong>: Wenn der Elefant ein Dokument schreibt (Zusammenfassung, Bericht, Briefing…), erscheint ein Umschlag auf seinem Schreibtisch. Klicken Sie auf seinen Schreibtisch oder auf „lesen“ im Protokoll, um es hier zu lesen; bei mehreren wechselt die Liste oben im Leser zwischen ihnen. Wartet der Elefant auf Ihre Antwort, bleibt seine Frage oben über dem Dokument, auch beim Scrollen, damit Sie es mit der Frage im Kopf lesen (und mit Kommentaren antworten); „Antworten“ schließt das Dokument und geht zur Frage. Strg+F sucht im angezeigten Dokument, und das Inhaltsverzeichnis listet seine Überschriften (#) und Unterüberschriften (##), um zu einer zu springen: rechts geöffnet in einem breiten Panel, in „Inhalt“ eingeklappt in einem schmalen.</li>
