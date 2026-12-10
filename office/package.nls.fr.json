@@ -54,8 +54,8 @@
   "config.notifications.system": "Notification du bureau (toast Windows ; macOS et Linux aussi) quand l’éléphant pose une question, demande à lancer une commande, ou quand une action se termine. [Tester la notification du système](command:egmOffice.testNotifications?%5B%22system%22%5D)",
   "config.notifications.onlyWhenUnfocused": "Ne notifier que si VS Code n’est pas au premier plan (le bureau montre déjà la question). La commande « Tester les notifications » l’ignore.",
   "config.notifications.apprise.enabled": "Notifier aussi par un serveur [Apprise](https://github.com/caronc/apprise) ([apprise-api](https://github.com/caronc/apprise-api)) : Slack, Teams, Telegram, ntfy, e-mail… Renseignez le serveur et la clé de configuration ou les URL ci-dessous. [Tester Apprise](command:egmOffice.testNotifications?%5B%22apprise%22%5D)",
-  "config.notifications.apprise.server": "Adresse du serveur Apprise API, par exemple `http://localhost:8000`.",
-  "config.notifications.apprise.key": "Clé d’une configuration enregistrée sur le serveur Apprise (`POST /notify/{key}`) : ses canaux reçoivent les notifications. Prioritaire sur les URL.",
-  "config.notifications.apprise.urls": "Sans clé : les URL Apprise des canaux, séparées par des virgules ou des espaces (par exemple `tgram://bottoken/ChatID`, `ntfy://sujet`), envoyées à `POST /notify/`.",
-  "config.notifications.apprise.tag": "Avec une clé : seulement les canaux de cette configuration qui ont ce tag (facultatif)."
+  "config.notifications.apprise.server": "Si Apprise est activé : adresse du serveur Apprise API, par exemple `http://localhost:8000`.",
+  "config.notifications.apprise.key": "Si Apprise est activé : clé d’une configuration enregistrée sur le serveur Apprise (`POST /notify/{key}`) : ses canaux reçoivent les notifications. Prioritaire sur les URL.",
+  "config.notifications.apprise.urls": "Si Apprise est activé, sans clé : les URL Apprise des canaux, séparées par des virgules ou des espaces (par exemple `tgram://bottoken/ChatID`, `ntfy://sujet`), envoyées à `POST /notify/`.",
+  "config.notifications.apprise.tag": "Si Apprise est activé, avec une clé : seulement les canaux de cette configuration qui ont ce tag (facultatif)."
 }

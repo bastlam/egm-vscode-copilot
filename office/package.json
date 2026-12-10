@@ -232,6 +232,7 @@
       "title": "EGM Office",
       "properties": {
         "egmOffice.uiLanguage": {
+          "order": 1,
           "type": "string",
           "default": "auto",
           "enum": [
@@ -251,6 +252,7 @@
           "markdownDescription": "%config.uiLanguage%"
         },
         "egmOffice.language": {
+          "order": 2,
           "type": "string",
           "default": "ask",
           "enum": [
@@ -274,6 +276,7 @@
           "markdownDescription": "%config.language%"
         },
         "egmOffice.engine": {
+          "order": 3,
           "type": "string",
           "default": "copilot",
           "enum": [
@@ -294,6 +297,7 @@
           "markdownDescription": "%config.engine%"
         },
         "egmOffice.maxParallel": {
+          "order": 5,
           "type": "integer",
           "default": 8,
           "minimum": 1,
@@ -301,6 +305,7 @@
           "description": "%config.maxParallel%"
         },
         "egmOffice.elephantCommands": {
+          "order": 6,
           "type": "string",
           "enum": ["ask", "never"],
           "enumDescriptions": ["%config.elephantCommands.ask%", "%config.elephantCommands.never%"],
@@ -308,31 +313,37 @@
           "description": "%config.elephantCommands%"
         },
         "egmOffice.copilotPath": {
+          "order": 7,
           "type": "string",
           "default": "copilot",
           "description": "%config.copilotPath%"
         },
         "egmOffice.claudePath": {
+          "order": 8,
           "type": "string",
           "default": "claude",
           "markdownDescription": "%config.claudePath%"
         },
         "egmOffice.checkUpdates": {
+          "order": 12,
           "type": "boolean",
           "default": true,
           "markdownDescription": "%config.checkUpdates%"
         },
         "egmOffice.codexPath": {
+          "order": 9,
           "type": "string",
           "default": "codex",
           "markdownDescription": "%config.codexPath%"
         },
         "egmOffice.goldfishModel": {
+          "order": 4,
           "type": "string",
           "default": "auto",
           "markdownDescription": "%config.goldfishModel%"
         },
         "egmOffice.fontSize": {
+          "order": 10,
           "type": "integer",
           "default": 13,
           "minimum": 9,
@@ -340,41 +351,49 @@
           "markdownDescription": "%config.fontSize%"
         },
         "egmOffice.notifications.system": {
+          "order": 13,
           "type": "boolean",
           "default": true,
           "markdownDescription": "%config.notifications.system%"
         },
         "egmOffice.notifications.onlyWhenUnfocused": {
+          "order": 14,
           "type": "boolean",
           "default": true,
           "markdownDescription": "%config.notifications.onlyWhenUnfocused%"
         },
         "egmOffice.notifications.apprise.enabled": {
+          "order": 15,
           "type": "boolean",
           "default": false,
           "markdownDescription": "%config.notifications.apprise.enabled%"
         },
         "egmOffice.notifications.apprise.server": {
+          "order": 16,
           "type": "string",
           "default": "",
           "markdownDescription": "%config.notifications.apprise.server%"
         },
         "egmOffice.notifications.apprise.key": {
+          "order": 17,
           "type": "string",
           "default": "",
           "markdownDescription": "%config.notifications.apprise.key%"
         },
         "egmOffice.notifications.apprise.urls": {
+          "order": 18,
           "type": "string",
           "default": "",
           "markdownDescription": "%config.notifications.apprise.urls%"
         },
         "egmOffice.notifications.apprise.tag": {
+          "order": 19,
           "type": "string",
           "default": "",
           "markdownDescription": "%config.notifications.apprise.tag%"
         },
         "egmOffice.theme": {
+          "order": 11,
           "type": "string",
           "default": "random",
           "enum": [
