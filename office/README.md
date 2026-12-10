@@ -17,7 +17,7 @@ Guide utilisateur : [GUIDE.md](../GUIDE.md#egm-office-facultatif-expérimental).
 | [`transcript.cjs`](transcript.cjs) | Journal d'une action en Markdown (« Exporter »), à partir de `.egm-office/runs/<id>/`. |
 | [`notify.cjs`](notify.cjs) | Notifications d'une question ou de la fin d'une action : système (toast Windows, macOS, Linux) et serveur Apprise API. |
 | [`engine/`](engine/README.md) | Moteur TypeScript : tours du lead, vagues de goldfish, aide de Willy, contrat avec le lead ; et les tests. |
-| [`media/`](media/) | Panneau (webview) : `panel.js`, scène (`scene.js`, `sprites.js`, `themes.js`), `i18n.js`, `markdown.js`, `demo.js`, `office.html`, `office.css`, icône. |
+| [`media/`](media/) | Panneau (webview) : `panel.js`, scène (`scene.js`, `sprites.js`, thèmes dans [`themes/`](media/themes/) avec leur [guide](media/themes/README.md)), `i18n.js`, `markdown.js`, `demo.js`, `office.html`, `office.css`, icône. |
 | [`dev/`](dev/) | Aperçu du panneau dans un navigateur (`dev/preview.html`), hors VSIX. |
 
 Invariants :

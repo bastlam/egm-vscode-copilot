@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Thèmes** : un fichier par thème dans `office/media/themes/`, avec leurs aides communes et un
+  guide pour écrire un nouveau thème (`README.md`, destiné aussi à un agent). Rien ne change à
+  l'écran.
+
 ## 0.28.0 — 2026-12-10
 
 ### EGM Office (extension 0.28.0)

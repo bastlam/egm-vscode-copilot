@@ -59,7 +59,7 @@ validations EGM par des boutons.
 | [`engine/chat.ts`](../../office/engine/chat.ts) | Vague de goldfish demandée par l'agent `egm` du chat (`#egmGoldfish`). |
 | [`engine/helper.ts`](../../office/engine/helper.ts) | Aide de Willy (le bonnet d'âne) pendant une question : contexte, droits, une session par conversation (`askHelper()`). |
 | [`engine/cli.ts`](../../office/engine/cli.ts) | Ligne de commande de développement (sans interface), hors VSIX. |
-| [`media/`](../../office/media/) | Panneau : `panel.js`, `scene.js`, `sprites.js`, `themes.js`, `i18n.js`, `markdown.js`, `demo.js`, `office.css`. |
+| [`media/`](../../office/media/) | Panneau : `panel.js`, `scene.js`, `sprites.js`, `themes/` (un fichier par thème), `i18n.js`, `markdown.js`, `demo.js`, `office.css`. |
 
 ## 3. Le moteur
 
@@ -372,8 +372,10 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   pour savoir où mène une option. Étude :
   [egm-office-aide-etude.md](egm-office-aide-etude.md).
 - **Thèmes** (`egmOffice.theme`, commande « Changer le thème du bureau ») : `classic`,
-  `forest`, `space`, `fantasy`, `fair`, `ocean`, `pirate` ([`themes.js`](../../office/media/themes.js)
-  redessine le décor, les costumes et l'objet de rapport de chaque thème) ; `random`
+  `forest`, `space`, `fantasy`, `fair`, `ocean`, `pirate` : un fichier par thème dans
+  [`media/themes/`](../../office/media/themes/) (décor, costumes, objet de rapport), avec leurs
+  aides communes dans `kit.js` ; l'extension les charge tous (`themeFiles()`), et
+  [`README.md`](../../office/media/themes/README.md) explique comment écrire un nouveau thème ; `random`
   (défaut) tire une pièce à l'ouverture ; `none` masque la scène.
 - **Validations** : boutons pour les options, réponse libre (bouton désactivé tant qu'elle
   est vide), lien « Ma réponse est en commentaires » (dernier livrable de l'éléphant, masqué
