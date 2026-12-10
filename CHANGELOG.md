@@ -1,12 +1,14 @@
 # Journal des modifications
 
-## Non publié
+## 0.28.0 — 2026-12-10
 
-### EGM Office
+### EGM Office (extension 0.28.0)
 
 - **Peu de place** : quand le bureau a peu de hauteur (panneau du bas de VS Code ouvert), un
   bandeau propose de masquer ce panneau (comme `Ctrl+J`), ou de ne plus le proposer
   (réglage `egmOffice.panelHint`, à réactiver si l'on change d'avis).
+- **Aide** : elle présente les réglages des notifications et du bandeau, et la commande
+  **Tester les notifications**.
 
 ## 0.27.0 — 2026-12-10
 
