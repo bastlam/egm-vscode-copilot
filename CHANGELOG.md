@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Nom d'auteur** : la consigne de l'éléphant ne lui dit plus qu'il ne peut pas lancer de
+  commandes (c'était faux quand `egmOffice.elephantCommands` les permet) ; elle précise que le nom
+  vient de `git config user.name`, puis de `GIT_AUTHOR_NAME`, lus par EGM Office.
+
 ## 0.29.0 — 2026-12-10
 
 ### EGM Office (extension 0.29.0)
