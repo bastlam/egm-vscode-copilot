@@ -309,7 +309,8 @@ action ends, EGM Office can tell you outside VS Code:
   front, since the office already shows the question.
 
 **EGM Office: Test the notifications** sends one on every channel turned on, even with VS Code
-in front. A failing channel is reported once per session.
+in front. The demo notifies its questions and its end too, with the same settings: switch to
+another window while it plays to get them. A failing channel is reported once per session.
 
 When a project is opened and before an action starts, EGM Office reads the EGM version from
 the `manifest.json` of the install it finds (the project's `.github/egm-copilot/`, otherwise

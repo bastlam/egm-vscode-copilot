@@ -1118,6 +1118,10 @@ async function onMessage(context, message) {
   if (message?.type === 'resume') return resumeRun(context);
   if (message?.type === 'stop') return stop();
   if (message?.type === 'export') return exportJournal();
+  // The demo's questions and end: notified like a real action's, to try the notifications.
+  if (message?.type === 'demo.notify' && ['gate', 'question', 'run.end'].includes(message.event?.type)) {
+    return notifyEvent(message.event, { label: String(message.label ?? ''), project: '' });
+  }
   if (message?.type === 'answer') answerCurrent(String(message.text ?? ''));
   if (message?.type === 'approval' && typeof message.id === 'string') {
     // The person's choice for a command of the Elephant (see OfficeRun.answerApproval).

@@ -390,7 +390,8 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   en XML, icône `media/icon.png`), `osascript` sous macOS, `notify-send` puis `gdbus` sous
   Linux. `apprise()` poste du JSON sur `{server}/notify/{key}` (avec `tag`) ou
   `{server}/notify/` (avec `urls`). Un canal en échec n'est signalé qu'une fois par session ;
-  la commande `egmOffice.testNotifications` force l'envoi. La démo ne notifie pas.
+  la commande `egmOffice.testNotifications` force l'envoi. La démo, jouée dans le panneau, envoie ses `gate`, `question` et `run.end` à
+  l'extension (message `demo.notify`), qui les notifie de même.
 - **Export du journal** : « Exporter » (bouton du journal, message `export`) ou la commande
   `egmOffice.exportJournal` écrit le journal de l'action affichée en Markdown, à l'endroit
   choisi ([`transcript.cjs`](../../office/transcript.cjs), `transcriptMarkdown()`), à partir de
