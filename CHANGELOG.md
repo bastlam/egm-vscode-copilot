@@ -1,6 +1,6 @@
 # Journal des modifications
 
-## Non publié
+## 0.29.2 — 2026-12-10
 
 ### Installateur
 
