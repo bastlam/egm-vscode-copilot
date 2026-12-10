@@ -65,6 +65,11 @@ class ReleaseTests(unittest.TestCase):
             self.assertIn("https://github.com/owner/repo/releases/download/v", text)
         self.assertFalse([c for c in (self.out / "install-egm.ps1").read_text(encoding="utf-8") if ord(c) > 127],
                          "Windows PowerShell 5.1 reads BOM-less scripts as ANSI")
+        # macOS: Python from python.org has no certificates until "Install Certificates.command";
+        # curl uses the system's, so it downloads first, and a failed Python download says what to do.
+        sh = (self.out / "install-egm.sh").read_text(encoding="utf-8")
+        self.assertLess(sh.index("curl -fsSL"), sh.index("urllib.request"))
+        self.assertIn("Install Certificates.command", sh)
 
     def test_archive_ships_the_installer_and_egm_but_not_dev_files(self):
         prefix = f"egm-vscode-copilot-{__version__}/"

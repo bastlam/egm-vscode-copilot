@@ -31,9 +31,17 @@ trap 'rm -rf "$WORK"' EXIT
 printf '[EGM] Downloading EGM for VS Code %s...\n' "$VERSION"
 case "$URL" in
     http://*|https://*)
-        "$PYTHON" -c 'import shutil, sys, urllib.request
+        # curl first: it uses the system's certificates. Python from python.org on macOS has none
+        # until "Install Certificates.command" is run, and fails with CERTIFICATE_VERIFY_FAILED.
+        if command -v curl >/dev/null 2>&1; then
+            curl -fsSL --retry 2 -o "$WORK/$ARCHIVE" "$URL"
+        elif ! "$PYTHON" -c 'import shutil, sys, urllib.request
 with urllib.request.urlopen(sys.argv[1]) as r, open(sys.argv[2], "wb") as f:
-    shutil.copyfileobj(r, f)' "$URL" "$WORK/$ARCHIVE" ;;
+    shutil.copyfileobj(r, f)' "$URL" "$WORK/$ARCHIVE"; then
+            printf '%s\n' 'Download failed. On macOS with Python from python.org, run "Install Certificates.command"' \
+                'in its folder under /Applications, or install curl, then try again.' >&2
+            exit 1
+        fi ;;
     *) cp "$URL" "$WORK/$ARCHIVE" ;;
 esac
 
