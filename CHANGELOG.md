@@ -19,8 +19,8 @@
   jusqu'à une arche en rondins, de grosses tables en bois (un écran de bulletin neige s'allume
   pendant le travail), des chaises à plaid, des lanternes, un tapis nordique devant l'éléphant et
   un bain nordique fumant pour les goldfish. L'éléphant porte bonnet à pompon, écharpe, anorak et
-  moufles, les goldfish un bonnet, des lunettes de ski et une écharpe, Willy une combinaison de ski
-  et un long bonnet rayé ; le rapport est un forfait de ski.
+  moufles, les goldfish un bonnet, des lunettes de ski et une écharpe, Willy devient un ourson
+  à écharpe rouge ; le rapport est un forfait de ski.
 - **Thème Fête foraine retiré** : un réglage `egmOffice.theme` resté à `fair` affiche le bureau
   classique.
 

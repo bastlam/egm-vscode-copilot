@@ -499,8 +499,8 @@ le perroquet du bord, coiffé d'un chapeau de papier plié ; sur le chantier, l'
 est le chef de chantier (casque blanc, gilet de sécurité), les goldfish portent un casque
 jaune et un gilet à bande réfléchissante, et Willy s'est coiffé d'un cône de signalisation ;
 à la montagne, l'éléphant porte bonnet à pompon, écharpe, anorak et moufles, les goldfish un
-bonnet, des lunettes de ski sur le front et une écharpe, et Willy une combinaison de ski et un
-long bonnet rayé.
+bonnet, des lunettes de ski sur le front et une écharpe, et Willy devient un
+ourson à écharpe rouge.
 Les goldfish gardent la couleur de leur angle de revue (tabard, tunique, plastron). Les
 rapports laissés sur les bureaux suivent aussi le thème : feuille pliée nouée d'un gland en
 forêt, tablette de données dans le vaisseau, parchemin scellé au Moyen Âge,

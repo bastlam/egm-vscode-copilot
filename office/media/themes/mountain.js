@@ -243,7 +243,6 @@
   const V = {
     red: '#b5443b', redDark: '#8f332c', cream: '#efe7d6', anorak: '#2e4466', anorakLight: '#4a6286',
     beanie: '#4d6584', strap: '#1f2b40', lens: '#d9a441',
-    suit: '#6b5a8e', suitDark: '#54476f', suitLight: '#8a7aab', skin: '#f1c9a5', skinShade: '#d9a982',
   };
 
   /** The lodge keeper: a red bobble hat, a cream scarf, a navy anorak and red mittens. */
@@ -294,34 +293,46 @@
     ctx.globalAlpha = 1;
   }
 
-  /** Willy in a violet ski suit, a long striped stocking cap with a pompom where his paper cap was. */
-  function skiDunce(ctx, x, y, dir, walking, seated, t, asleep = false) {
-    C.dunce(ctx, x, y, dir, walking, seated, t, asleep);
-    if (asleep) y += Math.floor(t / 1600) % 2;
+  /** Willy as a bear cub: brown fur, round ears, a light muzzle and a red scarf (drawn whole, same footprint). */
+  const B = { fur: '#8a5a3a', furDark: '#6b4329', furLight: '#a5734d', muzzle: '#dcb98f', nose: '#2b2233' };
+  function bearCub(ctx, x, y, dir, walking, seated, t, asleep = false) {
+    if (asleep) y += Math.floor(t / 1600) % 2; // nodding off
     const step = stepOf(walking, t, 180);
-    if (!seated) { rect(ctx, x - 3, y + 6, 2, 4 - step, V.suit); rect(ctx, x + 1, y + 6, 2, 3 + step, V.suit); }
-    rect(ctx, x - 4, y, 8, 7, V.suit); rect(ctx, x - 4, y + 3, 8, 1, V.suitDark);
-    rect(ctx, x - 5, y + 1 + step, 1, 4, V.suit); rect(ctx, x + 4, y + 2 - step, 1, 4, V.suit);
-    if (dir !== 'up') rect(ctx, x, y, 1, 3, V.suitLight);
-    const tilt = asleep ? 1 : Math.round(Math.sin(t / 500));
-    rect(ctx, x - 4, y - 10, 8, 2, V.cream);
-    rect(ctx, x - 2 + tilt, y - 13, 4, 3, V.red); rect(ctx, x - 1 + tilt, y - 16, 2, 3, V.red); rect(ctx, x + tilt, y - 18, 1, 2, V.red);
-    rect(ctx, x - 2 + tilt, y - 12, 4, 1, V.cream); rect(ctx, x - 1 + tilt, y - 15, 2, 1, V.cream);
-    rect(ctx, x + tilt, y - 20, 2, 2, V.cream);
+    if (!seated) {
+      rect(ctx, x - 3, y + 6, 2, 4 - step, B.furDark); rect(ctx, x + 1, y + 6, 2, 3 + step, B.furDark);
+    }
+    // Round body, belly lighter from the front, short arms.
+    rect(ctx, x - 4, y, 8, 7, B.fur); rect(ctx, x - 3, y + 7, 6, 1, B.fur);
+    if (dir !== 'up') rect(ctx, x - 2, y + 2, 4, 4, B.furLight);
+    rect(ctx, x - 5, y + 1 + step, 1, 4, B.furDark); rect(ctx, x + 4, y + 2 - step, 1, 4, B.furDark);
+    // Red scarf, its end hanging on the side it faces.
+    rect(ctx, x - 4, y, 8, 2, V.red);
+    const tail = dir === 'left' ? x + 2 : x - 3;
+    rect(ctx, tail, y + 2, 2, 3, V.redDark);
+    // Round head and ears.
+    rect(ctx, x - 4, y - 7, 8, 7, B.fur); rect(ctx, x - 3, y - 8, 6, 1, B.fur);
+    rect(ctx, x - 5, y - 10, 3, 3, B.fur); rect(ctx, x + 2, y - 10, 3, 3, B.fur);
+    rect(ctx, x - 4, y - 9, 1, 1, B.muzzle); rect(ctx, x + 3, y - 9, 1, 1, B.muzzle);
+    if (dir === 'up') { rect(ctx, x - 4, y - 7, 8, 1, B.furDark); return; }
+    const ex = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
+    if (asleep) { rect(ctx, x - 3, y - 5, 2, 1, B.nose); rect(ctx, x + 1, y - 5, 2, 1, B.nose); }
+    else { rect(ctx, x - 2 + ex, y - 5, 1, 1, B.nose); rect(ctx, x + 1 + ex, y - 5, 1, 1, B.nose); }
+    rect(ctx, x - 2 + ex, y - 3, 4, 3, B.muzzle);
+    rect(ctx, x - 1 + ex, y - 3, 2, 1, B.nose);
   }
 
-  /** Willy flat in the snow, his stocking cap rolled off beside him. */
-  function skiDunceFallen(ctx, x, y, dir, t) {
+  /** The bear cub on its back in the snow, head towards where it was going, eyes crossed out. */
+  function bearCubFallen(ctx, x, y, dir, t) {
     const at = mirrored(ctx, x, y, dir === 'left');
-    at(-11, 6, 5, 2, V.suit); at(-11, 8, 5, 1, V.suitDark); at(-12, 6, 1, 3, P.shoe);
-    at(-6, 5, 8, 5, V.suit); at(-6, 7, 8, 1, V.suitDark);
-    at(2, 4, 7, 6, V.skin); at(2, 4, 1, 6, V.skinShade);
-    at(5, 5, 1, 1, P.eye); at(7, 7, 1, 1, P.eye); at(7, 5, 1, 1, P.eye); at(5, 7, 1, 1, P.eye); at(6, 6, 1, 1, P.eye);
-    // The cap on its side, its pompom rocking.
-    const rock = Math.round(Math.sin(t / 200));
-    at(11, 6, 2, 5, V.cream);
-    at(13, 7, 3, 3, V.red); at(14, 7, 1, 3, V.cream);
-    at(16, 8, 2, 2, V.red); at(18, 8 + (rock > 0 ? 1 : 0), 2, 2, V.cream);
+    at(-11, 5, 4, 2, B.furDark); at(-11, 8, 4, 2, B.furDark); // paws up
+    at(-7, 4, 9, 6, B.fur); at(-5, 5, 5, 4, B.furLight);
+    at(1, 4, 2, 6, V.red);
+    at(3, 3, 7, 8, B.fur); at(10, 2, 2, 3, B.fur); at(10, 9, 2, 3, B.fur);
+    at(5, 5, 1, 1, B.nose); at(7, 7, 1, 1, B.nose); at(7, 5, 1, 1, B.nose); at(5, 7, 1, 1, B.nose); at(6, 6, 1, 1, B.nose);
+    at(8, 5, 2, 3, B.muzzle);
+    // A snowflake drifting down over it.
+    const fall = Math.floor(t / 300) % 6;
+    at(4, -6 + fall, 1, 1, V.cream);
   }
 
   // The report waiting on a desk (same footprint as the envelope).
@@ -348,7 +359,7 @@
   S.addTheme('mountain', {
     floor: mountainFloor, wall: mountainWall, aquarium: mountainHotTub, plant: mountainPlant, door: mountainDoor,
     chair: mountainChair, desk: mountainDesk, rug: mountainRug, lamp: mountainLamp, night: '#0a1330',
-    characters: { elephant: lodgeElephant, goldfish: skierGoldfish, dunce: skiDunce, dunceFallen: skiDunceFallen },
+    characters: { elephant: lodgeElephant, goldfish: skierGoldfish, dunce: bearCub, dunceFallen: bearCubFallen },
     envelope: skiPass,
   });
 }());
