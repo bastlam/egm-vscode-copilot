@@ -199,12 +199,11 @@
     ctx.globalAlpha = 1;
   }
 
-  /** The coffee the dunce brought, on a desk: steaming while `hot`. */
-  function coffeeCup(ctx, x, y, t, hot) {
+  /** The coffee the dunce brought, steaming. */
+  function coffeeCup(ctx, x, y, t) {
     rect(ctx, x - 1, y - 1, 6, 5, P.outline);
     rect(ctx, x, y, 4, 3, '#f4efe6'); rect(ctx, x, y, 4, 1, '#7a4a2a');
     rect(ctx, x + 4, y + 1, 2, 1, P.outline);
-    if (!hot) return;
     const s = Math.floor(t / 350) % 3;
     rect(ctx, x + 1 + (s === 1 ? 1 : 0), y - 2 - (s % 2), 1, 1, '#c9c4d1');
     rect(ctx, x + 2 - (s === 2 ? 1 : 0), y - 4 + (s % 2), 1, 1, '#c9c4d1');

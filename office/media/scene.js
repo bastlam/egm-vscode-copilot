@@ -131,7 +131,7 @@
       this.leadMail = null; // { read }: deliverables the Elephant wrote
       this.doing = null; // { what, text, since, last, next? }: what the Elephant does in its turn
       this.workingSince = null; // when the Elephant's current stretch of work began (its turn, an answer)
-      this.cup = null; // { at, drinkAt, sip? }: the coffee the dunce brought, on the Elephant's desk
+      this.cup = null; // { drinkAt, sip? }: the coffee the dunce brought, on the Elephant's desk
       this.coffeeFrom = 0; // the last cup was drunk then: the wait for the next one counts from there
       this.coffeeWait = null; // how long the Elephant works before the next cup (drawn when needed)
       this.sheets = 0; // sheets on its desk, one more each time it writes (SHEETS_MAX)
@@ -436,7 +436,7 @@
       if (d.state === 'serve') {
         // At the Elephant's desk: the cup put down, then back to a free chair.
         if (t > d.until) {
-          this.cup = { at: t, drinkAt: t + between((this.demo ? DEMO_COFFEE : COFFEE).drink) };
+          this.cup = { drinkAt: t + between((this.demo ? DEMO_COFFEE : COFFEE).drink) };
           Object.assign(d, { coffee: false, bubble: null, nextBubble: t + 5000, st: { lane: ROWS[0].lane } });
           this.dunceLeave(true);
         }
@@ -897,8 +897,8 @@
       }
       if (this.leadMail) S.envelope(ctx, LEAD.x - 13, LEAD.y + 1, this.leadMail.read, t);
       // On the desk, or lifted to the Elephant's trunk while it drinks.
-      if (this.cup && !this.cup.sip) S.coffeeCup(ctx, LEAD.x + 8, LEAD.y + 4, t, true);
-      else if (this.cup) S.coffeeCup(ctx, LEAD.x - 7, LEAD.y - 15, t, true);
+      if (this.cup && !this.cup.sip) S.coffeeCup(ctx, LEAD.x + 8, LEAD.y + 4, t);
+      else if (this.cup) S.coffeeCup(ctx, LEAD.x - 7, LEAD.y - 15, t);
       // Reading at its desk: a sheet held up, its lines going by.
       if (el.state === 'seated' && !this.asleep && this.leadDoing()?.what === 'read') S.heldSheet(ctx, LEAD.x - 3, LEAD.y - 6, t);
       const seated = [...this.fish.values()].filter((f) => f.state === 'working' || f.state === 'resting');
