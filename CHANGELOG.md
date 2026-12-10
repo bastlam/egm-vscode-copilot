@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.26.0 — 2026-12-10
 
-### EGM Office
+### EGM Office (extension 0.26.0)
 
 - **L'éléphant au travail** : pendant son tour, l'éléphant montre ce qu'il fait d'après son
   activité en direct : loupe et feuille tenue quand il lit ou cherche, crayon et pile de
