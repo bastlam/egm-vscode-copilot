@@ -26,7 +26,7 @@ class OfficePackagingTests(unittest.TestCase):
             types = archive.read("[Content_Types].xml").decode("utf-8")
         for required in ("extension/package.json", "extension/extension.cjs", "extension/engine/engine.ts",
                          "extension/engine/protocol.ts", "extension/engine/copilot.ts", "extension/media/office.html",
-                         "extension/media/scene.js", "extension/media/sprites.js", "extension/media/themes.js", "extension/media/i18n.js", "extension/media/panel.js"):
+                         "extension/media/scene.js", "extension/media/sprites.js", "extension/media/themes/kit.js", "extension/media/themes/forest.js", "extension/media/i18n.js", "extension/media/panel.js"):
             self.assertIn(required, names)
         self.assertFalse([n for n in names if n.startswith("extension/dev/") or n.endswith(".test.ts")])
         self.assertNotIn("extension/engine/fake-copilot.mjs", names)
@@ -63,10 +63,13 @@ class OfficePackagingTests(unittest.TestCase):
         for placeholder in ("{{style}}", "{{i18n}}", "{{sprites}}", "{{themes}}", "{{scene}}", "{{panel}}", "{{markdown}}", "{{demo}}", "{{csp}}", "{{nonce}}"):
             self.assertIn(placeholder, html)
         extension = files["extension.cjs"].decode("utf-8")
-        for name in ("office.css", "i18n.js", "sprites.js", "themes.js", "scene.js", "panel.js", "markdown.js", "demo.js", "office.html", "icon.svg"):
+        for name in ("office.css", "i18n.js", "sprites.js", "scene.js", "panel.js", "markdown.js", "demo.js", "office.html", "icon.svg"):
             self.assertIn(f"media/{name}", files)
             self.assertIn(name, extension)
         self.assertIn("'engine', 'engine.ts'", extension)
+        # The room themes: media/themes/, the shared kit first, read by the extension.
+        self.assertIn("media/themes/kit.js", files)
+        self.assertIn("'media', 'themes'", extension)
 
     def test_install_uses_the_code_cli_with_a_built_vsix(self):
         calls = []

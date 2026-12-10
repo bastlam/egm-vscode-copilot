@@ -1,18 +1,33 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 
 const media = join(import.meta.dirname, '..', 'media');
 const pkg = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'package.json'), 'utf8'));
 
-/** Loads sprites.js and themes.js as the webview does, in a sandbox with a window object. */
+/** The theme files in loading order, as the extension lists them: the kit, then the themes. */
+const themeFiles = ['kit.js', ...readdirSync(join(media, 'themes')).filter((f) => f.endsWith('.js') && f !== 'kit.js').sort()];
+
+/** The themes other than the classic office: one per file of media/themes/. */
+const roomThemes = themeFiles.filter((f) => f !== 'kit.js').map((f) => f.replace(/\.js$/, ''));
+
+/** Loads sprites.js and media/themes/ as the webview does, in a sandbox with a window object. */
 function load() {
   const window: Record<string, any> = {};
-  for (const file of ['sprites.js', 'themes.js']) runInNewContext(readFileSync(join(media, file), 'utf8'), { window });
+  for (const file of ['sprites.js', ...themeFiles.map((f) => `themes/${f}`)]) runInNewContext(readFileSync(join(media, file), 'utf8'), { window });
   return window.EGMSprites;
 }
+
+test('one file per theme in media/themes/, each adding the theme it is named after; the preview loads them all', () => {
+  const S = load();
+  const themes = roomThemes;
+  for (const name of themes) assert.ok(S.THEMES[name], `themes/${name}.js adds the theme « ${name} »`);
+  assert.deepEqual(Object.keys(S.THEMES).sort(), ['classic', ...themes].sort(), 'no other theme, none missing');
+  const preview = readFileSync(join(import.meta.dirname, '..', 'dev', 'preview.html'), 'utf8');
+  for (const file of themeFiles) assert.ok(preview.includes(`../media/themes/${file}`), `dev/preview.html loads themes/${file}`);
+});
 
 /** A canvas context that records the colours drawn. */
 function recorder() {
@@ -68,7 +83,7 @@ test('each theme dresses the characters; the classic office keeps them as they a
     return colours;
   };
   const classic = drawn('classic');
-  for (const name of ['fantasy', 'forest', 'space', 'fair', 'ocean', 'pirate']) {
+  for (const name of roomThemes) {
     const colours = drawn(name);
     assert.ok([...colours].some((c) => !classic.has(c)), `${name} draws a costume`);
     assert.ok(colours.has('#4f8fe8'), `${name}: the Goldfish keep their lens colour`);
@@ -88,7 +103,7 @@ test('each theme leaves its own report on the desks; the classic office keeps it
   };
   const classic = drawn('classic');
   const seen = new Set([classic]);
-  for (const name of ['fantasy', 'forest', 'space', 'fair', 'ocean', 'pirate']) {
+  for (const name of roomThemes) {
     const own = drawn(name);
     assert.ok(!seen.has(own), `${name} draws its own report`);
     seen.add(own);

@@ -925,6 +925,12 @@ async function keepOfficeTab() {
 }
 let keepTries = 0;
 
+/** The scripts of media/themes/, in loading order: the shared kit, then the themes by name. */
+function themeFiles(extensionPath) {
+  const files = fs.readdirSync(path.join(extensionPath, 'media', 'themes')).filter((f) => f.endsWith('.js') && f !== 'kit.js').sort();
+  return ['kit.js', ...files];
+}
+
 function html(context, webview) {
   const nonce = crypto.randomBytes(16).toString('base64');
   const media = (name) => webview.asWebviewUri(vscode.Uri.file(path.join(context.extensionPath, 'media', name)));
@@ -935,7 +941,8 @@ function html(context, webview) {
     .replaceAll('{{style}}', String(media('office.css')))
     .replaceAll('{{i18n}}', String(media('i18n.js')))
     .replaceAll('{{sprites}}', String(media('sprites.js')))
-    .replaceAll('{{themes}}', String(media('themes.js')))
+    // The room themes: one file each in media/themes/, after their shared kit (see themes/README.md).
+    .replaceAll('{{themes}}', themeFiles(context.extensionPath).map((file) => `  <script nonce="${nonce}" src="${media(`themes/${file}`)}"></script>`).join('\n'))
     .replaceAll('{{scene}}', String(media('scene.js')))
     .replaceAll('{{markdown}}', String(media('markdown.js')))
     .replaceAll('{{demo}}', String(media('demo.js')))

@@ -440,7 +440,7 @@
   /**
    * Room themes (egmOffice.theme): each one draws the decor with the same functions and footprints,
    * so the scene, its characters and their walks stay the same. `night` tints the room after dark;
-   * `palette` overrides colours of P for that theme. Other themes are added by themes.js.
+   * `palette` overrides colours of P for that theme. Other themes are added by media/themes/ (one file each, see its README.md).
    */
   const BASE = { ...P };
   // The characters as the classic office draws them. A theme may dress them (`characters`, same

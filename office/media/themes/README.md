@@ -1,0 +1,162 @@
+# EGM Office room themes
+
+This folder holds the room themes of EGM Office (setting `egmOffice.theme`) other than the
+classic office, which is drawn by [`../sprites.js`](../sprites.js). One file per theme, plus a
+shared kit. This guide is written for an AI agent (or a person) asked to **create a new theme**
+or change one.
+
+| File | Contents |
+| --- | --- |
+| [`kit.js`](kit.js) | Helpers shared by the themes, exposed as `window.EGMThemeKit`. |
+| `<name>.js` | One theme: its palette, decor, costumes, report on the desks, then one `S.addTheme('<name>', {...})`. |
+
+Existing themes, good models to copy from: [`forest.js`](forest.js), [`space.js`](space.js),
+[`fantasy.js`](fantasy.js), [`fair.js`](fair.js), [`ocean.js`](ocean.js), [`pirate.js`](pirate.js).
+
+## How a theme is loaded
+
+1. `sprites.js` defines the classic office, `window.EGMSprites` (`S`) and its theme registry:
+   `S.THEMES`, `S.addTheme(name, theme)`, `S.setTheme(name)`, `S.decor()`.
+2. `kit.js`, then every other `.js` file of this folder **in alphabetical order**, are loaded
+   by the extension (`themeFiles()` in [`../../extension.cjs`](../../extension.cjs) reads the
+   folder: a new file is picked up with no list to update there).
+3. `scene.js` draws the room with `S.decor()` (the current theme's functions) and the
+   characters through `S.elephant`, `S.goldfish`, `S.dunce`, `S.dunceFallen` and `S.envelope`,
+   which use the theme's costumes and report when it has them.
+
+`S.addTheme(name, theme)` starts from the classic office (`{ ...THEMES.classic, ...theme }`):
+anything a theme leaves out is drawn the classic way. Everything runs in a VS Code webview
+(browser JavaScript, no modules, no imports): a theme file is a plain script wrapped in an IIFE.
+
+## Skeleton of a theme file
+
+```js
+// EGM Office room theme « castle » (Castle): decor, costumes and report, drawn in code.
+// Loaded after sprites.js and themes/kit.js; see themes/README.md to write a new theme.
+(function () {
+  'use strict';
+  const S = window.EGMSprites;
+  const { rect, mix, P } = S;          // rect(ctx, x, y, w, h, colour); mix(a, b, k): blend two #rrggbb
+  const C = S.characters;              // the classic characters, to draw over them
+  const { hash, headY, stepOf, mirrored, bobOf, sparkle, INK } = window.EGMThemeKit;
+
+  // ---------------------------------------------------------------------------------------------
+  // Castle: one or two sentences on the idea of the room.
+  const K = { stone: '#8a8f9c', /* … the theme's palette … */ };
+
+  function castleFloor(ctx, w, h, top) { /* … */ }
+  function castleWall(ctx, w, height, night = 0) { /* … */ }
+  // … aquarium, plant, door, chair, desk, rug, lamp …
+
+  // Costumes (same footprints as the classic characters).
+  function knightElephant(ctx, x, y, mode, t, walk = null) { /* … */ }
+  // … goldfish, dunce, dunceFallen …
+
+  // The report waiting on a desk (same footprint as the envelope).
+  function scroll(ctx, x, y, read, t) { /* … */ }
+
+  S.addTheme('castle', {
+    floor: castleFloor, wall: castleWall, aquarium: castleMoat, plant: castlePlant, door: castleDoor,
+    chair: castleChair, desk: castleDesk, rug: castleRug, lamp: castleLamp, night: '#0d0a1e',
+    characters: { elephant: knightElephant, goldfish: squire, dunce: jester, dunceFallen: jesterFallen },
+    envelope: scroll,
+  });
+}());
+```
+
+The file name, the name given to `S.addTheme` and the setting value are the same word
+(lowercase, no spaces).
+
+## The room: fixed layout and footprints
+
+The scene is a 320 × 184 canvas, 1 unit = 1 screen pixel before scaling, drawn only with
+`rect()` (filled rectangles: pixel art). **A theme changes the look, never the layout**: the
+characters walk the same lanes and sit at the same desks whatever the theme, so every piece
+must fit the footprint of its classic version.
+
+| Piece | Called as | Where / footprint |
+| --- | --- | --- |
+| `floor(ctx, w, h, top)` | `(ctx, 320, 184, 40)` | Whole floor, from `top` (40, under the wall) to the bottom. A path or aisle in the middle (x ≈ 150–170) leads to the door. |
+| `wall(ctx, w, height, night)` | `(ctx, 320, 40, night)` | Back wall, y 0–40. `night` goes from 0 (day) to 1 (night): darken the sky/windows, show stars, etc. Keep x 140–180 free for the aquarium. |
+| `aquarium(ctx, x, y, t)` | `(ctx, 140, 10, t)` | The Goldfish's home on the wall, about 40 × 22 from (x, y). Animate with `t` (ms). |
+| `lamp(ctx, x, light)` | x = 60, 120, 200, 262 | Hangs from the wall's bottom edge (y ≈ 30–40). `light` is `{ color, strength }` while the stage colours the room, else `null` (lights off, at night). Restore `ctx.globalAlpha = 1` after a glow. |
+| `rug(ctx, x, y, w, h)` | `(ctx, 136, 52, 48, 26)` | In front of the Elephant's desk. |
+| `plant(ctx, x, y)` | the four corners | About 12 × 20 from (x, y). |
+| `door(ctx, x, y)` | `(ctx, 148, 174)` | Bottom centre, about 24 × 10. |
+| `chair(ctx, x, y)` | each desk's `(x, desk)` | Chair back, drawn **before** the seated character. |
+| `desk(ctx, x, y, accent, lit, t)` | desks at x = 48, 112, 208, 272 and y = 104, 150; the Elephant's at (160, 62) | Drawn **after** the seated character (it hides its legs). `accent`: the Goldfish's lens colour (keep it visible); `lit`: someone works at it (screen on, candle lit…). |
+| `envelope(ctx, x, y, read, t)` | top-left of the report on a desk | About 9 × 6, a little above at most. Until `read`, it bobs (`bobOf`) and sparkles (`sparkle`); once read, it shows opened and greyed. |
+| `night` | a `#rrggbb` string | Colour of the night over the room when the office sleeps. |
+
+### Characters (`characters`)
+
+Each costume replaces a classic character, with **the same arguments and footprint**. The
+simplest costume calls the classic drawing (`C.elephant(...)`, `C.goldfish(...)`) and adds a hat,
+a cloak or a helmet over it; a costume may also redraw the whole character (the robot, the
+parrot, the hermit crab).
+
+| Character | Signature | Notes |
+| --- | --- | --- |
+| `elephant` | `(ctx, x, y, mode, t, walk = null)` | `mode`: `idle`, `typing`, `waiting`, `happy`, `upset`, `sleep` (`headY()` for the breathing head). Seated by default; `walk = { dir, moving }` draws it standing, facing `dir`. |
+| `goldfish` | `(ctx, x, y, shirt, dir, walking, seated, t, alpha)` | `shirt` is the lens colour: **keep it clearly visible** (tunic, tabard, chest panel…), it tells the Goldfish apart. `alpha` fades them in and out. |
+| `dunce` | `(ctx, x, y, dir, walking, seated, t, asleep = false)` | Willy. His version in the theme is up to you (squirrel, robot, parrot…). |
+| `dunceFallen` | `(ctx, x, y, dir, t)` | Willy flat on the floor after a fall, head towards `dir` (`mirrored()` helps). |
+
+`dir` is `down`, `up`, `left` or `right`; `stepOf(walking, t, period)` gives the step (0/1)
+for the legs.
+
+## The kit (`window.EGMThemeKit`)
+
+| Helper | Use |
+| --- | --- |
+| `hash(x, y)` | Stable pseudo-random number from a position: tufts of grass, stars, planks. **Never use `Math.random()`** in a drawing: the room is redrawn every frame and would flicker. |
+| `headY(y, mode, t)` | The Elephant's head moves down one pixel on each slow breath when asleep. |
+| `stepOf(walking, t, period)` | 0 or 1, alternating while walking. |
+| `mirrored(ctx, x, y, flip)` | A `rect` drawing mirrored around `x` when `flip` (characters lying left or right). |
+| `bobOf(read, t)` | Vertical bob of an unread report. |
+| `sparkle(ctx, x, top, t)` | The sparkle of an unread report. |
+| `INK` | Outline colour of the reports. |
+
+Something used by one theme only stays in its file. Move a helper to `kit.js` only when a
+second theme needs it, and add it to `window.EGMThemeKit`.
+
+## Rules
+
+- **Original pixel art, drawn in code.** No image files, no assets copied from games, films or
+  other works, no recognisable characters or brands. A theme evokes a place (a forest, a ship)
+  in its own way.
+- **Same layout and footprints** as the classic office (see above). Never change `scene.js` for a
+  theme.
+- **Readable in light and dark VS Code themes**, by day and by night (`wall(..., night)`,
+  `lamp(..., null)`): the characters and the reports must stand out from the floor and desks.
+- **Restore the context**: put `ctx.globalAlpha` back to `1` after any transparency.
+- Deterministic drawings (`hash`, `t`), cheap enough for every frame (no loops over thousands
+  of pixels per frame).
+- Comments and code in English, like the rest of the extension.
+
+## Adding a theme: checklist
+
+1. **`media/themes/<name>.js`**: palette, decor, costumes, report, `S.addTheme('<name>', {...})`.
+2. **[`../../dev/preview.html`](../../dev/preview.html)**: a `<script src="../media/themes/<name>.js">`
+   line with the others, and an `<option>` in the theme picker at the top.
+3. **[`../../package.json`](../../package.json)**, setting `egmOffice.theme`: the value in `enum`
+   and `%config.theme.<name>%` in `enumItemLabels` (same position).
+4. **`package.nls.json`, `package.nls.fr.json`, `package.nls.es.json`, `package.nls.de.json`**:
+   `config.theme.<name>` (the name in the settings), and the theme in the sentence of
+   `config.theme` that lists them.
+5. **[`../i18n.js`](../i18n.js)**, in the 4 languages: `theme.<name>` (the theme picker), and
+   the theme in the help's `egmOffice.theme` line (the list of rooms and of reports).
+6. **Docs**: `GUIDE.md` and `GUIDE.en.md` (the themes paragraph), and a line in `CHANGELOG.md`
+   under « Non publié ».
+7. **Check**:
+   - `cd office && npm test`: [`../../engine/themes.test.ts`](../../engine/themes.test.ts) checks
+     every file of this folder (the theme exists under its file name, is offered by the setting,
+     draws every piece, dresses the characters, keeps the lens colour, draws its own report,
+     restores the alpha, and the preview loads it);
+   - in the preview (`dev/preview.html`, launch config `egm-office-preview`): play the review and
+     the brainstorm demos in the new theme, by day and by night (when the action ends), and look at
+     the Goldfish walking in, the party, Willy falling (click him three times) and the reports read
+     and unread.
+
+The classic office and its theme registry live in `../sprites.js`: change them only for
+something every theme needs, and check the six themes afterwards.
