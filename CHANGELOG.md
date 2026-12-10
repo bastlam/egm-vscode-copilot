@@ -15,8 +15,6 @@
 - **Le café de Willy** : quand l'éléphant travaille depuis 45 secondes d'affilée, Willy lui
   apporte un café, qui fume sur son bureau (au plus un toutes les cinq minutes ; plus vite
   dans la démo).
-- **Horloge murale** à l'heure réelle, sur un mur plein dans chaque thème (sur un tronc en
-  forêt, sur le mât du navire, sur le chapiteau de la fête foraine ; pas d'horloge sous l'eau).
 
 ## 0.25.0 — 2026-12-09
 

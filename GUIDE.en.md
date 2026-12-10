@@ -435,8 +435,7 @@ that same live activity: a magnifying glass when it reads or searches (it holds 
 pencil when it writes (a sheet more on the pile on its desk), a small screen for a command, a
 globe for the web, dots when it thinks. Each posture lasts a few seconds at least; hovering over
 it shows the file or command at hand. Once it has worked for 45 seconds in a row, Willy brings
-it a coffee, which steams on its desk for a while (one every five minutes at most). A clock on
-the wall shows the time; the undersea office has no wall to hang it on.
+it a coffee, which steams on its desk for a while (one every five minutes at most).
 
 **Live activity**: the line “The elephant is thinking (turn N)…” in the journal unfolds, like a
 turn's summary, and “see” beside a goldfish in its list unfolds a block under it. They show what

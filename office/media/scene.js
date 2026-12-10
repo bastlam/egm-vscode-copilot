@@ -843,7 +843,6 @@
       D.floor(ctx, W, H, WALL);
       D.wall(ctx, W, WALL, this.night);
       D.aquarium(ctx, 140, 10, t);
-      if (D.clockAt) S.clock(ctx, D.clockAt.x, D.clockAt.y, new Date());
       const light = this.ambient(t);
       for (const x of [60, 120, 200, 262]) D.lamp(ctx, x, light, t);
       D.rug(ctx, 136, 52, 48, 26);
