@@ -12,7 +12,8 @@
   // candle while the reviewer works, floating candles, an enchanted basin for the Goldfish.
   const M = {
     stone: '#7d7a86', stoneLight: '#8d8a96', stoneDark: '#615e6b', mortar: '#4f4c58', beam: '#4a3020',
-    glass: ['#3f6fd0', '#c8423f', '#e0b45a', '#4f9e5a', '#8a5fd0'], lead: '#2b2233', glassNight: '#141a3a',
+    // Mostly pale clear glass with a few muted tints, so the windows stay in the background.
+    glass: ['#a9b8c6', '#b8c4cf', '#9fb0c0', '#b8c4cf', '#8597b3', '#a98579', '#c2b282', '#a9b8c6'], lead: '#2b2233', glassNight: '#141a3a',
     flagA: '#8a8478', flagB: '#7f796e', flagC: '#958f82', flagLine: '#5e594f',
     carpet: '#7a2f3e', carpetEdge: '#d9a94a',
     wood: '#6b4226', woodLight: '#8a5a34', woodDark: '#432816', iron: '#3a3640',
