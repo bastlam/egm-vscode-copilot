@@ -11,7 +11,7 @@ or change one.
 | `<name>.js` | One theme: its palette, decor, costumes, report on the desks, then one `S.addTheme('<name>', {...})`. |
 
 Every other `.js` file of this folder is a theme and a good model to copy from: for instance
-[`forest.js`](forest.js) (costumes over the classic characters) or [`fair.js`](fair.js) (an
+[`forest.js`](forest.js) (costumes over the classic characters) or [`construction.js`](construction.js) (an
 Elephant redrawn over its body, trunk included).
 
 ## How a theme is loaded
@@ -78,8 +78,8 @@ must fit the footprint of its classic version.
 | Piece | Called as | Where / footprint |
 | --- | --- | --- |
 | `floor(ctx, w, h, top)` | `(ctx, 320, 184, 40)` | Whole floor, from `top` (40, under the wall) to the bottom. A path or aisle in the middle (x ≈ 150–170) leads to the door. |
-| `wall(ctx, w, height, night)` | `(ctx, 320, 40, night)` | Back wall, y 0–40. `night` goes from 0 (day) to 1 (night): darken the sky/windows, show stars, etc. Keep x 140–180 free for the aquarium. |
-| `aquarium(ctx, x, y, t)` | `(ctx, 140, 10, t)` | The Goldfish's home on the wall, about 40 × 22 from (x, y). Animate with `t` (ms); draw the fish with `S.swimmer(ctx, fx, fy, t)`, as every theme does (the classic aquarium puts it at `x + 14, y + 8`). |
+| `wall(ctx, w, height, night)` | `(ctx, 320, 40, night)` | Back wall, y 0–40. `night` goes from 0 (day) to 1 (night): darken the sky/windows, show stars, etc. The aquarium is drawn over x 140–180: sky or mountains may run behind it, but put no object there. No `t`: the wall (and the floor) cannot animate. |
+| `aquarium(ctx, x, y, t)` | `(ctx, 140, 10, t)` | The Goldfish's home on the wall, about 40 × 22 from (x, y). Animate with `t` (ms); draw the fish with `S.swimmer(ctx, fx, fy, t)`, as every theme does (the classic aquarium puts it at `x + 14, y + 8`). It may reach a little above `y` (steam, a waterfall from the top). |
 | `lamp(ctx, x, light, t)` | x = 60, 120, 200, 262 | Hangs from the wall's bottom edge (y ≈ 30–40). `light` is `{ color, strength }` while the stage colours the room, else `null` (lights off, at night); `t` may animate it (a flicker, blinking bulbs). Restore `ctx.globalAlpha = 1` after a glow. |
 | `rug(ctx, x, y, w, h)` | `(ctx, 136, 52, 48, 26)` | In front of the Elephant's desk. |
 | `plant(ctx, x, y)` | the four corners | About 12 × 20 from (x, y). |
@@ -87,7 +87,7 @@ must fit the footprint of its classic version.
 | `chair(ctx, x, y)` | each desk's `(x, desk)` | Chair back, drawn **before** the seated character. |
 | `desk(ctx, x, y, accent, lit, t)` | desks at x = 48, 112, 208, 272 and y = 104, 150; the Elephant's at (160, 62) | Drawn **after** the seated character (it hides its legs). `accent`: the Goldfish's lens colour (keep it visible); `lit`: someone works at it (screen on, candle lit…). |
 | `envelope(ctx, x, y, read, t)` | top-left of the report on a desk | About 9 × 6, a little above at most. Until `read`, it bobs (`bobOf`) and sparkles (`sparkle`); once read, it shows opened and greyed. |
-| `night` | a `#rrggbb` string | Colour of the night over the room when the office sleeps. |
+| `night` | a `#rrggbb` string | Colour of the night over the room when the office sleeps: `scene.js` covers the floor with it at 50 % opacity and the wall at 35 % (times the night, 0 to 1), so a light floor turns mid-grey and the characters must still contrast with it. |
 | `palette` | `{ key: '#rrggbb' }`, optional | Overrides colours of `S.P` (the classic palette) for this theme, for the classic pieces it keeps. |
 
 `S.P` is the classic palette, also handy in costumes: `P.outline`, `P.paper`, `P.eye`,
@@ -104,8 +104,8 @@ Read the classic drawing in `../sprites.js` before dressing a character: it show
 head, body, arms, trunk and legs are, and the offsets each `mode`, `dir` and step add.
 
 - A vest or a cloak drawn over the Elephant's body hides its trunk, tusks and seated arms:
-  draw them again over it, with the same `typing` bob and facing offset (see `clownElephant`
-  in `fair.js`).
+  draw them again over it, with the same `typing` bob and facing offset (see `foremanElephant`
+  in `construction.js`).
 - Willy's paper cone cap is the slot for a themed hat. In `dunceFallen` the classic cap rolls
   beside him and rocks by one pixel: cover it, or redraw the whole fallen character.
 
@@ -147,8 +147,10 @@ second theme needs it, and add it to `window.EGMThemeKit`.
 - Deterministic drawings (`hash`, `t`), cheap enough for every frame (no loops over thousands
   of pixels per frame).
 - Comments and code in English, like the rest of the extension (the CHANGELOG is in French).
-- **Line endings**: keep each file's own (most are CRLF in the working copy, git stores LF). A
-  new theme file: CRLF, like the others.
+- **Line endings**: the working copy is CRLF (JSON, `i18n.js` and docs included; git stores LF),
+  and `grep`/`sed` in Git Bash hide the `\r`, so a search for `"…",\n` silently matches nothing.
+  Check a file with `python -c "s=open(f,'rb').read(); print(s.count(b'\r\n'), s.count(b'\n'))"`,
+  edit with `\r\n` in mind, and convert a new theme file to CRLF (writing tools produce LF).
 
 ## Adding a theme: checklist
 
@@ -166,18 +168,25 @@ second theme needs it, and add it to `window.EGMThemeKit`.
    in the help's `egmOffice.theme` line, the theme in **both** lists, rooms and reports, at the
    same position.
 6. **Docs** (repository root):
-   - [`GUIDE.md`](../../../GUIDE.md) and [`GUIDE.en.md`](../../../GUIDE.en.md): the room list,
-     the costumes and the reports of the themes paragraph, and the number of rooms in the
-     paragraph on the « Changer le thème du bureau » command after it;
+   - [`GUIDE.md`](../../../GUIDE.md): the room list, the costumes and the reports of the themes
+     paragraph, and the number of rooms in the paragraph on the « Changer le thème du bureau »
+     command after it;
+   - [`GUIDE.en.md`](../../../GUIDE.en.md): only the list of setting values and the number of
+     rooms (it has no costumes or reports paragraph);
+   - in each list, the « ou » / "or" moves before the new last item;
    - [`README.md`](../../../README.md) and [`README.en.md`](../../../README.en.md): the list and
      the number of rooms of the office theme;
    - [`docs/designs/egm-office.md`](../../../docs/designs/egm-office.md): the theme names;
-   - [`CHANGELOG.md`](../../../CHANGELOG.md): a line in French under « Non publié ».
+   - [`CHANGELOG.md`](../../../CHANGELOG.md): a line in French under « Non publié » (never change
+     the published entries below it, room counts included).
+
+   Names of the room and of its report in the 4 languages are yours to translate, in the style
+   of the existing ones.
 7. **Check**:
    - `cd office && npm test`: [`../../engine/themes.test.ts`](../../engine/themes.test.ts) checks
      every file of this folder (the theme exists under its file name, is offered by the setting,
      draws every piece with more than 10 colours, dresses the characters, keeps the lens colour,
-     draws a report whose set of colours no other theme uses, restores the alpha, and the
+     draws a report whose set of colours is not exactly another theme's (one colour of its own is enough for the test, but make it look its own), restores the alpha, and the
      preview loads it);
    - in the preview (`dev/preview.html`, launch config `egm-office-preview`): play the review and
      the brainstorm demos in the new theme, by day and by night (when the action ends), and look at

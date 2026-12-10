@@ -407,10 +407,10 @@
             "forest",
             "space",
             "fantasy",
-            "fair",
             "ocean",
             "pirate",
             "construction",
+            "mountain",
             "random",
             "none"
           ],
@@ -419,10 +419,10 @@
             "%config.theme.forest%",
             "%config.theme.space%",
             "%config.theme.fantasy%",
-            "%config.theme.fair%",
             "%config.theme.ocean%",
             "%config.theme.pirate%",
             "%config.theme.construction%",
+            "%config.theme.mountain%",
             "%config.theme.random%",
             "%config.theme.none%"
           ],
