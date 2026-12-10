@@ -33,7 +33,7 @@ def office_files(office_dir=OFFICE_DIR):
         relative = path.relative_to(office_dir).as_posix()
         if path.is_symlink():
             raise ValueError(f"Symbolic links are not accepted in EGM Office: {path}")
-        if not path.is_file() or relative.startswith(EXCLUDED) or relative.endswith(".test.ts"):
+        if not path.is_file() or relative.startswith(EXCLUDED) or relative.endswith(".test.ts") or path.name == "README.md":
             continue
         if path.suffix not in CONTENT_TYPES:
             raise ValueError(f"Unexpected file type in EGM Office: {relative}")
