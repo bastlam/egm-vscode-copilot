@@ -337,6 +337,20 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   travaillé (`seen`, les `PARTY_MAX` derniers ; `PARTY_GUESTS` si aucun) et Willy, au centre, se rangent devant le bureau de l'éléphant, sautent sous
   des confettis pendant `PARTY_MS`, puis les goldfish sortent (`endParty()`) avant la nuit. Un
   panneau rouvert sur une action finie (`restoring`) passe directement à la nuit.
+- **L'éléphant au travail** : le panneau passe à la scène l'activité en direct de l'éléphant
+  (`leadActivity()`, items de moins de 30 s). `doingOf()` traduit le nom d'outil (Claude Code,
+  Copilot CLI, Codex CLI) en posture : lire, écrire, commande, web, réfléchir, chacune avec sa
+  bulle (`DOING_BUBBLE`), la feuille tenue pour la lecture (`heldSheet()`) et une feuille de
+  plus sur la pile du bureau à chaque écriture (au plus `SHEETS_MAX`). Une posture dure au moins
+  `DOING_MIN` ; sans activité pendant `DOING_STALE`, la bulle « réfléchit » revient. Un début ou
+  une fin de tour, une question, une réponse ou la fin de l'action effacent la posture. La démo
+  rejoue des tours dont l'activité dépend de la réponse donnée (`EGMDemo.activity`).
+- **Café de Willy** : après un temps de travail tiré au hasard dans `COFFEE.bring` (compté
+  depuis le début du tour, d'une réponse, ou du dernier café bu), Willy apporte un café sur le
+  bureau de l'éléphant (`maybeCoffee()`). L'éléphant le boit plus tard, au hasard dans
+  `COFFEE.drink`, assis et éveillé (`drinkCoffee()`, `SIP_MS`), puis la tasse disparaît. Un seul
+  café à la fois ; délais plus courts dans la démo (`DEMO_COFFEE`, drapeau `demo` posé par le
+  panneau).
 - **Taille** ([`fit()`](../../office/media/scene.js)) : la scène prend l'échelle entière la plus
   grande qui tient (55 % de la hauteur de la fenêtre), puis la partie haute gagne 10 % : la
   scène elle-même quand la question est dessous, ou à côté avec de la place ; sinon la
