@@ -310,7 +310,10 @@ remplace en installant le nouveau VSIX de la même façon.
 VSIX est plus récent, elle propose de l'installer (VSIX vérifié avec le `SHA256SUMS` de
 la release), puis de recharger la fenêtre. « Ignorer cette version » ne la repropose
 plus ; la commande **EGM Office: Rechercher une mise à jour** vérifie à la demande, et le
-réglage `egmOffice.checkUpdates` coupe la vérification quotidienne. Elle ne met à jour
+réglage `egmOffice.checkUpdates` coupe la vérification quotidienne. En bas à droite du
+bureau, le pied de page affiche la version d'EGM Office et, quand une vérification en a
+trouvé une plus récente (à chaque démarrage, sans notification en dehors de celle du jour), un lien « Mettre à jour en … » qui l'installe aussitôt
+(désactivé pendant une action, puisque l'installation recharge la fenêtre). Elle ne met à jour
 que l'extension : EGM installé dans un projet ou pour l'utilisateur se met à jour en
 relançant l'installeur.
 

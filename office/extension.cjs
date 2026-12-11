@@ -55,10 +55,25 @@ function engine(context) {
 
 const { findRuntime, runtimeFor, installedVersion, outdatedEgm, installTerminal } = require('./project.cjs');
 const EGMMarkdown = require('./media/markdown.js');
-const { findUpdate, downloadVerified } = require('./update.cjs');
+const { findUpdate, downloadVerified, compareVersions } = require('./update.cjs');
 
 const LAST_UPDATE_CHECK = 'egmOffice.lastUpdateCheck';
 const SKIPPED_VERSION = 'egmOffice.skippedVersion';
+/** The latest release's version, as the last check found it (shown in the panel's footer). */
+const LATEST_RELEASE = 'egmOffice.latestRelease';
+
+/** The footer's version: the running one, and a newer one when the last check found it. */
+function versionMessage(context) {
+  const version = context.extension.packageJSON.version;
+  const latest = context.globalState.get(LATEST_RELEASE);
+  return { type: 'version', version, update: latest && compareVersions(latest, version) > 0 ? latest : undefined };
+}
+
+/** Keeps what a check found, for the footer, and shows it in an open panel. */
+async function rememberLatest(context, update) {
+  await context.globalState.update(LATEST_RELEASE, update?.version);
+  if (panelReady) panel?.webview.postMessage(versionMessage(context));
+}
 
 /**
  * Looks for a newer EGM Office in the latest GitHub release and offers to install it: the VSIX
@@ -76,6 +91,7 @@ async function checkForUpdate(context, { manual = false } = {}) {
     if (manual) vscode.window.showErrorMessage(t('ext.updateFailed', { error: error.message }));
     return;
   }
+  await rememberLatest(context, update);
   if (!update) {
     if (manual) vscode.window.showInformationMessage(t('ext.upToDate', { version: installed }));
     return;
@@ -90,6 +106,37 @@ async function checkForUpdate(context, { manual = false } = {}) {
   if (choice === notes) vscode.env.openExternal(vscode.Uri.parse(update.notes));
   if (choice === skip) await context.globalState.update(SKIPPED_VERSION, update.version);
   if (choice !== install) return;
+  await installUpdate(context, update);
+}
+
+/**
+ * « Update » in the panel's footer: never during an action (installing would reload the window
+ * under it), then the latest release is fetched again and installed without asking twice.
+ */
+async function updateFromPanel(context) {
+  const t = tr();
+  if (current && !current.finished) {
+    vscode.window.showWarningMessage(t('ext.updateBusy'));
+    return;
+  }
+  let update;
+  try {
+    update = await findUpdate(context.extension.packageJSON.version);
+  } catch (error) {
+    vscode.window.showErrorMessage(t('ext.updateFailed', { error: error.message }));
+    return;
+  }
+  await rememberLatest(context, update);
+  if (!update) {
+    vscode.window.showInformationMessage(t('ext.upToDate', { version: context.extension.packageJSON.version }));
+    return;
+  }
+  await installUpdate(context, update);
+}
+
+/** Downloads the release's VSIX, checks it, installs it, then offers to reload the window. */
+async function installUpdate(context, update) {
+  const t = tr();
   const file = path.join(os.tmpdir(), update.name);
   try {
     await vscode.window.withProgress(
@@ -1116,6 +1163,8 @@ async function onMessage(context, message) {
     panel?.webview.postMessage(panelConfig());
     // The offer to hide VS Code's bottom panel when the office is low (setting egmOffice.panelHint).
     panel?.webview.postMessage(panelHintMessage());
+    // The footer: the running version, and an update the last check found.
+    panel?.webview.postMessage(versionMessage(context));
     panelReady = true;
     if (!transcript.length && !current) transcript = await lastRun(context);
     if (transcript.length) panel?.webview.postMessage({ type: 'restore', messages: transcript, running: !!current && !current.finished });
@@ -1130,6 +1179,7 @@ async function onMessage(context, message) {
     if (pendingAsk && message.id === pendingAsk.id) pendingAsk.resolve(message.cancel ? undefined : String(message.text ?? '').trim());
     return undefined;
   }
+  if (message?.type === 'update') return updateFromPanel(context);
   if (message?.type === 'start') return start(context);
   if (message?.type === 'resume') return resumeRun(context);
   if (message?.type === 'stop') return stop();
@@ -1670,12 +1720,17 @@ function activate(context) {
   button.tooltip = tooltip();
   button.command = 'egmOffice.open';
   button.show();
-  // At most once a day, a little after startup.
-  const lastCheck = context.globalState.get(LAST_UPDATE_CHECK, 0);
-  if (vscode.workspace.getConfiguration('egmOffice').get('checkUpdates', true) && Date.now() - lastCheck > 24 * 60 * 60 * 1000) {
+  // A little after startup: the notification at most once a day; the other times, a silent check
+  // that only keeps the latest version for the panel's footer (its « Update to … » link).
+  if (vscode.workspace.getConfiguration('egmOffice').get('checkUpdates', true)) {
+    const due = Date.now() - context.globalState.get(LAST_UPDATE_CHECK, 0) > 24 * 60 * 60 * 1000;
     const timer = setTimeout(() => {
-      context.globalState.update(LAST_UPDATE_CHECK, Date.now());
-      checkForUpdate(context);
+      if (due) {
+        context.globalState.update(LAST_UPDATE_CHECK, Date.now());
+        checkForUpdate(context);
+      } else {
+        findUpdate(context.extension.packageJSON.version).then((update) => rememberLatest(context, update), () => {});
+      }
     }, 10000);
     context.subscriptions.push({ dispose: () => clearTimeout(timer) });
   }

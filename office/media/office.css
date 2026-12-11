@@ -202,10 +202,14 @@ body:not(.no-scene) .columns > .stack { max-height: var(--stack-max, none); over
  * body's bottom padding (raised while it shows), which fitLog already keeps free: no page scroll.
  * Muted; warning colours when an account limit is close.
  */
-.usage-bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 3px 16px; background: var(--bg); border-top: 1px solid var(--border); font-size: 0.8rem; line-height: 1.4; }
-.usage-bar:has(#usage[hidden]) { display: none; }
-body:has(#usage:not([hidden])) { padding-bottom: 36px; }
-.usage-pill { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); cursor: help; font-variant-numeric: tabular-nums; }
+.usage-bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; align-items: baseline; gap: 12px; padding: 3px 16px; background: var(--bg); border-top: 1px solid var(--border); font-size: 0.8rem; line-height: 1.4; }
+/* The footer always shows the version (right), so the journal always leaves it room. */
+body { padding-bottom: 36px; }
+.usage-pill { display: block; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); cursor: help; font-variant-numeric: tabular-nums; }
+.usage-pill[hidden] { display: none; }
+.version-info { margin-left: auto; white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; }
+.version-info .link-button { padding: 0 0 0 8px; font-size: inherit; }
+.version-info .link-button:disabled { color: var(--muted); text-decoration: none; cursor: default; }
 .usage-pill.ask { color: var(--wait); }
 .usage-pill.bad { color: var(--bad); }
 
