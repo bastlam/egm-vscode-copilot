@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Version dans le pied de page** : en bas à droite du bureau, la version d'EGM Office et, quand
+  la dernière vérification en a trouvé une plus récente, un lien « Mettre à jour en … » qui
+  l'installe (vérifiée avec `SHA256SUMS`) puis propose de recharger la fenêtre. Le lien est
+  désactivé pendant une action.
+
 ## 0.29.2 — 2026-12-10
 
 ### Installateur

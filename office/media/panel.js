@@ -133,7 +133,24 @@
     $('start').disabled = value;
     $('resume').disabled = value;
     renderApproval();
+    renderVersion();
   }
+
+  /**
+   * The footer's right side: the running version and, when the last check found a newer one, a
+   * link that installs it (see updateFromPanel in extension.cjs), disabled during an action.
+   */
+  const versionInfo = { version: '', update: undefined };
+  function renderVersion() {
+    $('version').textContent = versionInfo.version ? t('p.version', { version: versionInfo.version }) : '';
+    const link = $('update-link');
+    link.hidden = !versionInfo.update;
+    if (!versionInfo.update) return;
+    link.textContent = t('p.update', { version: versionInfo.update });
+    link.disabled = running;
+    link.title = t(running ? 'p.updateBusy' : 'p.updateTitle', { version: versionInfo.update });
+  }
+  $('update-link').addEventListener('click', () => { if (!running) send({ type: 'update' }); });
 
   // The Elephant's commands waiting for the person (Claude Code, Copilot CLI or Codex CLI with egmOffice.elephantCommands =
   // ask, see OfficeRun.answerApproval): the first one is shown, nothing runs without « Allow ».
@@ -1339,6 +1356,7 @@
     for (const node of document.querySelectorAll('[data-i18n-aria-label]')) node.setAttribute('aria-label', t(node.dataset.i18nAriaLabel));
     // Our own static help (no outside text): headings, lists and tables.
     for (const node of document.querySelectorAll('[data-i18n-html]')) node.innerHTML = t(node.dataset.i18nHtml);
+    renderVersion();
     for (const view of activityViews.values()) if (document.contains(view.box)) fillActivity(view);
     for (const key of LENSES) {
       const li = document.createElement('li');
@@ -1852,6 +1870,10 @@
       const goldfish = reports.get(data.path);
       if (goldfish) scene.markRead(goldfish.key);
       else if (deliverables.some((item) => item.report === data.path)) scene.markLeadRead();
+    } else if (data.type === 'version') {
+      versionInfo.version = String(data.version ?? '');
+      versionInfo.update = data.update ? String(data.update) : undefined;
+      renderVersion();
     } else if (data.type === 'panelHint') {
       roomHint.enabled = !!data.enabled;
       roomHint.update();

@@ -289,7 +289,10 @@ EGM Office can start the latest release installer for the project or for all pro
 Once a day, EGM Office checks the latest release. If a newer VSIX is available, it offers
 to verify it against `SHA256SUMS` and install it. **Ignore this version** suppresses that
 version, while **EGM Office: Check for Update** performs an immediate check.
-`egmOffice.checkUpdates` disables automatic checks. Updates do not update EGM itself;
+`egmOffice.checkUpdates` disables automatic checks. The office's footer shows the EGM Office
+version at the bottom right and, when the last check found a newer one, an **Update to …**
+link that installs it at once (disabled during an action, as installing reloads the window).
+Updates do not update EGM itself;
 rerun the installer for project or user updates.
 
 **Little room:** when the office is low (most often because VS Code's bottom panel, terminal
