@@ -1720,12 +1720,17 @@ function activate(context) {
   button.tooltip = tooltip();
   button.command = 'egmOffice.open';
   button.show();
-  // At most once a day, a little after startup.
-  const lastCheck = context.globalState.get(LAST_UPDATE_CHECK, 0);
-  if (vscode.workspace.getConfiguration('egmOffice').get('checkUpdates', true) && Date.now() - lastCheck > 24 * 60 * 60 * 1000) {
+  // A little after startup: the notification at most once a day; the other times, a silent check
+  // that only keeps the latest version for the panel's footer (its « Update to … » link).
+  if (vscode.workspace.getConfiguration('egmOffice').get('checkUpdates', true)) {
+    const due = Date.now() - context.globalState.get(LAST_UPDATE_CHECK, 0) > 24 * 60 * 60 * 1000;
     const timer = setTimeout(() => {
-      context.globalState.update(LAST_UPDATE_CHECK, Date.now());
-      checkForUpdate(context);
+      if (due) {
+        context.globalState.update(LAST_UPDATE_CHECK, Date.now());
+        checkForUpdate(context);
+      } else {
+        findUpdate(context.extension.packageJSON.version).then((update) => rememberLatest(context, update), () => {});
+      }
     }, 10000);
     context.subscriptions.push({ dispose: () => clearTimeout(timer) });
   }

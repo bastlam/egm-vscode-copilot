@@ -290,7 +290,8 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   par commande, une notification propose la nouvelle version (notes, « ignorer cette
   version ») ; sur accord, le VSIX de la dernière release est téléchargé, vérifié par
   `SHA256SUMS` ([`update.cjs`](../../office/update.cjs)) puis installé, et VS Code propose
-  de recharger la fenêtre. La version trouvée est gardée (`egmOffice.latestRelease`) : le
+  de recharger la fenêtre. Aux autres démarrages, une vérification sans notification met à
+  jour la version trouvée, gardée (`egmOffice.latestRelease`) : le
   pied de page du panneau affiche la version installée et, si elle est plus ancienne, un lien
   « Mettre à jour en … » (message `update`, [`updateFromPanel()`](../../office/extension.cjs)),
   refusé pendant une action puisque l'installation recharge la fenêtre.

@@ -5,9 +5,11 @@
 ### EGM Office
 
 - **Version dans le pied de page** : en bas à droite du bureau, la version d'EGM Office et, quand
-  la dernière vérification en a trouvé une plus récente, un lien « Mettre à jour en … » qui
+  une vérification en a trouvé une plus récente, un lien « Mettre à jour en … » qui
   l'installe (vérifiée avec `SHA256SUMS`) puis propose de recharger la fenêtre. Le lien est
   désactivé pendant une action.
+  En plus de la notification quotidienne, une vérification discrète a lieu à chaque démarrage
+  (si `egmOffice.checkUpdates` est activé), pour que le lien apparaisse dès qu'une version sort.
 
 ## 0.29.2 — 2026-12-10
 

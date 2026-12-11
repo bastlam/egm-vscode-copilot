@@ -290,7 +290,8 @@ Once a day, EGM Office checks the latest release. If a newer VSIX is available, 
 to verify it against `SHA256SUMS` and install it. **Ignore this version** suppresses that
 version, while **EGM Office: Check for Update** performs an immediate check.
 `egmOffice.checkUpdates` disables automatic checks. The office's footer shows the EGM Office
-version at the bottom right and, when the last check found a newer one, an **Update to …**
+version at the bottom right and, when a check found a newer one (a quiet check runs at every
+start, besides the daily notification), an **Update to …**
 link that installs it at once (disabled during an action, as installing reloads the window).
 Updates do not update EGM itself;
 rerun the installer for project or user updates.
