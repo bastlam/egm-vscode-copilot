@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.30.0 — 2026-12-11
 
-### EGM Office
+### EGM Office (extension 0.30.0)
 
 - **Version dans le pied de page** : en bas à droite du bureau, la version d'EGM Office et, quand
   une vérification en a trouvé une plus récente, un lien « Mettre à jour en … » qui
