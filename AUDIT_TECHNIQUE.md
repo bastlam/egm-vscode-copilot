@@ -260,7 +260,7 @@ Ne pas refondre. Préserver les contrats actuels et limiter les changements à l
 **Sévérité :** Haute  
 **Statut :** Confirmé  
 **Fichier :** `office/engine/engine.ts`  
-**Lignes :** 363-370, 517-520, 576-576
+**Lignes :** 363-370 (`record()`), appelée notamment aux lignes 519, 535, 554, 607
 
 **Description :** `run.json` est écrit directement dans son emplacement final à chaque changement d'état.
 
@@ -277,20 +277,20 @@ Ne pas refondre. Préserver les contrats actuels et limiter les changements à l
 
 ## AUDIT-002
 
-**Sévérité :** Haute  
-**Statut :** Confirmé  
+**Sévérité :** Moyenne  
+**Statut :** Confirmé (partiellement, description corrigée)  
 **Fichier :** `egm_copilot/__main__.py`  
-**Lignes :** 300-320
+**Lignes :** 321-345
 
-**Description :** L'installation applique plusieurs fichiers séparément sans transaction globale.
+**Description :** `apply_files()` remplace chaque fichier de façon atomique (fichier temporaire puis `replace`) et restaure les contenus d'origine sur `OSError`, manifeste compris (`manifest.json` fait partie des fichiers appliqués, ligne 368). Il n'existe en revanche pas de commit atomique multi-fichiers : le rollback ne couvre que `OSError`.
 
-**Preuve :** `apply_files()` écrit chaque fichier puis supprime les anciens fichiers. Il ne possède pas de commit atomique multi-fichiers.
+**Preuve :** `except OSError:` (ligne 336) ; une autre exception, ou une coupure du processus, laisse des fichiers déjà remplacés sans restauration.
 
-**Impact :** Une coupure ou erreur non `OSError` peut produire une installation partiellement nouvelle mais sans `manifest.json` cohérent.
+**Impact :** Une coupure brutale ou une exception non `OSError` peut laisser une installation mélangeant anciens et nouveaux fichiers, avec un `manifest.json` éventuellement ancien. Le risque est limité : la prochaine exécution détecte les fichiers modifiés (`check_managed`) au lieu d'écraser silencieusement.
 
 **Reproduction :** Injecter une exception entre deux remplacements dans un test de l'outil d'installation.
 
-**Correction recommandée :** Préparer tous les fichiers dans un répertoire temporaire, produire le manifest complet, puis effectuer des remplacements ordonnés avec rollback réel.
+**Correction recommandée :** Étendre le rollback à toute exception (`except BaseException`) et écrire `manifest.json` en dernier ; une transaction complète par répertoire temporaire n'est utile que si cela reste simple.
 
 **Effort estimé :** Moyen  
 **Risque de régression :** Moyen
@@ -320,11 +320,11 @@ Ne pas refondre. Préserver les contrats actuels et limiter les changements à l
 **Sévérité :** Moyenne  
 **Statut :** Risque démontré  
 **Fichier :** `office/extension.cjs`  
-**Lignes :** 145-153
+**Lignes :** 140-155
 
 **Description :** Le VSIX est écrit dans un chemin temporaire fixe construit avec le nom de l'actif.
 
-**Preuve :** `path.join(os.tmpdir(), update.name)`.
+**Preuve :** `path.join(os.tmpdir(), update.name)` (ligne 140), puis `fs.writeFileSync(file, …)` qui suit les liens symboliques.
 
 **Impact :** Sur un système partagé, un lien symbolique préexistant pourrait faire suivre l'écriture vers un autre fichier accessible à l'utilisateur.
 
@@ -340,7 +340,7 @@ Ne pas refondre. Préserver les contrats actuels et limiter les changements à l
 **Sévérité :** Moyenne  
 **Statut :** Risque démontré  
 **Fichier :** `office/engine/copilot.ts`, `office/engine/acp.ts`, `office/engine/codex-server.ts`  
-**Lignes :** 329-330, 188-188, 180-180
+**Lignes :** `copilot.ts` 331 ; `acp.ts` 201, 233 ; `codex-server.ts` 178, 366, 399
 
 **Description :** L'annulation appelle `child.kill()` sur le processus direct mais ne garantit pas la terminaison de son groupe de processus.
 
@@ -360,9 +360,9 @@ Ne pas refondre. Préserver les contrats actuels et limiter les changements à l
 **Sévérité :** Faible  
 **Statut :** Confirmé  
 **Fichier :** `office/engine/engines.test.ts`  
-**Lignes :** 27-32
+**Lignes :** `engines.test.ts` 24-37 ; `engines.cjs` 99
 
-**Description :** Le test supposant qu'un moteur est absent utilise les emplacements réels `/usr/local/bin/copilot` de la machine hôte.
+**Description :** Le test supposant qu'un moteur est absent ne contrôle pas les emplacements absolus codés en dur dans `findEngineBinary` (`/usr/local/bin/copilot`, `/opt/homebrew/bin/copilot`), qui dépendent de la machine hôte.
 
 **Preuve :** Dans l'environnement audité, le test attend `undefined` mais reçoit `/usr/local/bin/copilot`, causant l'unique échec Node.
 
@@ -380,7 +380,7 @@ Ne pas refondre. Préserver les contrats actuels et limiter les changements à l
 **Sévérité :** Moyenne  
 **Statut :** Risque démontré  
 **Fichier :** `office/update.cjs`, `release/build_release.py`  
-**Lignes :** `office/update.cjs` 51-64 ; `release/build_release.py` 119-125
+**Lignes :** `office/update.cjs` 18-23 ; `release/build_release.py` 115
 
 **Description :** La mise à jour repose sur `SHA256SUMS` hébergé avec les artefacts GitHub Release, sans signature indépendante ni attestations.
 
@@ -400,7 +400,7 @@ Ne pas refondre. Préserver les contrats actuels et limiter les changements à l
 **Sévérité :** Moyenne  
 **Statut :** Potentiel  
 **Fichier :** `office/notify.cjs`  
-**Lignes :** 91-110
+**Lignes :** 98-104
 
 **Description :** Apprise peut recevoir les questions, options et commandes de l'éléphant vers un serveur externe.
 
@@ -421,7 +421,7 @@ Ne pas refondre. Préserver les contrats actuels et limiter les changements à l
 **Statut :** Risque potentiel  
 **Fichier :** `office/engine/engine.ts`, adaptateurs moteurs
 
-**Lignes :** 722-833, 798-833
+**Lignes :** non applicable (absence de test réel ; faux CLI dans `office/engine/fake-*.mjs`)
 
 **Description :** Les tests utilisent des faux CLI avec des sorties déterministes ; ils ne vérifient pas les changements récents des formats réels.
 
@@ -468,10 +468,10 @@ Aucune vulnérabilité à exécution distante ou perte de données irréversible
 - Effort : moyen.
 - Résultat : récupération fiable après crash.
 
-### AUDIT-002 — Atomicité des installations
+### AUDIT-002 — Rollback complet des installations
 
-- Dépendances : AUDIT-001.
-- Effort : moyen.
+- Dépendances : aucune (code Python indépendant d'AUDIT-001).
+- Effort : faible à moyen.
 - Résultat : pas d'installation partiellement incohérente.
 
 ### AUDIT-005 — Arrêt réel des processus
