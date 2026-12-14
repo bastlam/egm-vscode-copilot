@@ -106,6 +106,24 @@ class OfficePackagingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 office.set_setting(path, "egmOffice.engine", "claude")
 
+    def test_write_atomic_leaves_the_old_file_on_failure_and_follows_a_link(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary)
+            path = folder / "settings.json"
+            path.write_text('{"a": 1}', encoding="utf-8")
+            with patch("egm_copilot.office.os.replace", side_effect=OSError("disk full")), self.assertRaises(OSError):
+                office.set_setting(path, "egmOffice.engine", "claude")
+            self.assertEqual(path.read_text(encoding="utf-8"), '{"a": 1}')
+            self.assertEqual([p.name for p in folder.iterdir()], ["settings.json"], "no temporary file left")
+            link = folder / "linked.json"
+            try:
+                link.symlink_to(path)
+            except OSError:
+                self.skipTest("symbolic links not allowed here")
+            office.set_setting(link, "egmOffice.engine", "claude")
+            self.assertTrue(link.is_symlink(), "a dotfiles link stays a link")
+            self.assertIn('"egmOffice.engine": "claude"', path.read_text(encoding="utf-8"))
+
     def test_user_settings_path_follows_the_platform_and_the_profile(self):
         self.assertEqual(office.user_settings_path(environ={"APPDATA": "C:/AD"}, platform="win32"),
                          Path("C:/AD/Code/User/settings.json"))

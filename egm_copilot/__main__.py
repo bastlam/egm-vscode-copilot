@@ -323,17 +323,12 @@ def apply_files(files, removed):
     before = {path: path.read_bytes() if path.exists() else None for path in affected}
     try:
         for path, content in files.items():
-            path.parent.mkdir(parents=True, exist_ok=True)
-            with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as temporary:
-                temporary.write(content)
-                temporary_path = Path(temporary.name)
-            try:
-                temporary_path.replace(path)
-            finally:
-                temporary_path.unlink(missing_ok=True)
+            office.write_atomic(path, content)
         for path in removed:
             path.unlink(missing_ok=True)
-    except OSError:
+    except BaseException:
+        # Any failure, Ctrl+C included: the files go back to what they were (manifest.json is the
+        # last one written, so it never describes files that were not installed).
         for path, content in before.items():
             if content is None:
                 path.unlink(missing_ok=True)
@@ -427,7 +422,7 @@ def update_gitignore(project, add=True):
     if after == before:
         return None
     if after:
-        path.write_text(after, encoding="utf-8", newline="")
+        office.write_atomic(path, after.encode("utf-8"))
     else:
         path.unlink(missing_ok=True)
     return path

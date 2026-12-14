@@ -329,7 +329,12 @@ quand une action se termine, EGM Office peut vous prévenir hors de VS Code :
   Telegram, ntfy, e-mail… Renseignez `egmOffice.notifications.apprise.server` (par exemple
   `http://localhost:8000`) et soit `…apprise.key`, la clé d'une configuration enregistrée sur
   le serveur (avec `…apprise.tag` pour n'en viser qu'une partie), soit `…apprise.urls`, les
-  URL [Apprise](https://github.com/caronc/apprise) des canaux.
+  URL [Apprise](https://github.com/caronc/apprise) des canaux. **Ce qui sort de la machine** :
+  le texte de la question de l'éléphant, ou **la commande** qui attend votre accord (240
+  caractères au plus), et à la fin le nom de l'action et du projet. Une commande peut contenir
+  des chemins, des paramètres ou un secret passé en argument : il passe alors par le serveur
+  Apprise et par chaque canal (Slack, e-mail…). N'activez Apprise que vers un serveur et des
+  canaux à qui vous confieriez ce contenu.
 - `egmOffice.notifications.onlyWhenUnfocused` (activé par défaut) : rien tant que VS Code est
   au premier plan, puisque le bureau montre déjà la question.
 

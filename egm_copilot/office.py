@@ -4,6 +4,7 @@ from pathlib import Path
 import shutil
 import os
 import re
+import stat
 import subprocess
 import sys
 import tempfile
@@ -170,6 +171,32 @@ def _code_spans(text):
     return spans
 
 
+def write_atomic(path, data):
+    """
+    Writes bytes through a temporary file in the same folder, then a rename: a crash or a full disk
+    leaves the old file or the new one, never half of it. The file keeps its permissions, and a
+    symbolic link (settings.json kept with dotfiles) keeps pointing at the file it names.
+    """
+    path = Path(path)
+    target = path.resolve() if path.is_symlink() else path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if target.exists():
+        mode = stat.S_IMODE(target.stat().st_mode)
+    else:
+        umask = os.umask(0)
+        os.umask(umask)
+        mode = 0o666 & ~umask
+    with tempfile.NamedTemporaryFile(dir=target.parent, prefix=f".{target.name}.", suffix=".tmp", delete=False) as temporary:
+        temporary.write(data)
+        temporary_path = Path(temporary.name)
+    try:
+        os.chmod(temporary_path, mode)
+        os.replace(temporary_path, target)
+    finally:
+        temporary_path.unlink(missing_ok=True)
+    return path
+
+
 def set_setting(path, key, value):
     """
     Sets one top-level VS Code setting in a settings.json (JSON with comments), changing only that
@@ -199,9 +226,8 @@ def set_setting(path, key, value):
         else:
             entry += ","
         text = text[:brace + 1] + "\n  " + entry + rest
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text, encoding="utf-8")
-    return path
+    # Same bytes as write_text: the system's line endings.
+    return write_atomic(path, text.replace("\n", os.linesep).encode("utf-8"))
 
 
 def install_office(office_dir=OFFICE_DIR, run=subprocess.run, engine="copilot"):

@@ -137,7 +137,10 @@ async function updateFromPanel(context) {
 /** Downloads the release's VSIX, checks it, installs it, then offers to reload the window. */
 async function installUpdate(context, update) {
   const t = tr();
-  const file = path.join(os.tmpdir(), update.name);
+  // A folder of its own (mkdtemp: unique, private on Linux and macOS), not a fixed name in the
+  // shared temporary folder, where a planted link could redirect the write.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'egm-office-update-'));
+  const file = path.join(dir, path.basename(update.name));
   try {
     await vscode.window.withProgress(
       { location: vscode.ProgressLocation.Notification, title: t('ext.updateDownloading', { version: update.version }) },
@@ -150,7 +153,7 @@ async function installUpdate(context, update) {
     vscode.window.showErrorMessage(t('ext.updateFailed', { error: error.message }));
     return;
   } finally {
-    fs.rmSync(file, { force: true });
+    fs.rmSync(dir, { recursive: true, force: true });
   }
   const reload = t('ext.updateReload');
   const busy = current && !current.finished;

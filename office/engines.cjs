@@ -87,7 +87,7 @@ function codexNpmBinaries(env = process.env, platform = process.platform, home =
  * it names a file or a command on PATH. `extra` lists more candidates (Claude Code's binary
  * bundled with its VS Code extension).
  */
-function findEngineBinary(engine, configured, { env = process.env, platform = process.platform, home = os.homedir(), extra = [] } = {}) {
+function findEngineBinary(engine, configured, { env = process.env, platform = process.platform, home = os.homedir(), extra = [], system = ['/usr/local/bin', '/opt/homebrew/bin'] } = {}) {
   const name = engine === 'claude' ? 'claude' : engine === 'codex' ? 'codex' : 'copilot';
   const setting = String(configured || '').trim() || name;
   if (setting !== name) return isFile(setting) ? setting : onPath(setting, env, platform);
@@ -96,7 +96,7 @@ function findEngineBinary(engine, configured, { env = process.env, platform = pr
   const candidates = {
     copilot: platform === 'win32'
       ? [path.join(local, 'GitHubCopilotCLI', exe), path.join(local, 'Microsoft', 'WinGet', 'Links', exe)]
-      : [path.join(home, '.local', 'bin', exe), '/usr/local/bin/copilot', '/opt/homebrew/bin/copilot'],
+      : [path.join(home, '.local', 'bin', exe), ...system.map((dir) => path.join(dir, exe))],
     claude: [path.join(home, '.local', 'bin', exe)],
     codex: codexNpmBinaries(env, platform, home),
   }[name];

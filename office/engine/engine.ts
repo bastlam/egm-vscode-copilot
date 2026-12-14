@@ -1,6 +1,6 @@
 // EGM Office engine: drives the lead turn by turn and runs Goldfish reviewers in parallel.
 import { EventEmitter } from 'node:events';
-import { mkdirSync, writeFileSync, appendFileSync, existsSync, readdirSync, readFileSync, statSync, renameSync } from 'node:fs';
+import { mkdirSync, writeFileSync, appendFileSync, existsSync, readdirSync, readFileSync, statSync, renameSync, rmSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { randomUUID, createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -84,6 +84,32 @@ export function ignoreWorkFolder(project: string): void {
     mkdirSync(dir, { recursive: true });
     writeFileSync(file, '# EGM Office work files (requests, Goldfish reports, journals): kept out of git.\n*\n');
   } catch { /* read-only project: the work files will fail to be written anyway */ }
+}
+
+/**
+ * Writes a file through `<file>.tmp` and a rename, so a crash or a full disk leaves the old file or
+ * the new one, never half of it (run.json would otherwise vanish from « Resume »). On Windows a
+ * reader (antivirus, the panel) can briefly block the rename: it is retried, then written in place.
+ */
+export function writeAtomic(file: string, content: string): void {
+  const temporary = `${file}.tmp`;
+  writeFileSync(temporary, content);
+  for (let attempt = 0; ; attempt++) {
+    try {
+      renameSync(temporary, file);
+      return;
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (attempt < 5 && (code === 'EPERM' || code === 'EBUSY' || code === 'EACCES')) {
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
+        continue;
+      }
+      if (code === 'ENOENT') throw error;
+      writeFileSync(file, content);
+      rmSync(temporary, { force: true });
+      return;
+    }
+  }
 }
 
 /** The events of a run (`events.jsonl`), unreadable lines skipped. */
@@ -366,7 +392,7 @@ export class OfficeRun extends EventEmitter {
       runId: this.runId, runDir: this.runDir, sessionId: this.sessionId, engine: o.engine ?? 'copilot', workflow: o.workflow, args: o.args,
       model: o.model, goldfishModel: o.goldfishModel ?? o.model, language: o.language, commands: this.commandsAsked ? 'ask' : 'never', status, turns, created: this.created, updated: new Date().toISOString(),
     };
-    writeFileSync(join(this.runDir, 'run.json'), JSON.stringify(record, null, 2) + '\n');
+    writeAtomic(join(this.runDir, 'run.json'), JSON.stringify(record, null, 2) + '\n');
   }
 
   /** Stops the run: kills the lead and every running Goldfish. Reports stay on disk. */
@@ -454,9 +480,7 @@ export class OfficeRun extends EventEmitter {
       this.approvalWaiters.delete(id);
       waiter({ allow, ...(said ? { message: said } : {}) });
     } else {
-      const file = join(this.approvalDir, `${id}.answer.json`);
-      writeFileSync(`${file}.tmp`, JSON.stringify({ allow, ...(said ? { message: said } : {}) }));
-      renameSync(`${file}.tmp`, file);
+      writeAtomic(join(this.approvalDir, `${id}.answer.json`), JSON.stringify({ allow, ...(said ? { message: said } : {}) }));
     }
     this.approvals.set(id, 'done');
     this.emitEvent({ type: 'approval.done', id, allow, ...(always && allow ? { always: true } : {}), ...(auto ? { auto: true } : {}) });
@@ -488,7 +512,7 @@ export class OfficeRun extends EventEmitter {
       const waiter = this.approvalWaiters.get(id);
       this.approvalWaiters.delete(id);
       if (waiter) waiter({ allow: false });
-      else try { writeFileSync(join(this.approvalDir, `${id}.answer.json`), JSON.stringify({ allow: false })); } catch { /* run folder gone */ }
+      else try { writeAtomic(join(this.approvalDir, `${id}.answer.json`), JSON.stringify({ allow: false })); } catch { /* run folder gone */ }
       this.approvals.set(id, 'done');
       this.emitEvent({ type: 'approval.done', id, allow: false, stopped: true });
     }

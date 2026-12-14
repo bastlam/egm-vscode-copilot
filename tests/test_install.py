@@ -13,7 +13,7 @@ from argparse import Namespace
 
 from egm_copilot import prereqs
 from egm_copilot.__main__ import (
-    LANGUAGE_POLICY, REVIEWERS, RUNTIME_DIRS, RUNTIME_FILES, SKILLS, install, interactive, main, uninstall, update_gitignore,
+    LANGUAGE_POLICY, REVIEWERS, RUNTIME_DIRS, RUNTIME_FILES, SKILLS, apply_files, install, interactive, main, uninstall, update_gitignore,
 )
 
 
@@ -159,6 +159,28 @@ class InstallationTests(unittest.TestCase):
         with redirect_stdout(io.StringIO()):
             self.assertEqual(main(["uninstall", *options[:2]]), 0)
         self.assertEqual(ignore.read_bytes(), b"node_modules/\r\n.github/copilot-instructions.md.bak\r\n")
+
+    def test_apply_files_puts_every_file_back_after_any_failure_even_ctrl_c(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            kept, new, gone = root / "kept.md", root / "new.md", root / "gone.md"
+            kept.write_bytes(b"old")
+            gone.write_bytes(b"removed later")
+            real = __import__("egm_copilot.office", fromlist=["write_atomic"]).write_atomic
+            written = []
+
+            def interrupted(path, data):
+                if written:
+                    raise KeyboardInterrupt
+                written.append(path)
+                return real(path, data)
+
+            with patch("egm_copilot.office.write_atomic", interrupted), self.assertRaises(KeyboardInterrupt):
+                apply_files({kept: b"new", new: b"new"}, {gone})
+            self.assertEqual(kept.read_bytes(), b"old")
+            self.assertFalse(new.exists())
+            self.assertEqual(gone.read_bytes(), b"removed later")
+            self.assertEqual(sorted(p.name for p in root.iterdir()), ["gone.md", "kept.md"])
 
     def test_gitignore_block_is_only_written_in_a_git_tree_and_removed_with_its_file(self):
         project = (self.base / "plain").resolve()  # Windows CI: RUNNER~1 short names resolve to the long path
