@@ -2,6 +2,8 @@ name: Release
 
 # On a version tag (v0.2.0...), build the release assets and attach them to the GitHub release:
 # the archive with EGM bundled, the EGM Office VSIX, install-egm.ps1 / install-egm.sh and SHA256SUMS.
+# Each asset gets a build provenance attestation (Sigstore, kept by GitHub): it proves the file was
+# built by this workflow from this repository, which SHA256SUMS (hosted next to it) cannot.
 on:
   push:
     tags: ['v*']
@@ -13,6 +15,9 @@ on:
 
 permissions:
   contents: write
+  id-token: write # Sigstore signing certificate of the attestation
+  attestations: write
+  artifact-metadata: write
 
 jobs:
   release:
@@ -38,6 +43,10 @@ jobs:
         run: python -m unittest discover -s tests
       - name: Build the release assets
         run: python release/build_release.py --out dist-release --repo "$GITHUB_REPOSITORY"
+      - name: Attest the assets' provenance
+        uses: actions/attest@v4
+        with:
+          subject-path: 'dist-release/*'
       - name: Release notes from CHANGELOG.md
         run: |
           version="${TAG#v}"
@@ -54,6 +63,8 @@ jobs:
           ```
 
           Linux / macOS : `bash install-egm.sh --scope user --with-office`. Le script vérifie l'empreinte SHA-256 de l'archive avant toute installation ; EGM est inclus dans l'archive (ni `git` ni clone nécessaires).
+
+          **Origine des fichiers** : chacun porte une attestation de provenance (construit par le workflow Release de ce dépôt), à vérifier avec `gh attestation verify <fichier> --repo bastlam/egm-vscode-copilot`.
 
           **Extension seule** : installer `egm-office-<version>.vsix` dans VS Code (Extensions › … › Installer à partir du VSIX), puis lancer **EGM Office: Initialiser un projet** : elle propose d'ouvrir le dossier et d'installer EGM. Les versions suivantes de l'extension sont proposées au démarrage de VS Code.
           EOF

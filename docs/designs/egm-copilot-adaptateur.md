@@ -127,6 +127,11 @@ Entrée : [`main()`](../../egm_copilot/__main__.py), commandes `install`, `unins
   - `install-egm.ps1` / `install-egm.sh` (modèles `*.in`) : téléchargent cette archive
     précise, vérifient son SHA-256 puis lancent l'installateur ;
   - `SHA256SUMS`.
+
+  Chaque fichier reçoit une attestation de provenance SLSA (`actions/attest`, signée par
+  Sigstore, gardée par GitHub), vérifiable par `gh attestation verify` : elle lie le fichier
+  au workflow et au commit qui l'ont construit, ce que `SHA256SUMS`, hébergé à côté, ne peut
+  pas prouver.
 - Versions : `pyproject.toml`, [`egm_copilot/__init__.py`](../../egm_copilot/__init__.py) et
   `office/package.json` portent le même numéro.
 

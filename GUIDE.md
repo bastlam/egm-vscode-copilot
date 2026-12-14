@@ -110,6 +110,18 @@ La release joint aussi l'archive, le `.vsix` d'EGM Office et `SHA256SUMS`.
 L'action GitHub `Release` construit ces fichiers à chaque tag `v*`
 (`python release/build_release.py` les produit en local).
 
+**Vérifier l'origine d'un fichier** : `SHA256SUMS` prouve qu'un fichier n'a pas été abîmé,
+mais il est hébergé au même endroit que lui. Après la 0.30.0, chaque fichier de la release
+porte aussi une attestation de provenance, signée par Sigstore et gardée par GitHub :
+elle prouve qu'il a été construit par l'action `Release` de ce dépôt, à partir du tag. Avec
+[GitHub CLI](https://cli.github.com/) :
+
+```bash
+gh attestation verify install-egm.sh --repo bastlam/egm-vscode-copilot
+```
+
+La mise à jour automatique d'EGM Office, elle, vérifie le VSIX avec `SHA256SUMS`.
+
 ## Installation Rapide
 
 **Sans paramètre, l'installation est interactive** : `.\install.ps1` ou
