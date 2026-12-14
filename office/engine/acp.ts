@@ -13,6 +13,7 @@ import { homedir } from 'node:os';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 import { activityLines, copilotActivity, followFile, lineReader } from './activity.ts';
 import { copilotSessionsDir, type CopilotResult, type CopilotRun, type Usage } from './copilot.ts';
+import { groupOptions, killTree } from './kill.ts';
 
 /** A permission Copilot CLI asks for, as the panel shows it (`approval` event). */
 export interface ApprovalRequest {
@@ -96,7 +97,7 @@ export function runCopilotAcp(run: AcpRun): Promise<CopilotResult> {
     const home = run.home ?? process.env.COPILOT_HOME ?? join(homedir(), '.copilot');
     const env = { ...process.env, ...(run.home ? { COPILOT_HOME: run.home } : {}), ...run.env };
     const child = spawn(run.bin ?? 'copilot', [...(run.binArgs ?? []), ...copilotAcpArgs(run)], {
-      cwd: run.cwd, env, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'],
+      cwd: run.cwd, env, windowsHide: true, ...groupOptions(), stdio: ['pipe', 'pipe', 'pipe'],
     });
     let stderr = '';
     let timedOut = false;
@@ -198,7 +199,7 @@ export function runCopilotAcp(run: AcpRun): Promise<CopilotResult> {
     child.stderr.setEncoding('utf8').on('data', (chunk: string) => { stderr += chunk; });
     child.stdin.on('error', () => { /* the CLI ended: its exit tells */ });
 
-    const stop = (): void => { child.kill(); };
+    const stop = (): void => { killTree(child); };
     let paused = 0;
     let last = Date.now();
     const timer = setInterval(() => {
@@ -230,7 +231,7 @@ export function runCopilotAcp(run: AcpRun): Promise<CopilotResult> {
       // The turn ends once the process is gone: the session is saved before the next turn loads
       // it. A moment to save it, then the process is stopped.
       try { child.stdin.end(); } catch { /* ended */ }
-      const kill = setTimeout(() => child.kill(), 3000);
+      const kill = setTimeout(() => killTree(child), 3000);
       child.once('close', () => { clearTimeout(kill); resolveRun(result()); });
     };
     let exited = false;

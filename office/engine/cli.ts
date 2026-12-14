@@ -87,6 +87,12 @@ run.on('event', (event: OfficeEvent) => {
   }
 });
 
+// Ctrl+C: the engine CLIs lead process groups of their own (out of the terminal's reach), so the
+// run stops them; a second Ctrl+C quits at once.
+process.once('SIGINT', () => {
+  run.stop();
+  process.once('SIGINT', () => process.exit(130));
+});
 const status = await run.start();
 console.log(`[${clock()}] status=${status} runDir=${run.runDir}`);
 process.exit(status === 'done' ? 0 : 1);
