@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Apprise** : le guide et la description du réglage disent ce qui part vers le serveur (la
+  question de l'éléphant ou la commande à approuver, et la fin de l'action).
+
 ## 0.30.0 — 2026-12-11
 
 ### EGM Office (extension 0.30.0)

@@ -313,7 +313,12 @@ action ends, EGM Office can tell you outside VS Code:
   Telegram, ntfy, e-mail… Set `egmOffice.notifications.apprise.server` (e.g.
   `http://localhost:8000`) and either `…apprise.key`, the key of a configuration saved on the
   server (with `…apprise.tag` to target part of it), or `…apprise.urls`, the
-  [Apprise](https://github.com/caronc/apprise) URLs of the channels.
+  [Apprise](https://github.com/caronc/apprise) URLs of the channels. **What leaves the
+  machine**: the text of the Elephant's question, or **the command** waiting for your approval
+  (240 characters at most), and at the end the action's and project's names. A command may hold
+  paths, parameters or a secret passed as an argument: it then goes through the Apprise server
+  and every channel (Slack, e-mail…). Only enable Apprise towards a server and channels you
+  would trust with that content.
 - `egmOffice.notifications.onlyWhenUnfocused` (on by default): nothing while VS Code is in
   front, since the office already shows the question.
 
