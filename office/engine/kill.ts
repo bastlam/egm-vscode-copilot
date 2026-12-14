@@ -18,7 +18,7 @@ export function groupOptions(platform: NodeJS.Platform = process.platform): Pick
 /**
  * Ends `child` and every process it started. Windows: `taskkill /T /F` on its tree (the CLI
  * itself was already ended this hard by `child.kill()`). Linux, macOS: SIGTERM to its process
- * group, SIGKILL to what is left after KILL_GRACE_MS. Falls back to `child.kill()`.
+ * group, SIGKILL to what is left of it after KILL_GRACE_MS. Falls back to `child.kill()`.
  */
 export function killTree(child: ChildProcess, platform: NodeJS.Platform = process.platform): void {
   const pid = child.pid;
@@ -35,10 +35,20 @@ export function killTree(child: ChildProcess, platform: NodeJS.Platform = proces
     try { child.kill(); } catch { /* gone */ }
     return;
   }
-  setTimeout(() => signalGroup(pid, 'SIGKILL'), KILL_GRACE_MS).unref();
+  // SIGKILL only to a group still there: polled, so that once it is gone its number, free again,
+  // is never signalled (a resumed run's new CLI could have been given it).
+  const until = Date.now() + KILL_GRACE_MS;
+  const poll = setInterval(() => {
+    if (!signalGroup(pid, 0)) clearInterval(poll);
+    else if (Date.now() >= until) {
+      clearInterval(poll);
+      signalGroup(pid, 'SIGKILL');
+    }
+  }, 100);
+  poll.unref();
 }
 
-function signalGroup(pid: number, signal: NodeJS.Signals): boolean {
+function signalGroup(pid: number, signal: NodeJS.Signals | 0): boolean {
   try {
     process.kill(-pid, signal);
     return true;

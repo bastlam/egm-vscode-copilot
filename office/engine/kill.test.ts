@@ -61,3 +61,24 @@ setInterval(() => {}, 1000);
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('a CLI that ignores SIGTERM is ended by SIGKILL after the grace delay (Linux, macOS)', { skip: process.platform === 'win32' && 'no signals on Windows: taskkill /F' }, async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'egm-kill-'));
+  const cli = join(dir, 'stubborn.mjs');
+  writeFileSync(cli, "process.on('SIGTERM', () => {}); setInterval(() => {}, 1000);\n");
+  const abort = new AbortController();
+  try {
+    const result = runCopilot({
+      engine: 'claude', prompt: 'p', cwd: dir, model: '', flags: [], timeoutMs: 60_000,
+      bin: process.execPath, binArgs: [cli], signal: abort.signal,
+    });
+    await sleep(500);
+    const stoppedAt = Date.now();
+    abort.abort();
+    const ended = await Promise.race([result.then(() => true), sleep(KILL_GRACE_MS + 3000).then(() => false)]);
+    assert.ok(ended, 'the run ends');
+    assert.ok(Date.now() - stoppedAt >= KILL_GRACE_MS - 200, 'after the grace delay, not before');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

@@ -122,6 +122,11 @@ export async function serve(argv) {
       say(turnId, `Changement noté : ${prompt.split('\n')[0]}\nEGM-OFFICE: DONE`);
       return end(turnId);
     }
+    if (prompt.startsWith('The person resumes')) {
+      const message = /Their message: (.*)/.exec(prompt)?.[1] ?? '';
+      say(turnId, `Reprise.\n\n\`\`\`egm-gate\n{"question": "Reprise : ${message}", "options": ["Continuer"]}\n\`\`\``);
+      return end(turnId);
+    }
     if (prompt.startsWith('The person answered:')) {
       say(turnId, `Réponse reçue : ${prompt.split('\n')[0]}\nEGM-OFFICE: DONE`);
       return end(turnId);
