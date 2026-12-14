@@ -6,6 +6,15 @@
 
 - **Apprise** : le guide et la description du réglage disent ce qui part vers le serveur (la
   question de l'éléphant ou la commande à approuver, et la fin de l'action).
+- **Fiabilité** : `run.json` et les réponses aux commandes sont écrits par fichier temporaire
+  puis renommage ; un arrêt brutal ne fait plus disparaître une action de « Reprendre ». La
+  mise à jour télécharge le VSIX dans un dossier temporaire à elle, et plus sous un nom fixe.
+
+### Installateur
+
+- Les réglages VS Code (`settings.json`) et le `.gitignore` du projet sont écrits par fichier
+  temporaire puis renommage ; un `settings.json` lié (dotfiles) reste un lien.
+- Une installation interrompue (Ctrl+C compris) remet tous les fichiers dans leur état d'avant.
 
 ## 0.30.0 — 2026-12-11
 

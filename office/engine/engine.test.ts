@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { appendFileSync, mkdtempSync, mkdirSync, rmSync, readFileSync, existsSync, readdirSync, writeFileSync, utimesSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
-import { OfficeRun, ignoreWorkFolder, interruptedAnswer, listRuns, pendingQuestion, sourceDocument } from './engine.ts';
+import { OfficeRun, ignoreWorkFolder, interruptedAnswer, listRuns, pendingQuestion, sourceDocument, writeAtomic } from './engine.ts';
 import type { OfficeEvent, RunOptions } from './engine.ts';
 
 const fake = resolve(import.meta.dirname, 'fake-copilot.mjs');
@@ -348,5 +348,22 @@ test('the .egm-office work folder ignores itself in git, without touching a .git
     assert.equal(existsSync(join(project, '.gitignore')), false, 'the project .gitignore is left to the installer');
   } finally {
     rmSync(project, { recursive: true, force: true });
+  }
+});
+
+test('writeAtomic replaces the file whole and leaves no temporary file', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'egm-atomic-'));
+  try {
+    const file = join(dir, 'run.json');
+    writeAtomic(file, '{"status":"running"}\n');
+    writeAtomic(file, '{"status":"done"}\n');
+    assert.equal(readFileSync(file, 'utf8'), '{"status":"done"}\n');
+    assert.deepEqual(readdirSync(dir), ['run.json']);
+    // A stale run.json.tmp from a crash is overwritten, and listRuns never reads it.
+    writeFileSync(`${file}.tmp`, '{"stat');
+    writeAtomic(file, '{}\n');
+    assert.deepEqual(readdirSync(dir), ['run.json']);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 });

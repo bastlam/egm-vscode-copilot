@@ -28,7 +28,8 @@ test('each engine CLI is found on PATH, at its usual place, or not at all', () =
   withHome((home) => {
     const platform = process.platform;
     const exe = (name: string): string => (platform === 'win32' ? `${name}.exe` : name);
-    const options = { env: { PATH: '', LOCALAPPDATA: join(home, 'Local'), APPDATA: join(home, 'Roaming') }, platform, home };
+    // `system`: no real /usr/local/bin or /opt/homebrew/bin, where this machine may have a copilot.
+    const options = { env: { PATH: '', LOCALAPPDATA: join(home, 'Local'), APPDATA: join(home, 'Roaming') }, platform, home, system: [join(home, 'system')] };
     for (const engine of ['copilot', 'claude', 'codex']) assert.equal(findEngineBinary(engine, engine, options), undefined, engine);
     const bin = join(home, 'bin');
     const copilot = touch(join(bin, exe('copilot')));
@@ -36,6 +37,10 @@ test('each engine CLI is found on PATH, at its usual place, or not at all', () =
     const claude = touch(join(home, '.local', 'bin', exe('claude')));
     assert.equal(findEngineBinary('claude', '', options), claude, 'native installer location');
     assert.equal(findEngineBinary('claude', 'claude', { ...options, extra: ['/nowhere/claude'] }), claude);
+    if (platform !== 'win32') {
+      const system = touch(join(home, 'system', 'copilot'));
+      assert.equal(findEngineBinary('copilot', 'copilot', options), system, 'Homebrew or /usr/local/bin');
+    }
   }));
 
 test('Codex is found in a global npm install, and a configured path is used when it exists', () =>
