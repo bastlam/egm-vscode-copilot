@@ -12,7 +12,9 @@
 // --yes    required: without it the script only says what it would do
 //
 // Each turn runs in a temporary folder, deleted at the end. Nothing is installed or changed in
-// your projects; Copilot CLI's reviewer session goes to a temporary home, as in EGM Office.
+// your projects. Copilot CLI's sessions of the test are deleted at the end (the reviewer's goes
+// to a temporary home, as in EGM Office); Claude Code and Codex keep theirs in their history,
+// under the temporary folder's name.
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -54,6 +56,8 @@ if (!flag('yes')) {
 }
 
 let failures = 0;
+/** Copilot CLI sessions of the Elephant started by the test, deleted at the end. */
+const copilotSessions: string[] = [];
 const check = (ok: boolean, what: string, detail = ''): boolean => {
   if (!ok) failures += 1;
   console.log(`  ${ok ? '✔' : '✖'} ${what}${detail ? ` — ${detail}` : ''}`);
@@ -80,6 +84,7 @@ for (const { engine, bin } of engines) {
       sessionId, onActivity: () => { activities += 1; },
     });
     const session = first.sessionId ?? sessionId;
+    if (engine === 'copilot') copilotSessions.push(session);
     if (!check(said(first, 'EGM-SMOKE-1'), 'Elephant, new session: answer read', said(first, 'EGM-SMOKE-1') ? `${first.ms} ms` : reason(first))) continue;
     check(engine !== 'codex' || Boolean(first.sessionId), 'session id known', session);
     if (activities === 0) warn('no live activity read (the office shows less while the Elephant works)');
@@ -119,7 +124,9 @@ async function commandTurn(engine: Engine, base: Omit<CopilotRun, 'prompt' | 'fl
   const approve = async (request: ApprovalRequest) => { asked.push(request); return { allow: false, message: 'Refused by the smoke test.' }; };
   let result: CopilotResult;
   if (engine === 'copilot') {
-    result = await runCopilotAcp({ ...base, prompt, flags: copilotAcpLeadFlags([project]), roots: [project], sessionId: randomUUID(), approve });
+    const sessionId = randomUUID();
+    result = await runCopilotAcp({ ...base, prompt, flags: copilotAcpLeadFlags([project]), roots: [project], sessionId, approve });
+    copilotSessions.push(result.sessionId ?? sessionId);
   } else if (engine === 'codex') {
     const version = await codexServerProbe({ bin: base.bin, cwd: project });
     if (!check(codexServerSupported(version), 'Codex app-server available', version?.join('.') ?? 'no answer')) return;
@@ -153,5 +160,6 @@ async function commandTurn(engine: Engine, base: Omit<CopilotRun, 'prompt' | 'fl
   check(said(result, 'EGM-SMOKE-4'), 'the refusal reached the Elephant', said(result, 'EGM-SMOKE-4') ? '' : reason(result));
 }
 
+for (const id of copilotSessions) forgetCopilotSession(id);
 console.log(failures ? `\n${failures} check(s) failed.` : '\nEvery check passed.');
 process.exit(failures ? 1 : 0);
