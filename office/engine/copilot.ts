@@ -6,6 +6,7 @@ import { readdirSync, readFileSync, rmSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { type Activity, activityLines, claudeActivity, codexActivity, copilotActivity, followFile, lineReader } from './activity.ts';
+import { groupOptions, killTree } from './kill.ts';
 
 /** Where Copilot CLI saves its sessions, one folder per session id. */
 export function copilotSessionsDir(home = join(homedir(), '.copilot')): string {
@@ -316,6 +317,7 @@ export function runCopilot(run: CopilotRun): Promise<CopilotResult> {
       cwd: run.cwd,
       env,
       windowsHide: true,
+      ...groupOptions(),
       stdio: [codex ? 'pipe' : 'ignore', 'pipe', 'pipe'],
     });
     if (codex) {
@@ -328,7 +330,7 @@ export function runCopilot(run: CopilotRun): Promise<CopilotResult> {
     const live = run.onActivity ? liveActivity(run, codex, claude, run.onActivity) : undefined;
     child.stdout.setEncoding('utf8').on('data', (chunk: string) => { stdout += chunk; live?.stdout(chunk); });
     child.stderr.setEncoding('utf8').on('data', (chunk: string) => { stderr += chunk; });
-    const stop = (): void => { child.kill(); };
+    const stop = (): void => { killTree(child); };
     // The time spent waiting for the person (paused) does not count.
     let waited = 0;
     let last = Date.now();

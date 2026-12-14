@@ -4,6 +4,10 @@
 
 ### EGM Office
 
+- **Arrêt complet** : arrêter une action (ou un délai dépassé) arrête aussi ce que le moteur a
+  lancé, serveur MCP et commandes de l'éléphant compris, au lieu du seul CLI : plus de processus
+  qui survit à l'action ni de fin de tour bloquée par l'un d'eux.
+
 - **Apprise** : le guide et la description du réglage disent ce qui part vers le serveur (la
   question de l'éléphant ou la commande à approuver, et la fin de l'action).
 - **Fiabilité** : `run.json` et les réponses aux commandes sont écrits par fichier temporaire

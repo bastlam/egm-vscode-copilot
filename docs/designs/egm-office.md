@@ -91,6 +91,12 @@ validations EGM par des boutons.
 Limites (dans [`launch()`](../../office/extension.cjs)) : 60 tours, 20 min par tour du lead,
 25 min par goldfish ; statuts `done`, `failed`, `max-turns`, `stopped`.
 
+Arrêt (bouton, délai dépassé, fin de tour qui traîne) : [`killTree()`](../../office/engine/kill.ts)
+arrête le CLI et tout ce qu'il a lancé (serveur MCP d'approbation, commandes de l'éléphant).
+Sous Linux et macOS, chaque CLI mène son groupe de processus (`detached`) : SIGTERM au groupe,
+SIGKILL 2 s plus tard ; sous Windows, `taskkill /T /F` sur son arbre. Avec `cli.ts`, Ctrl+C
+arrête l'action (les groupes sont hors de portée du terminal), un second quitte aussitôt.
+
 ### 3.2 Vagues de goldfish
 
 - Le lead écrit un fichier par relecteur dans `dispatch/<vague>-<clé>.json`

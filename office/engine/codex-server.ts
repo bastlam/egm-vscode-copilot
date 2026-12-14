@@ -17,6 +17,7 @@ import { isAbsolute, relative, resolve } from 'node:path';
 import { type Activity, ACTIVITY_MAX, lineReader, toolSummary } from './activity.ts';
 import { type ApprovalAnswer, type ApprovalRequest, refusalPrompt } from './acp.ts';
 import { type CopilotResult, type CopilotRun, type Usage, codexEnv } from './copilot.ts';
+import { groupOptions, killTree } from './kill.ts';
 
 export interface CodexServerRun extends CopilotRun {
   /** Asks the person; settles with their choice (a refusal when the turn ends first). */
@@ -175,11 +176,11 @@ export function codexServerProbe(run: { bin?: string; binArgs?: string[]; cwd: s
       done = true;
       clearTimeout(timer);
       try { child.stdin.end(); } catch { /* ended */ }
-      setTimeout(() => child.kill(), 2000).unref();
+      setTimeout(() => killTree(child), 2000).unref();
       settle(version);
     };
     const child = spawn(run.bin ?? 'codex', [...(run.binArgs ?? []), ...codexServerArgs()], {
-      cwd: run.cwd, env: codexEnv(process.env), windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'],
+      cwd: run.cwd, env: codexEnv(process.env), windowsHide: true, ...groupOptions(), stdio: ['pipe', 'pipe', 'ignore'],
     });
     const timer = setTimeout(() => end(), timeoutMs);
     child.on('error', () => end());
@@ -206,7 +207,7 @@ export function runCodexServer(run: CodexServerRun): Promise<CopilotResult> {
     }
     const env = { ...codexEnv(process.env), ...run.env };
     const child = spawn(run.bin ?? 'codex', [...(run.binArgs ?? []), ...codexServerArgs()], {
-      cwd: run.cwd, env, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'],
+      cwd: run.cwd, env, windowsHide: true, ...groupOptions(), stdio: ['pipe', 'pipe', 'pipe'],
     });
     let stderr = '';
     let timedOut = false;
@@ -363,7 +364,7 @@ export function runCodexServer(run: CodexServerRun): Promise<CopilotResult> {
     child.stderr.setEncoding('utf8').on('data', (chunk: string) => { stderr += chunk.replace(/\x1b\[[0-9;]*m/g, ''); });
     child.stdin.on('error', () => { /* the CLI ended: its exit tells */ });
 
-    const stop = (): void => { child.kill(); };
+    const stop = (): void => { killTree(child); };
     let paused = 0;
     let last = Date.now();
     const timer = setInterval(() => {
@@ -396,7 +397,7 @@ export function runCodexServer(run: CodexServerRun): Promise<CopilotResult> {
       if (exited) { resolveRun(result()); return; }
       // The thread is saved as it goes; closing stdin ends the app-server.
       try { child.stdin.end(); } catch { /* ended */ }
-      const kill = setTimeout(() => child.kill(), 3000);
+      const kill = setTimeout(() => killTree(child), 3000);
       child.once('close', () => { clearTimeout(kill); resolveRun(result()); });
     };
     child.on('error', (error) => { exited = true; finish(null, String(error)); });
