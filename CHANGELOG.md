@@ -1,22 +1,24 @@
 # Journal des modifications
 
-## Non publié
+## 0.30.1 — 2026-12-14
 
-### EGM Office
+Suite de l'audit technique : fiabilité des écritures et de l'arrêt, provenance des releases.
 
-- Le VSIX ne contient plus les faux moteurs des tests (`fake-codex-server.mjs` y était).
-- **Essai des vrais moteurs** (développement) : `node office/dev/smoke.ts --engine all --commands --yes`
-  vérifie en quelques tours que chaque CLI installé marche encore avec EGM Office (réponse,
-  reprise de session, goldfish en lecture seule, commande demandée puis refusée).
+### EGM Office (extension 0.30.1)
+
 - **Arrêt complet** : arrêter une action (ou un délai dépassé) arrête aussi ce que le moteur a
   lancé, serveur MCP et commandes de l'éléphant compris, au lieu du seul CLI : plus de processus
-  qui survit à l'action ni de fin de tour bloquée par l'un d'eux.
-
+  qui survit à l'action ni de fin de tour bloquée par l'un d'eux. Arrêt puis reprise testés pour
+  chaque moteur.
 - **Apprise** : le guide et la description du réglage disent ce qui part vers le serveur (la
   question de l'éléphant ou la commande à approuver, et la fin de l'action).
 - **Fiabilité** : `run.json` et les réponses aux commandes sont écrits par fichier temporaire
   puis renommage ; un arrêt brutal ne fait plus disparaître une action de « Reprendre ». La
   mise à jour télécharge le VSIX dans un dossier temporaire à elle, et plus sous un nom fixe.
+- Le VSIX ne contient plus les faux moteurs des tests (`fake-codex-server.mjs` y était).
+- **Essai des vrais moteurs** (développement) : `node office/dev/smoke.ts --engine all --commands --yes`
+  vérifie en quelques tours que chaque CLI installé marche encore avec EGM Office (réponse,
+  reprise de session, goldfish en lecture seule, commande demandée puis refusée).
 
 ### Installateur
 
