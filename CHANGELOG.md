@@ -4,6 +4,10 @@
 
 ### EGM Office
 
+- Le VSIX ne contient plus les faux moteurs des tests (`fake-codex-server.mjs` y était).
+- **Essai des vrais moteurs** (développement) : `node office/dev/smoke.ts --engine all --commands --yes`
+  vérifie en quelques tours que chaque CLI installé marche encore avec EGM Office (réponse,
+  reprise de session, goldfish en lecture seule, commande demandée puis refusée).
 - **Arrêt complet** : arrêter une action (ou un délai dépassé) arrête aussi ce que le moteur a
   lancé, serveur MCP et commandes de l'éléphant compris, au lieu du seul CLI : plus de processus
   qui survit à l'action ni de fin de tour bloquée par l'un d'eux.

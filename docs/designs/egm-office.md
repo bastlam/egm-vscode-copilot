@@ -461,6 +461,12 @@ abandonnée à l'arrêt ; `claude.test.ts`, `acp.test.ts`, `codex-server.test.ts
 identiques dans les quatre langues), scène et thèmes, Markdown, démo, aide de Willy
 (invites, droits, sessions, relecture des conversations).
 
+Les faux CLI figent les formats du jour : [`dev/smoke.ts`](../../office/dev/smoke.ts) essaie les
+vrais, à la main (il consomme des requêtes). Par moteur, avec les options d'EGM Office : un tour
+du lead en nouvelle session puis repris (réponse, session, activité, consommation lues), un tour
+de goldfish en lecture seule (le fichier qu'on lui demande d'écrire ne doit pas exister) et, avec
+`--commands`, une commande de l'éléphant qui exécute du code, demandée puis refusée.
+
 ## 8. Limites connues
 
 - Chaque goldfish consomme des requêtes du moteur ; une revue complète en lance une dizaine.

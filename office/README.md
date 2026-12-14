@@ -18,7 +18,7 @@ Guide utilisateur : [GUIDE.md](../GUIDE.md#egm-office-facultatif-expérimental).
 | [`notify.cjs`](notify.cjs) | Notifications d'une question ou de la fin d'une action : système (toast Windows, macOS, Linux) et serveur Apprise API. |
 | [`engine/`](engine/README.md) | Moteur TypeScript : tours du lead, vagues de goldfish, aide de Willy, contrat avec le lead ; et les tests. |
 | [`media/`](media/) | Panneau (webview) : `panel.js`, scène (`scene.js`, `sprites.js`, thèmes dans [`themes/`](media/themes/) avec leur [guide](media/themes/README.md)), `i18n.js`, `markdown.js`, `demo.js`, `office.html`, `office.css`, icône. |
-| [`dev/`](dev/) | Aperçu du panneau dans un navigateur (`dev/preview.html`), hors VSIX. |
+| [`dev/`](dev/) | Aperçu du panneau dans un navigateur (`dev/preview.html`) et essai des vrais moteurs (`dev/smoke.ts`), hors VSIX. |
 
 Invariants :
 
@@ -30,4 +30,12 @@ Invariants :
 - Le VSIX est construit par `egm_copilot/office.py` : `dev/`, les tests, `engine/cli.ts`, les
   faux moteurs et ces README en sont exclus.
 
-Tests : `npm test` dans ce dossier (Node 22.18+, sans installation).
+Tests : `npm test` dans ce dossier (Node 22.18+, sans installation). Ils ne lancent que de faux
+CLI.
+
+Essai des vrais moteurs, à la main : `node dev/smoke.ts --engine all --commands --yes` (`--model`
+pour choisir le modèle ; sans `--yes`, il dit seulement ce qu'il lancerait). Pour chaque moteur
+trouvé, 4 tours courts dans un dossier temporaire : l'éléphant répond, reprend sa session et s'en
+souvient, un goldfish ne peut rien écrire, une commande de l'éléphant est demandée puis refusée.
+Il consomme des requêtes de vos comptes : à lancer avant une release quand un CLI a été mis à
+jour, ou quand un moteur se comporte bizarrement.

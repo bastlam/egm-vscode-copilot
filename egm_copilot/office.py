@@ -15,8 +15,8 @@ from xml.sax.saxutils import escape
 
 OFFICE_DIR = Path(__file__).resolve().parents[1] / "office"
 # The maintainers' README files stay out: VS Code would show office/README.md as the extension's page.
-EXCLUDED = ("dev/", "engine/cli.ts", "engine/fake-copilot.mjs", "engine/fake-copilot-acp.mjs", "engine/fake-claude.mjs",
-            "engine/fake-codex.mjs", "README.md", "engine/README.md")
+# engine/fake-*: every fake CLI of the tests (and their helpers), whatever its name.
+EXCLUDED = ("dev/", "engine/cli.ts", "engine/fake-", "README.md", "engine/README.md")
 CONTENT_TYPES = {
     ".json": "application/json", ".cjs": "application/javascript", ".js": "application/javascript",
     ".mjs": "application/javascript",
