@@ -112,6 +112,17 @@ The release packages contain the archive, the EGM Office `.vsix`, and `SHA256SUM
 The GitHub `Release` action builds these files for every `v*` tag
 (`python release/build_release.py` produces them locally).
 
+**Checking where a file comes from**: `SHA256SUMS` proves a file is intact, but it is hosted
+next to it. After 0.30.0, every release file also carries a build provenance
+attestation, signed with Sigstore and kept by GitHub: it proves the file was built by this
+repository's `Release` action from the tag. With [GitHub CLI](https://cli.github.com/):
+
+```bash
+gh attestation verify install-egm.sh --repo bastlam/egm-vscode-copilot
+```
+
+EGM Office's automatic update still checks the VSIX against `SHA256SUMS`.
+
 ## Quick Installation
 
 **Without parameters, installation is interactive:** run `.\install.ps1` or

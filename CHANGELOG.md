@@ -16,6 +16,9 @@
 
 ### Installateur
 
+- **Provenance des releases** : chaque fichier de la release porte une attestation de
+  provenance (Sigstore, gardée par GitHub), à vérifier avec
+  `gh attestation verify <fichier> --repo bastlam/egm-vscode-copilot`.
 - Les réglages VS Code (`settings.json`) et le `.gitignore` du projet sont écrits par fichier
   temporaire puis renommage ; un `settings.json` lié (dotfiles) reste un lien.
 - Une installation interrompue (Ctrl+C compris) remet tous les fichiers dans leur état d'avant.
