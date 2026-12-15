@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.34.0 — 2026-12-15
 
-### EGM Office
+### EGM Office (extension 0.34.0)
 
 - **« Et ensuite ? » après EGM Lite** : la carte proposait de lire les alternatives d'EGM Lite,
   sans suite. Quand la checklist a encore des tâches à faire, elle propose maintenant de la
