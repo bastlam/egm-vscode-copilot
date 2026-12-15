@@ -218,6 +218,23 @@ export function sourceDocument(project: string, workflow: string, args: string):
   return undefined;
 }
 
+/**
+ * The document an action works on, when it names one: the document a review (or a review loop,
+ * a drift report) reads, the start of its arguments; the document a resolve corrects, after
+ * « Document: ». Undefined for other workflows, or when it is not a file of the project.
+ */
+export function targetDocument(project: string, workflow: string, args: string): string | undefined {
+  let named: string | undefined;
+  if (['egm-review', 'egm-review-loop', 'egm-drift-report'].includes(workflow)) {
+    named = /^\s*([^\s"'`<>()[\]]+\.md)\b/i.exec(args)?.[1];
+  } else if (workflow === 'egm-resolve') {
+    named = /Document:\s*([^\s"'`<>()[\]]+\.md)\b/i.exec(args)?.[1];
+  }
+  if (!named) return undefined;
+  const file = resolve(project, named);
+  try { return statSync(file).isFile() ? file : undefined; } catch { return undefined; }
+}
+
 /** What `.egm-office/runs/<id>/run.json` keeps so a run can be listed and resumed. */
 export interface RunRecord {
   runId: string;
@@ -280,8 +297,11 @@ export type OfficeEvent =
   /** The person's choice; `stopped`: the turn ended before any (refused). */
   | { type: 'approval.done'; id: string; allow: boolean; stopped?: boolean; always?: boolean; auto?: boolean }
   | { type: 'deliverable'; path: string; turn: number }
-  /** The document the action starts from (a draft's brief, sourceDocument): read, never written. */
-  | { type: 'source'; path: string }
+  /**
+   * The document the action starts from (a draft's brief, sourceDocument): read, never written;
+   * with role 'target', the one it works on (targetDocument).
+   */
+  | { type: 'source'; path: string; role?: 'target' }
   /** What one CLI call consumed (the lead's turn or a Goldfish attempt), and the account limit when reported. */
   | { type: 'usage'; who: 'lead' | 'goldfish'; key?: string; usage?: Usage; limit?: UsageLimit }
   | { type: 'run.end'; status: RunStatus; turns: number };
@@ -560,6 +580,9 @@ export class OfficeRun extends EventEmitter {
     if (o.workflow === 'egm-brainstorm') this.emitEvent({ type: 'stage', stage: 'brainstorm', label: 'Brainstorm' });
     const source = sourceDocument(o.project, o.workflow, o.args);
     if (source) this.emitEvent({ type: 'source', path: source });
+    // The document a review reads (a resolve corrects): shown first among the Elephant's files.
+    const target = targetDocument(o.project, o.workflow, o.args);
+    if (target) this.emitEvent({ type: 'source', path: target, role: 'target' });
     // Commands asked in the earlier part and not now (or the reverse): the Elephant is told.
     const changed = o.resume && this.earlierCommands && (this.earlierCommands === 'ask') !== this.commandsAsked
       ? commandsChangedNote(o.engine, this.commandsAsked) : '';
