@@ -7,7 +7,8 @@
 - **Journal qui coupait un bloc déplié** : pendant un tour, chaque ligne ajoutée à un « voir ce
   qu'il fait » déplié le faisait grandir sans que le journal suive. Le bas du bloc sortait de
   l'écran jusqu'à la ligne suivante du journal. Un journal déjà en bas y reste maintenant ; s'il
-  a été remonté pour lire plus haut, il ne bouge pas.
+  a été remonté pour lire plus haut, il ne bouge pas. Même chose pour le « voir » d'un goldfish,
+  dans la colonne des fichiers et des goldfish quand elle défile.
 
 ### Documentation
 

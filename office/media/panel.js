@@ -338,14 +338,15 @@
   function appendActivity(view, item) {
     const box = view.box;
     const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
-    // The journal around an unfolded block: the block grows with each line (up to its own
-    // height), and the journal, at its end before, stays there instead of cutting the block.
-    const log = box.closest('#log');
-    const logAtBottom = log && log.scrollHeight - log.scrollTop - log.clientHeight < 40;
+    // What scrolls around an unfolded block (the journal for the Elephant, the column of files
+    // and Goldfish for a Goldfish): the block grows with each line (up to its own height), and
+    // that list, at its end before, stays there instead of cutting the block.
+    const outer = box.parentElement?.closest('#log, .stack');
+    const outerAtBottom = outer && outer.scrollHeight - outer.scrollTop - outer.clientHeight < 40;
     view.list.append(activityRow(item));
     renderActivityState(view);
     if (atBottom) box.scrollTop = box.scrollHeight;
-    if (logAtBottom) log.scrollTop = log.scrollHeight;
+    if (outerAtBottom) outer.scrollTop = outer.scrollHeight;
   }
 
   /** The journal line of an Elephant's turn: it unfolds into what the Elephant is doing. */
