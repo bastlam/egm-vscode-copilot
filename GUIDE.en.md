@@ -502,6 +502,16 @@ and remembers its choices. The author (draft, resolve) comes first; **New elepha
 without that context. The engine must be the same as the earlier action's: its session exists
 in that engine only.
 
+**What next?**: when an action finishes (neither stopped nor paused), a « What next? » card
+appears next to the office. It follows EGM's « What to Run Next » table: first read what the
+action wrote, then the usual next step. After a brainstorm, draft the design from the brief.
+After a draft saved in `docs/designs/`, have the goldfish review it. After a review, resolve its
+findings (or resume it if it stopped before its last stage). After a resolve, the card reminds
+you that a person must approve the design before it is implemented, then offers to compare the
+document with the code once implemented. An action button starts nothing: it prepares the
+action with its documents already chosen, and you still pick the models and the language as
+usual. **Later** closes the card; it comes back when the office shows a finished action again.
+
 Paused, stopped, or interrupted actions can be resumed with **EGM Office: Resume an EGM
 action**. The lead continues in the same Copilot session with the same models and language.
 A **finished** action (a completed brainstorm, say) can be resumed too: EGM Office then asks

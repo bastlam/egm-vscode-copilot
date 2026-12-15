@@ -251,6 +251,11 @@ ${items.join('\n')}
       reset: { type: 'reset', action: review ? x.review : x.brainstorm, workflow, model: x.model, project: x.project },
       steps,
       files,
+      // « What next? » as the extension would work it out (next.cjs): read, then the usual next action.
+      next: { type: 'next', workflow, steps: [
+        { kind: 'read', path: deliverable },
+        review ? { kind: 'action', workflow: 'egm-resolve', report: deliverable } : { kind: 'action', workflow: 'egm-draft', source: deliverable },
+      ] },
     };
   }
 

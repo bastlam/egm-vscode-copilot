@@ -61,6 +61,13 @@ body.no-scene .gate.ask { height: auto; }
 .gate.ask .gate-label { color: var(--link); }
 .ask-prompt { margin: 6px 0 2px; }
 .ask-hint { margin: 0; font-size: 0.85rem; }
+/* « What next? » after a finished action: what to read, then the step EGM suggests. */
+.gate.next { border-color: var(--done, var(--accent)); gap: 6px; }
+.gate.next .gate-label { color: var(--done, var(--link)); }
+.next-intro { margin: 0; font-size: 0.85rem; }
+.next-steps { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; margin: 4px 0; }
+.next-steps button { text-align: left; }
+.next-steps .next-note { margin: 0; font-size: 0.9rem; }
 .gate-head { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 .gate-head .gate-label { flex: 1 1 auto; }
 .gate-room { flex: 0 0 auto; display: inline-flex; padding: 3px; background: none; color: var(--link); }

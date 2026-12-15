@@ -7,6 +7,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { pathToFileURL } = require('node:url');
 const { readHistory, relativize, restoreMessages, isFinished } = require('./restore.cjs');
+const { nextSteps } = require('./next.cjs');
 const { transcriptMarkdown, helpFiles } = require('./transcript.cjs');
 const i18n = require('./media/i18n.js');
 
@@ -700,7 +701,7 @@ function runsWithDocuments(folder) {
 /** Names that say a findings report (review, Goldfish, synthesis…), in the languages EGM writes. */
 const REPORT_NAME = /report|rapport|review|relecture|revue|goldfish|findings|constats/i;
 
-async function pickResolve(action, folder, engine) {
+async function pickResolve(action, folder, engine, preset = {}) {
   const documents = await projectDocuments(folder);
   const runs = runsWithDocuments(folder);
   // By its name only: a review also rewrites the document it reviews.
@@ -713,11 +714,11 @@ async function pickResolve(action, folder, engine) {
     ...(goldfish.length ? [separator(t('resolve.goldfishReports')), ...goldfish] : []),
   ];
   const title = `EGM Office: ${action.label}`;
-  const report = await pickFile(t('resolve.reportTitle', { title }), t('resolve.reportPrompt'), reportItems);
+  const report = preset.report ?? await pickFile(t('resolve.reportTitle', { title }), t('resolve.reportPrompt'), reportItems);
   if (report === undefined) return undefined;
   const none = { label: `$(sparkle) ${t('resolve.none')}`, description: t('resolve.noneDesc'), alwaysShow: true, value: '' };
   const targets = documents.filter(({ rel }) => !isReport(rel)).map(documentItem);
-  const document = await pickFile(t('resolve.docTitle', { title }), t('resolve.docPrompt'), [none, ...targets]);
+  const document = preset.document ?? await pickFile(t('resolve.docTitle', { title }), t('resolve.docPrompt'), [none, ...targets]);
   if (document === undefined) return undefined;
   // For the Elephant, whatever the interface language.
   const args = document ? `Report: ${report} — Document: ${document}` : `Report: ${report}`;
@@ -767,12 +768,12 @@ const DRAFT_DEFAULTS = ['concepts_brief.md', 'scratch/concepts_brief.md', 'discu
  * DRAFT_DEFAULTS), then optional instructions in the panel. The path comes first in the
  * arguments: egm-draft reads it as its Context File.
  */
-async function pickDraft(context, action, folder) {
+async function pickDraft(context, action, folder, preset = {}) {
   const t = tr();
   const found = DRAFT_DEFAULTS.find((name) => fs.existsSync(path.join(folder, name)));
   const auto = { label: `$(sparkle) ${t('draft.auto')}`, description: found ?? t('draft.autoNone'), alwaysShow: true, value: '' };
   const documents = (await projectDocuments(folder)).map(documentItem);
-  const source = await pickFile(t('draft.sourceTitle', { title: `EGM Office: ${action.label}` }), t('draft.sourcePrompt'), [auto, ...documents]);
+  const source = preset.source ?? await pickFile(t('draft.sourceTitle', { title: `EGM Office: ${action.label}` }), t('draft.sourcePrompt'), [auto, ...documents]);
   if (source === undefined) return undefined;
   const from = source || found;
   const instructions = await askInPanel(context, action.label, from ? t('draft.instructionsFrom', { source: from }) : action.prompt, true);
@@ -780,11 +781,36 @@ async function pickDraft(context, action, folder) {
   return [source, instructions.trim()].filter(Boolean).join('\n');
 }
 
-async function askArgs(context, action, folder, engine) {
-  if (action.target) return pickTarget(action, folder);
-  if (action.workflow === 'egm-resolve') return pickResolve(action, folder, engine);
-  if (action.workflow === 'egm-draft') return pickDraft(context, action, folder);
-  return askInPanel(context, action.label, action.prompt, !!action.optional);
+/** `preset`: documents already chosen by « What next? » (target, report, document, source). */
+async function askArgs(context, action, folder, engine, preset = {}) {
+  if (action.target) return preset.target ?? pickTarget(action, folder);
+  if (action.workflow === 'egm-resolve') return pickResolve(action, folder, engine, preset);
+  if (action.workflow === 'egm-draft') return pickDraft(context, action, folder, preset);
+  // EGM Lite after a drift report: the change to make, written for the person to check.
+  const text = action.workflow === 'egm-lite' && preset.report
+    ? tr()('next.liteText', { report: preset.report, document: preset.document ?? tr()('next.theDocument') }) : undefined;
+  return askInPanel(context, action.label, action.prompt, !!action.optional, text);
+}
+
+/** The documents of a preset that still exist in the project: the others are asked as usual. */
+function existing(folder, preset) {
+  const kept = {};
+  for (const key of ['target', 'report', 'document', 'source']) {
+    const rel = preset[key];
+    if (typeof rel === 'string' && rel && fs.existsSync(path.resolve(folder, rel))) kept[key] = rel;
+  }
+  return kept;
+}
+
+/** The « What next? » card of a finished action, for the panel. */
+function nextMessage(workflow, args, history, folder) {
+  const wrote = history.filter((e) => e?.type === 'deliverable' && typeof e.path === 'string')
+    .map((e) => posix(folder, path.resolve(folder, e.path)));
+  const read = (rel) => {
+    try { return fs.readFileSync(path.resolve(folder, rel), 'utf8'); } catch { return null; }
+  };
+  const { steps } = nextSteps({ workflow, args, wrote, read });
+  return { type: 'next', workflow, steps };
 }
 
 /** The text asked in the panel, waiting for its answer: { id, message, resolve }. */
@@ -797,7 +823,7 @@ let askCount = 0;
  * text, or undefined when the person cancels or closes the panel. A newer request replaces it.
  * `optional`: the action may start without any text (a draft's instructions).
  */
-function askInPanel(context, title, prompt, optional = false) {
+function askInPanel(context, title, prompt, optional = false, text) {
   if (pendingAsk) {
     if (panelReady) panel?.webview.postMessage({ type: 'askDone', id: pendingAsk.id });
     pendingAsk.resolve(undefined);
@@ -806,7 +832,7 @@ function askInPanel(context, title, prompt, optional = false) {
   panel.reveal(undefined, false);
   return new Promise((resolve) => {
     const id = ++askCount;
-    const message = { type: 'ask', id, title, prompt, optional };
+    const message = { type: 'ask', id, title, prompt, optional, ...(text ? { text } : {}) };
     pendingAsk = {
       id,
       message,
@@ -832,7 +858,7 @@ let transcript = [];
 let panelReady = false;
 /** The project and run folder of the action shown (running, or restored from its files). */
 let shown;
-const KEPT = new Set(['reset', 'history', 'event', 'answered', 'help.previous']);
+const KEPT = new Set(['reset', 'history', 'event', 'answered', 'help.previous', 'next']);
 
 /**
  * What the Elephant and the Goldfish do as they work (thoughts, tools, messages): kept in memory
@@ -1184,6 +1210,7 @@ async function onMessage(context, message) {
   }
   if (message?.type === 'update') return updateFromPanel(context);
   if (message?.type === 'start') return start(context);
+  if (message?.type === 'next.start' && typeof message.workflow === 'string') return start(context, message);
   if (message?.type === 'resume') return resumeRun(context);
   if (message?.type === 'stop') return stop();
   if (message?.type === 'export') return exportJournal();
@@ -1266,10 +1293,18 @@ async function lastRun(context) {
   if (!latest) return [];
   const { run, folder } = latest;
   shown = { folder, runDir: run.runDir };
-  return restoreMessages(run, readHistory(run.runDir), folder, {
+  return restoredTranscript(run, folder);
+}
+
+/** What the panel is told to show an earlier action again, with « What next? » when it finished. */
+function restoredTranscript(run, folder) {
+  const history = readHistory(run.runDir);
+  const messages = restoreMessages(run, history, folder, {
     label: labelOf(run.workflow),
     engine: ENGINE_LABELS[run.engine ?? 'copilot'],
   });
+  if (run.status === 'done') messages.push(nextMessage(run.workflow, run.args, history, folder));
+  return messages;
 }
 
 /**
@@ -1328,15 +1363,21 @@ function stop() {
   current.pendingAnswer?.('');
 }
 
-async function start(context) {
+/**
+ * `preset`: an action suggested by « What next? » ({ workflow, target, report, document, source }):
+ * no action to pick, and the documents it names are not asked again. Engine, models and language
+ * are still picked: the person sets it up and confirms as for any other action.
+ */
+async function start(context, preset) {
   if (current && !current.finished) {
     vscode.window.showWarningMessage(tr()('ext.busyStart'));
     openPanel(context);
     return;
   }
   const t = tr();
+  const suggested = preset && ACTIONS.find((a) => a.workflow === preset.workflow);
   // The action first: the demo, at the bottom, needs no folder, EGM install nor engine.
-  const action = await vscode.window.showQuickPick([
+  const action = suggested ? actionText(suggested, t) : await vscode.window.showQuickPick([
     ...ACTIONS.map((a) => ({ ...actionText(a, t), description: a.workflow })),
     { label: t('demo.separator'), kind: vscode.QuickPickItemKind.Separator },
     ...demoItems(t),
@@ -1354,7 +1395,7 @@ async function start(context) {
   if (!goldfishModel) return;
   const language = await pickLanguage(context);
   if (!language) return;
-  const asked = await askArgs(context, action, folder, engine);
+  const asked = await askArgs(context, action, folder, engine, suggested ? existing(folder, preset) : {});
   if (asked === undefined) return;
   // A resolve may go on in the session of the action that wrote its document (pickWriterSession).
   const { args, continueSession } = typeof asked === 'object' ? asked : { args: asked };
@@ -1445,6 +1486,8 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
   const done = run.start().then((status) => {
     state.finished = true;
     endHelp();
+    // « What next? »: the steps EGM suggests after a finished action (not after a stop or a failure).
+    if (status === 'done') post(nextMessage(workflow, args, readHistory(run.runDir), folder));
     const notify = status === 'done' ? vscode.window.showInformationMessage : vscode.window.showWarningMessage;
     const t = tr();
     notify(t('ext.ended', { label, status: statusWord(status, t) }) + (status === 'done' ? '' : t('ext.canResume')));
@@ -1532,10 +1575,7 @@ function answerCurrent(text, shown) {
 function showRun(context, run, folder) {
   shown = { folder, runDir: run.runDir };
   activity = []; // another run's
-  transcript = restoreMessages(run, readHistory(run.runDir), folder, {
-    label: labelOf(run.workflow),
-    engine: ENGINE_LABELS[run.engine ?? 'copilot'],
-  });
+  transcript = restoredTranscript(run, folder);
   const ready = panelReady;
   openPanel(context);
   // A panel still loading gets the transcript on its 'ready'.
