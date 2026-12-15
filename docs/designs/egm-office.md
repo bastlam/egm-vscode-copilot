@@ -94,7 +94,7 @@ validations EGM par des boutons.
    termine l'action en échec.
 
 Limites (dans [`launch()`](../../office/extension.cjs)) : 60 tours, 20 min par tour du lead,
-25 min par goldfish ; statuts `done`, `failed`, `max-turns`, `stopped`.
+`egmOffice.goldfishTimeoutMinutes` par goldfish (25 min par défaut, de 5 à 240, `goldfishTimeoutMs()`) ; statuts `done`, `failed`, `max-turns`, `stopped`.
 
 Arrêt (bouton, délai dépassé, fin de tour qui traîne) : [`killTree()`](../../office/engine/kill.ts)
 arrête le CLI et tout ce qu'il a lancé (serveur MCP d'approbation, commandes de l'éléphant).

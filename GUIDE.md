@@ -913,7 +913,9 @@ vague de 7 goldfish, synthèse, brief).
 
 Le modèle doit gérer les appels d'outils et un grand contexte (au moins 64 k jetons chargés).
 Sous Windows, Codex essaie souvent d'abord le PowerShell du Microsoft Store, refusé par son bac
-à sable ; le modèle reprend avec `cmd`.
+à sable ; le modèle reprend avec `cmd`. Un modèle local peut être lent : un goldfish arrêté
+avec « délai dépassé » a dépassé `egmOffice.goldfishTimeoutMinutes` (25 minutes par défaut) ;
+montez ce réglage, par exemple à 60.
 
 ## Fichiers Installés
 

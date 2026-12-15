@@ -304,6 +304,14 @@
           "maximum": 16,
           "description": "%config.maxParallel%"
         },
+        "egmOffice.goldfishTimeoutMinutes": {
+          "order": 5,
+          "type": "integer",
+          "default": 25,
+          "minimum": 5,
+          "maximum": 240,
+          "description": "%config.goldfishTimeoutMinutes%"
+        },
         "egmOffice.elephantCommands": {
           "order": 6,
           "type": "string",
