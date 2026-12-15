@@ -6,7 +6,7 @@ dans VS Code, et en option l'extension EGM Office. Conception :
 
 | Fichier | Rôle |
 | --- | --- |
-| [`__main__.py`](__main__.py) | CLI `install` / `uninstall` / `status` / `doctor`. Épinglage (`UPSTREAM`, `REVISION`), listes `SKILLS` et `REVIEWERS`, guide `VSCODE.md` (`adapter_guide()`, `LANGUAGE_POLICY`, `OFFICE_DELEGATION`), skill `egm-office` (`OFFICE_SKILL`), génération des fichiers (`build_files()`), manifeste et écriture sûre. |
+| [`__main__.py`](__main__.py) | CLI `install` / `uninstall` / `status` / `doctor`. Épinglage (`UPSTREAM`, `REVISION`), listes `SKILLS` et `REVIEWERS`, guide `VSCODE.md` (`adapter_guide()`, `LANGUAGE_POLICY`), génération des fichiers (`build_files()`), manifeste et écriture sûre. |
 | [`office.py`](office.py) | VSIX d'EGM Office construit en Python, installation par `code`, réglage `egmOffice.engine`. |
 | [`prereqs.py`](prereqs.py) | Recherche et vérification de `code`, `copilot`, `claude`, `codex` ; correctifs proposés. |
 | [`upstream.py`](upstream.py) | Comparaison de `REVISION` avec l'amont et rapport (code 10 si mise à jour). |

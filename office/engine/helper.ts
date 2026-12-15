@@ -278,6 +278,8 @@ export interface HelperAsk {
   project: string;
   runDir: string;
   model: string;
+  /** Reasoning effort (the CLI's default when absent). */
+  effort?: string;
   language: string;
   message: string;
   /** The conversation to continue; a new one is started without it. */
@@ -365,7 +367,7 @@ function call(o: HelperAsk, engine: Engine, conversation: HelperConversation, pr
     ? (conversation.sessionId ? { sessionId: conversation.sessionId } : {})
     : { resume: conversation.sessionId };
   return runCopilot({
-    engine, prompt, cwd: o.project, model: o.model, bin: o.bin, binArgs: o.binArgs,
+    engine, prompt, cwd: o.project, model: o.model, effort: o.effort, bin: o.bin, binArgs: o.binArgs,
     flags: helperFlagsFor(engine, o.readDirs), timeoutMs: o.timeoutMs, signal: o.signal,
     home: engine === 'copilot' ? o.copilotHome ?? goldfishCopilotHome() : undefined,
     ...session,

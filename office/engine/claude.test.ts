@@ -6,12 +6,12 @@ import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { OfficeRun, listRuns } from './engine.ts';
 import type { OfficeEvent, RunOptions } from './engine.ts';
-import { runChatWave } from './chat.ts';
 import {
   claudeArgs, claudeLeadFlags, claudeGoldfishFlags, copilotArgs, engineArgs, leadFlags, goldfishFlags,
-  leadFlagsFor, goldfishFlagsFor,
+  leadFlagsFor, goldfishFlagsFor, effortArgs, effortOf, codexArgs,
 } from './copilot.ts';
 import { officeGuide } from './protocol.ts';
+import { copilotAcpArgs } from './acp.ts';
 
 const fake = resolve(import.meta.dirname, 'fake-claude.mjs');
 
@@ -153,25 +153,6 @@ test('a run recorded before engines existed is listed as a Copilot run', () =>
     assert.equal(listRuns(project)[0].engine, 'copilot');
   }));
 
-test('a chat wave on Claude Code runs read-only reviewers and names the engine to the chat', async () => {
-  const project = mkdtempSync(join(tmpdir(), 'egm-office-claude-chat-'));
-  try {
-    const result = await runChatWave({
-      project, model: 'haiku', language: 'French', maxParallel: 8, timeoutMs: 20_000, engine: 'claude', readDirs: ['/egm'],
-      signal: new AbortController().signal, emit: () => {}, bin: process.execPath, binArgs: [fake],
-      reviewers: [
-        { key: 'style', title: 'Style', task: 'Relire le document en entier, persona style.' },
-        { key: 'zoom_out', title: 'Zoom Out', task: 'ALWAYS-FAIL — reviewer that crashes every time.' },
-      ],
-    });
-    assert.deepEqual(result.outcomes.map((o) => [o.id, o.status]), [['01-style', 'completed'], ['02-zoom_out', 'not run']]);
-    assert.match(result.text, /fresh, read-only Claude Code process/);
-    assert.match(result.text, /constat du relecteur \(haiku\)/);
-  } finally {
-    rmSync(project, { recursive: true, force: true });
-  }
-});
-
 test('with commands asked, the Claude lead keeps its shell and sends each permission prompt to the approval server', () => {
   const flags = claudeLeadFlags(['/egm'], '/run/approval-mcp.json');
   assert.equal(flags[flags.indexOf('--permission-mode') + 1], 'acceptEdits', 'file edits need no approval');
@@ -244,3 +225,19 @@ test('« always allow » runs the later commands of the action without asking, a
     assert.match(String(end && end.type === 'lead.turn.end' ? end.output : ''), /^Commande : allow \/ allow/);
     assert.ok(existsSync(join(run.runDir, 'approvals', 'allow-all')), 'kept in the run folder for a resume');
   }));
+
+test('the reasoning effort reaches each CLI in its own form, auto and unknown levels pass none', () => {
+  const base = { prompt: 'p', cwd: '.', model: 'm', flags: [], timeoutMs: 1 };
+  assert.deepEqual(effortArgs({ engine: 'claude', effort: 'high' }), ['--effort', 'high']);
+  assert.deepEqual(effortArgs({ engine: 'copilot', effort: 'medium' }), ['--reasoning-effort', 'medium']);
+  assert.deepEqual(effortArgs({ engine: undefined, effort: 'max' }), ['--reasoning-effort', 'max']);
+  assert.deepEqual(effortArgs({ engine: 'codex', effort: 'xhigh' }), ['-c', 'model_reasoning_effort="xhigh"']);
+  for (const effort of [undefined, '', 'auto', 'huge']) assert.deepEqual(effortArgs({ engine: 'claude', effort }), []);
+  assert.deepEqual(effortArgs({ engine: 'codex', effort: 'max' }), [], 'Codex knows no max');
+  assert.equal(effortOf({ engine: 'claude', effort: ' High ' }), 'high');
+  assert.ok(claudeArgs({ ...base, engine: 'claude', effort: 'low' }).join(' ').includes('--effort low'));
+  assert.ok(copilotArgs({ ...base, engine: 'copilot', effort: 'low' }).join(' ').includes('--reasoning-effort low'));
+  assert.ok(codexArgs({ ...base, engine: 'codex', effort: 'low' }).includes('model_reasoning_effort="low"'));
+  assert.ok(copilotAcpArgs({ ...base, engine: 'copilot', effort: 'high' }).join(' ').includes('--reasoning-effort high'));
+  assert.ok(!claudeArgs({ ...base, engine: 'claude' }).includes('--effort'));
+});

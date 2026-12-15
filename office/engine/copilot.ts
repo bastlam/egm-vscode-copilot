@@ -83,6 +83,8 @@ export interface CopilotRun {
   resume?: string;
   /** Extra flags (permissions). */
   flags: string[];
+  /** Reasoning effort (low, medium, high…); the CLI's own default when absent or `auto`. */
+  effort?: string;
   timeoutMs: number;
   /** Executable; defaults to `copilot` or `claude` depending on the engine (override for tests). */
   bin?: string;
@@ -203,8 +205,30 @@ export function claudeOutput(events: string): { text: string; errors: string[]; 
   return { text: failed ? '' : text, errors: failed ? [text || String(result.subtype ?? 'error')] : [], failed, sessionId: result.session_id, usage, limit };
 }
 
+/** Reasoning efforts each engine accepts (the model may support fewer). */
+export const EFFORTS: Record<Engine, string[]> = {
+  claude: ['low', 'medium', 'high', 'xhigh', 'max'],
+  copilot: ['low', 'medium', 'high', 'xhigh', 'max'],
+  codex: ['minimal', 'low', 'medium', 'high', 'xhigh'],
+};
+
+/** The effort to pass, if any: `auto`, empty or a level the engine does not know passes none. */
+export function effortOf(run: { engine?: Engine; effort?: string }): string | undefined {
+  const effort = String(run.effort ?? '').trim().toLowerCase();
+  return EFFORTS[run.engine ?? 'copilot'].includes(effort) ? effort : undefined;
+}
+
+/** The effort flag of the run's CLI (Claude Code `--effort`, Copilot CLI `--reasoning-effort`, Codex a config key). */
+export function effortArgs(run: { engine?: Engine; effort?: string }): string[] {
+  const effort = effortOf(run);
+  if (!effort) return [];
+  if (run.engine === 'claude') return ['--effort', effort];
+  if (run.engine === 'codex') return ['-c', `model_reasoning_effort="${effort}"`];
+  return ['--reasoning-effort', effort];
+}
+
 export function copilotArgs(run: CopilotRun, usageFile?: string): string[] {
-  const args = ['-p', run.prompt, '-s', '--model', run.model];
+  const args = ['-p', run.prompt, '-s', '--model', run.model, ...effortArgs(run)];
   if (run.sessionId) args.push(`--session-id=${run.sessionId}`);
   if (run.resume) args.push(`--resume=${run.resume}`);
   if (usageFile) args.push('--usage-output-file', usageFile);
@@ -219,6 +243,7 @@ export function claudeArgs(run: CopilotRun): string[] {
   return [
     '-p', run.prompt, '--output-format', 'stream-json', '--verbose',
     ...(run.model && run.model !== 'auto' ? ['--model', run.model] : []),
+    ...effortArgs(run),
     ...(run.sessionId ? ['--session-id', run.sessionId] : []),
     ...(run.resume ? ['--resume', run.resume] : []),
     ...run.flags,
@@ -236,6 +261,7 @@ export function codexArgs(run: CopilotRun): string[] {
     'exec', ...(run.resume ? ['resume'] : []),
     '--json', '--skip-git-repo-check',
     ...(run.model && run.model !== 'auto' ? ['-m', run.model] : []),
+    ...effortArgs(run),
     ...run.flags,
     ...(run.resume ? [run.resume] : []),
     '-',

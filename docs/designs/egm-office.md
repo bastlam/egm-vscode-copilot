@@ -45,8 +45,7 @@ validations EGM par des boutons.
 
 | Fichier | Rôle |
 | --- | --- |
-| [`extension.cjs`](../../office/extension.cjs) | Activation, commandes, choix de l'action, du moteur, des modèles, de la langue et de la cible ; pont moteur ↔ panneau ; outil `egmGoldfish` ; installation et mise à jour d'EGM dans le projet. |
-| [`tools.cjs`](../../office/tools.cjs) | Outils du chat `egmOffice_start`, `_resume`, `_answer`, `_status`, `_stop` (suivi `RunTracker`). |
+| [`extension.cjs`](../../office/extension.cjs) | Activation, commandes, choix de l'action, du moteur, des modèles et de leurs efforts, de la langue et de la cible ; pont moteur ↔ panneau ; installation et mise à jour d'EGM dans le projet. |
 | [`engines.cjs`](../../office/engines.cjs) | Où trouver chaque CLI (`copilot`, `claude`, `codex`) et comment l'installer. |
 | [`project.cjs`](../../office/project.cjs) | Runtime EGM du projet ou de l'utilisateur, version du manifeste, commande d'installation depuis la dernière release. |
 | [`update.cjs`](../../office/update.cjs) | Dernière release GitHub, VSIX plus récent, contrôle par `SHA256SUMS`. |
@@ -56,7 +55,6 @@ validations EGM par des boutons.
 | [`engine/copilot.ts`](../../office/engine/copilot.ts) | Lancement des CLI, arguments et droits par moteur et par rôle. |
 | [`engine/acp.ts`](../../office/engine/acp.ts) | Éléphant Copilot CLI par `copilot --acp`, dont les commandes attendent l'accord de la personne (3.5). |
 | [`engine/approval-mcp.mjs`](../../office/engine/approval-mcp.mjs) | Serveur MCP des demandes de permission de l'éléphant Claude Code (3.5). |
-| [`engine/chat.ts`](../../office/engine/chat.ts) | Vague de goldfish demandée par l'agent `egm` du chat (`#egmGoldfish`). |
 | [`engine/helper.ts`](../../office/engine/helper.ts) | Aide de Willy (le bonnet d'âne) pendant une question : contexte, droits, une session par conversation (`askHelper()`). |
 | [`engine/cli.ts`](../../office/engine/cli.ts) | Ligne de commande de développement (sans interface), hors VSIX. |
 | [`media/`](../../office/media/) | Panneau : `panel.js`, `scene.js`, `sprites.js`, `themes/` (un fichier par thème), `i18n.js`, `markdown.js`, `demo.js`, `office.css`. |
@@ -148,7 +146,7 @@ reçoit les échanges écrits dans `help/NN.md`.
 
 ### 3.4 Fichiers de travail
 
-`.egm-office/runs/<id>/` : `run.json` (`RunRecord` : session, moteur, modèles, langue,
+`.egm-office/runs/<id>/` : `run.json` (`RunRecord` : session, moteur, modèles, efforts, langue,
 statut, tours, `commands` : commandes de l'éléphant demandées ou non), `events.jsonl` (journal des événements `OfficeEvent`), `lead-turn-NN.md`,
 `dispatch/`, `results/`, `help/NN.md` (une conversation avec Willy par fichier,
 avec sa session), `approvals/` (commandes de l'éléphant, voir 3.5 : `allow-all`, et sous Claude
@@ -289,6 +287,16 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
 - **Modèles** : un pour l'éléphant, un pour les goldfish (« comme l'éléphant » possible) ;
   Copilot propose les modèles de l'API de VS Code, Claude et Codex une liste dédiée et une
   saisie libre.
+- **Efforts de réflexion** : après chaque modèle, [`pickEffort()`](../../office/extension.cjs)
+  propose `auto` (rien n'est transmis), les niveaux du moteur (`EFFORTS` dans
+  [`copilot.ts`](../../office/engine/copilot.ts) : low à max, Codex minimal à xhigh) et, pour
+  les goldfish, « comme l'éléphant » ; dernier choix en tête, par moteur et par rôle.
+  `effortArgs()` les traduit : `--effort` (Claude Code), `--reasoning-effort` (Copilot CLI, en
+  `-p` comme en `--acp`), `-c model_reasoning_effort` (`codex exec`), `effort` de `turn/start`
+  (app-server). `RunOptions.effort` et `goldfishEffort`, gardés dans `run.json` ; la reprise
+  ([`resumeRun()`](../../office/extension.cjs)) les repropose (`pickEffort(…, current)`, ceux de
+  l'action en tête), les modèles non (la session de l'éléphant leur appartient). Willy prend
+  celui des goldfish quand il garde leur modèle.
 - **Langues** : `egmOffice.uiLanguage` pour l'interface (en, fr, es, de ;
   [`i18n.js`](../../office/media/i18n.js), partagé avec le panneau) et `egmOffice.language`
   pour les échanges et les livrables (demandée à chaque action par défaut).
@@ -311,7 +319,7 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   VS Code, le panneau réaffiche la dernière action ([`restore.cjs`](../../office/restore.cjs)).
   Une action terminée et non mise en pause ([`isFinished()`](../../office/restore.cjs)) fait
   d'abord choisir entre la consulter, réaffichée sans rien lancer comme à la réouverture
-  (`showRun()`), et la compléter (reprise ordinaire), aussi depuis l'outil `egmOffice_resume`.
+  (`showRun()`), et la compléter (reprise ordinaire).
 - **Comment commencer** : au chargement du panneau (`ready`), sans action en cours ni action
   passée à réafficher (`lastRun()` vide), sans démo ni texte demandé en attente, l'extension
   envoie `welcome` : le panneau affiche la carte `#welcome` (`showWelcome()`), le parcours
@@ -480,16 +488,12 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
 
 ## 6. Depuis le chat Copilot
 
-- **Outil `egmGoldfish`** (`egmOffice_goldfish`) : l'agent `egm` du mode classique reste
-  l'éléphant et confie chaque vague de relecteurs à EGM Office
-  ([`runChatWave()`](../../office/engine/chat.ts)) ; les goldfish apparaissent dans le
-  bureau et leurs rapports reviennent au chat. Activé dans le guide `VSCODE.md` par
-  `--with-office`.
-- **Skill `egm-office`** et outils `egmOffice_*` ([`tools.cjs`](../../office/tools.cjs)) :
-  l'action tourne dans le bureau et le chat relaie les questions de l'éléphant. Chaque appel
-  rend la main à la prochaine décision, à la fin, ou après 10 minutes (« toujours en
-  cours », l'agent rappelle `egmOffice_status`). Une seule action à la fois. Les commandes de
-  l'éléphant (3.5) se valident dans le bureau, jamais depuis le chat.
+Aucun outil pour le chat : EGM Office se pilote depuis son bureau et la palette de commandes.
+Les outils `egmGoldfish` (vague de goldfish confiée par l'agent `egm` du chat) et `egmOffice_*`
+(skill `egm-office`, l'action suivie depuis le chat) ont été retirés en 0.37.0 : le bureau
+(lancement, questions, aide de Willy, commentaires, reprise) faisait tout cela mieux, et les
+questions relayées par le chat n'en profitaient pas. L'agent `egm` du chat, installé avec ou
+sans EGM Office, délègue à ses sous-agents natifs.
 
 ## 7. Tests
 
@@ -518,5 +522,3 @@ de goldfish en lecture seule (le fichier qu'on lui demande d'écrire ne doit pas
 - Sous Copilot CLI, un refus coûte une requête de plus (relance du tour), et l'éléphant
   dépend du mode ACP de Copilot CLI (1.0.123 testée).
 - Certaines questions restent en anglais quand EGM impose un texte mot pour mot.
-- L'essai de bout en bout dans le harness Copilot du skill `egm-office` n'est pas consigné
-  (voir le [remplacement du participant](egm-office-participant-migration.md)).

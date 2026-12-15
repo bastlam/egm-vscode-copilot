@@ -45,8 +45,6 @@ function labelOf(workflow, t = tr()) {
 
 let panel;
 let current; // { run, pendingAnswer }
-/** Follows the latest action for the chat tools (egmOffice_status and the others). */
-let tracker;
 let enginePromise;
 
 function engine(context) {
@@ -508,6 +506,41 @@ async function pickModel(context, engine = 'copilot', role = 'lead', leadModel) 
   if (!model) return undefined;
   await context.globalState.update(key, model);
   return model === SAME_AS_LEAD ? leadModel : model;
+}
+
+/**
+ * Reasoning efforts each engine accepts, as in engine/copilot.ts (EFFORTS): the panel module is
+ * loaded only once the action is chosen, after this pick.
+ */
+const EFFORTS = {
+  claude: ['low', 'medium', 'high', 'xhigh', 'max'],
+  copilot: ['low', 'medium', 'high', 'xhigh', 'max'],
+  codex: ['minimal', 'low', 'medium', 'high', 'xhigh'],
+};
+
+/**
+ * The reasoning effort of `role` after its model: auto (the tool's default), a level, or for the
+ * Goldfish the Elephant's. The last choice comes first: Enter keeps it. `current`: on a resume,
+ * the action's own effort, first instead (the model cannot change there, the effort can).
+ */
+async function pickEffort(context, engine = 'copilot', role = 'lead', model = 'auto', leadEffort = 'auto', current) {
+  const t = tr();
+  const key = `egmOffice.lastEffort.${engine}.${role}`;
+  const levels = EFFORTS[engine] ?? EFFORTS.copilot;
+  let last = current ?? context.globalState.get(key, role === 'lead' ? 'auto' : SAME_AS_LEAD);
+  if (last !== SAME_AS_LEAD && last !== 'auto' && !levels.includes(last)) last = 'auto';
+  const items = [
+    ...(role === 'goldfish' ? [{ label: t('effort.sameAsLead'), description: t('effort.sameAsLeadDesc', { effort: leadEffort }), effort: SAME_AS_LEAD }] : []),
+    { label: 'auto', description: t('effort.auto'), effort: 'auto' },
+    ...levels.map((level) => ({ label: level, description: t(`effort.${level}`), effort: level })),
+  ].map((item) => ({ ...item, description: item.effort === last ? `${item.description} · ${t(current ? 'effort.current' : 'model.lastChoice')}` : item.description }))
+    .sort((a, b) => (b.effort === last) - (a.effort === last));
+  const picked = await vscode.window.showQuickPick(items, {
+    title: t('effort.title', { role: t(`role.${role}`), model }), placeHolder: t('effort.placeholder'),
+  });
+  if (!picked) return undefined;
+  await context.globalState.update(key, picked.effort);
+  return picked.effort === SAME_AS_LEAD ? leadEffort : picked.effort;
 }
 
 const LANGUAGES = [
@@ -1183,6 +1216,8 @@ async function onHelp(context, message) {
   try {
     result = await mod.askHelper({
       engine: engineName, project: o.project, runDir: live.run.runDir, model, language: o.language, message: text,
+      // The Goldfish's effort, with their model only: another model may not know that level.
+      ...(model === (o.goldfishModel ?? o.model) && o.goldfishEffort ? { effort: o.goldfishEffort } : {}),
       conversation, newQuestion: !!(message.first && message.resume && conversation), readDirs: [o.runtime],
       timeoutMs: 10 * 60_000, signal: controller.signal, bin: o.bin, binArgs: o.binArgs,
     });
@@ -1410,8 +1445,12 @@ async function start(context, preset) {
   if (!engineBinary(engine)) return;
   const model = await pickModel(context, engine, 'lead');
   if (!model) return;
+  const effort = await pickEffort(context, engine, 'lead', model);
+  if (!effort) return;
   const goldfishModel = await pickModel(context, engine, 'goldfish', model);
   if (!goldfishModel) return;
+  const goldfishEffort = await pickEffort(context, engine, 'goldfish', goldfishModel, effort);
+  if (!goldfishEffort) return;
   const language = await pickLanguage(context);
   if (!language) return;
   const asked = await askArgs(context, action, folder, engine, suggested ? existing(folder, preset) : {});
@@ -1422,12 +1461,20 @@ async function start(context, preset) {
   if (!mod) return;
   // Another action started or resumed while this one was being chosen.
   if (current && !current.finished) return;
-  launch(context, mod, { folder, runtime, engine, workflow: action.workflow, label: action.label, args, model, goldfishModel, language, continueSession });
+  launch(context, mod, { folder, runtime, engine, workflow: action.workflow, label: action.label, args, model, goldfishModel, effort, goldfishEffort, language, continueSession });
 }
 
 /** "model X", or "elephant X · goldfish Y" when they differ. */
 function models(lead, goldfish, t = tr()) {
   return lead === goldfish ? t('models.one', { model: lead }) : t('models.both', { lead, goldfish });
+}
+
+/** " · effort high", or " · effort high / medium" (Elephant / Goldfish); nothing when left to the tool. */
+function efforts(run, t = tr()) {
+  const lead = run.effort || 'auto';
+  const goldfish = run.goldfishEffort || 'auto';
+  if (lead === 'auto' && goldfish === 'auto') return '';
+  return ` · ${t('effort.summary', { effort: lead === goldfish ? lead : `${lead} / ${goldfish}` })}`;
 }
 
 /** A run status in words ("finished", "stopped"…). */
@@ -1451,11 +1498,7 @@ async function loadEngine(context) {
  * Starts a new run, or continues one when `resume` is set (same lead session, same folder, same
  * engine). Returns undefined when the engine's executable cannot be found.
  */
-/**
- * `askInChat`: the action is driven from Copilot Chat (egmOffice tools, @egm-office), which asks the
- * Elephant's questions; the panel then only notes them instead of showing them.
- */
-function launch(context, mod, { folder, runtime, engine = configuredEngine(), workflow, label, args, model, goldfishModel = model, language, resume, continueSession, history, askInChat = false }) {
+function launch(context, mod, { folder, runtime, engine = configuredEngine(), workflow, label, args, model, goldfishModel = model, effort, goldfishEffort, language, resume, continueSession, history }) {
   const settings = vscode.workspace.getConfiguration('egmOffice');
   const bin = engineBinary(engine);
   if (!bin) return undefined;
@@ -1470,6 +1513,8 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
     args,
     model,
     goldfishModel,
+    effort,
+    goldfishEffort,
     language,
     resume,
     continueSession,
@@ -1484,12 +1529,11 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
   });
   current = Object.assign(state, { run });
   shown = { folder, runDir: run.runDir };
-  // help: the dunce's help is offered at the Elephant's questions (not when the chat asks them).
-  post({ type: 'reset', action: label, workflow, model, goldfishModel, language, askInChat, help: !askInChat, engine: ENGINE_LABELS[engine], project: path.basename(folder), resumed: !!resume });
+  post({ type: 'reset', action: label, workflow, model, goldfishModel, language, help: true, engine: ENGINE_LABELS[engine], project: path.basename(folder), resumed: !!resume });
   if (history?.length) post({ type: 'history', events: history.map((event) => relativize(event, folder)) });
   // A resumed action keeps its latest conversation with the dunce (read back from help/NN.md):
   // « Resume the previous conversation » still works after VS Code was reloaded.
-  const previousHelp = resume && !askInChat ? mod.lastHelperConversation?.(run.runDir) : undefined;
+  const previousHelp = resume ? mod.lastHelperConversation?.(run.runDir) : undefined;
   if (previousHelp) {
     state.helper.last = previousHelp.conversation;
     state.helper.all.push(previousHelp.conversation);
@@ -1520,7 +1564,6 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
     vscode.window.showErrorMessage(`EGM Office : ${error?.message ?? error}`);
     return 'failed';
   });
-  tracker = new (require('./tools.cjs').RunTracker)(run, done, { folder, label });
   return { run, state, done, folder, label };
 }
 
@@ -1579,7 +1622,7 @@ async function testNotifications(only) {
   if (!errors.length) vscode.window.showInformationMessage(t('notify.testSent'));
 }
 
-/** Answers the pending gate or question, from the panel, a chat button or the input box. */
+/** Answers the pending gate or question, from the panel. */
 function answerCurrent(text, shown) {
   if (!current?.pendingAnswer) return false;
   const resolve = current.pendingAnswer;
@@ -1605,11 +1648,7 @@ function showRun(context, run, folder) {
 }
 
 /** Lists the project's earlier runs and continues the chosen one on its own lead session. */
-/**
- * `message`: the note for the Elephant when it is already known (egmOffice_resume); otherwise
- * the person is asked for it.
- */
-async function resumeRun(context, { askInChat = false, message: given } = {}) {
+async function resumeRun(context) {
   const t = tr();
   if (current && !current.finished) {
     vscode.window.showWarningMessage(t('ext.busyResume'));
@@ -1631,7 +1670,7 @@ async function resumeRun(context, { askInChat = false, message: given } = {}) {
   const date = (iso) => new Date(iso).toLocaleString(t.locale, { dateStyle: 'short', timeStyle: 'short' });
   const picked = await vscode.window.showQuickPick(runs.map((run) => ({
     label: `${labelOf(run.workflow, t)} — ${date(run.updated)}`,
-    description: `${statusWord(run.status, t)} · ${t.n('turns', run.turns)} · ${ENGINE_LABELS[run.engine ?? 'copilot']} · ${models(run.model, run.goldfishModel ?? run.model, t)} · ${run.language}`,
+    description: `${statusWord(run.status, t)} · ${t.n('turns', run.turns)} · ${ENGINE_LABELS[run.engine ?? 'copilot']} · ${models(run.model, run.goldfishModel ?? run.model, t)}${efforts(run, t)} · ${run.language}`,
     detail: run.args || undefined,
     run,
   })), { title: t('resume.title'), placeHolder: t('resume.placeholder'), matchOnDetail: true });
@@ -1647,136 +1686,40 @@ async function resumeRun(context, { askInChat = false, message: given } = {}) {
     if (!choice) return;
     if (!choice.complete) {
       showRun(context, picked.run, folder);
-      return askInChat ? 'The person chose to only look at this finished action: it is shown in the EGM Office panel and nothing was run. Do not resume it again unless they ask.' : undefined;
+      return;
     }
   }
   // Stopped on a question of the Elephant, nothing changed since: the question is asked again as it
   // was, without a lead turn (no request); what the person wants to say goes into their answer.
-  const pending = given ? undefined : mod.pendingQuestion?.(picked.run.runDir, folder);
-  const message = pending ? '' : typeof given === 'string' ? given : await vscode.window.showInputBox({
+  const pending = mod.pendingQuestion?.(picked.run.runDir, folder);
+  const message = pending ? '' : await vscode.window.showInputBox({
     title: t('resume.messageTitle'),
     prompt: t('resume.messagePrompt'),
     placeHolder: t('resume.messagePlaceholder'),
     ignoreFocusOut: true,
   });
   if (message === undefined) return;
+  const { run } = picked;
+  // Same models (the lead session belongs to its model), but the efforts may change: for instance
+  // after a model refused a level. The action's own come first; Enter keeps them.
+  const engine = run.engine ?? 'copilot';
+  const effort = await pickEffort(context, engine, 'lead', run.model, 'auto', run.effort || 'auto');
+  if (!effort) return;
+  const goldfishEffort = await pickEffort(context, engine, 'goldfish', run.goldfishModel ?? run.model, effort, run.goldfishEffort || 'auto');
+  if (!goldfishEffort) return;
   // Another action started meanwhile (« Start an action » chosen during these questions).
   if (current && !current.finished) return;
-  const { run } = picked;
   return launch(context, mod, {
     // Same engine as the earlier part: its lead session only exists in that CLI.
-    folder, runtime, engine: run.engine ?? 'copilot', workflow: run.workflow, args: run.args, model: run.model,
-    goldfishModel: run.goldfishModel ?? run.model, language: run.language,
+    folder, runtime, engine, workflow: run.workflow, args: run.args, model: run.model,
+    goldfishModel: run.goldfishModel ?? run.model, effort, goldfishEffort, language: run.language,
     label: labelOf(run.workflow, t),
     resume: { runDir: run.runDir, sessionId: run.sessionId, message, pending },
     history: readHistory(run.runDir),
-    askInChat,
   });
 }
 
-/**
- * `#egmGoldfish`: lets the Copilot Chat `egm` agent (the Elephant) delegate Goldfish reviewers to
- * EGM Office. Each reviewer is a fresh read-only Copilot CLI (or Claude Code) process, animated in the panel; the
- * tool returns their reports to the chat.
- */
-function goldfishTool(context) {
-  return {
-    prepareInvocation(options) {
-      const count = Array.isArray(options.input?.reviewers) ? options.input.reviewers.length : 0;
-      const model = vscode.workspace.getConfiguration('egmOffice').get('goldfishModel', 'auto');
-      const engine = configuredEngine();
-      const t = tr();
-      const cost = t({ claude: 'tool.costClaude', codex: 'tool.costCodex' }[engine] ?? 'tool.costCopilot');
-      return {
-        invocationMessage: t('tool.goldfishAtWork', { count }),
-        confirmationMessages: {
-          title: t('tool.goldfishTitle'),
-          message: new vscode.MarkdownString(t.n('tool.goldfishMessage', count, { engine: ENGINE_LABELS[engine], model, cost })),
-        },
-      };
-    },
-    async invoke(options, token) {
-      const input = options.input ?? {};
-      const settings = vscode.workspace.getConfiguration('egmOffice');
-      const mod = await import(pathToFileURL(path.join(context.extensionPath, 'engine', 'chat.ts')).href);
-      const problem = mod.checkReviewers(input.reviewers);
-      if (problem) throw new Error(`egmGoldfish: ${problem}`);
-      if (current && !current.finished) throw new Error('EGM Office is busy with another action; wait for it or stop it, then call the tool again.');
-      const folder = (vscode.workspace.workspaceFolders ?? [])[0]?.uri.fsPath;
-      if (!folder) throw new Error('EGM Office needs an open workspace folder.');
-      const configuredLanguage = settings.get('language', 'ask');
-      const language = input.language || (configuredLanguage !== 'ask' ? configuredLanguage : context.globalState.get('egmOffice.lastLanguage', 'French'));
-      const model = settings.get('goldfishModel', 'auto');
-      const engine = configuredEngine();
-      const bin = engine === 'claude' ? claudeBinary() : engine === 'codex' ? codexBinary() : settings.get('copilotPath', 'copilot');
-      if (!bin) throw new Error(`EGM Office: ${ENGINE_LABELS[engine]} was not found (setting egmOffice.${engine}Path); no reviewer was run.`);
-      const runtime = findRuntime(folder);
-      const abort = new AbortController();
-      const cancel = token.onCancellationRequested(() => abort.abort());
-      const state = { finished: false, pendingAnswer: undefined, run: { stop: () => abort.abort(), options: { project: folder }, runDir: path.join(folder, '.egm-office') } };
-      current = state;
-      openPanel(context);
-      shown = { folder }; // no run of its own: nothing to export
-      post({ type: 'reset', action: tr()('action.chat'), workflow: 'chat', model, language, engine: ENGINE_LABELS[engine], project: path.basename(folder) });
-      post({ type: 'event', event: { type: 'chat.start', count: input.reviewers.length, model, engine: ENGINE_LABELS[engine] } });
-      try {
-        const result = await mod.runChatWave({
-          project: folder, reviewers: input.reviewers, model, language,
-          maxParallel: settings.get('maxParallel', 8), timeoutMs: 25 * 60_000, signal: abort.signal,
-          bin, engine, readDirs: runtime ? [runtime] : [],
-          emit: (event) => post({ type: 'event', event: relativize(event, folder) }),
-        });
-        const done = result.outcomes.filter((o) => o.status === 'completed').length;
-        post({ type: 'event', event: { type: 'chat.end', completed: done, total: result.outcomes.length, stopped: abort.signal.aborted } });
-        return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(result.text)]);
-      } finally {
-        state.finished = true;
-        cancel.dispose();
-      }
-    },
-  };
-}
-
-/**
- * egmOffice_start: same checks and choices as « Lancer une action » (models, then language unless
- * given), without the action and argument prompts. Returns the run, or a message for the agent.
- */
-async function startTool(context, { workflow, args, language }) {
-  if (current && !current.finished) return 'EGM Office is busy with another action: wait for it (egmOffice_status) or stop it (egmOffice_stop).';
-  const folder = (vscode.workspace.workspaceFolders ?? [])[0]?.uri.fsPath;
-  if (!folder) return 'EGM Office needs an open workspace folder: ask the person to run the command « EGM Office: Initialize a project ».';
-  const runtime = findRuntime(folder);
-  if (!runtime) return 'EGM is not installed for this project nor for the user: ask the person to run the command « EGM Office: Initialize a project ».';
-  const engine = configuredEngine();
-  if (!engineBinary(engine)) return `The ${ENGINE_LABELS[engine]} executable was not found (setting egmOffice.engine).`;
-  const model = await pickModel(context, engine, 'lead');
-  if (!model) return 'The person cancelled the choice of model: nothing was started.';
-  const goldfishModel = await pickModel(context, engine, 'goldfish', model);
-  if (!goldfishModel) return 'The person cancelled the choice of model: nothing was started.';
-  const chosen = typeof language === 'string' && language.trim() ? language.trim() : await pickLanguage(context);
-  if (!chosen) return 'The person cancelled the choice of language: nothing was started.';
-  const mod = await loadEngine(context);
-  if (!mod) return 'The EGM Office engine could not be loaded (see the VS Code notification).';
-  const label = labelOf(workflow);
-  return launch(context, mod, { folder, runtime, engine, workflow, label, args, model, goldfishModel, language: chosen, askInChat: true })
-    ?? 'Action not started: the configured engine was not found.';
-}
-
-/** egmOffice_resume: the person picks the action to resume; the chat then asks its questions. */
-async function resumeTool(context, { message }) {
-  if (current && !current.finished) return 'EGM Office is busy with another action: wait for it (egmOffice_status) or stop it (egmOffice_stop).';
-  const handle = await resumeRun(context, { askInChat: true, message: typeof message === 'string' && message.trim() ? message.trim() : undefined });
-  return handle ?? 'No action was resumed: there was none to resume in this project, EGM is not installed, or the person cancelled.';
-}
-
 function activate(context) {
-  if (vscode.lm?.registerTool) {
-    context.subscriptions.push(vscode.lm.registerTool('egmOffice_goldfish', goldfishTool(context)));
-    // Chat tools (used by the egm-office skill): they replaced the deprecated @egm-office participant.
-    context.subscriptions.push(...require('./tools.cjs').registerTools(context, {
-      startTool, resumeTool, stop, answer: (text) => answerCurrent(text), getTracker: () => tracker, tr,
-    }));
-  }
   // The office never stays a preview tab, however it was opened or moved.
   if (vscode.window.tabGroups?.onDidChangeTabs) {
     context.subscriptions.push(vscode.window.tabGroups.onDidChangeTabs(() => { if (officePreviewTab()) keepOfficeTab(); }));
@@ -1832,13 +1775,6 @@ function activate(context) {
     vscode.commands.registerCommand('egmOffice.stop', () => stop()),
     vscode.commands.registerCommand('egmOffice.exportJournal', () => exportJournal()),
     vscode.commands.registerCommand('egmOffice.testNotifications', (only) => testNotifications(only)),
-    vscode.commands.registerCommand('egmOffice.answer', (text, shown) => {
-      if (!answerCurrent(text, shown)) vscode.window.showInformationMessage(tr()('ext.noQuestion'));
-    }),
-    vscode.commands.registerCommand('egmOffice.answerPrompt', async (question) => {
-      const text = await vscode.window.showInputBox({ title: tr()('ext.answerTitle'), prompt: question, ignoreFocusOut: true });
-      if (text) answerCurrent(text);
-    }),
   );
 }
 
