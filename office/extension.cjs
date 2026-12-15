@@ -781,6 +781,12 @@ async function pickDraft(context, action, folder, preset = {}) {
   return [source, instructions.trim()].filter(Boolean).join('\n');
 }
 
+/** How long a Goldfish may work (egmOffice.goldfishTimeoutMinutes, 25 by default, 5 to 240). */
+function goldfishTimeoutMs(settings) {
+  const minutes = Number(settings.get('goldfishTimeoutMinutes', 25));
+  return Math.min(240, Math.max(5, Number.isFinite(minutes) ? minutes : 25)) * 60_000;
+}
+
 /** `preset`: documents already chosen by « What next? » (target, report, document, source). */
 async function askArgs(context, action, folder, engine, preset = {}) {
   if (action.target) return preset.target ?? pickTarget(action, folder);
@@ -1461,7 +1467,7 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
     // Claude Code, Copilot CLI and Codex CLI: the Elephant's shell commands, each one allowed or refused in the panel.
     commands: settings.get('elephantCommands', 'ask') === 'never' ? 'never' : 'ask',
     leadTimeoutMs: 20 * 60_000,
-    goldfishTimeoutMs: 25 * 60_000,
+    goldfishTimeoutMs: goldfishTimeoutMs(settings),
     maxTurns: 60,
     bin,
     answer: () => new Promise((resolve) => { state.pendingAnswer = resolve; }),

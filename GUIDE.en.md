@@ -713,7 +713,9 @@ synthesis, brief).
 
 The model must handle tool calls and a large context (at least 64k tokens loaded). On
 Windows, Codex often tries the Microsoft Store's PowerShell first, which its sandbox refuses;
-the model goes on with `cmd`.
+the model goes on with `cmd`. A local model can be slow: a goldfish stopped with « timeout »
+went over `egmOffice.goldfishTimeoutMinutes` (25 minutes by default); raise that setting, for
+example to 60.
 
 ## Installed Files
 

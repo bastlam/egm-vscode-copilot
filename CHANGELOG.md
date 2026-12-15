@@ -4,6 +4,9 @@
 
 ### EGM Office
 
+- **Délai des goldfish réglable** : un goldfish était arrêté après 25 minutes (« délai
+  dépassé »), trop court pour un modèle local lent. Le réglage `egmOffice.goldfishTimeoutMinutes`
+  (25 par défaut, de 5 à 240) fixe ce délai.
 - **Journal remonté ramené en bas** : chaque nouvelle ligne du journal (une commande lancée, un
   tour, un livrable…) le faisait défiler jusqu'en bas, même remonté pour relire plus haut ; avec
   une commande toutes les quelques secondes, le début devenait impossible à lire. Le journal ne
