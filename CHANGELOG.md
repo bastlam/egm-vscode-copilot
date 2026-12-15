@@ -4,6 +4,11 @@
 
 ### EGM Office
 
+- **Lancement et reprise en même temps** : « Reprendre », cliqué pendant que le bureau demandait
+  le texte d'une action en cours de lancement (l'idée d'un brainstorm…), reprenait l'action tout
+  en laissant cette demande ouverte : deux cadres attendaient à la fois. La reprise ferme
+  maintenant la demande, ce qui abandonne ce lancement, et ni le lancement ni la reprise ne
+  démarrent si une autre action a commencé pendant leurs questions.
 - **Effort de réflexion au lancement** : après le modèle de l'éléphant, puis celui des goldfish,
   le lancement propose leur effort : `auto` (la valeur par défaut de l'outil, comme avant), low,
   medium, high, xhigh ou max (Codex : minimal à xhigh), et pour les goldfish « Comme
