@@ -317,7 +317,8 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   `target`, `report`, `document` ou `source`), reprend l'action (`resume`) ou donne un conseil
   (`note`, dont l'approbation humaine après un resolve : un rapport résolu n'est pas une
   approbation). Le statut d'un rapport est lu dans sa ligne `Status:`. Le panneau l'affiche
-  dans la carte `#next` (`showNext()`), sauf après une pause. Un bouton d'action envoie
+  dans la carte `#next` (`showNext()`), sauf après une pause ; l'infobulle d'un bouton d'action
+  nomme l'action qu'il prépare (« Rédaction — egm-draft »). Il envoie
   `next.start` : `start(context, preset)` saute le choix de l'action et des documents encore
   présents (`existing()`), mais demande moteur, modèles et langue comme toute action ; après
   un rapport d'écarts, EGM Lite reçoit un texte prérempli dans le panneau.
