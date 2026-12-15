@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.36.0 — 2026-12-15
 
-### EGM Office
+### EGM Office (extension 0.36.0)
 
 - **Délai des goldfish réglable** : un goldfish était arrêté après 25 minutes (« délai
   dépassé »), trop court pour un modèle local lent. Le réglage `egmOffice.goldfishTimeoutMinutes`
