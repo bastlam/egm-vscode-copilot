@@ -662,17 +662,6 @@
         case 'stage':
           Object.assign(this.light, { stage: event.stage, color: this.lightFor(event.stage), done: false });
           break;
-        case 'chat.start':
-          this.wake();
-          // The Elephant is the Copilot Chat agent: it hands the work over and waits.
-          this.reset();
-          Object.assign(this.lead, { mode: 'idle', bubble: 'paper', until: now + 1800 });
-          break;
-        case 'chat.end':
-          Object.assign(lead, { mode: 'typing', bubble: 'thinking', until: now + 2500 });
-          for (const fish of this.fish.values()) if (fish.state !== 'gone' && fish.state !== 'leave') this.leave(fish, now + 1800);
-          this.sleepAt = now + 6000;
-          break;
         case 'run.end':
           this.atWork.clear();
           Object.assign(this.light, { waiting: false, done: event.status === 'done' });

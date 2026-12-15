@@ -40,10 +40,6 @@
   let welcoming = false;
   /** The latest action ended paused (« pause » in its last answer): resuming it is the next step. */
   let endedPaused = false;
-  /** The action is driven from Copilot Chat: the chat asks the Elephant's questions, not this panel. */
-  let askInChat = false;
-  /** Question asked in the chat and not answered yet: { question, options, link }. */
-  let chatQuestion = null;
   /**
    * The dunce's help during a question of the Elephant (docs/designs/egm-office-aide-etude.md).
    * `extension`: the extension answers the help messages (not yet: only the demo does);
@@ -546,10 +542,9 @@
     renderReportQuestion();
   }
 
-  /** The Elephant's question waiting for an answer (in the office or in the chat), or null. */
+  /** The Elephant's question waiting for an answer, or null. */
   function pendingQuestion() {
-    if (!$('gate').hidden && help.question) return { question: help.question, options: help.options };
-    return chatQuestion ? { question: chatQuestion.question, options: chatQuestion.options } : null;
+    return !$('gate').hidden && help.question ? { question: help.question, options: help.options } : null;
   }
 
   /**
@@ -586,28 +581,6 @@
   }
 
   /**
-   * Chat-driven action: the question is asked in the chat; the journal notes it, with a link to
-   * answer here anyway (for instance when the chat was closed).
-   */
-  function noteChatQuestion(question, options, message) {
-    const li = document.createElement('li');
-    li.className = 'ask';
-    const time = document.createElement('time');
-    time.textContent = replayTs ? clock(replayTs) : clock();
-    li.append(time, t('p.chatQuestion'));
-    const link = document.createElement('a');
-    link.className = 'read-here';
-    link.textContent = t('p.answerHere');
-    link.title = t('p.showQuestion');
-    link.addEventListener('click', () => { link.remove(); showGate(question, options, message); });
-    li.append(link);
-    appendLog(li);
-    chatQuestion = { question, options, message, link };
-    setStatus('p.state.chatQuestion', 'ask');
-    renderReportQuestion();
-  }
-
-  /**
    * The Elephant's question. With options, each is a button; the text box below stays for a free
    * answer (EGM's « write-in »), or for a precision sent along with the option clicked.
    */
@@ -616,7 +589,6 @@
    * `message`: its whole message when it has one (open questions), shown in full in the box.
    */
   function showGate(question, options, message) {
-    chatQuestion = null;
     closeHelper();
     Object.assign(help, { entries: [], resume: false, question, options, asked: help.asked + 1, file: '' });
     $('gate-helper').hidden = !helpAvailable();
@@ -722,18 +694,12 @@
         break;
       }
       case 'gate':
-        if (askInChat) noteChatQuestion(event.gate.question, event.gate.options);
-        else {
-          log('ask', event.gate.question);
-          showGate(event.gate.question, event.gate.options);
-        }
+        log('ask', event.gate.question);
+        showGate(event.gate.question, event.gate.options);
         break;
       case 'question':
-        if (askInChat) noteChatQuestion(event.question, null, event.message);
-        else {
-          log('ask', event.question);
-          showGate(event.question, null, event.message);
-        }
+        log('ask', event.question);
+        showGate(event.question, null, event.message);
         break;
       case 'lead.session.new':
         log('lead', t('p.newSession'));
@@ -764,8 +730,6 @@
         // Nothing works any more: the activity windows say so.
         liveKeys.clear();
         refreshActivityStates();
-        chatQuestion?.link.remove();
-        chatQuestion = null;
         setRunning(false);
         const labels = {
           done: ['status.done', 'done'], stopped: ['status.stopped', 'bad'], failed: ['status.failed', 'bad'],
@@ -800,16 +764,6 @@
       case 'stage':
         setStage(event);
         log('lead', t(`stage.${event.stage}`));
-        break;
-      case 'chat.start':
-        setRunning(true);
-        setStatus('p.state.goldfishWorking', 'run');
-        log('lead', t('p.chatStart', { count: event.count, engine: event.engine ? `${event.engine}, ` : '', model: event.model }));
-        break;
-      case 'chat.end':
-        setRunning(false);
-        setStatus(event.stopped ? 'status.stopped' : 'p.state.sentToChat', event.stopped ? 'bad' : 'done');
-        log(event.completed === event.total ? 'lead' : 'bad', t('p.chatEnd', { completed: event.completed, total: event.total }));
         break;
       default:
         break;
@@ -1287,14 +1241,7 @@
   }).observe(document.querySelector('.report-head'));
   $('report-answer').addEventListener('click', (event) => {
     event.preventDefault(); // in the summary: would fold the box
-    const chat = !!chatQuestion && $('gate').hidden;
     closeReport();
-    if (chat) {
-      // Asked in the chat: shown in the office, as « answer here » in the journal does.
-      const { question, options, message, link } = chatQuestion;
-      link.remove();
-      showGate(question, options, message);
-    }
     ($('gate-options').querySelector('button') || $('gate-text')).focus();
   });
   document.addEventListener('selectionchange', () => requestAnimationFrame(placeCommentBubble));
@@ -1598,7 +1545,7 @@
 
   /** The dunce's help is offered while the demo plays, or once the extension answers it. */
   function helpAvailable() {
-    return !askInChat && (!!demoRun || help.extension);
+    return !!demoRun || help.extension;
   }
 
   /**
@@ -1958,9 +1905,7 @@
   function receive(data, restoring = false) {
     if (data.type === 'reset') {
       scene.demo = false; // a real action (the demo sets it again just after)
-      askInChat = !!data.askInChat;
       help.extension = !!data.help;
-      chatQuestion = null;
       endedPaused = false;
       hideNext();
       hideWelcome();
@@ -1993,7 +1938,7 @@
       $('meta').removeAttribute('data-i18n');
       $('meta').textContent = metaText(data);
       // Export: a real action only (the demo and the chat's Goldfish keep no run files).
-      $('export-log').hidden = !!demoRun || data.workflow === 'chat';
+      $('export-log').hidden = !!demoRun;
       setStatus('p.state.starting', 'run');
       setRunning(true);
     } else if (data.type === 'history' && Array.isArray(data.events)) {
@@ -2048,13 +1993,11 @@
         applyLanguage();
       }
     } else if (data.type === 'answered') {
-      // Answered from the Copilot Chat: close the gate shown here, or the pending chat question.
-      if (!$('gate').hidden || chatQuestion) {
-        chatQuestion?.link.remove();
-        chatQuestion = null;
+      // Answered while the gate shows here (from another view of the panel): close it.
+      if (!$('gate').hidden) {
         hideGate();
         setStatus('p.state.working', 'run');
-        log('ask', t('p.yourChatAnswer', { text: String(data.text ?? '').replace(/^option \d+: /, '') }));
+        log('ask', t('p.yourAnswer', { text: String(data.text ?? '').replace(/^option \d+: /, '') }));
       }
     } else if (data.type === 'help.models' || data.type === 'help.reply') {
       onHelper(data);

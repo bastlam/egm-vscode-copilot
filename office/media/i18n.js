@@ -30,7 +30,6 @@
       'action.egm-drift-report.label': 'Drift report',
       'action.egm-drift-report.detail': 'Gaps between the specification and the code',
       'action.egm-drift-report.prompt': 'Specification to compare',
-      'action.chat': 'Goldfish from Copilot Chat',
 
       // Extension: notifications
       'ext.noFolder': 'EGM Office: no folder is open. Open the project folder?',
@@ -81,8 +80,6 @@
       'notify.testBody': 'Test of the EGM Office notifications.',
       'notify.testLabel': 'test',
       'notify.testSent': 'EGM Office: test notification sent.',
-      'ext.noQuestion': 'EGM Office: no question is waiting.',
-      'ext.answerTitle': 'EGM Office: answer to the elephant',
       'ext.truncated': '[… report truncated]',
       'ext.statusTooltip': 'Open the EGM Office and start an action (brainstorm, review…) — engine: {engine}',
 
@@ -114,7 +111,6 @@
       'model.codexTitle': 'EGM Office: Codex model for {role}',
       'model.codexInputTitle': 'Codex model (-m) for {role}',
       'model.codexInputPlaceholder': 'model name (e.g. gpt-5.5, or openai/gpt-oss-20b with a local provider)',
-      'tool.costCodex': 'one Codex call per reviewer',
       'model.copilotAuto': 'Copilot picks the model',
       'model.copilotOtherDesc': 'Type a Copilot CLI model id',
       'model.copilotTitle': 'EGM Office: Copilot model for {role}',
@@ -173,30 +169,11 @@
       'turns_one': '{n} turn',
       'turns_other': '{n} turns',
 
-      // Extension: #egmGoldfish and chat tools
-      'tool.costClaude': 'one Claude Code call per reviewer',
-      'tool.costCopilot': 'one Copilot request per reviewer',
       'help.costCopilot': 'one Copilot request per message',
       'help.costClaude': 'one Claude Code call per message',
       'help.costCodex': 'one Codex call per message',
       'help.noQuestion': 'Willy only helps while the Elephant waits for an answer.',
       'help.engineError': 'The EGM Office engine could not be loaded.',
-      'tool.goldfishAtWork': 'EGM Office: {count} goldfish at work…',
-      'tool.goldfishTitle': 'EGM Office: start goldfish',
-      'tool.goldfishMessage_one': '{count} Goldfish reviewer, in a fresh read-only {engine} process (model `{model}`, {cost}). It will appear in the EGM Office.',
-      'tool.goldfishMessage_other': '{count} Goldfish reviewers, each in a fresh read-only {engine} process (model `{model}`, {cost}). They will appear in the EGM Office.',
-      'tool.startRunning': 'EGM Office: {workflow} running…',
-      'tool.startTitle': 'EGM Office: start an action',
-      'tool.startMessage': 'Start `{workflow}` in the EGM Office{target}. The elephant’s model and the goldfish’s are asked next; each goldfish uses one request.',
-      'tool.startTarget': ' on `{args}`',
-      'tool.resumeRunning': 'EGM Office: resuming an action…',
-      'tool.resumeTitle': 'EGM Office: resume an action',
-      'tool.resumeMessage': 'Pick the paused, stopped or interrupted action to resume; the elephant continues on the same session.',
-      'tool.answerRunning': 'EGM Office: answer passed to the elephant ({answer})…',
-      'tool.statusRunning': 'EGM Office: following the action…',
-      'tool.stopRunning': 'EGM Office: stopping the action…',
-      'tool.stopTitle': 'EGM Office: stop the action',
-      'tool.stopMessage': 'The elephant and the goldfish at work are stopped; reports already written stay.',
 
       // Run states (notifications, resume list, panel)
       'status.done': 'finished',
@@ -295,10 +272,6 @@
       'p.earlierDocs': 'Earlier documents ({n})',
       'lead.design': 'Design',
       'p.yourAnswer': 'Your answer: {text}',
-      'p.yourChatAnswer': 'Your answer (chat): {text}',
-      'p.chatQuestion': 'Question from the elephant asked in Copilot Chat.',
-      'p.answerHere': 'answer here',
-      'p.showQuestion': 'Show the question in the office',
       'p.state.idle': 'idle',
       'p.now.idle': 'Resting',
       'p.now.thinking': 'The Elephant is thinking',
@@ -328,10 +301,8 @@
       'p.approvalTool': 'Tool: {tool}',
       'p.approvalQueue': '{n} more after this one',
       'p.state.waiting': 'waiting for your answer',
-      'p.state.chatQuestion': 'question asked in the chat',
       'p.state.stopping': 'stopping…',
       'p.state.goldfishWorking': 'goldfish at work',
-      'p.state.sentToChat': 'reports sent to the chat',
       'p.state.tooManyTurns': 'too many turns',
       'p.resumedAction': 'Action resumed.',
       'p.launched': 'Action started ({models}).',
@@ -402,8 +373,6 @@
       'next.note.approve': 'Before implementing, have the design approved by a person: a resolved report is not an approval.',
       'next.note.liteReview': 'For a larger change, EGM advises a goldfish review.',
       'next.note.liteExec': 'The checklist is ready but not implemented yet: EGM Lite does it on « exec », then a goldfish reviews the change.',
-      'p.chatStart': 'Copilot Chat (the elephant) asks for {count} goldfish ({engine}model {model}).',
-      'p.chatEnd': '{completed} of {total} goldfish returned their report; the rest happens in Copilot Chat.',
       'p.turn': 'turn {n}',
       'p.deliverableWritten': 'Deliverable written: {path}',
       'p.read': 'read',
@@ -444,7 +413,7 @@
       'p.language': 'language {language}',
 
       // Panel page
-      'html.noAction': 'No action running: click “Start an action”, or ask the egm agent of Copilot Chat for a review (#egmGoldfish tool).',
+      'html.noAction': 'No action running: click “Start an action”.',
       'html.start': 'Start an action',
       'p.roomHint': 'Little room for the office: hide the bottom panel of VS Code ({key}).',
       'p.version': 'EGM Office {version}',
@@ -547,19 +516,7 @@
       <ul>
         <li><strong>From this office</strong>: “Start an action”, then the action, the elephant’s model, the goldfish’s (Copilot, Claude or Codex, depending on the engine), the language, then the arguments: a brainstorm’s idea, a draft’s instructions or the change for EGM Lite are typed here in the office, on several lines (<kbd>Ctrl</kbd>+<kbd>Enter</kbd> to start). Review and drift report list the project’s Markdown files; Resolve lists the reports to resolve. Draft first offers the document to start from (brief, RFC, design; “Automatic”: <code>concepts_brief.md</code>, else <code>discussion_summary.md</code>), then its instructions; that document shows in the Elephant block, marked “start” and read-only. The document a review reads (or a resolve corrects) comes first there, marked “target”; “file” opens it in the editor to edit it.</li>
         <li><strong>From the command palette</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>): <code>EGM Office: Start an EGM action</code>, <code>Resume an EGM action</code>, <code>Stop the current action</code>, <code>Open the office</code>, <code>Change the office theme</code>, <code>Change the engine</code>, <code>Initialize a project</code>, <code>Demo (no model, no token)</code> (a brainstorm or a review played without any model, to discover the office), <code>Check for updates</code>, <code>Test the notifications</code>. “EGM Office” button in the status bar.</li>
-        <li><strong>From Copilot Chat, with the <code>/egm-office</code> skill</strong>: the action runs here and the chat follows it (stages, findings, the elephant’s questions).</li>
-        <li><strong>From Copilot Chat, with the <code>egm</code> agent</strong> (classic mode, installed with <code>--with-office</code>): the agent stays the elephant in the chat and hands its goldfish to this office through the <code>#egmGoldfish</code> tool.</li>
       </ul>
-
-      <h3>The <code>/egm-office</code> skill</h3>
-      <p class="muted">With <code>--with-office</code>, the <code>egm-office</code> skill drives this office through the <code>egmOffice_start</code>, <code>egmOffice_resume</code>, <code>egmOffice_answer</code>, <code>egmOffice_status</code> and <code>egmOffice_stop</code> tools: the agent asks you the elephant’s questions in the chat and passes your answers on. These questions are not shown in the office: the journal says “Question from the elephant asked in Copilot Chat”, with an “answer here” link as a fallback.</p>
-      <table>
-        <tr><td><code>/egm-office review &lt;document.md&gt;</code></td><td>Goldfish review of a document (stages 5 to 9)</td></tr>
-        <tr><td><code>/egm-office brainstorm &lt;idea&gt;</code></td><td>Explore an idea with 7 goldfish</td></tr>
-        <tr><td><code>/egm-office draft</code>, <code>review-loop</code>, <code>resolve</code>, <code>lite</code>, <code>drift-report</code></td><td>Other EGM workflows, with their arguments</td></tr>
-        <tr><td><code>/egm-office resume [message]</code></td><td>Resume a paused, stopped or interrupted action (the action is picked in VS Code; the message goes to the elephant)</td></tr>
-      </table>
-      <p class="muted">If the tools are missing, tick the EGM Office group in the chat’s tool list.</p>
 
       <h3>Chat commands with the <code>egm</code> agent (classic mode)</h3>
       <p class="muted">In Copilot Chat, pick the <strong>egm</strong> agent then type a command followed by its arguments. The agent stays the elephant in the chat; its goldfish go through this office if EGM was installed with <code>--with-office</code>.</p>
@@ -572,7 +529,6 @@
         <tr><td><code>/egm-lite &lt;change&gt;</code></td><td>Quick five-step protocol</td></tr>
         <tr><td><code>/egm-drift-report &lt;specification&gt;</code></td><td>Gaps between the specification and the code</td></tr>
         <tr><td><code>/egm-bootstrap</code></td><td>Document the repository’s folders (one README per folder)</td></tr>
-        <tr><td><code>#egmGoldfish</code></td><td>Tool that starts goldfish in this office (the agent uses it on its own; you can also mention it in a message)</td></tr>
       </table>
       <p class="muted">To choose the deliverables folder, add to the message: <code>EGM artifact directory: docs/designs</code>.</p>
 
@@ -610,7 +566,7 @@
         <li><code>egmOffice.engine</code>: engine of the elephant and the goldfish, GitHub Copilot CLI (default), Claude Code (<code>egmOffice.claudePath</code>; without <code>claude</code> on the PATH, the binary of the Claude Code for VS Code extension) or Codex CLI (<code>egmOffice.codexPath</code>; OpenAI or a local model set in <code>~/.codex/config.toml</code>). A resumed action keeps its engine.</li>
         <li><code>egmOffice.theme</code>: look of the office (classic office, forest, spaceship, medieval fantasy, under the sea, pirate ship, construction site, mountain), the characters in costume to match and the reports left on the desks too (an envelope in the classic office, a folded leaf, a data pad, a sealed scroll, a pearl clam, a tankard of beer, a rolled blueprint, a ski pass); <strong>Random</strong> (default) picks one of these rooms each time the panel opens; or <strong>No theme</strong>: no room, an icon tells what is going on, framed in the stage’s colour, the questions on its right and the journal over the bottom half (click a name in the lists to read its report).</li>
         <li><code>egmOffice.checkUpdates</code>: once a day, looks for a newer EGM Office in the latest release and offers to install it (<code>EGM Office: Check for updates</code> to look now); the footer shows the version at the bottom right and, when a newer one was found (a quiet check also runs at every start), a link to install it (not during an action). It does not update EGM itself: when EGM installed for the project or the user is older than EGM Office, EGM Office offers, on opening the project and before an action, to rerun its installer (<em>Update</em>, <em>Later</em> or <em>Don’t ask again for this version</em>).</li>
-        <li><code>egmOffice.language</code> (language of the exchanges and deliverables, or “Ask for each action”), <code>egmOffice.maxParallel</code>, <code>egmOffice.goldfishTimeoutMinutes</code> (minutes a goldfish may work, 25 by default: raise it for a slow local model), <code>egmOffice.elephantCommands</code> (Claude Code, Copilot CLI and Codex CLI: “ask”, every command of the elephant waits for “Allow” in the office; “never”, no terminal), <code>egmOffice.goldfishModel</code> (goldfish started by <code>#egmGoldfish</code>), <code>egmOffice.copilotPath</code>, <code>egmOffice.fontSize</code> (text size of the office, 9 to 24 px; the animation keeps its size).</li>
+        <li><code>egmOffice.language</code> (language of the exchanges and deliverables, or “Ask for each action”), <code>egmOffice.maxParallel</code>, <code>egmOffice.goldfishTimeoutMinutes</code> (minutes a goldfish may work, 25 by default: raise it for a slow local model), <code>egmOffice.elephantCommands</code> (Claude Code, Copilot CLI and Codex CLI: “ask”, every command of the elephant waits for “Allow” in the office; “never”, no terminal), <code>egmOffice.copilotPath</code>, <code>egmOffice.fontSize</code> (text size of the office, 9 to 24 px; the animation keeps its size).</li>
         <li><code>egmOffice.notifications.system</code> (on by default): a system notification (Windows toast, macOS, Linux) when the elephant asks a question or to run a command, or when an action ends; <code>egmOffice.notifications.onlyWhenUnfocused</code> (on by default): nothing while VS Code is in front. <code>egmOffice.notifications.apprise.*</code> (off by default): also through an Apprise API server (<code>server</code>, then the <code>key</code> of a saved configuration with an optional <code>tag</code>, or the channel <code>urls</code>), to Telegram, Slack, ntfy, e-mail… Links in the settings test each channel; the demo notifies too.</li>
         <li><code>egmOffice.panelHint</code> (on by default): when the office is low (VS Code’s bottom panel open), a bar offers to hide that panel (<kbd>Ctrl</kbd>+<kbd>J</kbd>); “Don’t offer again” turns this setting off.</li>
         <li>EGM deliverables: in the project, as in classic mode. Working files (requests, goldfish answers, journal): <code>.egm-office/</code>, to ignore in git.</li>
@@ -640,7 +596,6 @@
       'action.egm-drift-report.label': 'Rapport de dérive',
       'action.egm-drift-report.detail': 'Écarts entre la spécification et le code',
       'action.egm-drift-report.prompt': 'Spécification à comparer',
-      'action.chat': 'Goldfish du chat Copilot',
 
       'ext.noFolder': 'EGM Office : aucun dossier n’est ouvert. Ouvrir le dossier du projet ?',
       'ext.openFolder': 'Ouvrir un dossier…',
@@ -690,8 +645,6 @@
       'notify.testBody': 'Test des notifications d’EGM Office.',
       'notify.testLabel': 'test',
       'notify.testSent': 'EGM Office : notification de test envoyée.',
-      'ext.noQuestion': 'EGM Office : aucune question en attente.',
-      'ext.answerTitle': 'EGM Office : réponse à l’éléphant',
       'ext.truncated': '[… rapport tronqué]',
       'ext.statusTooltip': 'Ouvrir le bureau EGM Office et lancer une action (brainstorm, revue…) — moteur : {engine}',
 
@@ -722,7 +675,6 @@
       'model.codexTitle': 'EGM Office : modèle Codex pour {role}',
       'model.codexInputTitle': 'Modèle Codex (-m) pour {role}',
       'model.codexInputPlaceholder': 'nom du modèle (ex. gpt-5.5, ou openai/gpt-oss-20b avec un fournisseur local)',
-      'tool.costCodex': 'un appel Codex par relecteur',
       'model.copilotAuto': 'Copilot choisit le modèle',
       'model.copilotOtherDesc': 'Saisir un identifiant de modèle Copilot CLI',
       'model.copilotTitle': 'EGM Office : modèle Copilot pour {role}',
@@ -780,29 +732,11 @@
       'turns_one': '{n} tour',
       'turns_other': '{n} tours',
 
-      'tool.costClaude': 'un appel Claude Code par relecteur',
-      'tool.costCopilot': 'une requête Copilot par relecteur',
       'help.costCopilot': 'une requête Copilot par message',
       'help.costClaude': 'un appel Claude Code par message',
       'help.costCodex': 'un appel Codex par message',
       'help.noQuestion': 'Willy n’aide que pendant une question de l’éléphant.',
       'help.engineError': 'Le moteur d’EGM Office n’a pas pu être chargé.',
-      'tool.goldfishAtWork': 'EGM Office : {count} goldfish au travail…',
-      'tool.goldfishTitle': 'EGM Office : lancer des goldfish',
-      'tool.goldfishMessage_one': '{count} relecteur Goldfish, dans un processus {engine} neuf, en lecture seule (modèle `{model}`, {cost}). Il apparaîtra dans le bureau EGM Office.',
-      'tool.goldfishMessage_other': '{count} relecteurs Goldfish, chacun dans un processus {engine} neuf, en lecture seule (modèle `{model}`, {cost}). Ils apparaîtront dans le bureau EGM Office.',
-      'tool.startRunning': 'EGM Office : {workflow} en cours…',
-      'tool.startTitle': 'EGM Office : lancer une action',
-      'tool.startMessage': 'Lancer `{workflow}` dans le bureau EGM Office{target}. Le modèle de l’éléphant et celui des goldfish sont demandés ensuite ; chaque goldfish consomme une requête.',
-      'tool.startTarget': ' sur `{args}`',
-      'tool.resumeRunning': 'EGM Office : reprise d’une action…',
-      'tool.resumeTitle': 'EGM Office : reprendre une action',
-      'tool.resumeMessage': 'Choisir l’action mise en pause, arrêtée ou interrompue à reprendre ; l’éléphant repart sur la même session.',
-      'tool.answerRunning': 'EGM Office : réponse transmise à l’éléphant ({answer})…',
-      'tool.statusRunning': 'EGM Office : suivi de l’action…',
-      'tool.stopRunning': 'EGM Office : arrêt de l’action…',
-      'tool.stopTitle': 'EGM Office : arrêter l’action',
-      'tool.stopMessage': 'L’éléphant et les goldfish au travail sont arrêtés ; les rapports déjà écrits restent.',
 
       'status.done': 'terminée',
       'status.failed': 'en échec',
@@ -899,10 +833,6 @@
       'p.earlierDocs': 'Documents précédents ({n})',
       'lead.design': 'Conception',
       'p.yourAnswer': 'Votre réponse : {text}',
-      'p.yourChatAnswer': 'Votre réponse (chat) : {text}',
-      'p.chatQuestion': 'Question de l’éléphant posée dans le chat Copilot.',
-      'p.answerHere': 'répondre ici',
-      'p.showQuestion': 'Afficher la question dans le bureau',
       'p.state.idle': 'au repos',
       'p.now.idle': 'Au repos',
       'p.now.thinking': 'L’éléphant réfléchit',
@@ -932,10 +862,8 @@
       'p.approvalTool': 'Outil : {tool}',
       'p.approvalQueue': 'encore {n} après celle-ci',
       'p.state.waiting': 'attend votre réponse',
-      'p.state.chatQuestion': 'question posée dans le chat',
       'p.state.stopping': 'arrêt…',
       'p.state.goldfishWorking': 'goldfish au travail',
-      'p.state.sentToChat': 'rapports envoyés au chat',
       'p.state.tooManyTurns': 'trop de tours',
       'p.resumedAction': 'Reprise de l’action.',
       'p.launched': 'Action lancée ({models}).',
@@ -1006,8 +934,6 @@
       'next.note.approve': "Avant d'implémenter, faites approuver la conception par une personne : un rapport résolu n'est pas une approbation.",
       'next.note.liteReview': 'Pour un changement plus important, EGM conseille une relecture par les goldfish.',
       'next.note.liteExec': "La checklist est prête mais pas encore implémentée : EGM Lite le fait sur « exec », puis un goldfish relit le changement.",
-      'p.chatStart': 'Le chat Copilot (l’éléphant) demande {count} goldfish ({engine}modèle {model}).',
-      'p.chatEnd': '{completed} goldfish sur {total} ont rendu leur rapport ; la suite se passe dans le chat Copilot.',
       'p.turn': 'tour {n}',
       'p.deliverableWritten': 'Livrable écrit : {path}',
       'p.read': 'lire',
@@ -1047,7 +973,7 @@
       'ext.exportFailed': 'EGM Office : le journal n’a pas pu être écrit ({error}).',
       'p.language': 'langue {language}',
 
-      'html.noAction': 'Aucune action en cours : cliquez sur « Lancer une action », ou demandez une revue à l’agent egm du chat Copilot (outil #egmGoldfish).',
+      'html.noAction': 'Aucune action en cours : cliquez sur « Lancer une action ».',
       'html.start': 'Lancer une action',
       'p.roomHint': 'Peu de place pour le bureau : masquez le panneau du bas de VS Code ({key}).',
       'p.version': 'EGM Office {version}',
@@ -1150,19 +1076,7 @@
       <ul>
         <li><strong>Depuis ce bureau</strong> : « Lancer une action », puis l’action, le modèle de l’éléphant, celui des goldfish (Copilot, Claude ou Codex, selon le moteur), la langue, puis les arguments : l’idée d’un brainstorm, les consignes d’une rédaction ou le changement d’EGM Lite se tapent ici, dans le bureau, sur plusieurs lignes (<kbd>Ctrl</kbd>+<kbd>Entrée</kbd> pour lancer). Revue et Rapport de dérive proposent les fichiers Markdown du projet ; Résolution, les rapports à résoudre. Rédaction propose d’abord le document de départ (brief, RFC, design ; « Automatique » : <code>concepts_brief.md</code>, sinon <code>discussion_summary.md</code>), puis ses consignes ; ce document s’affiche dans le bloc Éléphant, marqué « départ » et en lecture seule. Le document relu par une revue (ou corrigé par une résolution) y est en tête, marqué « cible » ; « fichier » l’ouvre dans l’éditeur pour le modifier.</li>
         <li><strong>Depuis la palette</strong> (<kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>P</kbd>) : <code>EGM Office: Lancer une action EGM</code>, <code>Reprendre une action EGM</code>, <code>Arrêter l’action en cours</code>, <code>Ouvrir le bureau</code>, <code>Changer le thème du bureau</code>, <code>Changer le moteur</code>, <code>Initialiser un projet</code>, <code>Démo (aucun modèle, aucun jeton)</code> (un brainstorm ou une revue joués sans modèle, pour découvrir le bureau), <code>Rechercher une mise à jour</code>, <code>Tester les notifications</code>. Bouton « EGM Office » dans la barre d’état.</li>
-        <li><strong>Depuis le chat Copilot, avec le skill <code>/egm-office</code></strong> : l’action tourne ici et le chat la suit (étapes, constats, questions de l’éléphant).</li>
-        <li><strong>Depuis le chat Copilot, avec l’agent <code>egm</code></strong> (mode classique, installé avec <code>--with-office</code>) : l’agent reste l’éléphant dans le chat et confie ses goldfish à ce bureau par l’outil <code>#egmGoldfish</code>.</li>
       </ul>
-
-      <h3>Le skill <code>/egm-office</code></h3>
-      <p class="muted">Avec <code>--with-office</code>, le skill <code>egm-office</code> pilote ce bureau par les outils <code>egmOffice_start</code>, <code>egmOffice_resume</code>, <code>egmOffice_answer</code>, <code>egmOffice_status</code> et <code>egmOffice_stop</code> : l’agent vous pose les questions de l’éléphant dans le chat et transmet vos réponses. Ces questions ne s’affichent pas dans le bureau : le journal indique « Question de l’éléphant posée dans le chat Copilot », avec un lien « répondre ici » en secours.</p>
-      <table>
-        <tr><td><code>/egm-office review &lt;document.md&gt;</code></td><td>Revue Goldfish d’un document (étapes 5 à 9)</td></tr>
-        <tr><td><code>/egm-office brainstorm &lt;idée&gt;</code></td><td>Explorer une idée avec 7 goldfish</td></tr>
-        <tr><td><code>/egm-office draft</code>, <code>review-loop</code>, <code>resolve</code>, <code>lite</code>, <code>drift-report</code></td><td>Autres workflows EGM, avec leurs arguments</td></tr>
-        <tr><td><code>/egm-office resume [message]</code></td><td>Reprendre une action mise en pause, arrêtée ou interrompue (choix de l’action dans VS Code ; le message va à l’éléphant)</td></tr>
-      </table>
-      <p class="muted">Si les outils manquent, cochez le groupe EGM Office dans la liste des outils du chat.</p>
 
       <h3>Commandes du chat avec l’agent <code>egm</code> (mode classique)</h3>
       <p class="muted">Dans le chat Copilot, choisissez l’agent <strong>egm</strong> puis tapez une commande suivie de ses arguments. L’agent reste l’éléphant dans le chat ; ses goldfish passent par ce bureau si EGM a été installé avec <code>--with-office</code>.</p>
@@ -1175,7 +1089,6 @@
         <tr><td><code>/egm-lite &lt;changement&gt;</code></td><td>Protocole rapide en cinq étapes</td></tr>
         <tr><td><code>/egm-drift-report &lt;spécification&gt;</code></td><td>Écarts entre la spécification et le code</td></tr>
         <tr><td><code>/egm-bootstrap</code></td><td>Documenter les dossiers du dépôt (README par dossier)</td></tr>
-        <tr><td><code>#egmGoldfish</code></td><td>Outil qui lance des goldfish dans ce bureau (l’agent l’utilise seul ; on peut aussi le citer dans un message)</td></tr>
       </table>
       <p class="muted">Pour choisir le dossier des livrables, ajoutez au message : <code>EGM artifact directory: docs/designs</code>.</p>
 
@@ -1213,7 +1126,7 @@
         <li><code>egmOffice.engine</code> : moteur de l’éléphant et des goldfish, GitHub Copilot CLI (par défaut), Claude Code (<code>egmOffice.claudePath</code> ; à défaut de <code>claude</code> dans le PATH, le binaire de l’extension Claude Code for VS Code) ou Codex CLI (<code>egmOffice.codexPath</code> ; OpenAI ou un modèle local réglé dans <code>~/.codex/config.toml</code>). Une action reprise garde son moteur.</li>
         <li><code>egmOffice.theme</code> : apparence du bureau (bureau classique, forêt, vaisseau spatial, Moyen Âge fantasy, fond marin, navire pirate, chantier, montagne), les personnages en costume assorti, et les rapports laissés sur les bureaux aussi (une enveloppe au bureau classique, une feuille pliée, une tablette, un parchemin scellé, un coquillage à perle, une chope de bière, un plan roulé, un forfait de ski) ; <strong>Aléatoire</strong> (par défaut) tire une de ces pièces à chaque ouverture du panneau ; ou <strong>Aucun thème</strong> : pas de pièce, une icône dit ce qui se passe, encadrée de la couleur de l’étape, les questions à sa droite et le journal sur la moitié basse (cliquez un nom dans les listes pour lire son rapport).</li>
         <li><code>egmOffice.checkUpdates</code> : une fois par jour, cherche une version plus récente d’EGM Office dans la dernière release et propose de l’installer (<code>EGM Office: Rechercher une mise à jour</code> pour chercher tout de suite) ; le pied de page affiche la version en bas à droite et, si une plus récente a été trouvée (une vérification discrète a aussi lieu à chaque démarrage), un lien pour l’installer (pas pendant une action). Elle ne met pas EGM lui-même à jour : quand EGM installé pour le projet ou l’utilisateur est plus ancien qu’EGM Office, celle-ci propose, à l’ouverture du projet et avant une action, de relancer son installeur (<em>Mettre à jour</em>, <em>Plus tard</em> ou <em>Ne plus demander pour cette version</em>).</li>
-        <li><code>egmOffice.language</code> (langue des échanges et des livrables, ou « Demander à chaque action »), <code>egmOffice.maxParallel</code>, <code>egmOffice.goldfishTimeoutMinutes</code> (minutes de travail d’un goldfish, 25 par défaut : à augmenter pour un modèle local lent), <code>egmOffice.elephantCommands</code> (Claude Code, Copilot CLI et Codex CLI : « ask », chaque commande de l’éléphant attend « Autoriser » dans le bureau ; « never », pas de terminal), <code>egmOffice.goldfishModel</code> (goldfish lancés par <code>#egmGoldfish</code>), <code>egmOffice.copilotPath</code>, <code>egmOffice.fontSize</code> (taille du texte du bureau, 9 à 24 px ; l’animation garde sa taille).</li>
+        <li><code>egmOffice.language</code> (langue des échanges et des livrables, ou « Demander à chaque action »), <code>egmOffice.maxParallel</code>, <code>egmOffice.goldfishTimeoutMinutes</code> (minutes de travail d’un goldfish, 25 par défaut : à augmenter pour un modèle local lent), <code>egmOffice.elephantCommands</code> (Claude Code, Copilot CLI et Codex CLI : « ask », chaque commande de l’éléphant attend « Autoriser » dans le bureau ; « never », pas de terminal), <code>egmOffice.copilotPath</code>, <code>egmOffice.fontSize</code> (taille du texte du bureau, 9 à 24 px ; l’animation garde sa taille).</li>
         <li><code>egmOffice.notifications.system</code> (activé par défaut) : notification du système (toast Windows, macOS, Linux) quand l’éléphant pose une question ou demande à lancer une commande, ou quand une action se termine ; <code>egmOffice.notifications.onlyWhenUnfocused</code> (activé par défaut) : rien tant que VS Code est au premier plan. <code>egmOffice.notifications.apprise.*</code> (désactivé par défaut) : aussi par un serveur Apprise API (<code>server</code>, puis la <code>key</code> d’une configuration enregistrée avec un <code>tag</code> facultatif, ou les <code>urls</code> des canaux), vers Telegram, Slack, ntfy, e-mail… Des liens dans les réglages testent chaque canal ; la démo notifie aussi.</li>
         <li><code>egmOffice.panelHint</code> (activé par défaut) : quand le bureau a peu de hauteur (panneau du bas de VS Code ouvert), un bandeau propose de masquer ce panneau (<kbd>Ctrl</kbd>+<kbd>J</kbd>) ; « Ne plus proposer » désactive ce réglage.</li>
         <li>Livrables EGM : dans le projet, comme en mode classique. Fichiers de travail (requêtes, réponses des goldfish, journal) : <code>.egm-office/</code>, à ignorer dans git.</li>
@@ -1243,7 +1156,6 @@
       'action.egm-drift-report.label': 'Informe de desviación',
       'action.egm-drift-report.detail': 'Diferencias entre la especificación y el código',
       'action.egm-drift-report.prompt': 'Especificación a comparar',
-      'action.chat': 'Goldfish del chat de Copilot',
 
       'ext.noFolder': 'EGM Office: no hay ninguna carpeta abierta. ¿Abrir la carpeta del proyecto?',
       'ext.openFolder': 'Abrir una carpeta…',
@@ -1293,8 +1205,6 @@
       'notify.testBody': 'Prueba de las notificaciones de EGM Office.',
       'notify.testLabel': 'prueba',
       'notify.testSent': 'EGM Office: notificación de prueba enviada.',
-      'ext.noQuestion': 'EGM Office: no hay ninguna pregunta pendiente.',
-      'ext.answerTitle': 'EGM Office: respuesta al elefante',
       'ext.truncated': '[… informe truncado]',
       'ext.statusTooltip': 'Abrir la oficina EGM Office e iniciar una acción (lluvia de ideas, revisión…) — motor: {engine}',
 
@@ -1325,7 +1235,6 @@
       'model.codexTitle': 'EGM Office: modelo de Codex para {role}',
       'model.codexInputTitle': 'Modelo de Codex (-m) para {role}',
       'model.codexInputPlaceholder': 'nombre del modelo (p. ej. gpt-5.5, u openai/gpt-oss-20b con un proveedor local)',
-      'tool.costCodex': 'una llamada a Codex por revisor',
       'model.copilotAuto': 'Copilot elige el modelo',
       'model.copilotOtherDesc': 'Escribir un identificador de modelo de Copilot CLI',
       'model.copilotTitle': 'EGM Office: modelo de Copilot para {role}',
@@ -1383,29 +1292,11 @@
       'turns_one': '{n} turno',
       'turns_other': '{n} turnos',
 
-      'tool.costClaude': 'una llamada a Claude Code por revisor',
-      'tool.costCopilot': 'una solicitud de Copilot por revisor',
       'help.costCopilot': 'una solicitud de Copilot por mensaje',
       'help.costClaude': 'una llamada a Claude Code por mensaje',
       'help.costCodex': 'una llamada a Codex por mensaje',
       'help.noQuestion': 'Willy solo ayuda mientras el elefante espera una respuesta.',
       'help.engineError': 'No se pudo cargar el motor de EGM Office.',
-      'tool.goldfishAtWork': 'EGM Office: {count} goldfish trabajando…',
-      'tool.goldfishTitle': 'EGM Office: iniciar goldfish',
-      'tool.goldfishMessage_one': '{count} revisor Goldfish, en un proceso {engine} nuevo, de solo lectura (modelo `{model}`, {cost}). Aparecerá en la oficina EGM Office.',
-      'tool.goldfishMessage_other': '{count} revisores Goldfish, cada uno en un proceso {engine} nuevo, de solo lectura (modelo `{model}`, {cost}). Aparecerán en la oficina EGM Office.',
-      'tool.startRunning': 'EGM Office: {workflow} en curso…',
-      'tool.startTitle': 'EGM Office: iniciar una acción',
-      'tool.startMessage': 'Iniciar `{workflow}` en la oficina EGM Office{target}. A continuación se piden el modelo del elefante y el de los goldfish; cada goldfish consume una solicitud.',
-      'tool.startTarget': ' sobre `{args}`',
-      'tool.resumeRunning': 'EGM Office: reanudando una acción…',
-      'tool.resumeTitle': 'EGM Office: reanudar una acción',
-      'tool.resumeMessage': 'Elegir la acción pausada, detenida o interrumpida a reanudar; el elefante continúa en la misma sesión.',
-      'tool.answerRunning': 'EGM Office: respuesta enviada al elefante ({answer})…',
-      'tool.statusRunning': 'EGM Office: siguiendo la acción…',
-      'tool.stopRunning': 'EGM Office: deteniendo la acción…',
-      'tool.stopTitle': 'EGM Office: detener la acción',
-      'tool.stopMessage': 'El elefante y los goldfish que trabajan se detienen; los informes ya escritos se conservan.',
 
       'status.done': 'terminada',
       'status.failed': 'fallida',
@@ -1502,10 +1393,6 @@
       'p.earlierDocs': 'Documentos anteriores ({n})',
       'lead.design': 'Diseño',
       'p.yourAnswer': 'Su respuesta: {text}',
-      'p.yourChatAnswer': 'Su respuesta (chat): {text}',
-      'p.chatQuestion': 'Pregunta del elefante hecha en el chat de Copilot.',
-      'p.answerHere': 'responder aquí',
-      'p.showQuestion': 'Mostrar la pregunta en la oficina',
       'p.state.idle': 'en reposo',
       'p.now.idle': 'En reposo',
       'p.now.thinking': 'El elefante está pensando',
@@ -1535,10 +1422,8 @@
       'p.approvalTool': 'Herramienta: {tool}',
       'p.approvalQueue': '{n} más después de este',
       'p.state.waiting': 'espera su respuesta',
-      'p.state.chatQuestion': 'pregunta hecha en el chat',
       'p.state.stopping': 'deteniendo…',
       'p.state.goldfishWorking': 'goldfish trabajando',
-      'p.state.sentToChat': 'informes enviados al chat',
       'p.state.tooManyTurns': 'demasiados turnos',
       'p.resumedAction': 'Acción reanudada.',
       'p.launched': 'Acción iniciada ({models}).',
@@ -1609,8 +1494,6 @@
       'next.note.approve': 'Antes de implementar, haga aprobar el diseño por una persona: un informe resuelto no es una aprobación.',
       'next.note.liteReview': 'Para un cambio mayor, EGM aconseja una revisión por los goldfish.',
       'next.note.liteExec': 'La checklist está lista pero aún no implementada: EGM Lite lo hace con « exec » y luego un goldfish revisa el cambio.',
-      'p.chatStart': 'El chat de Copilot (el elefante) pide {count} goldfish ({engine}modelo {model}).',
-      'p.chatEnd': '{completed} de {total} goldfish entregaron su informe; lo demás ocurre en el chat de Copilot.',
       'p.turn': 'turno {n}',
       'p.deliverableWritten': 'Entregable escrito: {path}',
       'p.read': 'leer',
@@ -1650,7 +1533,7 @@
       'ext.exportFailed': 'EGM Office: no se pudo escribir el diario ({error}).',
       'p.language': 'idioma {language}',
 
-      'html.noAction': 'Ninguna acción en curso: haga clic en «Iniciar una acción», o pida una revisión al agente egm del chat de Copilot (herramienta #egmGoldfish).',
+      'html.noAction': 'Ninguna acción en curso: haga clic en «Iniciar una acción».',
       'html.start': 'Iniciar una acción',
       'p.roomHint': 'Poco espacio para la oficina: oculta el panel inferior de VS Code ({key}).',
       'p.version': 'EGM Office {version}',
@@ -1753,19 +1636,7 @@
       <ul>
         <li><strong>Desde esta oficina</strong>: «Iniciar una acción», luego la acción, el modelo del elefante, el de los goldfish (Copilot, Claude o Codex, según el motor), el idioma, luego los argumentos: la idea de una lluvia de ideas, las instrucciones de una redacción o el cambio de EGM Lite se escriben aquí, en la oficina, en varias líneas (<kbd>Ctrl</kbd>+<kbd>Intro</kbd> para iniciar). Revisión e Informe de desviación proponen los archivos Markdown del proyecto; Resolución, los informes a resolver. Redacción propone primero el documento de partida (brief, RFC, diseño; «Automático»: <code>concepts_brief.md</code>, si no <code>discussion_summary.md</code>), luego sus instrucciones; ese documento se muestra en el bloque Elefante, marcado «partida» y de solo lectura. El documento que revisa una revisión (o corrige una resolución) aparece primero, marcado «objetivo»; «archivo» lo abre en el editor para modificarlo.</li>
         <li><strong>Desde la paleta de comandos</strong> (<kbd>Ctrl</kbd>+<kbd>Mayús</kbd>+<kbd>P</kbd>): <code>EGM Office: Iniciar una acción EGM</code>, <code>Reanudar una acción EGM</code>, <code>Detener la acción en curso</code>, <code>Abrir la oficina</code>, <code>Cambiar el tema de la oficina</code>, <code>Cambiar el motor</code>, <code>Inicializar un proyecto</code>, <code>Demostración (sin modelo, sin tokens)</code> (una lluvia de ideas o una revisión jugadas sin modelo, para descubrir la oficina), <code>Buscar actualizaciones</code>, <code>Probar las notificaciones</code>. Botón «EGM Office» en la barra de estado.</li>
-        <li><strong>Desde el chat de Copilot, con el skill <code>/egm-office</code></strong>: la acción se ejecuta aquí y el chat la sigue (etapas, hallazgos, preguntas del elefante).</li>
-        <li><strong>Desde el chat de Copilot, con el agente <code>egm</code></strong> (modo clásico, instalado con <code>--with-office</code>): el agente sigue siendo el elefante en el chat y confía sus goldfish a esta oficina mediante la herramienta <code>#egmGoldfish</code>.</li>
       </ul>
-
-      <h3>El skill <code>/egm-office</code></h3>
-      <p class="muted">Con <code>--with-office</code>, el skill <code>egm-office</code> dirige esta oficina mediante las herramientas <code>egmOffice_start</code>, <code>egmOffice_resume</code>, <code>egmOffice_answer</code>, <code>egmOffice_status</code> y <code>egmOffice_stop</code>: el agente le hace las preguntas del elefante en el chat y transmite sus respuestas. Estas preguntas no se muestran en la oficina: el registro indica «Pregunta del elefante hecha en el chat de Copilot», con un enlace «responder aquí» de reserva.</p>
-      <table>
-        <tr><td><code>/egm-office review &lt;documento.md&gt;</code></td><td>Revisión Goldfish de un documento (etapas 5 a 9)</td></tr>
-        <tr><td><code>/egm-office brainstorm &lt;idea&gt;</code></td><td>Explorar una idea con 7 goldfish</td></tr>
-        <tr><td><code>/egm-office draft</code>, <code>review-loop</code>, <code>resolve</code>, <code>lite</code>, <code>drift-report</code></td><td>Otros workflows EGM, con sus argumentos</td></tr>
-        <tr><td><code>/egm-office resume [mensaje]</code></td><td>Reanudar una acción pausada, detenida o interrumpida (la acción se elige en VS Code; el mensaje va al elefante)</td></tr>
-      </table>
-      <p class="muted">Si faltan las herramientas, marque el grupo EGM Office en la lista de herramientas del chat.</p>
 
       <h3>Comandos del chat con el agente <code>egm</code> (modo clásico)</h3>
       <p class="muted">En el chat de Copilot, elija el agente <strong>egm</strong> y escriba un comando seguido de sus argumentos. El agente sigue siendo el elefante en el chat; sus goldfish pasan por esta oficina si EGM se instaló con <code>--with-office</code>.</p>
@@ -1778,7 +1649,6 @@
         <tr><td><code>/egm-lite &lt;cambio&gt;</code></td><td>Protocolo rápido en cinco etapas</td></tr>
         <tr><td><code>/egm-drift-report &lt;especificación&gt;</code></td><td>Diferencias entre la especificación y el código</td></tr>
         <tr><td><code>/egm-bootstrap</code></td><td>Documentar las carpetas del repositorio (un README por carpeta)</td></tr>
-        <tr><td><code>#egmGoldfish</code></td><td>Herramienta que inicia goldfish en esta oficina (el agente la usa solo; también se puede citar en un mensaje)</td></tr>
       </table>
       <p class="muted">Para elegir la carpeta de los entregables, añada al mensaje: <code>EGM artifact directory: docs/designs</code>.</p>
 
@@ -1816,7 +1686,7 @@
         <li><code>egmOffice.engine</code>: motor del elefante y de los goldfish, GitHub Copilot CLI (por defecto), Claude Code (<code>egmOffice.claudePath</code>; sin <code>claude</code> en el PATH, el binario de la extensión Claude Code for VS Code) o Codex CLI (<code>egmOffice.codexPath</code>; OpenAI o un modelo local configurado en <code>~/.codex/config.toml</code>). Una acción reanudada conserva su motor.</li>
         <li><code>egmOffice.theme</code>: aspecto de la oficina (oficina clásica, bosque, nave espacial, fantasía medieval, fondo marino, barco pirata, obra, montaña), con los personajes disfrazados a juego, y también los informes dejados en los escritorios (un sobre en la oficina clásica, una hoja doblada, una tableta, un pergamino sellado, una almeja con perla, una jarra de cerveza, un plano enrollado, un forfait de esquí); <strong>Aleatorio</strong> (por defecto) elige una de estas salas cada vez que se abre el panel; o <strong>Sin tema</strong>: sin sala, un icono dice lo que pasa, enmarcado en el color de la etapa, las preguntas a su derecha y el diario en la mitad inferior (pulse un nombre en las listas para leer su informe).</li>
         <li><code>egmOffice.checkUpdates</code>: una vez al día, busca una versión más reciente de EGM Office en la última release y propone instalarla (<code>EGM Office: Buscar actualizaciones</code> para buscar ahora); el pie de página muestra la versión abajo a la derecha y, si se encontró una más reciente (también se comprueba en silencio en cada inicio), un enlace para instalarla (no durante una acción). No actualiza EGM en sí: cuando EGM instalado para el proyecto o el usuario es más antiguo que EGM Office, esta propone, al abrir el proyecto y antes de una acción, volver a ejecutar su instalador (<em>Actualizar</em>, <em>Más tarde</em> o <em>No volver a preguntar para esta versión</em>).</li>
-        <li><code>egmOffice.language</code> (idioma de los intercambios y entregables, o «Preguntar en cada acción»), <code>egmOffice.maxParallel</code>, <code>egmOffice.goldfishTimeoutMinutes</code> (minutos de trabajo de un goldfish, 25 por defecto: auméntelo para un modelo local lento), <code>egmOffice.elephantCommands</code> (Claude Code, Copilot CLI y Codex CLI: «ask», cada comando del elefante espera «Permitir» en la oficina; «never», sin terminal), <code>egmOffice.goldfishModel</code> (goldfish iniciados por <code>#egmGoldfish</code>), <code>egmOffice.copilotPath</code>, <code>egmOffice.fontSize</code> (tamaño del texto de la oficina, de 9 a 24 px; la animación conserva su tamaño).</li>
+        <li><code>egmOffice.language</code> (idioma de los intercambios y entregables, o «Preguntar en cada acción»), <code>egmOffice.maxParallel</code>, <code>egmOffice.goldfishTimeoutMinutes</code> (minutos de trabajo de un goldfish, 25 por defecto: auméntelo para un modelo local lento), <code>egmOffice.elephantCommands</code> (Claude Code, Copilot CLI y Codex CLI: «ask», cada comando del elefante espera «Permitir» en la oficina; «never», sin terminal), <code>egmOffice.copilotPath</code>, <code>egmOffice.fontSize</code> (tamaño del texto de la oficina, de 9 a 24 px; la animación conserva su tamaño).</li>
         <li><code>egmOffice.notifications.system</code> (activado por defecto): notificación del sistema (toast de Windows, macOS, Linux) cuando el elefante hace una pregunta o pide ejecutar un comando, o cuando termina una acción; <code>egmOffice.notifications.onlyWhenUnfocused</code> (activado por defecto): nada mientras VS Code está en primer plano. <code>egmOffice.notifications.apprise.*</code> (desactivado por defecto): también mediante un servidor Apprise API (<code>server</code>, luego la <code>key</code> de una configuración guardada con un <code>tag</code> opcional, o las <code>urls</code> de los canales), hacia Telegram, Slack, ntfy, correo… Enlaces en los ajustes prueban cada canal; la demo también notifica.</li>
         <li><code>egmOffice.panelHint</code> (activado por defecto): cuando la oficina tiene poca altura (panel inferior de VS Code abierto), una barra propone ocultar ese panel (<kbd>Ctrl</kbd>+<kbd>J</kbd>); «No volver a proponer» desactiva este ajuste.</li>
         <li>Entregables EGM: en el proyecto, como en el modo clásico. Archivos de trabajo (solicitudes, respuestas de los goldfish, registro): <code>.egm-office/</code>, a ignorar en git.</li>
@@ -1846,7 +1716,6 @@
       'action.egm-drift-report.label': 'Abweichungsbericht',
       'action.egm-drift-report.detail': 'Abweichungen zwischen Spezifikation und Code',
       'action.egm-drift-report.prompt': 'Zu vergleichende Spezifikation',
-      'action.chat': 'Goldfische aus dem Copilot-Chat',
 
       'ext.noFolder': 'EGM Office: Kein Ordner ist geöffnet. Projektordner öffnen?',
       'ext.openFolder': 'Ordner öffnen…',
@@ -1896,8 +1765,6 @@
       'notify.testBody': 'Test der EGM-Office-Benachrichtigungen.',
       'notify.testLabel': 'Test',
       'notify.testSent': 'EGM Office: Testbenachrichtigung gesendet.',
-      'ext.noQuestion': 'EGM Office: Keine Frage wartet auf eine Antwort.',
-      'ext.answerTitle': 'EGM Office: Antwort an den Elefanten',
       'ext.truncated': '[… Bericht gekürzt]',
       'ext.statusTooltip': 'Das EGM-Office-Büro öffnen und eine Aktion starten (Brainstorming, Review…) — Engine: {engine}',
 
@@ -1928,7 +1795,6 @@
       'model.codexTitle': 'EGM Office: Codex-Modell für {role}',
       'model.codexInputTitle': 'Codex-Modell (-m) für {role}',
       'model.codexInputPlaceholder': 'Modellname (z. B. gpt-5.5 oder openai/gpt-oss-20b mit lokalem Anbieter)',
-      'tool.costCodex': 'ein Codex-Aufruf pro Prüfer',
       'model.copilotAuto': 'Copilot wählt das Modell',
       'model.copilotOtherDesc': 'Eine Copilot-CLI-Modell-ID eingeben',
       'model.copilotTitle': 'EGM Office: Copilot-Modell für {role}',
@@ -1986,29 +1852,11 @@
       'turns_one': '{n} Runde',
       'turns_other': '{n} Runden',
 
-      'tool.costClaude': 'ein Claude-Code-Aufruf pro Prüfer',
-      'tool.costCopilot': 'eine Copilot-Anfrage pro Prüfer',
       'help.costCopilot': 'eine Copilot-Anfrage pro Nachricht',
       'help.costClaude': 'ein Claude-Code-Aufruf pro Nachricht',
       'help.costCodex': 'ein Codex-Aufruf pro Nachricht',
       'help.noQuestion': 'Willy hilft nur, solange der Elefant auf eine Antwort wartet.',
       'help.engineError': 'Die Engine von EGM Office konnte nicht geladen werden.',
-      'tool.goldfishAtWork': 'EGM Office: {count} Goldfische bei der Arbeit…',
-      'tool.goldfishTitle': 'EGM Office: Goldfische starten',
-      'tool.goldfishMessage_one': '{count} Goldfish-Prüfer, in einem neuen, schreibgeschützten {engine}-Prozess (Modell `{model}`, {cost}). Er erscheint im EGM-Office-Büro.',
-      'tool.goldfishMessage_other': '{count} Goldfish-Prüfer, jeder in einem neuen, schreibgeschützten {engine}-Prozess (Modell `{model}`, {cost}). Sie erscheinen im EGM-Office-Büro.',
-      'tool.startRunning': 'EGM Office: {workflow} läuft…',
-      'tool.startTitle': 'EGM Office: eine Aktion starten',
-      'tool.startMessage': '`{workflow}` im EGM-Office-Büro starten{target}. Danach werden das Modell des Elefanten und das der Goldfische abgefragt; jeder Goldfisch verbraucht eine Anfrage.',
-      'tool.startTarget': ' für `{args}`',
-      'tool.resumeRunning': 'EGM Office: Aktion wird fortgesetzt…',
-      'tool.resumeTitle': 'EGM Office: eine Aktion fortsetzen',
-      'tool.resumeMessage': 'Die pausierte, gestoppte oder unterbrochene Aktion zum Fortsetzen wählen; der Elefant macht in derselben Sitzung weiter.',
-      'tool.answerRunning': 'EGM Office: Antwort an den Elefanten übermittelt ({answer})…',
-      'tool.statusRunning': 'EGM Office: Aktion wird verfolgt…',
-      'tool.stopRunning': 'EGM Office: Aktion wird gestoppt…',
-      'tool.stopTitle': 'EGM Office: die Aktion stoppen',
-      'tool.stopMessage': 'Der Elefant und die arbeitenden Goldfische werden gestoppt; bereits geschriebene Berichte bleiben erhalten.',
 
       'status.done': 'beendet',
       'status.failed': 'fehlgeschlagen',
@@ -2105,10 +1953,6 @@
       'p.earlierDocs': 'Frühere Dokumente ({n})',
       'lead.design': 'Entwurf',
       'p.yourAnswer': 'Ihre Antwort: {text}',
-      'p.yourChatAnswer': 'Ihre Antwort (Chat): {text}',
-      'p.chatQuestion': 'Frage des Elefanten im Copilot-Chat gestellt.',
-      'p.answerHere': 'hier antworten',
-      'p.showQuestion': 'Die Frage im Büro anzeigen',
       'p.state.idle': 'in Ruhe',
       'p.now.idle': 'In Ruhe',
       'p.now.thinking': 'Der Elefant denkt nach',
@@ -2138,10 +1982,8 @@
       'p.approvalTool': 'Werkzeug: {tool}',
       'p.approvalQueue': 'noch {n} danach',
       'p.state.waiting': 'wartet auf Ihre Antwort',
-      'p.state.chatQuestion': 'Frage im Chat gestellt',
       'p.state.stopping': 'wird gestoppt…',
       'p.state.goldfishWorking': 'Goldfische bei der Arbeit',
-      'p.state.sentToChat': 'Berichte an den Chat gesendet',
       'p.state.tooManyTurns': 'zu viele Runden',
       'p.resumedAction': 'Aktion fortgesetzt.',
       'p.launched': 'Aktion gestartet ({models}).',
@@ -2212,8 +2054,6 @@
       'next.note.approve': 'Vor der Umsetzung den Entwurf von einer Person freigeben lassen: Ein geklärter Bericht ist keine Freigabe.',
       'next.note.liteReview': 'Bei einer größeren Änderung rät EGM zu einer Prüfung durch die Goldfische.',
       'next.note.liteExec': 'Die Checkliste ist fertig, aber noch nicht umgesetzt: EGM Lite tut das mit « exec », danach prüft ein Goldfisch die Änderung.',
-      'p.chatStart': 'Der Copilot-Chat (der Elefant) fordert {count} Goldfische an ({engine}Modell {model}).',
-      'p.chatEnd': '{completed} von {total} Goldfischen haben ihren Bericht abgegeben; der Rest geschieht im Copilot-Chat.',
       'p.turn': 'Runde {n}',
       'p.deliverableWritten': 'Ergebnis geschrieben: {path}',
       'p.read': 'lesen',
@@ -2253,7 +2093,7 @@
       'ext.exportFailed': 'EGM Office: Das Journal konnte nicht geschrieben werden ({error}).',
       'p.language': 'Sprache {language}',
 
-      'html.noAction': 'Keine Aktion läuft: Klicken Sie auf „Aktion starten“, oder bitten Sie den egm-Agenten im Copilot-Chat um ein Review (Werkzeug #egmGoldfish).',
+      'html.noAction': 'Keine Aktion läuft: Klicken Sie auf „Aktion starten“.',
       'html.start': 'Aktion starten',
       'p.roomHint': 'Wenig Platz für das Büro: das untere Panel von VS Code ausblenden ({key}).',
       'p.version': 'EGM Office {version}',
@@ -2356,19 +2196,7 @@
       <ul>
         <li><strong>In diesem Büro</strong>: „Aktion starten“, dann die Aktion, das Modell des Elefanten, das der Goldfische (Copilot, Claude oder Codex, je nach Engine), die Sprache, dann die Argumente: Die Idee eines Brainstormings, die Anweisungen eines Entwurfs oder die Änderung für EGM Lite werden hier im Büro eingegeben, auf mehreren Zeilen (<kbd>Strg</kbd>+<kbd>Eingabe</kbd> zum Starten). Review und Abweichungsbericht bieten die Markdown-Dateien des Projekts an; Auflösung die zu bearbeitenden Berichte. Entwurf bietet zuerst das Ausgangsdokument an (Briefing, RFC, Design; „Automatisch“: <code>concepts_brief.md</code>, sonst <code>discussion_summary.md</code>), dann die Anweisungen; dieses Dokument erscheint im Block Elefant, als „Ausgang“ markiert und schreibgeschützt. Das Dokument, das eine Prüfung liest (oder eine Klärung korrigiert), steht dort an erster Stelle, als „Ziel“ markiert; „Datei“ öffnet es zum Bearbeiten im Editor.</li>
         <li><strong>Über die Befehlspalette</strong> (<kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>P</kbd>): <code>EGM Office: EGM-Aktion starten</code>, <code>EGM-Aktion fortsetzen</code>, <code>Laufende Aktion stoppen</code>, <code>Büro öffnen</code>, <code>Thema des Büros ändern</code>, <code>Engine wechseln</code>, <code>Projekt initialisieren</code>, <code>Demo (kein Modell, keine Tokens)</code> (ein Brainstorming oder eine Prüfung ohne Modell gespielt, um das Büro kennenzulernen), <code>Nach Updates suchen</code>, <code>Benachrichtigungen testen</code>. Schaltfläche „EGM Office“ in der Statusleiste.</li>
-        <li><strong>Im Copilot-Chat, mit dem Skill <code>/egm-office</code></strong>: Die Aktion läuft hier und der Chat verfolgt sie (Phasen, Befunde, Fragen des Elefanten).</li>
-        <li><strong>Im Copilot-Chat, mit dem Agenten <code>egm</code></strong> (klassischer Modus, installiert mit <code>--with-office</code>): Der Agent bleibt der Elefant im Chat und übergibt seine Goldfische über das Werkzeug <code>#egmGoldfish</code> an dieses Büro.</li>
       </ul>
-
-      <h3>Der Skill <code>/egm-office</code></h3>
-      <p class="muted">Mit <code>--with-office</code> steuert der Skill <code>egm-office</code> dieses Büro über die Werkzeuge <code>egmOffice_start</code>, <code>egmOffice_resume</code>, <code>egmOffice_answer</code>, <code>egmOffice_status</code> und <code>egmOffice_stop</code>: Der Agent stellt Ihnen die Fragen des Elefanten im Chat und übermittelt Ihre Antworten. Diese Fragen werden im Büro nicht angezeigt: Das Protokoll vermerkt „Frage des Elefanten im Copilot-Chat gestellt“, mit einem Link „hier antworten“ als Ausweg.</p>
-      <table>
-        <tr><td><code>/egm-office review &lt;dokument.md&gt;</code></td><td>Goldfish-Review eines Dokuments (Phasen 5 bis 9)</td></tr>
-        <tr><td><code>/egm-office brainstorm &lt;idee&gt;</code></td><td>Eine Idee mit 7 Goldfischen erkunden</td></tr>
-        <tr><td><code>/egm-office draft</code>, <code>review-loop</code>, <code>resolve</code>, <code>lite</code>, <code>drift-report</code></td><td>Weitere EGM-Workflows mit ihren Argumenten</td></tr>
-        <tr><td><code>/egm-office resume [nachricht]</code></td><td>Eine pausierte, gestoppte oder unterbrochene Aktion fortsetzen (Auswahl der Aktion in VS Code; die Nachricht geht an den Elefanten)</td></tr>
-      </table>
-      <p class="muted">Fehlen die Werkzeuge, aktivieren Sie die Gruppe EGM Office in der Werkzeugliste des Chats.</p>
 
       <h3>Chat-Befehle mit dem Agenten <code>egm</code> (klassischer Modus)</h3>
       <p class="muted">Wählen Sie im Copilot-Chat den Agenten <strong>egm</strong> und geben Sie einen Befehl mit seinen Argumenten ein. Der Agent bleibt der Elefant im Chat; seine Goldfische laufen über dieses Büro, wenn EGM mit <code>--with-office</code> installiert wurde.</p>
@@ -2381,7 +2209,6 @@
         <tr><td><code>/egm-lite &lt;änderung&gt;</code></td><td>Schnelles Protokoll in fünf Schritten</td></tr>
         <tr><td><code>/egm-drift-report &lt;spezifikation&gt;</code></td><td>Abweichungen zwischen Spezifikation und Code</td></tr>
         <tr><td><code>/egm-bootstrap</code></td><td>Die Ordner des Repositorys dokumentieren (eine README pro Ordner)</td></tr>
-        <tr><td><code>#egmGoldfish</code></td><td>Werkzeug, das Goldfische in diesem Büro startet (der Agent nutzt es selbst; man kann es auch in einer Nachricht nennen)</td></tr>
       </table>
       <p class="muted">Um den Ordner der Ergebnisse zu wählen, fügen Sie der Nachricht hinzu: <code>EGM artifact directory: docs/designs</code>.</p>
 
@@ -2419,7 +2246,7 @@
         <li><code>egmOffice.engine</code>: Engine des Elefanten und der Goldfische, GitHub Copilot CLI (Standard), Claude Code (<code>egmOffice.claudePath</code>; ohne <code>claude</code> im PATH die Binärdatei der Erweiterung Claude Code for VS Code) oder Codex CLI (<code>egmOffice.codexPath</code>; OpenAI oder ein lokales Modell, eingestellt in <code>~/.codex/config.toml</code>). Eine fortgesetzte Aktion behält ihre Engine.</li>
         <li><code>egmOffice.theme</code>: Aussehen des Büros (klassisches Büro, Wald, Raumschiff, Mittelalter-Fantasy, Meeresgrund, Piratenschiff, Baustelle, Berge), die Figuren im passenden Kostüm und auch die Berichte auf den Schreibtischen (ein Umschlag im klassischen Büro, ein gefaltetes Blatt, ein Datenpad, eine versiegelte Schriftrolle, eine Muschel mit Perle, ein Bierkrug, ein gerollter Bauplan, ein Skipass); <strong>Zufällig</strong> (Standard) wählt bei jedem Öffnen des Panels einen dieser Räume; oder <strong>Kein Thema</strong>: kein Raum, ein Symbol zeigt, was gerade passiert, in der Farbe der Stufe gerahmt, die Fragen rechts davon und das Protokoll in der unteren Hälfte (einen Namen in den Listen anklicken, um seinen Bericht zu lesen).</li>
         <li><code>egmOffice.checkUpdates</code>: sucht einmal täglich im neuesten Release nach einer neueren Version von EGM Office und bietet an, sie zu installieren (<code>EGM Office: Nach Updates suchen</code>, um sofort zu suchen); die Fußzeile zeigt unten rechts die Version und, wenn eine neuere gefunden wurde (bei jedem Start wird auch still geprüft), einen Link, um sie zu installieren (nicht während einer Aktion). EGM selbst wird dabei nicht aktualisiert: Ist das für das Projekt oder den Benutzer installierte EGM älter als EGM Office, bietet EGM Office beim Öffnen des Projekts und vor einer Aktion an, sein Installationsprogramm erneut auszuführen (<em>Aktualisieren</em>, <em>Später</em> oder <em>Für diese Version nicht mehr fragen</em>).</li>
-        <li><code>egmOffice.language</code> (Sprache des Austauschs und der Ergebnisse, oder „Bei jeder Aktion fragen“), <code>egmOffice.maxParallel</code>, <code>egmOffice.goldfishTimeoutMinutes</code> (Arbeitsminuten eines Goldfischs, standardmäßig 25: für ein langsames lokales Modell erhöhen), <code>egmOffice.elephantCommands</code> (Claude Code, Copilot CLI und Codex CLI: „ask“, jeder Befehl des Elefanten wartet im Büro auf „Erlauben“; „never“, kein Terminal), <code>egmOffice.goldfishModel</code> (über <code>#egmGoldfish</code> gestartete Goldfische), <code>egmOffice.copilotPath</code>, <code>egmOffice.fontSize</code> (Textgröße des Büros, 9 bis 24 px; die Animation behält ihre Größe).</li>
+        <li><code>egmOffice.language</code> (Sprache des Austauschs und der Ergebnisse, oder „Bei jeder Aktion fragen“), <code>egmOffice.maxParallel</code>, <code>egmOffice.goldfishTimeoutMinutes</code> (Arbeitsminuten eines Goldfischs, standardmäßig 25: für ein langsames lokales Modell erhöhen), <code>egmOffice.elephantCommands</code> (Claude Code, Copilot CLI und Codex CLI: „ask“, jeder Befehl des Elefanten wartet im Büro auf „Erlauben“; „never“, kein Terminal), <code>egmOffice.copilotPath</code>, <code>egmOffice.fontSize</code> (Textgröße des Büros, 9 bis 24 px; die Animation behält ihre Größe).</li>
         <li><code>egmOffice.notifications.system</code> (standardmäßig an): Systembenachrichtigung (Windows-Toast, macOS, Linux), wenn der Elefant eine Frage stellt oder einen Befehl ausführen möchte, oder wenn eine Aktion endet; <code>egmOffice.notifications.onlyWhenUnfocused</code> (standardmäßig an): nichts, solange VS Code im Vordergrund ist. <code>egmOffice.notifications.apprise.*</code> (standardmäßig aus): zusätzlich über einen Apprise-API-Server (<code>server</code>, dann der <code>key</code> einer gespeicherten Konfiguration mit optionalem <code>tag</code>, oder die <code>urls</code> der Kanäle), an Telegram, Slack, ntfy, E-Mail… Links in den Einstellungen testen jeden Kanal; auch die Demo benachrichtigt.</li>
         <li><code>egmOffice.panelHint</code> (standardmäßig an): wenn das Büro wenig Höhe hat (unteres Panel von VS Code offen), bietet eine Leiste an, dieses Panel auszublenden (<kbd>Ctrl</kbd>+<kbd>J</kbd>); „Nicht mehr anbieten“ schaltet diese Einstellung aus.</li>
         <li>EGM-Ergebnisse: im Projekt, wie im klassischen Modus. Arbeitsdateien (Anfragen, Antworten der Goldfische, Protokoll): <code>.egm-office/</code>, in git zu ignorieren.</li>

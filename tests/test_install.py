@@ -281,32 +281,19 @@ class InstallationTests(unittest.TestCase):
             self.assertNotIn("workspace root", agent)
             self.assertEqual(main(["uninstall", "--scope", "user"]), 0)
 
-    def test_office_install_routes_goldfish_to_the_egm_office_tool(self):
+    def test_office_install_leaves_the_classic_agent_files_unchanged(self):
+        """EGM Office has no Copilot Chat tools: the egm agent delegates natively, with or without it."""
         self.install()
         guide = self.root / "runtime/VSCODE.md"
         agent = self.agents / "egm.agent.md"
-        self.assertNotIn("egmGoldfish", guide.read_text(encoding="utf-8"))
-        self.assertIn("tools: [read, search, edit, agent]\n", agent.read_text(encoding="utf-8"))
+        classic = (guide.read_text(encoding="utf-8"), agent.read_text(encoding="utf-8"))
         install(self.source, self.root, self.skills, self.agents, "test-revision", office=True)
-        guide_text = guide.read_text(encoding="utf-8")
-        self.assertIn("## EGM Office delegation", guide_text)
-        self.assertLess(guide_text.index("## EGM Office delegation"), guide_text.index("## Native delegation"))
-        agent_text = agent.read_text(encoding="utf-8")
-        self.assertIn("tools: [read, search, edit, agent, egm-vscode-copilot.egm-office/egmGoldfish]", agent_text)
-        self.assertIn("#egmGoldfish", agent_text)
+        self.assertEqual((guide.read_text(encoding="utf-8"), agent.read_text(encoding="utf-8")), classic)
+        self.assertNotIn("egmGoldfish", classic[0] + classic[1])
+        self.assertIn("tools: [read, search, edit, agent]\n", classic[1])
+        self.assertFalse((self.skills / "egm-office").exists())
         manifest = json.loads((self.root / "manifest.json").read_text(encoding="utf-8"))
         self.assertTrue(manifest["office"])
-        skill = self.skills / "egm-office" / "SKILL.md"
-        skill_text = skill.read_text(encoding="utf-8")
-        self.assertIn("name: egm-office\n", skill_text)
-        self.assertIn("disable-model-invocation: true", skill_text)
-        for tool in ("egmOffice_start", "egmOffice_resume", "egmOffice_answer", "egmOffice_status", "egmOffice_stop"):
-            self.assertIn(tool, skill_text)
-        self.assertIn("skills/egm-office/SKILL.md", "\n".join(manifest["files"]).replace("\\", "/"))
-        # Reinstalling without the flag restores the classic files and removes the office skill.
-        self.install()
-        self.assertNotIn("egmGoldfish", agent.read_text(encoding="utf-8"))
-        self.assertFalse(skill.exists())
 
     def test_status_detects_missing_files_and_install_repairs_them(self):
         self.install()
@@ -383,7 +370,7 @@ class InstallationTests(unittest.TestCase):
             self.assertEqual(main(["install", "--project", str(project), "--source", str(self.source),
                                    "--office-engine", "claude", "--no-fix"]), 0)
         office_install.assert_called_once_with(engine="claude")
-        self.assertIn("EGM Office actions and #egmGoldfish need Claude Code", out.getvalue())
+        self.assertIn("EGM Office actions need Claude Code", out.getvalue())
         self.assertNotIn("GitHub Copilot CLI", out.getvalue(), "only the chosen engine is checked")
         self.assertIn("[missing] Claude Code (`claude`) not found.", out.getvalue())
         text = settings.read_text(encoding="utf-8")

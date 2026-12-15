@@ -4,7 +4,8 @@ Statut : **terminé** (2026-12-03, publié dans la version 0.10.0). Les outils s
 (`egmOffice_start`, `_answer`, `_status`, `_stop`, plus `egmOffice_resume` ajouté ensuite), le
 skill `egm-office` est installé avec `--with-office`, le participant `@egm-office` et
 `office/participant.cjs` sont retirés. L'essai réel du critère de fin dans le harness Copilot
-n'est pas consigné ici. État actuel : [egm-office.md](egm-office.md), section 6.
+n'est pas consigné ici. Outils et skill retirés à leur tour en 0.37.0 : EGM Office se pilote
+depuis son bureau ([egm-office.md](egm-office.md), section 6).
 
 ## Contexte
 

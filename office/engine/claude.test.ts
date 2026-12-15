@@ -6,7 +6,6 @@ import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { OfficeRun, listRuns } from './engine.ts';
 import type { OfficeEvent, RunOptions } from './engine.ts';
-import { runChatWave } from './chat.ts';
 import {
   claudeArgs, claudeLeadFlags, claudeGoldfishFlags, copilotArgs, engineArgs, leadFlags, goldfishFlags,
   leadFlagsFor, goldfishFlagsFor,
@@ -152,25 +151,6 @@ test('a run recorded before engines existed is listed as a Copilot run', () =>
     (await import('node:fs')).writeFileSync(file, JSON.stringify(record));
     assert.equal(listRuns(project)[0].engine, 'copilot');
   }));
-
-test('a chat wave on Claude Code runs read-only reviewers and names the engine to the chat', async () => {
-  const project = mkdtempSync(join(tmpdir(), 'egm-office-claude-chat-'));
-  try {
-    const result = await runChatWave({
-      project, model: 'haiku', language: 'French', maxParallel: 8, timeoutMs: 20_000, engine: 'claude', readDirs: ['/egm'],
-      signal: new AbortController().signal, emit: () => {}, bin: process.execPath, binArgs: [fake],
-      reviewers: [
-        { key: 'style', title: 'Style', task: 'Relire le document en entier, persona style.' },
-        { key: 'zoom_out', title: 'Zoom Out', task: 'ALWAYS-FAIL — reviewer that crashes every time.' },
-      ],
-    });
-    assert.deepEqual(result.outcomes.map((o) => [o.id, o.status]), [['01-style', 'completed'], ['02-zoom_out', 'not run']]);
-    assert.match(result.text, /fresh, read-only Claude Code process/);
-    assert.match(result.text, /constat du relecteur \(haiku\)/);
-  } finally {
-    rmSync(project, { recursive: true, force: true });
-  }
-});
 
 test('with commands asked, the Claude lead keeps its shell and sends each permission prompt to the approval server', () => {
   const flags = claudeLeadFlags(['/egm'], '/run/approval-mcp.json');
