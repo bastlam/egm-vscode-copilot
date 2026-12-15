@@ -640,8 +640,79 @@ With `egmOffice.engine = "codex"`, the elephant and goldfish run with
   `WindowsApps\pwsh.exe` from Codex's `PATH`; Codex CLI 0.175 still uses that alias, which
   cannot start in the sandbox, so when it exists the elephant and goldfish are told to run
   their commands with `cmd.exe`.
-- **Local models:** local models have been observed to follow EGM inconsistently. They are
-  suitable for installation checks, not reliable real reviews.
+- **Local models:** `openai/gpt-oss-20b` in LM Studio runs the engine but follows EGM
+  inconsistently, which suits installation checks, not real reviews. A model served by Strata
+  (`qwen4-35b-a3b-compact`) ran a full brainstorm: see [Local Model](#local-model-strata-qwen4)
+  below.
+
+#### Local Model (Strata, Qwen4…)
+
+EGM Office can run on a local model served by an OpenAI-compatible API, for example
+Strata with `qwen4-35b-a3b-compact`, through the **Codex CLI** engine.
+Tried with Codex CLI 0.177 on Windows: a full brainstorm (questions, a wave of 7 goldfish,
+synthesis, brief).
+
+1. **The model's catalog.** Codex only gives its file-writing tool (`apply_patch`) to models
+   it knows. Without it, the elephant wears itself out writing files through commands.
+   Generate an entry for your model from the catalog bundled with your Codex (again after
+   each Codex update). On Windows (PowerShell):
+
+   ```powershell
+   $model = 'qwen4-35b-a3b-compact'
+   [Console]::OutputEncoding = [Text.Encoding]::UTF8
+   $catalog = codex debug models --bundled | ConvertFrom-Json
+   $entry = $catalog.models | Where-Object { $_.slug -eq 'gpt-5.5' } | Select-Object -First 1
+   if (-not $entry) { $entry = $catalog.models[0] }
+   $entry.slug = $model
+   $entry.display_name = "$model (local)"
+   $entry.description = 'Local model'
+   $entry.apply_patch_tool_type = 'freeform'
+   $entry.priority = 99
+   $entry.additional_speed_tiers = @()
+   $entry.service_tiers = @()
+   $entry.upgrade = $null
+   $entry.availability_nux = $null
+   $entry.model_messages = $null
+   [IO.File]::WriteAllText("$HOME\.codex\local-models.json", (@{ models = @($entry) } | ConvertTo-Json -Depth 50))
+   ```
+
+   On macOS or Linux:
+
+   ```bash
+   codex debug models --bundled | python3 -c "import json,sys; m='qwen4-35b-a3b-compact'; c=json.load(sys.stdin)['models']; e=next((x for x in c if x['slug']=='gpt-5.5'),c[0]); e.update(slug=m,display_name=m+' (local)',description='Local model',apply_patch_tool_type='freeform',priority=99,additional_speed_tiers=[],service_tiers=[],upgrade=None,availability_nux=None,model_messages=None); json.dump({'models':[e]},open(sys.argv[1],'w',encoding='utf-8'))" ~/.codex/local-models.json
+   ```
+
+2. **Codex's configuration** (`~/.codex/config.toml`):
+
+   ```toml
+   model_provider = "strata"
+   model = "qwen4-35b-a3b-compact"
+   model_catalog_json = 'C:\Users\<you>\.codex\local-models.json'   # ~/.codex/local-models.json on macOS/Linux
+   
+   [model_providers.strata]
+   name = "Strata"
+   base_url = "http://127.0.0.1:47831/v1"   # your server's address
+   env_key = "STRATA_API_KEY"
+   wire_api = "responses"
+   ```
+
+   `wire_api = "responses"` needs a server that accepts `/v1/responses` (Strata does).
+   Note: this catalog **replaces** Codex's OpenAI models; comment out `model_catalog_json` to
+   get them back.
+
+3. **The server's key**, in an environment variable (never in the file), then restart
+   VS Code:
+
+   ```powershell
+   [Environment]::SetEnvironmentVariable('STRATA_API_KEY', '<your key>', 'User')
+   ```
+
+4. **In VS Code**: `"egmOffice.engine": "codex"` (or **EGM Office: Change the engine**), then
+   the `auto` model for the elephant and the goldfish when you start an action.
+
+The model must handle tool calls and a large context (at least 64k tokens loaded). On
+Windows, Codex often tries the Microsoft Store's PowerShell first, which its sandbox refuses;
+the model goes on with `cmd`.
 
 ## Installed Files
 
