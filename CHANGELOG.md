@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Et ensuite ?** : à la fin d'une action, une carte propose quoi faire après, d'après le
+  tableau « What to Run Next » d'EGM : lire ce que l'action a écrit, puis l'étape habituelle
+  (rédiger après un brainstorm, faire relire après une rédaction, résoudre après une revue ;
+  après un resolve, faire approuver la conception par une personne avant d'implémenter). Un
+  bouton prépare l'action suivante avec ses documents déjà choisis ; rien ne démarre sans
+  vous. Aussi dans la démo.
+
 ## 0.30.1 — 2026-12-14
 
 Suite de l'audit technique : fiabilité des écritures et de l'arrêt, provenance des releases.

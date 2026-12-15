@@ -611,6 +611,17 @@ souvient de ses choix. L'auteur (rédaction, resolve) est proposé en premier ;
 « Nouvel éléphant » démarre sans ce contexte. Il faut le même moteur que l'action
 précédente : sa session n'existe que dans ce moteur.
 
+**Et ensuite ?** : quand une action se termine (ni arrêtée ni mise en pause), une carte
+« Et ensuite ? » apparaît à côté du bureau. Elle suit le tableau « What to Run Next » d'EGM :
+d'abord lire ce que l'action a écrit, puis l'étape habituelle. Après un brainstorm, rédiger la
+conception à partir du brief. Après une rédaction enregistrée dans `docs/designs/`, la faire
+relire par les goldfish. Après une revue, résoudre ses constats (ou la reprendre si elle s'est
+arrêtée avant sa dernière étape). Après un resolve, la carte rappelle qu'une personne doit
+approuver la conception avant l'implémentation, puis propose de comparer le document au code
+une fois implémenté. Un bouton d'action ne lance rien : il prépare l'action avec ses
+documents déjà choisis, et vous choisissez encore les modèles et la langue, comme d'habitude.
+**Plus tard** ferme la carte ; elle revient quand le bureau réaffiche une action terminée.
+
 Une action mise en pause (« Pause Review », « je modifie le document moi-même »),
 arrêtée ou interrompue par la fermeture de VS Code se reprend avec le bouton
 **Reprendre** ou la commande **EGM Office: Reprendre une action EGM** : choisir

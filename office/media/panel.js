@@ -32,6 +32,10 @@
   let running = false;
   /** The last answer given to the Elephant: a run that ends right after a « pause » answer is paused. */
   let lastAnswer = '';
+  /** The « What next? » card shown (see showNext), or null. */
+  let nextCard = null;
+  /** The latest action ended paused (« pause » in its last answer): resuming it is the next step. */
+  let endedPaused = false;
   /** The action is driven from Copilot Chat: the chat asks the Elephant's questions, not this panel. */
   let askInChat = false;
   /** Question asked in the chat and not answered yet: { question, options, link }. */
@@ -734,6 +738,7 @@
           'max-turns': ['p.state.tooManyTurns', 'bad'], running: ['status.running', 'bad'],
         };
         const paused = event.status === 'done' && /\b(pause|pausa)\b/i.test(lastAnswer);
+        endedPaused = paused;
         const [key, kind] = paused ? ['status.paused', 'ask'] : labels[event.status] || [event.status, 'bad'];
         setStatus(key, kind);
         log(kind === 'bad' ? 'bad' : 'lead', t('p.actionEnd', {
@@ -1357,6 +1362,7 @@
     // Our own static help (no outside text): headings, lists and tables.
     for (const node of document.querySelectorAll('[data-i18n-html]')) node.innerHTML = t(node.dataset.i18nHtml);
     renderVersion();
+    renderNext();
     for (const view of activityViews.values()) if (document.contains(view.box)) fillActivity(view);
     for (const key of LENSES) {
       const li = document.createElement('li');
@@ -1401,12 +1407,14 @@
     $('ask-prompt').textContent = String(data.prompt ?? '');
     $('ask-text').value = String(data.text ?? '');
     fitAsk();
+    $('next').hidden = true; // the action it prepares is being set up
     $('ask').hidden = false;
     $('ask-text').focus();
   }
   function hideAsk() {
     askId = null;
     $('ask').hidden = true;
+    $('next').hidden = !nextCard;
   }
   /** Sends the text typed (or, without one, that the action is cancelled) and closes the form. */
   function closeAsk(text) {
@@ -1427,6 +1435,64 @@
     if (text || askOptional) closeAsk(text);
   });
   $('ask-cancel').addEventListener('click', () => closeAsk());
+
+  /**
+   * « What next? »: once an action has finished, what to read and the step EGM suggests next
+   * (computed by the extension, see next.cjs). An action button only prepares that action: the
+   * extension still asks for the engine's models and language, and nothing starts on its own.
+   */
+  function showNext(data) {
+    if (endedPaused || !Array.isArray(data.steps) || data.steps.length === 0) return;
+    nextCard = data;
+    renderNext();
+  }
+  function hideNext() {
+    nextCard = null;
+    $('next').hidden = true;
+    $('next-steps').replaceChildren();
+  }
+  function renderNext() {
+    if (!nextCard) return;
+    const box = $('next-steps');
+    box.replaceChildren();
+    const name = (rel) => String(rel).split('/').pop();
+    let primary = true;
+    for (const step of nextCard.steps) {
+      if (step.kind === 'note') {
+        const p = document.createElement('p');
+        p.className = 'next-note muted';
+        p.textContent = t(step.key);
+        box.append(p);
+        continue;
+      }
+      const button = document.createElement('button');
+      button.type = 'button';
+      if (step.kind === 'read') {
+        button.className = 'link-button';
+        button.textContent = t('next.read', { file: name(step.path) });
+        button.title = step.path;
+        button.addEventListener('click', () => {
+          const own = deliverables.find((item) => item.report === step.path);
+          showReport(own ?? { report: step.path, title: name(step.path), earlier: true });
+        });
+      } else if (step.kind === 'resume') {
+        button.textContent = t('next.resume');
+        button.addEventListener('click', () => send({ type: 'resume' }));
+      } else if (step.kind === 'action') {
+        if (primary) button.className = 'primary';
+        primary = false;
+        const file = step.target ?? step.report ?? step.source ?? step.document;
+        button.textContent = t(`next.do.${step.workflow}`, { file: file ? name(file) : t('next.theDocument') });
+        button.title = t('next.prepareTitle');
+        button.addEventListener('click', () => send({
+          type: 'next.start', workflow: step.workflow, target: step.target, report: step.report, document: step.document, source: step.source,
+        }));
+      } else continue;
+      box.append(button);
+    }
+    $('next').hidden = askId !== null;
+  }
+  $('next-later').addEventListener('click', hideNext);
 
   /** « Answer » sends the free text: there is nothing to send while the box is empty. */
   function fitSend() {
@@ -1698,6 +1764,7 @@
           playDemoActivity(step[1], me);
         }
       }
+      if (demo.next) receive(demo.next);
       if (demoRun === me) demoRun = null;
     })();
   }
@@ -1814,6 +1881,8 @@
       askInChat = !!data.askInChat;
       help.extension = !!data.help;
       chatQuestion = null;
+      endedPaused = false;
+      hideNext();
       Object.assign(help, { previous: null, asked: 0 });
       roster.clear();
       brainstormLenses.clear();
@@ -1912,6 +1981,8 @@
       help.previous = data.entries.filter((e) => e && typeof e.text === 'string').map((e) => ({ who: ['you', 'dunce', 'bad'].includes(e.who) ? e.who : 'dunce', text: e.text }));
     } else if (data.type === 'event') {
       onEvent(data.event, false, restoring);
+    } else if (data.type === 'next') {
+      showNext(data);
     } else if (data.type === 'earlier' && Array.isArray(data.items)) {
       earlierDocs = data.items.filter((item) => item && typeof item.report === 'string');
       // At the start of an action (nothing of its own yet), unfolded: what to read before going on.
