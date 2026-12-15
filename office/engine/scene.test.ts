@@ -24,9 +24,36 @@ function loadScene() {
     asleep: boolean; update(t: number): void; dunce: { state: string; bubble: string | null };
     leadActivity(item: Record<string, unknown>, now?: number): void; leadDoing(): { what: string; text: string } | null;
     updateDoing(t: number): void; sheets: number; cup: { at: number } | null;
+    fishActivity(item: Record<string, unknown>, now?: number): void; fishDoing(key: string): { what: string; text: string } | null;
+    updateFishDoing(t: number): void; fish: Map<string, { state: string; bubble: string | null }>;
   };
   return new Scene(canvas);
 }
+
+test('a Goldfish at work shows what it does at its desk: held a while, thinking when stale, nothing once done', () => {
+  const scene = loadScene();
+  scene.handle({ type: 'run.start', resumed: false });
+  scene.handle({ type: 'goldfish.start', id: '01-design_critic', key: 'design_critic', title: 'x', attempt: 1 });
+  const fish = scene.fish.get('01-design_critic')!;
+  fish.state = 'working'; // seated at its desk (the walk in is skipped)
+  const tool = (name: string, text = '') => ({ who: 'goldfish', id: '01-design_critic', attempt: 1, kind: 'tool', tool: name, text });
+  scene.fishActivity(tool('Read', 'file_path: docs/designs/a.md'), 0);
+  scene.updateFishDoing(0);
+  assert.equal(fish.bubble, 'read');
+  assert.deepEqual({ ...scene.fishDoing('design_critic') }, { what: 'read', text: 'docs/designs/a.md' });
+  scene.fishActivity(tool('WebFetch', 'url: https://example.org'), 1000);
+  scene.updateFishDoing(1000);
+  assert.equal(fish.bubble, 'read', 'held at least a while');
+  scene.updateFishDoing(4000);
+  assert.equal(fish.bubble, 'globe');
+  scene.updateFishDoing(30_000);
+  assert.equal(fish.bubble, 'thinking', 'no activity for a while: the usual thinking');
+  assert.equal(scene.fishDoing('design_critic'), null);
+  scene.fishActivity({ who: 'goldfish', id: 'unknown', kind: 'tool', tool: 'Read', text: 'x' }, 31_000);
+  scene.handle({ type: 'goldfish.end', id: '01-design_critic', key: 'design_critic', status: 'completed', attempt: 1 });
+  scene.updateFishDoing(32_000);
+  assert.equal(fish.bubble, 'ok', 'its report done: the end bubble stays');
+});
 
 test('in its turn, the Elephant shows what it does: each posture held a while, gone at the end of the turn', () => {
   const scene = loadScene();

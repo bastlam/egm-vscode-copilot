@@ -285,15 +285,17 @@ ${items.join('\n')}
     const a = (TEXT[String(lang || '').slice(0, 2)] || TEXT.en).activity;
     if (event.type === 'lead.turn.start') return leadActivity(a, event.turn, name, answer);
     if (event.type === 'goldfish.start') {
+      // Spaced out as the Elephant's are, so that each posture shows at its desk (scene.js).
       return [
-        { kind: 'thought', text: a.fishThought },
-        { kind: 'tool', tool: 'Read', text: 'docs/design-export.md' },
-        { kind: 'output', text: a.excerpt },
-        { kind: 'tool', tool: 'Glob', text: 'src/**/*.ts' },
-        { kind: 'output', text: 'src/export/csv.ts\nsrc/orders/order.ts' },
-        { kind: 'tool', tool: 'Read', text: 'src/export/pdf.ts' },
-        { kind: 'output', text: a.missing, error: true },
-        { kind: 'thought', text: a.fishThought2 },
+        { wait: 300, kind: 'thought', text: a.fishThought },
+        { wait: 1000, kind: 'tool', tool: 'Read', text: 'docs/design-export.md' },
+        { wait: 300, kind: 'output', text: a.excerpt },
+        { wait: 2200, kind: 'tool', tool: 'WebFetch', text: 'https://www.rfc-editor.org/rfc/rfc4180' },
+        { wait: 2000, kind: 'tool', tool: 'Glob', text: 'src/**/*.ts' },
+        { wait: 300, kind: 'output', text: 'src/export/csv.ts\nsrc/orders/order.ts' },
+        { wait: 1000, kind: 'tool', tool: 'Read', text: 'src/export/pdf.ts' },
+        { wait: 300, kind: 'output', text: a.missing, error: true },
+        { wait: 1500, kind: 'thought', text: a.fishThought2 },
       ];
     }
     return [];

@@ -376,6 +376,10 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   `DOING_MIN` ; sans activité pendant `DOING_STALE`, la bulle « réfléchit » revient. Un début ou
   une fin de tour, une question, une réponse ou la fin de l'action effacent la posture. La démo
   rejoue des tours dont l'activité dépend de la réponse donnée (`EGMDemo.activity`).
+  Chaque goldfish fait de même avec sa propre activité (`fishActivity()`, `updateFishDoing()`) :
+  sa bulle de bureau suit `DOING_BUBBLE` avec les mêmes `DOING_MIN` et `DOING_STALE`, « réfléchit »
+  sinon ; une posture reçue pendant qu'il marche vers son bureau est gardée ; la fin de son
+  rapport (bulle ok ou échec) l'efface. Son survol affiche ce qu'il fait (`fishDoing()`).
 - **Café de Willy** : après un temps de travail tiré au hasard dans `COFFEE.bring` (compté
   depuis le début du tour, d'une réponse, ou du dernier café bu), Willy apporte un café sur le
   bureau de l'éléphant (`maybeCoffee()`). L'éléphant le boit plus tard, au hasard dans

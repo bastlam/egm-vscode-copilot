@@ -262,6 +262,8 @@
       activity.set(key, list);
       // The Elephant's posture in the office (reading, writing…): live items only, not a replay.
       if (item.who === 'lead' && (!item.ts || Date.now() - item.ts < 30_000)) scene.leadActivity(item);
+      // A Goldfish's too, at its desk (reading, the web, thinking…).
+      if (item.who === 'goldfish' && (!item.ts || Date.now() - item.ts < 30_000)) scene.fishActivity(item);
       const view = activityViews.get(key);
       if (view && document.contains(view.box)) appendActivity(view, item);
       else if (view) activityViews.delete(key);
@@ -1324,7 +1326,11 @@
     // Over the Elephant in its turn: what it is doing (its live activity), then its document.
     const { x, y } = pointOf(e);
     const doing = !dunce && scene.leadAtPoint(x, y) ? scene.leadDoing() : null;
-    const now = doing ? t(`p.doing.${doing.what}`, { text: doing.text }) : '';
+    // Over a Goldfish at work: what it is doing.
+    const desk = !dunce && !doing ? scene.stationAtPoint(x, y) : null;
+    const fishDoing = desk ? scene.fishDoing(desk) : null;
+    const now = doing ? t(`p.doing.${doing.what}`, { text: doing.text })
+      : fishDoing ? t(`p.fishDoing.${fishDoing.what}`, { name: lensName(desk) || desk, text: fishDoing.text }) : '';
     canvas.title = dunce ? t(scene.helper() ? 'p.dunceHelping' : 'p.dunce') : [now, read].filter(Boolean).join('\n');
   });
 
@@ -1822,7 +1828,7 @@
     if (!who) return;
     // The Elephant's turn after a question shows what the answer asked for (see demo.js).
     for (const { wait, ...item } of window.EGMDemo.activity(event, t.lang, me.name, me.lastAnswer)) {
-      // The Elephant's lines come at their pace (its postures in the office); the others, quickly.
+      // Lines come at their pace (the postures in the office), or quickly without one.
       await new Promise((resolve) => setTimeout(resolve, wait ?? 300 + Math.random() * 500));
       if (me.cancelled) return;
       addActivity([{ ...item, ...who }]);

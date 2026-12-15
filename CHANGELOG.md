@@ -4,6 +4,10 @@
 
 ### EGM Office
 
+- **Les goldfish montrent ce qu'ils font** : comme l'éléphant, chaque goldfish au travail a une
+  bulle selon son activité en direct (loupe pour une lecture ou une recherche, globe pour le web,
+  points quand il réfléchit) ; le survoler affiche le fichier ou l'adresse en cours. Aussi dans
+  la démo.
 - **Journal qui ne se redessinait pas (suite)** : déplier « Voir ce qu'il fait » pouvait laisser
   le bloc vide, la barre de défilement bougeant sur du vide, jusqu'à la fermeture du panneau. Le
   bloc défile vers ses dernières lignes une fois mis en page et se redessine avec le journal ;

@@ -483,7 +483,9 @@ globe for the web, dots when it thinks. Each posture lasts a few seconds at leas
 it shows the file or command at hand. Once it has worked a while (at random, between 30 seconds
 and 2 minutes), Willy brings it a coffee, which steams on its desk. The elephant drinks it a
 little later, at a random moment, and the cup is gone; Willy brings another one after another
-while of work.
+while of work. Goldfish at work show what they are doing too, in the bubble over their desk: a
+magnifying glass when they read or search, a globe for the web, dots when they think. Hovering
+over a goldfish shows the file or address at hand.
 
 **Live activity**: the line “The elephant is thinking (turn N)…” in the journal unfolds, like a
 turn's summary, and “see” beside a goldfish in its list unfolds a block under it. They show what
