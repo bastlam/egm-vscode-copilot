@@ -1508,15 +1508,17 @@
         });
       } else if (step.kind === 'resume') {
         button.textContent = t('next.resume');
-        button.addEventListener('click', () => send({ type: 'resume' }));
+        if (nextCard.demo) button.title = t('next.demoTitle');
+        else button.addEventListener('click', () => send({ type: 'resume' }));
       } else if (step.kind === 'action') {
         if (primary) button.className = 'primary';
         primary = false;
         const file = step.target ?? step.report ?? step.source ?? step.document;
         button.textContent = t(step.exec ? 'next.do.liteExec' : `next.do.${step.workflow}`, { file: file ? name(file) : t('next.theDocument') });
-        // The action it prepares (« Draft — egm-draft »), then what the button does.
-        button.title = `${t(`action.${step.workflow}.label`)} — ${step.workflow}\n${t('next.prepareTitle')}`;
-        button.addEventListener('click', () => send({
+        // The action it prepares (« Draft — egm-draft »), then what the button does; in the demo,
+        // nothing: it shows the step without starting a real action in the project.
+        button.title = `${t(`action.${step.workflow}.label`)} — ${step.workflow}\n${t(nextCard.demo ? 'next.demoTitle' : 'next.prepareTitle')}`;
+        if (!nextCard.demo) button.addEventListener('click', () => send({
           type: 'next.start', workflow: step.workflow, target: step.target, report: step.report, document: step.document, source: step.source,
           ...(step.exec ? { exec: true } : {}),
         }));
@@ -1823,7 +1825,8 @@
           playDemoActivity(step[1], me);
         }
       }
-      if (demo.next) receive(demo.next);
+      // Its « What next? » card: a demo one, whose buttons start nothing (see renderNext).
+      if (demo.next) receive({ ...demo.next, demo: true });
       if (demoRun === me) demoRun = null;
     })();
   }
