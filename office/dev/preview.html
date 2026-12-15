@@ -70,6 +70,25 @@
           <button id="next-later" type="button" data-i18n="next.later"></button>
         </div>
       </section>
+      <section id="welcome" class="gate next welcome" hidden aria-labelledby="welcome-title">
+        <p id="welcome-title" class="gate-label" data-i18n="welcome.title"></p>
+        <p class="next-intro" data-i18n="welcome.intro"></p>
+        <ol class="welcome-plan">
+          <li><strong data-i18n="action.egm-brainstorm.label"></strong> — <span data-i18n="welcome.step.brainstorm"></span></li>
+          <li><strong data-i18n="action.egm-draft.label"></strong> — <span data-i18n="welcome.step.draft"></span></li>
+          <li><strong data-i18n="action.egm-review.label"></strong> — <span data-i18n="welcome.step.review"></span></li>
+          <li><strong data-i18n="action.egm-resolve.label"></strong> — <span data-i18n="welcome.step.resolve"></span></li>
+          <li><strong data-i18n="welcome.approve"></strong> — <span data-i18n="welcome.step.approve"></span></li>
+          <li><strong data-i18n="action.egm-drift-report.label"></strong> — <span data-i18n="welcome.step.drift"></span></li>
+        </ol>
+        <p class="next-note muted" data-i18n="welcome.note"></p>
+        <div class="gate-form-buttons">
+          <button id="welcome-brainstorm" class="primary" type="button" data-workflow="egm-brainstorm" data-i18n="welcome.startBrainstorm"></button>
+          <button id="welcome-review" type="button" data-workflow="egm-review" data-i18n="welcome.startReview"></button>
+          <button id="welcome-later" type="button" data-i18n="next.later"></button>
+        </div>
+        <button id="welcome-demo" class="link-button welcome-demo" type="button" data-i18n="welcome.demo"></button>
+      </section>
       <section id="approval" class="gate approval" hidden aria-live="assertive">
         <div class="gate-head">
           <p class="gate-label" data-i18n="html.approvalTitle"></p>

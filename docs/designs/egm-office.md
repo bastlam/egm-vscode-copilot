@@ -307,6 +307,12 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   Une action terminée et non mise en pause ([`isFinished()`](../../office/restore.cjs)) fait
   d'abord choisir entre la consulter, réaffichée sans rien lancer comme à la réouverture
   (`showRun()`), et la compléter (reprise ordinaire), aussi depuis l'outil `egmOffice_resume`.
+- **Comment commencer** : au chargement du panneau (`ready`), sans action en cours ni action
+  passée à réafficher (`lastRun()` vide), sans démo ni texte demandé en attente, l'extension
+  envoie `welcome` : le panneau affiche la carte `#welcome` (`showWelcome()`), le parcours
+  habituel d'EGM et deux boutons qui envoient `next.start` (`egm-brainstorm`, `egm-review`),
+  plus la démo du brainstorm. La carte prend la hauteur qu'il lui faut (les blocs du dessous
+  sont vides au repos) ; un `reset` ou le texte d'une action demandé la masquent.
 - **Et ensuite ?** : à la fin d'une action terminée (statut `done`), et quand le panneau
   réaffiche une action terminée (`restoredTranscript()`, à la réouverture de VS Code ou par
   « consulter »), l'extension envoie au panneau un message `next`

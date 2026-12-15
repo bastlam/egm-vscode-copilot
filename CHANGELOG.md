@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Comment commencer** : dans un projet sans action, le bureau explique le parcours habituel
+  d'EGM (brainstorm, rédaction, revue, résolution, approbation par une personne, rapport de
+  dérive) et propose de commencer par un brainstorm, de faire relire un document existant ou de
+  voir la démo.
+
 ## 0.31.0 — 2026-12-15
 
 ### EGM Office (extension 0.31.0)
