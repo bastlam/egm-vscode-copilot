@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.37.0 — 2026-12-15
 
-### EGM Office
+### EGM Office (extension 0.37.0)
 
 - **Aide, « Réglages et fichiers »** : un réglage par ligne, dans un ordre logique (langues,
   moteur et chemins, goldfish, apparence, mises à jour, notifications), au lieu de plusieurs
