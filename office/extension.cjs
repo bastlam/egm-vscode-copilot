@@ -1678,6 +1678,7 @@ async function resumeRun(context) {
   const date = (iso) => new Date(iso).toLocaleString(t.locale, { dateStyle: 'short', timeStyle: 'short' });
   const picked = await vscode.window.showQuickPick(runs.map((run) => ({
     label: `${labelOf(run.workflow, t)} — ${date(run.updated)}`,
+    iconPath: actionIcon(context, run.workflow),
     description: `${statusWord(run.status, t)} · ${t.n('turns', run.turns)} · ${ENGINE_LABELS[run.engine ?? 'copilot']} · ${models(run.model, run.goldfishModel ?? run.model, t)}${efforts(run, t)} · ${run.language}`,
     detail: run.args || undefined,
     run,
