@@ -14,7 +14,7 @@
   "config.uiLanguage.auto": "Idioma de VS Code",
   "config.language": "Idioma de los intercambios, validaciones, entregables e instrucciones de los goldfish. **Preguntar en cada acción** ofrece la elección al iniciar (la última elección está preseleccionada).",
   "config.language.ask": "Preguntar en cada acción",
-  "config.engine": "Motor de las acciones de EGM Office y de la herramienta `#egmGoldfish`: **GitHub Copilot CLI** (predeterminado), **Claude Code** o **Codex CLI**. Una acción reanudada conserva el motor con el que empezó.",
+  "config.engine": "Motor de las acciones de EGM Office: **GitHub Copilot CLI** (predeterminado), **Claude Code** o **Codex CLI**. Una acción reanudada conserva el motor con el que empezó.",
   "config.engine.copilot": "El elefante y los goldfish se ejecutan con GitHub Copilot CLI (`copilot -p`).",
   "config.engine.claude": "El elefante y los goldfish se ejecutan con Claude Code (`claude -p`), instalado por separado o proporcionado por la extensión Claude Code for VS Code.",
   "config.engine.codex": "El elefante y los goldfish se ejecutan con Codex CLI (`codex exec`), conectado a OpenAI o configurado con un modelo local (LM Studio, Ollama) en `~/.codex/config.toml`. Codex conserva un shell aislado: el elefante tiene la consigna de usarlo solo para leer.",
