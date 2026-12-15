@@ -463,6 +463,12 @@
         if (openFish.has(key)) openFish.delete(key);
         else openFish.add(key);
         renderRoster();
+        // As in the journal: shown at its newest lines once laid out, its layer rebuilt.
+        const view = activityViews.get(key);
+        if (view) requestAnimationFrame(() => {
+          view.box.scrollTop = view.box.scrollHeight;
+          repaintNode($('roster'));
+        });
       });
       open.append(toggle);
     }
@@ -2158,6 +2164,11 @@
   // as a resize does, at most once per REPAINT_MS.
   const REPAINT_MS = 150;
   let repaintTimer = null;
+  /** Rebuilds the layer of `node` and of the activity blocks in it, for one frame. */
+  function repaintNode(node) {
+    node.classList.add('repaint');
+    setTimeout(() => node.classList.remove('repaint'), 50);
+  }
   function repaintLog() {
     if (repaintTimer) return;
     repaintTimer = setTimeout(() => {
