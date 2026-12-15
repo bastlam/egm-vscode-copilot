@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.33.0 — 2026-12-15
 
-### EGM Office
+### EGM Office (extension 0.33.0)
 
 - **Les goldfish montrent ce qu'ils font** : comme l'éléphant, chaque goldfish au travail a une
   bulle selon son activité en direct (loupe pour une lecture ou une recherche, globe pour le web,
