@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.32.0 — 2026-12-15
 
-### EGM Office
+### EGM Office (extension 0.32.0)
 
 - **Comment commencer** : dans un projet sans action, le bureau explique le parcours habituel
   d'EGM (brainstorm, rédaction, revue, résolution, approbation par une personne, rapport de
