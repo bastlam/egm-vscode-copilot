@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.31.0 — 2026-12-15
 
-### EGM Office
+### EGM Office (extension 0.31.0)
 
 - **Et ensuite ?** : à la fin d'une action, une carte propose quoi faire après, d'après le
   tableau « What to Run Next » d'EGM : lire ce que l'action a écrit, puis l'étape habituelle
