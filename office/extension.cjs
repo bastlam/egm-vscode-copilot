@@ -522,19 +522,20 @@ const EFFORTS = {
 
 /**
  * The reasoning effort of `role` after its model: auto (the tool's default), a level, or for the
- * Goldfish the Elephant's. The last choice comes first: Enter keeps it.
+ * Goldfish the Elephant's. The last choice comes first: Enter keeps it. `current`: on a resume,
+ * the action's own effort, first instead (the model cannot change there, the effort can).
  */
-async function pickEffort(context, engine = 'copilot', role = 'lead', model = 'auto', leadEffort = 'auto') {
+async function pickEffort(context, engine = 'copilot', role = 'lead', model = 'auto', leadEffort = 'auto', current) {
   const t = tr();
   const key = `egmOffice.lastEffort.${engine}.${role}`;
   const levels = EFFORTS[engine] ?? EFFORTS.copilot;
-  let last = context.globalState.get(key, role === 'lead' ? 'auto' : SAME_AS_LEAD);
+  let last = current ?? context.globalState.get(key, role === 'lead' ? 'auto' : SAME_AS_LEAD);
   if (last !== SAME_AS_LEAD && last !== 'auto' && !levels.includes(last)) last = 'auto';
   const items = [
     ...(role === 'goldfish' ? [{ label: t('effort.sameAsLead'), description: t('effort.sameAsLeadDesc', { effort: leadEffort }), effort: SAME_AS_LEAD }] : []),
     { label: 'auto', description: t('effort.auto'), effort: 'auto' },
     ...levels.map((level) => ({ label: level, description: t(`effort.${level}`), effort: level })),
-  ].map((item) => ({ ...item, description: item.effort === last ? `${item.description} · ${t('model.lastChoice')}` : item.description }))
+  ].map((item) => ({ ...item, description: item.effort === last ? `${item.description} · ${t(current ? 'effort.current' : 'model.lastChoice')}` : item.description }))
     .sort((a, b) => (b.effort === last) - (a.effort === last));
   const picked = await vscode.window.showQuickPick(items, {
     title: t('effort.title', { role: t(`role.${role}`), model }), placeHolder: t('effort.placeholder'),
@@ -1460,6 +1461,14 @@ function models(lead, goldfish, t = tr()) {
   return lead === goldfish ? t('models.one', { model: lead }) : t('models.both', { lead, goldfish });
 }
 
+/** " · effort high", or " · effort high / medium" (Elephant / Goldfish); nothing when left to the tool. */
+function efforts(run, t = tr()) {
+  const lead = run.effort || 'auto';
+  const goldfish = run.goldfishEffort || 'auto';
+  if (lead === 'auto' && goldfish === 'auto') return '';
+  return ` · ${t('effort.summary', { effort: lead === goldfish ? lead : `${lead} / ${goldfish}` })}`;
+}
+
 /** A run status in words ("finished", "stopped"…). */
 function statusWord(status, t = tr()) {
   const key = `status.${status}`;
@@ -1661,7 +1670,7 @@ async function resumeRun(context, { askInChat = false, message: given } = {}) {
   const date = (iso) => new Date(iso).toLocaleString(t.locale, { dateStyle: 'short', timeStyle: 'short' });
   const picked = await vscode.window.showQuickPick(runs.map((run) => ({
     label: `${labelOf(run.workflow, t)} — ${date(run.updated)}`,
-    description: `${statusWord(run.status, t)} · ${t.n('turns', run.turns)} · ${ENGINE_LABELS[run.engine ?? 'copilot']} · ${models(run.model, run.goldfishModel ?? run.model, t)} · ${run.language}`,
+    description: `${statusWord(run.status, t)} · ${t.n('turns', run.turns)} · ${ENGINE_LABELS[run.engine ?? 'copilot']} · ${models(run.model, run.goldfishModel ?? run.model, t)}${efforts(run, t)} · ${run.language}`,
     detail: run.args || undefined,
     run,
   })), { title: t('resume.title'), placeHolder: t('resume.placeholder'), matchOnDetail: true });
@@ -1691,10 +1700,17 @@ async function resumeRun(context, { askInChat = false, message: given } = {}) {
   });
   if (message === undefined) return;
   const { run } = picked;
+  // Same models (the lead session belongs to its model), but the efforts may change: for instance
+  // after a model refused a level. The action's own come first; Enter keeps them.
+  const engine = run.engine ?? 'copilot';
+  const effort = await pickEffort(context, engine, 'lead', run.model, 'auto', run.effort || 'auto');
+  if (!effort) return;
+  const goldfishEffort = await pickEffort(context, engine, 'goldfish', run.goldfishModel ?? run.model, effort, run.goldfishEffort || 'auto');
+  if (!goldfishEffort) return;
   return launch(context, mod, {
     // Same engine as the earlier part: its lead session only exists in that CLI.
-    folder, runtime, engine: run.engine ?? 'copilot', workflow: run.workflow, args: run.args, model: run.model,
-    goldfishModel: run.goldfishModel ?? run.model, effort: run.effort, goldfishEffort: run.goldfishEffort, language: run.language,
+    folder, runtime, engine, workflow: run.workflow, args: run.args, model: run.model,
+    goldfishModel: run.goldfishModel ?? run.model, effort, goldfishEffort, language: run.language,
     label: labelOf(run.workflow, t),
     resume: { runDir: run.runDir, sessionId: run.sessionId, message, pending },
     history: readHistory(run.runDir),

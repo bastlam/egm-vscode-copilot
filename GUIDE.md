@@ -379,7 +379,9 @@ xhigh, max (Codex : minimal à xhigh). Il devient `--effort` pour Claude Code,
 `--reasoning-effort` pour Copilot CLI et `model_reasoning_effort` pour Codex ; un modèle peut
 refuser un niveau qu'il ne connaît pas. Un bon équilibre : high pour l'éléphant, qui trie et
 rédige, medium pour les goldfish, qui relisent sous un seul angle (high pour un design complexe
-ou une comparaison au code). Une action reprise garde ses efforts ; Willy prend celui des
+ou une comparaison au code). La reprise d'une action garde ses modèles (la session de
+l'éléphant leur appartient) mais repropose les efforts, ceux de l'action en tête : Entrée les
+garde, ou un autre niveau remplace celui qu'un modèle a refusé. Willy prend l'effort des
 goldfish avec leur modèle. L'idée d'un brainstorm, les consignes
 d'une rédaction (facultatives) ou le changement d'EGM Lite se tapent dans la fenêtre EGM
 Office, dans une zone sur plusieurs lignes (Entrée va à la ligne, Ctrl+Entrée lance

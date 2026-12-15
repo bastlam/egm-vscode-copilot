@@ -8,8 +8,9 @@
   le lancement propose leur effort : `auto` (la valeur par défaut de l'outil, comme avant), low,
   medium, high, xhigh ou max (Codex : minimal à xhigh), et pour les goldfish « Comme
   l'éléphant ». Le dernier choix est présélectionné. Il devient `--effort` pour Claude Code,
-  `--reasoning-effort` pour Copilot CLI et `model_reasoning_effort` pour Codex ; une action
-  reprise garde ses efforts.
+  `--reasoning-effort` pour Copilot CLI et `model_reasoning_effort` pour Codex. La reprise d'une
+  action repropose ses efforts (les siens présélectionnés), par exemple pour remplacer un niveau
+  qu'un modèle a refusé ; ses modèles, eux, ne changent pas.
 
 ## 0.36.0 — 2026-12-15
 

@@ -295,8 +295,10 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   les goldfish, « comme l'éléphant » ; dernier choix en tête, par moteur et par rôle.
   `effortArgs()` les traduit : `--effort` (Claude Code), `--reasoning-effort` (Copilot CLI, en
   `-p` comme en `--acp`), `-c model_reasoning_effort` (`codex exec`), `effort` de `turn/start`
-  (app-server). `RunOptions.effort` et `goldfishEffort`, gardés dans `run.json` pour la
-  reprise ; Willy prend celui des goldfish quand il garde leur modèle.
+  (app-server). `RunOptions.effort` et `goldfishEffort`, gardés dans `run.json` ; la reprise
+  ([`resumeRun()`](../../office/extension.cjs)) les repropose (`pickEffort(…, current)`, ceux de
+  l'action en tête), les modèles non (la session de l'éléphant leur appartient). Willy prend
+  celui des goldfish quand il garde leur modèle.
 - **Langues** : `egmOffice.uiLanguage` pour l'interface (en, fr, es, de ;
   [`i18n.js`](../../office/media/i18n.js), partagé avec le panneau) et `egmOffice.language`
   pour les échanges et les livrables (demandée à chaque action par défaut).
