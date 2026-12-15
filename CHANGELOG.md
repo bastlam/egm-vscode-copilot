@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.34.0 — 2026-12-15
 
-### EGM Office
+### EGM Office (extension 0.34.0)
 
 - **Sortir des relectures d'EGM Lite** : EGM Lite ne valide une checklist ou un diff que sur
   une relecture sans aucun constat, ce qui arrive rarement. À partir de la 2e relecture, s'il
