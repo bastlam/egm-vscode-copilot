@@ -232,9 +232,20 @@
       li.append(time);
       linkify(li, summary);
     }
-    $('log').append(li);
-    li.scrollIntoView({ block: 'nearest' });
+    appendLog(li);
     return li;
+  }
+
+  /**
+   * A new line at the end of the journal. The journal follows it only when it was at its end:
+   * scrolled up to read earlier lines, it stays there (a run can add a line every few seconds).
+   * Only the journal scrolls, never the panel around it.
+   */
+  function appendLog(li) {
+    const list = $('log');
+    const atEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 40;
+    list.append(li);
+    if (atEnd) list.scrollTop = list.scrollHeight;
   }
 
   /**
@@ -378,8 +389,7 @@
       });
     });
     li.append(details);
-    $('log').append(li);
-    li.scrollIntoView({ block: 'nearest' });
+    appendLog(li);
     return li;
   }
 
@@ -591,8 +601,7 @@
     link.title = t('p.showQuestion');
     link.addEventListener('click', () => { link.remove(); showGate(question, options, message); });
     li.append(link);
-    $('log').append(li);
-    li.scrollIntoView({ block: 'nearest' });
+    appendLog(li);
     chatQuestion = { question, options, message, link };
     setStatus('p.state.chatQuestion', 'ask');
     renderReportQuestion();
@@ -906,8 +915,7 @@
     read.title = t('p.readHere');
     read.addEventListener('click', () => showReport(item));
     li.append(read);
-    $('log').append(li);
-    li.scrollIntoView({ block: 'nearest' });
+    appendLog(li);
   }
 
   /** Report viewer: asks the extension for a Goldfish report and renders it as Markdown (textContent only). */

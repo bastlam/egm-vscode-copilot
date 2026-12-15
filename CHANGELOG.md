@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Journal remonté ramené en bas** : chaque nouvelle ligne du journal (une commande lancée, un
+  tour, un livrable…) le faisait défiler jusqu'en bas, même remonté pour relire plus haut ; avec
+  une commande toutes les quelques secondes, le début devenait impossible à lire. Le journal ne
+  suit plus les nouvelles lignes que s'il était déjà en bas, et seul le journal défile, plus le
+  panneau autour.
+
 ## 0.35.0 — 2026-12-15
 
 ### EGM Office (extension 0.35.0)
