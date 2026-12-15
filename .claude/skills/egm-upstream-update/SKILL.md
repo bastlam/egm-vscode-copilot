@@ -55,6 +55,9 @@ Traiter chaque point du rapport, puis seulement ce qui en découle :
 | Tableau des lentilles de `skills/egm-brainstorm` (angle de chaque persona en `Mode: BRAINSTORM`) | Mettre à jour la correspondance persona → angle à deux endroits : la consigne de `officeGuide` (`office/engine/protocol.ts`) et les libellés `lens.bs.*` de `office/media/i18n.js`, dans les 4 langues (panneau et export du journal). Une persona sans angle propre en brainstorm n'a pas de `lens.bs.*`. |
 | Normes de documents | En général rien à faire ; le signaler dans la PR. |
 
+Icônes : recopier `skills/<skill>/assets/icon.svg` de la cible dans
+`office/media/skills/<workflow>.svg` pour chaque action (icône d'un skill ajouté comprise).
+
 Puis mettre à jour l'épinglage :
 
 - `REVISION` dans `egm_copilot/__main__.py` : SHA complet du commit (pour un tag

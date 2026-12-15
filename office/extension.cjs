@@ -964,6 +964,12 @@ async function pickDemo(context) {
   if (picked) playDemo(context, picked.demo);
 }
 
+/** An action's icon: the EGM skill's own (media/skills/<workflow>.svg), if bundled. */
+function actionIcon(context, workflow) {
+  const file = path.join(context.extensionPath, 'media', 'skills', `${workflow}.svg`);
+  return fs.existsSync(file) ? vscode.Uri.file(file) : undefined;
+}
+
 /** The demos as menu items (« Start an action » and the « Demo » command). */
 function demoItems(t = tr()) {
   return [
@@ -1432,7 +1438,8 @@ async function start(context, preset) {
   const suggested = preset && ACTIONS.find((a) => a.workflow === preset.workflow);
   // The action first: the demo, at the bottom, needs no folder, EGM install nor engine.
   const action = suggested ? actionText(suggested, t) : await vscode.window.showQuickPick([
-    ...ACTIONS.map((a) => ({ ...actionText(a, t), description: a.workflow })),
+    // Each skill's icon, from EGM (media/skills/README.md); the demos keep their play icon.
+    ...ACTIONS.map((a) => ({ ...actionText(a, t), description: a.workflow, iconPath: actionIcon(context, a.workflow) })),
     { label: t('demo.separator'), kind: vscode.QuickPickItemKind.Separator },
     ...demoItems(t),
   ], { title: t('start.title'), placeHolder: t('start.placeholder') });
