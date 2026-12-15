@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## Non publié
+
+### Documentation
+
+- **Modèle local avec Codex CLI** : le guide explique comment faire tourner EGM Office sur un
+  modèle local servi par une API compatible OpenAI (essayé avec Strata et
+  `qwen4-35b-a3b-compact`) : la fiche du modèle à générer pour que Codex lui donne son outil
+  d'écriture de fichiers, la configuration de Codex et la clé du serveur.
+
 ## 0.34.0 — 2026-12-15
 
 ### EGM Office (extension 0.34.0)

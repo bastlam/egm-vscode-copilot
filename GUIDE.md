@@ -834,17 +834,84 @@ Avec `"egmOffice.engine": "codex"`, l'éléphant et les goldfish tournent avec
   Dans ce bac à sable, Windows PowerShell tourne en mode de langage restreint et
   `Get-Content` (ou `cat`) abîme les accents : la consigne de Codex lui fait lire les
   fichiers avec `cmd /c type` ou `rg`, qui gardent l'UTF-8.
-- **Modèle local** : essayé à la main avec `openai/gpt-oss-20b` dans LM Studio
-  (`model_provider = "lmstudio"` et `model = "openai/gpt-oss-20b"` dans
-  `~/.codex/config.toml`, contexte chargé d'au moins 64 k jetons) : le moteur fonctionne
-  (session, goldfish, rapports), mais ce modèle suit EGM de façon inégale (étapes sautées,
-  fichiers non lus d'un run à l'autre) ; il convient pour vérifier l'installation, pas pour
-  de vraies revues. Les modèles dont le template n'accepte qu'un message système (Qwen 3.5,
-  par exemple) échouent avant de répondre.
+- **Modèle local** : `openai/gpt-oss-20b` dans LM Studio fait tourner le moteur mais suit EGM
+  de façon inégale (étapes sautées, fichiers non lus) ; les modèles dont le template n'accepte
+  qu'un message système (Qwen 3.5, par exemple) échouent avant de répondre. Un modèle servi par
+  Strata (`qwen4-35b-a3b-compact`) a mené un brainstorm complet : voir
+  [Modèle local](#modèle-local-strata-qwen4) ci-dessous.
 - **Session** : Codex choisit lui-même l'identifiant de session ; EGM Office le lit au
   premier tour et l'inscrit dans `run.json`. Une session Codex disparue (« no rollout
   found for thread id ») est reprise dans une nouvelle session, comme pour les autres
   moteurs.
+
+#### Modèle local (Strata, Qwen4…)
+
+EGM Office peut tourner sur un modèle local servi par une API compatible OpenAI, par
+exemple Strata avec `qwen4-35b-a3b-compact`, à travers le moteur
+**Codex CLI**. Essayé avec Codex CLI 0.177 sous Windows : brainstorm complet (questions,
+vague de 7 goldfish, synthèse, brief).
+
+1. **Le catalogue du modèle.** Codex ne donne son outil d'écriture de fichiers
+   (`apply_patch`) qu'aux modèles qu'il connaît. Sans lui, l'éléphant s'épuise en commandes
+   pour écrire ses fichiers. Générez une fiche pour votre modèle à partir du catalogue livré
+   avec votre Codex (à refaire après une mise à jour de Codex). Sous Windows (PowerShell) :
+
+   ```powershell
+   $model = 'qwen4-35b-a3b-compact'
+   [Console]::OutputEncoding = [Text.Encoding]::UTF8
+   $catalog = codex debug models --bundled | ConvertFrom-Json
+   $entry = $catalog.models | Where-Object { $_.slug -eq 'gpt-5.5' } | Select-Object -First 1
+   if (-not $entry) { $entry = $catalog.models[0] }
+   $entry.slug = $model
+   $entry.display_name = "$model (local)"
+   $entry.description = 'Local model'
+   $entry.apply_patch_tool_type = 'freeform'
+   $entry.priority = 99
+   $entry.additional_speed_tiers = @()
+   $entry.service_tiers = @()
+   $entry.upgrade = $null
+   $entry.availability_nux = $null
+   $entry.model_messages = $null
+   [IO.File]::WriteAllText("$HOME\.codex\local-models.json", (@{ models = @($entry) } | ConvertTo-Json -Depth 50))
+   ```
+
+   Sous macOS ou Linux :
+
+   ```bash
+   codex debug models --bundled | python3 -c "import json,sys; m='qwen4-35b-a3b-compact'; c=json.load(sys.stdin)['models']; e=next((x for x in c if x['slug']=='gpt-5.5'),c[0]); e.update(slug=m,display_name=m+' (local)',description='Local model',apply_patch_tool_type='freeform',priority=99,additional_speed_tiers=[],service_tiers=[],upgrade=None,availability_nux=None,model_messages=None); json.dump({'models':[e]},open(sys.argv[1],'w',encoding='utf-8'))" ~/.codex/local-models.json
+   ```
+
+2. **La configuration de Codex** (`~/.codex/config.toml`) :
+
+   ```toml
+   model_provider = "strata"
+   model = "qwen4-35b-a3b-compact"
+   model_catalog_json = 'C:\Users\<vous>\.codex\local-models.json'   # ~/.codex/local-models.json sous macOS/Linux
+   
+   [model_providers.strata]
+   name = "Strata"
+   base_url = "http://127.0.0.1:47831/v1"   # l'adresse de votre serveur
+   env_key = "STRATA_API_KEY"
+   wire_api = "responses"
+   ```
+
+   `wire_api = "responses"` suppose que le serveur accepte `/v1/responses` (c'est le cas de
+   Strata). Attention : ce catalogue **remplace** les modèles OpenAI de Codex ; commentez
+   `model_catalog_json` pour les retrouver.
+
+3. **La clé du serveur**, dans une variable d'environnement (jamais dans le fichier), puis
+   redémarrez VS Code :
+
+   ```powershell
+   [Environment]::SetEnvironmentVariable('STRATA_API_KEY', '<votre clé>', 'User')
+   ```
+
+4. **Dans VS Code** : `"egmOffice.engine": "codex"` (ou **EGM Office: Changer le moteur**),
+   puis le modèle `auto` pour l'éléphant et les goldfish au lancement d'une action.
+
+Le modèle doit gérer les appels d'outils et un grand contexte (au moins 64 k jetons chargés).
+Sous Windows, Codex essaie souvent d'abord le PowerShell du Microsoft Store, refusé par son bac
+à sable ; le modèle reprend avec `cmd`.
 
 ## Fichiers Installés
 
