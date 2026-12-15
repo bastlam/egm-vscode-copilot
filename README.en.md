@@ -106,7 +106,7 @@ The [detailed guide](GUIDE.en.md) covers in particular:
 - [installation without the extension](GUIDE.en.md#installation-without-a-clone-releases), by script;
 - the [`egm` agent in Copilot Chat](GUIDE.en.md#in-vs-code) and its commands;
 - [EGM Office](GUIDE.en.md#egm-office-optional-experimental) in detail: resuming, Willy's help,
-  comments for the elephant, the `/egm-office` skill, themes;
+  comments for the elephant, themes;
 - [choosing an engine](GUIDE.en.md#choosing-an-engine) (Copilot CLI, Claude Code, Codex CLI);
 - [updates and removal](GUIDE.en.md#version-updates-and-removal);
 - [verification and limitations](GUIDE.en.md#verification-and-limitations).

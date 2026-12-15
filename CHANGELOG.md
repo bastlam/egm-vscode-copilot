@@ -11,6 +11,18 @@
   `--reasoning-effort` pour Copilot CLI et `model_reasoning_effort` pour Codex. La reprise d'une
   action repropose ses efforts (les siens présélectionnés), par exemple pour remplacer un niveau
   qu'un modèle a refusé ; ses modèles, eux, ne changent pas.
+- **Plus d'outils pour le chat Copilot** : EGM Office se pilote depuis son bureau et la palette
+  de commandes, qui font tout ce que le chat relayait, et mieux (questions de l'éléphant, aide de
+  Willy, commentaires, reprise). Sont retirés : les outils `egmOffice_start`, `_resume`,
+  `_answer`, `_status`, `_stop` et le skill `/egm-office`, l'outil `#egmGoldfish` (goldfish de
+  l'agent `egm` du chat lancés dans le bureau) et le réglage `egmOffice.goldfishModel`. Les
+  commandes de la palette ne changent pas.
+
+### Installateur
+
+- Avec `--with-office`, l'agent `egm` du chat et son guide sont les mêmes que sans : il lance
+  ses goldfish par ses sous-agents natifs. La prochaine mise à jour retire le skill
+  `egm-office` installé auparavant. Sans EGM Office, rien ne change.
 
 ## 0.36.0 — 2026-12-15
 

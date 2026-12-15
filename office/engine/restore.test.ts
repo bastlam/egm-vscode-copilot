@@ -24,7 +24,7 @@ test('a paused run is shown as it was left: journal, reports and deliverables, n
   const messages = restoreMessages(record, events, folder, { label: 'Revue', engine: 'Copilot CLI' });
   assert.deepEqual(messages[0], {
     type: 'reset', action: 'Revue', workflow: 'egm-review', model: 'auto', goldfishModel: 'auto', language: 'French',
-    askInChat: false, engine: 'Copilot CLI', project: 'projet', resumed: false,
+    engine: 'Copilot CLI', project: 'projet', resumed: false,
   });
   assert.equal(messages.length, 1 + events.length, 'no run.end added: the run ended');
   assert.equal(messages[2].event.report, '.egm-office/r.md');

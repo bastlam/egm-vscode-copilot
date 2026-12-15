@@ -101,65 +101,7 @@ def locations(args):
     return home / "egm-copilot", home / "skills", agents_dir
 
 
-OFFICE_TOOL = "egm-vscode-copilot.egm-office/egmGoldfish"
-
-OFFICE_DELEGATION = f"""## EGM Office delegation (installed with --with-office)
-
-When the `{OFFICE_TOOL}` tool (`#egmGoldfish`) is available, use it for
-every Goldfish reviewer instead of native delegation: one call per stage with
-all reviewers of that stage. For each reviewer pass `key` (persona file stem,
-for example design_critic), `title` (role title) and a self-contained `task`
-with absolute paths: EGM_ROOT/agents/<persona>.md, Mode, target and line range,
-document standard or none, explicit reading list. Pass the output `language`.
-Each reviewer then runs as a fresh, read-only Copilot CLI process shown in the
-EGM Office panel; the result holds each reviewer's status and full report, so
-synthesize from it in this session. A reviewer marked not run did not review.
-Use native delegation only when the tool is unavailable or the person asks
-for it; never review inline.
-
-"""
-
-
-OFFICE_SKILL = """---
-name: egm-office
-description: 'Run an EGM action in the EGM Office panel and relay its questions in the chat.'
-argument-hint: '<review|brainstorm|draft|review-loop|resolve|lite|drift-report|resume> <arguments>'
-disable-model-invocation: true
----
-
-Run an Elephant-Goldfish Model action in the EGM Office panel of VS Code with
-the EGM Office tools (extension `egm-vscode-copilot.egm-office`, enable its
-tools in the chat's tool list if they are missing). The Elephant and its
-Goldfish reviewers run in the panel, not in this chat: never review, write the
-deliverables or play the Elephant yourself.
-
-1. The first word of the person's request is the workflow: review, brainstorm,
-   draft, review-loop, resolve, lite or drift-report. The rest, unchanged, is its
-   arguments. If no workflow is given, ask which one to run.
-2. Call `egmOffice_start` with `workflow` and `args`. The person chooses the
-   models (and the language) in VS Code.
-   If the first word is resume (or the person asks to resume, continue or restart
-   a paused, stopped or interrupted action), call `egmOffice_resume` instead, with
-   the rest of the request, unchanged, as `message` (omit it when empty). The
-   person picks the action in VS Code; then go on as below.
-3. Each tool result says what happened (stage, findings of each Goldfish with its
-   report, deliverables, the Elephant's text) and what comes next:
-   - WAITING FOR THE PERSON: summarize the new findings in a few lines, then ask
-     the question exactly as given, with its options word for word. Wait for the
-     person's answer, then call `egmOffice_answer` with it (the chosen option,
-     or their own words). Never choose or answer for them; the person may also
-     answer in the panel, then call `egmOffice_status`.
-   - Still running: call `egmOffice_status` again.
-   - Finished or ended: give a short summary with the report and deliverable
-     paths. An ended action can be resumed with `/egm-office resume`.
-4. Call `egmOffice_stop` only when the person asks to stop.
-
-Only one EGM Office action runs at a time. A Goldfish marked "did not review"
-did not review: never count it as zero findings.
-"""
-
-
-def adapter_guide(office=False):
+def adapter_guide():
     return """# EGM for VS Code (experimental)
 
 This file's parent directory is the installed EGM package root (EGM_ROOT).
@@ -171,7 +113,7 @@ documents and artifacts against the user's project working directory. Never
 change the working directory to the package. Stop if a resource is missing.
 When a workflow calls another EGM skill, read its canonical SKILL.md here.
 
-""" + (OFFICE_DELEGATION if office else "") + """## Native delegation
+## Native delegation
 
 Use the VS Code native agent delegation tool. Inspect its actual schema.
 Delegate directly to the installed egm-design, egm-codebase-details,
@@ -215,7 +157,7 @@ def yaml_quoted(value):
     return "'" + value.replace("'", "''") + "'"
 
 
-def build_files(source, root, skills_dir, agents_dir, office=False, goldfish_model="", elephant_model=""):
+def build_files(source, root, skills_dir, agents_dir, goldfish_model="", elephant_model=""):
     runtime = root / "runtime"
     required = [source / "skills" / name / "SKILL.md" for name in SKILLS]
     required.extend(source / "agents" / name for name in REVIEWERS.values())
@@ -235,7 +177,7 @@ def build_files(source, root, skills_dir, agents_dir, office=False, goldfish_mod
             if candidate.is_file():
                 files[runtime / candidate.relative_to(source)] = candidate.read_bytes()
     guide = runtime / "VSCODE.md"
-    files[guide] = text(adapter_guide(office))
+    files[guide] = text(adapter_guide())
     workspace = workspace_of(root)
     for name in SKILLS:
         destination = skills_dir / name / "SKILL.md"
@@ -248,23 +190,17 @@ def build_files(source, root, skills_dir, agents_dir, office=False, goldfish_mod
             "Preserve the user's arguments and follow all human approval gates.\n"
             "\n" + LANGUAGE_POLICY
         )
-    if office:
-        # Replaces the former @egm-office participant (chat participants are deprecated).
-        files[skills_dir / "egm-office" / "SKILL.md"] = text(OFFICE_SKILL)
     destination = agents_dir / "egm.agent.md"
     files[destination] = text(
         "---\nname: egm\ndescription: 'Design and review with EGM in VS Code.'\n"
-        f"tools: [read, search, edit, agent{', ' + OFFICE_TOOL if office else ''}]\n"
+        "tools: [read, search, edit, agent]\n"
         # Without it the agent runs on the model chosen in the chat.
         + (f"model: {yaml_quoted(elephant_model)}\n" if elephant_model else "")
         + "---\n\n"
         f"Read the {reference('VS Code adapter guide', destination, guide, workspace)} before work.\n"
         "Ask which EGM workflow to run if none was requested. Read that workflow's\n"
         "canonical SKILL.md from the installed package. Follow its human gates.\n"
-        + ("Delegate Goldfish reviews to EGM Office with #egmGoldfish (see the guide);\n"
-           "use the installed read-only reviewer profiles only if that tool is unavailable.\n"
-           if office else
-           "Delegate Goldfish reviews only to the installed read-only reviewer profiles.\n")
+        + "Delegate Goldfish reviews only to the installed read-only reviewer profiles.\n"
         + "\n" + LANGUAGE_POLICY
     )
     for name, persona in REVIEWERS.items():
@@ -349,7 +285,7 @@ def install(source, root, skills_dir, agents_dir, revision, office=False, goldfi
         elephant_model = old.get("elephant_model", "")
     goldfish_model = model_of(goldfish_model, "--goldfish-model")
     elephant_model = model_of(elephant_model, "--elephant-model")
-    files = build_files(source, root, skills_dir, agents_dir, office, goldfish_model, elephant_model)
+    files = build_files(source, root, skills_dir, agents_dir, goldfish_model, elephant_model)
     check_managed(root, old, files)
     manifest = {
         "schema": 1, "package": "egm-copilot", "version": __version__,
@@ -615,7 +551,7 @@ def main(argv=None):
                 raise ValueError("EGM Office needs the VS Code command line (`code`); nothing was installed. "
                                  "Fix it (see above), then rerun the installation.")
             if engine and not checks[engine].ok:
-                print(f"Warning: EGM Office actions and #egmGoldfish need {name} "
+                print(f"Warning: EGM Office actions need {name} "
                       f"(engine {engine}); install it before launching one.")
         if args.command == "status":
             manifest = load_manifest(root)

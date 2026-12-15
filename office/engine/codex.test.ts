@@ -7,7 +7,6 @@ import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { OfficeRun, listRuns } from './engine.ts';
 import type { OfficeEvent, RunOptions } from './engine.ts';
-import { runChatWave } from './chat.ts';
 import { codexArgs, codexOutput, codexEnv, codexLeadFlags, codexGoldfishFlags, engineArgs, leadFlagsFor, goldfishFlagsFor } from './copilot.ts';
 import { officeGuide, goldfishPrompt, LOST_SESSION, storePowerShell } from './protocol.ts';
 
@@ -140,16 +139,6 @@ test('a Codex run resumes on its session, and in a new one when Codex lost it', 
     } finally {
       delete process.env.EGM_FAKE_LOST;
     }
-  }));
-
-test('the chat tool runs Codex Goldfish reviewers read-only and says so', () =>
-  withProject(async (project) => {
-    const result = await runChatWave({
-      project, reviewers: [{ key: 'style', task: 'Relire.' }], model: 'auto', language: 'French', maxParallel: 2,
-      timeoutMs: 20_000, engine: 'codex', bin: process.execPath, binArgs: [fake], signal: new AbortController().signal, emit: () => {},
-    });
-    assert.match(result.text, /fresh, read-only Codex CLI process/);
-    assert.match(result.text, /constat du relecteur \(default\)/);
   }));
 
 test('on Windows, Codex runs without the Store PowerShell alias, in the unelevated sandbox', () => {
