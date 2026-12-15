@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.34.1 — 2026-12-15
 
-### EGM Office
+### EGM Office (extension 0.34.1)
 
 - **Journal qui coupait un bloc déplié** : pendant un tour, chaque ligne ajoutée à un « voir ce
   qu'il fait » déplié le faisait grandir sans que le journal suive. Le bas du bloc sortait de
