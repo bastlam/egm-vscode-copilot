@@ -454,7 +454,9 @@ restent consultables en dessous, dans « Rapports précédents » (numéro de va
 au-dessus, dans l'encart « Éléphant » (vide tant qu'il n'en a écrit aucun) : un clic sur le nom les lit
 dans le bureau, « fichier » les ouvre dans l'éditeur. Le document dont part une rédaction
 y figure aussi, marqué « départ » : il se lit de la même façon, en lecture seule (sans
-commentaires). En dessous, « Documents précédents » liste ce qu'ont écrit les 10 dernières
+commentaires). Le document relu par une revue (ou corrigé par une résolution) est en tête de
+l'encart, marqué « cible », lui aussi en lecture seule dans le bureau : pour le modifier,
+« fichier » l'ouvre dans l'éditeur. En dessous, « Documents précédents » liste ce qu'ont écrit les 10 dernières
 actions et les documents de conception du projet (`docs/designs/`), avec l'action et la date :
 déplié au lancement d'une action, pour relire ce qui précède. Ils se lisent en lecture seule.
 

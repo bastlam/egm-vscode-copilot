@@ -466,6 +466,12 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   le nomme dans la première consigne de l'éléphant (`firstLeadPrompt()`), qui part de lui sans
   le redemander. Le panneau le liste dans le bloc Éléphant, sous ses livrables, marqué « départ » et
   en lecture seule.
+- **Document cible** (revue, boucle de revue, rapport d'écarts, résolution) :
+  [`targetDocument()`](../../office/engine/engine.ts) lit le `.md` en tête des arguments (après
+  « Document: » pour une résolution) ; s'il existe, le moteur émet `source` avec
+  `role: 'target'`. Le panneau le place en tête du bloc Éléphant, marqué « cible », en lecture
+  seule (une cible que l'éléphant a écrite s'affiche comme son livrable) ; l'export du journal le
+  nomme.
 - **Aide** plein panneau sous le bandeau ; **démo** sans modèle
   ([`demo.js`](../../office/media/demo.js) rejoue les mêmes événements qu'une vraie action ;
   le brainstorm part de son idée pré-remplie dans le cadre de saisie, et chaque démo pose

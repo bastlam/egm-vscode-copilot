@@ -113,7 +113,8 @@ function transcriptMarkdown({ record, events, folder, target, t, label, engine, 
   };
   const out = [`# ${t('md.title', { action: label })}`, ''];
 
-  const source = events.find((e) => e.type === 'source');
+  const source = events.find((e) => e.type === 'source' && e.role !== 'target');
+  const targetDoc = events.find((e) => e.type === 'source' && e.role === 'target');
   const rows = [
     [t('md.project'), path.basename(folder)],
     [t('md.engine'), engine],
@@ -121,6 +122,7 @@ function transcriptMarkdown({ record, events, folder, target, t, label, engine, 
     [t('md.language'), record.language],
     [t('md.started'), record.created ? day(record.created) : ''],
     [t('md.args'), record.args ? record.args.replace(/\s*\r?\n\s*/g, ' ') : ''],
+    [t('md.target'), targetDoc ? linkTo(targetDoc.path, at) : ''],
     [t('md.source'), source ? linkTo(source.path, at) : ''],
   ].filter(([, value]) => value);
   out.push(`| | |`, `| --- | --- |`, ...rows.map(([name, value]) => `| ${name} | ${String(value).replace(/\|/g, '\\|')} |`), '');

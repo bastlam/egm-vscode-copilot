@@ -27,6 +27,8 @@
   const deliverables = [];
   /** The document the action starts from (a draft's brief), read-only: { report, title, source: true }. */
   let sourceDoc = null;
+  /** The document the action works on (a review's), read-only here: { report, title, source: true, target: true }. */
+  let targetDoc = null;
   /** The Elephant's documents from earlier actions and the design documents (extension: earlierDocuments). */
   let earlierDocs = [];
   let running = false;
@@ -775,9 +777,13 @@
       case 'usage':
         onUsage(event);
         break;
-      case 'source':
-        sourceDoc = { report: event.path, title: event.path.split('/').pop(), source: true };
+      case 'source': {
+        const doc = { report: event.path, title: event.path.split('/').pop(), source: true, ...(event.role === 'target' ? { target: true } : {}) };
+        if (doc.target) targetDoc = doc;
+        else sourceDoc = doc;
         renderLeadFiles();
+        break;
+      }
         break;
       case 'answer':
         lastAnswer = String(event.answer ?? '');
@@ -804,12 +810,15 @@
 
 
   /**
-   * The Éléphant card: the documents it wrote, newest first, then the one the action starts from
-   * (a draft's brief), read-only.
+   * The Éléphant card: first the document the action works on (a review's target), then the
+   * documents it wrote, newest first, then the one the action starts from (a draft's brief); the
+   * first and the last read-only. A target the Elephant wrote shows as its document.
    */
   function renderLeadFiles() {
     const items = [...deliverables].reverse();
-    if (sourceDoc && !deliverables.some((item) => item.report === sourceDoc.report)) items.push(sourceDoc);
+    const written = (doc) => deliverables.some((item) => item.report === doc.report);
+    if (targetDoc && !written(targetDoc)) items.unshift(targetDoc);
+    if (sourceDoc && !written(sourceDoc)) items.push(sourceDoc);
     $('lead-files').replaceChildren(...items.map((item) => {
       const li = document.createElement('li');
       const swatch = document.createElement('span');
@@ -818,11 +827,11 @@
       const name = document.createElement('a');
       name.className = 'name';
       name.textContent = item.title;
-      name.title = t(item.source ? 'p.readSource' : 'p.readDeliverable', { name: item.report });
+      name.title = t(item.target ? 'p.readTarget' : item.source ? 'p.readSource' : 'p.readDeliverable', { name: item.report });
       name.addEventListener('click', () => showReport(item));
       const state = document.createElement('span');
       state.className = 'state';
-      state.textContent = item.source ? t('p.source') : item.turn ? t('p.turn', { n: item.turn }) : '';
+      state.textContent = item.target ? t('p.target') : item.source ? t('p.source') : item.turn ? t('p.turn', { n: item.turn }) : '';
       if (item.source) {
         li.className = 'source';
         swatch.style.background = 'transparent';
@@ -1134,7 +1143,8 @@
     if (item.deliverable) scene.markLeadRead();
     else if (!item.source && !item.earlier) scene.markRead(item.key);
     renderFiles(item);
-    const title = item.source ? t('p.sourceHeading', { title: item.title })
+    const title = item.target ? t('p.targetHeading', { title: item.title })
+      : item.source ? t('p.sourceHeading', { title: item.title })
       : item.deliverable || item.earlier ? t('p.deliverableHeading', { title: item.title }) : t('p.findingsHeading', { lens: lensName(item.key) || item.title || item.key });
     $('report-title').textContent = title;
     countChips($('report-counts'), item.summary);
@@ -1956,6 +1966,7 @@
       openFish.clear();
       deliverables.length = 0;
       sourceDoc = null;
+      targetDoc = null;
       earlierDocs = [];
       Object.assign(usage, { lead: null, goldfish: null, limit: null });
       renderUsage();
@@ -2051,7 +2062,7 @@
     } else if (data.type === 'earlier' && Array.isArray(data.items)) {
       earlierDocs = data.items.filter((item) => item && typeof item.report === 'string');
       // At the start of an action (nothing of its own yet), unfolded: what to read before going on.
-      $('lead-earlier').open = deliverables.length === 0 && !sourceDoc;
+      $('lead-earlier').open = deliverables.length === 0 && !sourceDoc && !targetDoc;
       renderLeadFiles();
     } else if (data.type === 'activity' && Array.isArray(data.items)) {
       addActivity(data.items);

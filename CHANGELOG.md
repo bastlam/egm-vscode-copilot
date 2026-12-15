@@ -4,6 +4,11 @@
 
 ### EGM Office
 
+- **Document cible en tête de l'encart Éléphant** : le document relu par une revue (ou une
+  boucle de revue, un rapport d'écarts), ou corrigé par une résolution, s'affiche en tête des
+  fichiers de l'éléphant, marqué « cible » et en lecture seule. Plus besoin de le chercher dans
+  « Documents précédents » quand l'éléphant demande de le modifier : « fichier » l'ouvre dans
+  l'éditeur.
 - **« Et ensuite ? » dans la démo** : à la fin d'une démo, le bouton d'action de la carte
   préparait une vraie action dans le projet. Il ne lance plus rien (son infobulle le dit) ;
   « Lire » ouvre toujours le livrable de la démo.

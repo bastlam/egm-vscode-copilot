@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { appendFileSync, mkdtempSync, mkdirSync, rmSync, readFileSync, existsSync, readdirSync, writeFileSync, utimesSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
-import { OfficeRun, ignoreWorkFolder, interruptedAnswer, listRuns, pendingQuestion, sourceDocument, writeAtomic } from './engine.ts';
+import { OfficeRun, ignoreWorkFolder, interruptedAnswer, listRuns, pendingQuestion, sourceDocument, targetDocument, writeAtomic } from './engine.ts';
 import type { OfficeEvent, RunOptions } from './engine.ts';
 
 const fake = resolve(import.meta.dirname, 'fake-copilot.mjs');
@@ -365,5 +365,23 @@ test('writeAtomic replaces the file whole and leaves no temporary file', () => {
     assert.deepEqual(readdirSync(dir), ['run.json']);
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the document an action works on: a review\'s first argument, a resolve\'s Document, only an existing file', () => {
+  const project = mkdtempSync(join(tmpdir(), 'egm-target-'));
+  try {
+    mkdirSync(join(project, 'docs', 'designs'), { recursive: true });
+    writeFileSync(join(project, 'docs', 'designs', 'a.md'), '# A');
+    const a = join(project, 'docs', 'designs', 'a.md');
+    assert.equal(targetDocument(project, 'egm-review', 'docs/designs/a.md'), a);
+    assert.equal(targetDocument(project, 'egm-review-loop', 'docs/designs/a.md — focus on errors'), a);
+    assert.equal(targetDocument(project, 'egm-drift-report', 'docs/designs/a.md'), a);
+    assert.equal(targetDocument(project, 'egm-resolve', 'Report: critic_report.md — Document: docs/designs/a.md'), a);
+    assert.equal(targetDocument(project, 'egm-review', 'docs/absent.md'), undefined, 'not a file');
+    assert.equal(targetDocument(project, 'egm-draft', 'docs/designs/a.md'), undefined, 'a draft has a start document instead');
+    assert.equal(targetDocument(project, 'egm-lite', 'docs/designs/a.md'), undefined);
+  } finally {
+    rmSync(project, { recursive: true, force: true });
   }
 });
