@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 import { activityLines, copilotActivity, followFile, lineReader } from './activity.ts';
-import { copilotSessionsDir, type CopilotResult, type CopilotRun, type Usage } from './copilot.ts';
+import { copilotSessionsDir, effortArgs, type CopilotResult, type CopilotRun, type Usage } from './copilot.ts';
 import { groupOptions, killTree } from './kill.ts';
 
 /** A permission Copilot CLI asks for, as the panel shows it (`approval` event). */
@@ -50,7 +50,7 @@ export const NOTICE = /^Info: [^\n]*$/;
 
 /** Arguments of the lead's `copilot --acp` process: the model and the flags (see copilotAcpLeadFlags). */
 export function copilotAcpArgs(run: CopilotRun): string[] {
-  return ['--acp', '--model', run.model, ...run.flags];
+  return ['--acp', '--model', run.model, ...effortArgs(run), ...run.flags];
 }
 
 const inside = (path: string, roots: string[]): boolean => roots.some((root) => {

@@ -351,8 +351,16 @@ hand, the installer refuses without changing anything and the terminal names the
 ### Use
 
 Reload VS Code, then launch **EGM Office: Start an EGM action** from the Command Palette
-or the status-bar button. Choose the action, elephant model, goldfish model, language, and
-arguments. The last choices are preselected. A draft first asks for the document to start
+or the status-bar button. Choose the action, the elephant model and its reasoning effort, the
+goldfish model and theirs, the language, and the arguments. The effort is `auto` (the tool's
+default, nothing passed) or a level: low, medium, high, xhigh, max (Codex: minimal to xhigh).
+It becomes `--effort` for Claude Code, `--reasoning-effort` for Copilot CLI and
+`model_reasoning_effort` for Codex; a model can refuse a level it does not know. A good balance:
+high for the elephant, which sorts and writes, medium for the goldfish, which each read from one
+angle (high for a complex design or a check against the code). Resuming an action keeps its
+models (the elephant's session belongs to them) but offers the efforts again, the action's own
+first: Enter keeps them, or another level replaces one a model refused. Willy takes the
+goldfish's effort with their model. The last choices are preselected. A draft first asks for the document to start
 from: a brief, RFC, or design of the project, or **Automatic** (`concepts_brief.md`, else
 `discussion_summary.md`, as egm-draft looks for them; with neither, the elephant asks for the
 context), then its instructions.

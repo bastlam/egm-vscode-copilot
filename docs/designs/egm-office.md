@@ -45,7 +45,7 @@ validations EGM par des boutons.
 
 | Fichier | Rôle |
 | --- | --- |
-| [`extension.cjs`](../../office/extension.cjs) | Activation, commandes, choix de l'action, du moteur, des modèles, de la langue et de la cible ; pont moteur ↔ panneau ; installation et mise à jour d'EGM dans le projet. |
+| [`extension.cjs`](../../office/extension.cjs) | Activation, commandes, choix de l'action, du moteur, des modèles et de leurs efforts, de la langue et de la cible ; pont moteur ↔ panneau ; installation et mise à jour d'EGM dans le projet. |
 | [`engines.cjs`](../../office/engines.cjs) | Où trouver chaque CLI (`copilot`, `claude`, `codex`) et comment l'installer. |
 | [`project.cjs`](../../office/project.cjs) | Runtime EGM du projet ou de l'utilisateur, version du manifeste, commande d'installation depuis la dernière release. |
 | [`update.cjs`](../../office/update.cjs) | Dernière release GitHub, VSIX plus récent, contrôle par `SHA256SUMS`. |
@@ -146,7 +146,7 @@ reçoit les échanges écrits dans `help/NN.md`.
 
 ### 3.4 Fichiers de travail
 
-`.egm-office/runs/<id>/` : `run.json` (`RunRecord` : session, moteur, modèles, langue,
+`.egm-office/runs/<id>/` : `run.json` (`RunRecord` : session, moteur, modèles, efforts, langue,
 statut, tours, `commands` : commandes de l'éléphant demandées ou non), `events.jsonl` (journal des événements `OfficeEvent`), `lead-turn-NN.md`,
 `dispatch/`, `results/`, `help/NN.md` (une conversation avec Willy par fichier,
 avec sa session), `approvals/` (commandes de l'éléphant, voir 3.5 : `allow-all`, et sous Claude
@@ -287,6 +287,16 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
 - **Modèles** : un pour l'éléphant, un pour les goldfish (« comme l'éléphant » possible) ;
   Copilot propose les modèles de l'API de VS Code, Claude et Codex une liste dédiée et une
   saisie libre.
+- **Efforts de réflexion** : après chaque modèle, [`pickEffort()`](../../office/extension.cjs)
+  propose `auto` (rien n'est transmis), les niveaux du moteur (`EFFORTS` dans
+  [`copilot.ts`](../../office/engine/copilot.ts) : low à max, Codex minimal à xhigh) et, pour
+  les goldfish, « comme l'éléphant » ; dernier choix en tête, par moteur et par rôle.
+  `effortArgs()` les traduit : `--effort` (Claude Code), `--reasoning-effort` (Copilot CLI, en
+  `-p` comme en `--acp`), `-c model_reasoning_effort` (`codex exec`), `effort` de `turn/start`
+  (app-server). `RunOptions.effort` et `goldfishEffort`, gardés dans `run.json` ; la reprise
+  ([`resumeRun()`](../../office/extension.cjs)) les repropose (`pickEffort(…, current)`, ceux de
+  l'action en tête), les modèles non (la session de l'éléphant leur appartient). Willy prend
+  celui des goldfish quand il garde leur modèle.
 - **Langues** : `egmOffice.uiLanguage` pour l'interface (en, fr, es, de ;
   [`i18n.js`](../../office/media/i18n.js), partagé avec le panneau) et `egmOffice.language`
   pour les échanges et les livrables (demandée à chaque action par défaut).

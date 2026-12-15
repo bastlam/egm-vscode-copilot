@@ -32,6 +32,9 @@ export interface RunOptions {
   model: string;
   /** Model of the Goldfish reviewers; the lead's model when absent. */
   goldfishModel?: string;
+  /** Reasoning effort of the lead and of the Goldfish (`auto` or absent: the CLI's default). */
+  effort?: string;
+  goldfishEffort?: string;
   language: string;
   maxParallel: number;
   leadTimeoutMs: number;
@@ -247,6 +250,9 @@ export interface RunRecord {
   model: string;
   /** Absent in runs from versions before 0.8.0: their Goldfish used the lead's model. */
   goldfishModel?: string;
+  /** Absent before 0.37.0 (and when left to the CLI): no effort passed. */
+  effort?: string;
+  goldfishEffort?: string;
   language: string;
   /** Whether the Elephant's commands were asked (absent before 0.22.0): see commandsChangedNote. */
   commands?: 'ask' | 'never';
@@ -410,7 +416,7 @@ export class OfficeRun extends EventEmitter {
     const o = this.options;
     const record: RunRecord = {
       runId: this.runId, runDir: this.runDir, sessionId: this.sessionId, engine: o.engine ?? 'copilot', workflow: o.workflow, args: o.args,
-      model: o.model, goldfishModel: o.goldfishModel ?? o.model, language: o.language, commands: this.commandsAsked ? 'ask' : 'never', status, turns, created: this.created, updated: new Date().toISOString(),
+      model: o.model, goldfishModel: o.goldfishModel ?? o.model, effort: o.effort, goldfishEffort: o.goldfishEffort, language: o.language, commands: this.commandsAsked ? 'ask' : 'never', status, turns, created: this.created, updated: new Date().toISOString(),
     };
     writeAtomic(join(this.runDir, 'run.json'), JSON.stringify(record, null, 2) + '\n');
   }
@@ -715,7 +721,7 @@ export class OfficeRun extends EventEmitter {
   private async lead(prompt: string, first: boolean): Promise<CopilotResult> {
     const o = this.options;
     const run = {
-      prompt, cwd: o.project, model: o.model, bin: o.bin, binArgs: o.binArgs, engine: o.engine,
+      prompt, cwd: o.project, model: o.model, effort: o.effort, bin: o.bin, binArgs: o.binArgs, engine: o.engine,
       timeoutMs: o.leadTimeoutMs, signal: this.abort.signal,
       ...(first ? { sessionId: this.sessionId } : { resume: this.sessionId }),
       onActivity: (activity: Activity) => this.emitActivity({ who: 'lead', turn: this.turn, ...activity }),
@@ -770,7 +776,7 @@ export class OfficeRun extends EventEmitter {
     for (const dispatch of dispatches) this.handled.add(dispatch.task ? dispatch.id : `${dispatch.id}@${dispatch.mtime ?? 0}`);
     const o = this.options;
     const outcomes = await runGoldfishWave(dispatches, {
-      project: o.project, resultsDir: join(this.runDir, 'results'), model: o.goldfishModel ?? o.model, language: o.language,
+      project: o.project, resultsDir: join(this.runDir, 'results'), model: o.goldfishModel ?? o.model, effort: o.goldfishEffort, language: o.language,
       maxParallel: o.maxParallel, timeoutMs: o.goldfishTimeoutMs, bin: o.bin, binArgs: o.binArgs,
       engine: o.engine, readDirs: [o.runtime], signal: this.abort.signal, emit: (event) => this.emitEvent(event),
       activity: (activity) => this.emitActivity(activity),
@@ -784,6 +790,8 @@ export interface WaveContext {
   /** Where each reviewer's report (`<id>.md`) and error logs are written. */
   resultsDir: string;
   model: string;
+  /** Reasoning effort of the reviewers (the CLI's default when absent). */
+  effort?: string;
   language: string;
   maxParallel: number;
   timeoutMs: number;
@@ -859,7 +867,7 @@ async function runGoldfish(dispatch: Dispatch, ctx: WaveContext): Promise<Goldfi
     let result: CopilotResult;
     try {
       result = await runCopilot({
-        prompt: goldfishPrompt(dispatch.task, ctx.language, ctx.engine === 'codex' ? ctx.project : undefined), cwd: ctx.project, model: ctx.model, bin: ctx.bin, binArgs: ctx.binArgs,
+        prompt: goldfishPrompt(dispatch.task, ctx.language, ctx.engine === 'codex' ? ctx.project : undefined), cwd: ctx.project, model: ctx.model, effort: ctx.effort, bin: ctx.bin, binArgs: ctx.binArgs,
         engine: ctx.engine, flags: goldfishFlagsFor(ctx.engine, ctx.readDirs), timeoutMs: ctx.timeoutMs, signal: ctx.signal, sessionId, home,
         ...(ctx.activity ? { onActivity: (activity: Activity) => ctx.activity!({ who: 'goldfish', id: dispatch.id, attempt, ...activity }) } : {}),
       });

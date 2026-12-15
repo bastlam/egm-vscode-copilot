@@ -87,6 +87,19 @@
       'role.lead': 'the elephant',
       'role.goldfish': 'the goldfish',
       'model.sameAsLead': 'Same as the elephant',
+      'effort.title': 'EGM Office: reasoning effort for {role} ({model})',
+      'effort.placeholder': 'auto leaves the tool’s default',
+      'effort.sameAsLead': 'Same as the elephant',
+      'effort.current': 'the action’s effort',
+      'effort.summary': 'effort {effort}',
+      'effort.sameAsLeadDesc': 'same effort ({effort})',
+      'effort.auto': 'The tool’s default (no effort passed)',
+      'effort.minimal': 'Fastest, almost no reasoning',
+      'effort.low': 'Quick: simple tasks',
+      'effort.medium': 'Balanced: a good choice for the goldfish',
+      'effort.high': 'Thorough: a good choice for the elephant',
+      'effort.xhigh': 'Very thorough: large syntheses, slower',
+      'effort.max': 'Maximum: the slowest and most costly',
       'model.sameAsLeadDesc': 'same model ({model})',
       'model.typedBefore': 'Model typed earlier',
       'model.lastChoice': 'last choice',
@@ -514,7 +527,7 @@
       'html.helpBody': `
       <h3>Start an action</h3>
       <ul>
-        <li><strong>From this office</strong>: “Start an action”, then the action, the elephant’s model, the goldfish’s (Copilot, Claude or Codex, depending on the engine), the language, then the arguments: a brainstorm’s idea, a draft’s instructions or the change for EGM Lite are typed here in the office, on several lines (<kbd>Ctrl</kbd>+<kbd>Enter</kbd> to start). Review and drift report list the project’s Markdown files; Resolve lists the reports to resolve. Draft first offers the document to start from (brief, RFC, design; “Automatic”: <code>concepts_brief.md</code>, else <code>discussion_summary.md</code>), then its instructions; that document shows in the Elephant block, marked “start” and read-only. The document a review reads (or a resolve corrects) comes first there, marked “target”; “file” opens it in the editor to edit it.</li>
+        <li><strong>From this office</strong>: “Start an action”, then the action, the elephant’s model and its reasoning effort, the goldfish’s and theirs (Copilot, Claude or Codex, depending on the engine; effort “auto” leaves the tool’s default, high for the elephant and medium for the goldfish make a good balance; “Resume” offers the efforts again), the language, then the arguments: a brainstorm’s idea, a draft’s instructions or the change for EGM Lite are typed here in the office, on several lines (<kbd>Ctrl</kbd>+<kbd>Enter</kbd> to start). Review and drift report list the project’s Markdown files; Resolve lists the reports to resolve. Draft first offers the document to start from (brief, RFC, design; “Automatic”: <code>concepts_brief.md</code>, else <code>discussion_summary.md</code>), then its instructions; that document shows in the Elephant block, marked “start” and read-only. The document a review reads (or a resolve corrects) comes first there, marked “target”; “file” opens it in the editor to edit it.</li>
         <li><strong>From the command palette</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>): <code>EGM Office: Start an EGM action</code>, <code>Resume an EGM action</code>, <code>Stop the current action</code>, <code>Open the office</code>, <code>Change the office theme</code>, <code>Change the engine</code>, <code>Initialize a project</code>, <code>Demo (no model, no token)</code> (a brainstorm or a review played without any model, to discover the office), <code>Check for updates</code>, <code>Test the notifications</code>. “EGM Office” button in the status bar.</li>
       </ul>
 
@@ -651,6 +664,19 @@
       'role.lead': 'l’éléphant',
       'role.goldfish': 'les goldfish',
       'model.sameAsLead': 'Comme l’éléphant',
+      'effort.title': 'EGM Office : effort de réflexion pour {role} ({model})',
+      'effort.placeholder': 'auto laisse la valeur par défaut de l’outil',
+      'effort.sameAsLead': 'Comme l’éléphant',
+      'effort.current': 'effort de l’action',
+      'effort.summary': 'effort {effort}',
+      'effort.sameAsLeadDesc': 'même effort ({effort})',
+      'effort.auto': 'Valeur par défaut de l’outil (aucun effort transmis)',
+      'effort.minimal': 'Le plus rapide, presque sans réflexion',
+      'effort.low': 'Rapide : tâches simples',
+      'effort.medium': 'Équilibré : bon choix pour les goldfish',
+      'effort.high': 'Réflexion poussée : bon choix pour l’éléphant',
+      'effort.xhigh': 'Très poussée : grosses synthèses, plus lent',
+      'effort.max': 'Maximale : le plus lent et le plus coûteux',
       'model.sameAsLeadDesc': 'même modèle ({model})',
       'model.typedBefore': 'Modèle saisi précédemment',
       'model.lastChoice': 'dernier choix',
@@ -1074,7 +1100,7 @@
       'html.helpBody': `
       <h3>Lancer une action</h3>
       <ul>
-        <li><strong>Depuis ce bureau</strong> : « Lancer une action », puis l’action, le modèle de l’éléphant, celui des goldfish (Copilot, Claude ou Codex, selon le moteur), la langue, puis les arguments : l’idée d’un brainstorm, les consignes d’une rédaction ou le changement d’EGM Lite se tapent ici, dans le bureau, sur plusieurs lignes (<kbd>Ctrl</kbd>+<kbd>Entrée</kbd> pour lancer). Revue et Rapport de dérive proposent les fichiers Markdown du projet ; Résolution, les rapports à résoudre. Rédaction propose d’abord le document de départ (brief, RFC, design ; « Automatique » : <code>concepts_brief.md</code>, sinon <code>discussion_summary.md</code>), puis ses consignes ; ce document s’affiche dans le bloc Éléphant, marqué « départ » et en lecture seule. Le document relu par une revue (ou corrigé par une résolution) y est en tête, marqué « cible » ; « fichier » l’ouvre dans l’éditeur pour le modifier.</li>
+        <li><strong>Depuis ce bureau</strong> : « Lancer une action », puis l’action, le modèle de l’éléphant et son effort de réflexion, celui des goldfish et le leur (Copilot, Claude ou Codex, selon le moteur ; l’effort « auto » laisse la valeur par défaut de l’outil, high pour l’éléphant et medium pour les goldfish font un bon équilibre ; « Reprendre » repropose les efforts), la langue, puis les arguments : l’idée d’un brainstorm, les consignes d’une rédaction ou le changement d’EGM Lite se tapent ici, dans le bureau, sur plusieurs lignes (<kbd>Ctrl</kbd>+<kbd>Entrée</kbd> pour lancer). Revue et Rapport de dérive proposent les fichiers Markdown du projet ; Résolution, les rapports à résoudre. Rédaction propose d’abord le document de départ (brief, RFC, design ; « Automatique » : <code>concepts_brief.md</code>, sinon <code>discussion_summary.md</code>), puis ses consignes ; ce document s’affiche dans le bloc Éléphant, marqué « départ » et en lecture seule. Le document relu par une revue (ou corrigé par une résolution) y est en tête, marqué « cible » ; « fichier » l’ouvre dans l’éditeur pour le modifier.</li>
         <li><strong>Depuis la palette</strong> (<kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>P</kbd>) : <code>EGM Office: Lancer une action EGM</code>, <code>Reprendre une action EGM</code>, <code>Arrêter l’action en cours</code>, <code>Ouvrir le bureau</code>, <code>Changer le thème du bureau</code>, <code>Changer le moteur</code>, <code>Initialiser un projet</code>, <code>Démo (aucun modèle, aucun jeton)</code> (un brainstorm ou une revue joués sans modèle, pour découvrir le bureau), <code>Rechercher une mise à jour</code>, <code>Tester les notifications</code>. Bouton « EGM Office » dans la barre d’état.</li>
       </ul>
 
@@ -1211,6 +1237,19 @@
       'role.lead': 'el elefante',
       'role.goldfish': 'los goldfish',
       'model.sameAsLead': 'Como el elefante',
+      'effort.title': 'EGM Office: esfuerzo de razonamiento para {role} ({model})',
+      'effort.placeholder': 'auto deja el valor por defecto de la herramienta',
+      'effort.sameAsLead': 'Como el elefante',
+      'effort.current': 'esfuerzo de la acción',
+      'effort.summary': 'esfuerzo {effort}',
+      'effort.sameAsLeadDesc': 'mismo esfuerzo ({effort})',
+      'effort.auto': 'Valor por defecto de la herramienta (sin esfuerzo)',
+      'effort.minimal': 'El más rápido, casi sin razonamiento',
+      'effort.low': 'Rápido: tareas sencillas',
+      'effort.medium': 'Equilibrado: buena opción para los goldfish',
+      'effort.high': 'Razonamiento profundo: buena opción para el elefante',
+      'effort.xhigh': 'Muy profundo: grandes síntesis, más lento',
+      'effort.max': 'Máximo: el más lento y costoso',
       'model.sameAsLeadDesc': 'mismo modelo ({model})',
       'model.typedBefore': 'Modelo escrito anteriormente',
       'model.lastChoice': 'última elección',
@@ -1634,7 +1673,7 @@
       'html.helpBody': `
       <h3>Iniciar una acción</h3>
       <ul>
-        <li><strong>Desde esta oficina</strong>: «Iniciar una acción», luego la acción, el modelo del elefante, el de los goldfish (Copilot, Claude o Codex, según el motor), el idioma, luego los argumentos: la idea de una lluvia de ideas, las instrucciones de una redacción o el cambio de EGM Lite se escriben aquí, en la oficina, en varias líneas (<kbd>Ctrl</kbd>+<kbd>Intro</kbd> para iniciar). Revisión e Informe de desviación proponen los archivos Markdown del proyecto; Resolución, los informes a resolver. Redacción propone primero el documento de partida (brief, RFC, diseño; «Automático»: <code>concepts_brief.md</code>, si no <code>discussion_summary.md</code>), luego sus instrucciones; ese documento se muestra en el bloque Elefante, marcado «partida» y de solo lectura. El documento que revisa una revisión (o corrige una resolución) aparece primero, marcado «objetivo»; «archivo» lo abre en el editor para modificarlo.</li>
+        <li><strong>Desde esta oficina</strong>: «Iniciar una acción», luego la acción, el modelo del elefante y su esfuerzo de razonamiento, el de los goldfish y el suyo (Copilot, Claude o Codex, según el motor; el esfuerzo «auto» deja el valor por defecto de la herramienta, high para el elefante y medium para los goldfish son un buen equilibrio; «Reanudar» vuelve a proponer los esfuerzos), el idioma, luego los argumentos: la idea de una lluvia de ideas, las instrucciones de una redacción o el cambio de EGM Lite se escriben aquí, en la oficina, en varias líneas (<kbd>Ctrl</kbd>+<kbd>Intro</kbd> para iniciar). Revisión e Informe de desviación proponen los archivos Markdown del proyecto; Resolución, los informes a resolver. Redacción propone primero el documento de partida (brief, RFC, diseño; «Automático»: <code>concepts_brief.md</code>, si no <code>discussion_summary.md</code>), luego sus instrucciones; ese documento se muestra en el bloque Elefante, marcado «partida» y de solo lectura. El documento que revisa una revisión (o corrige una resolución) aparece primero, marcado «objetivo»; «archivo» lo abre en el editor para modificarlo.</li>
         <li><strong>Desde la paleta de comandos</strong> (<kbd>Ctrl</kbd>+<kbd>Mayús</kbd>+<kbd>P</kbd>): <code>EGM Office: Iniciar una acción EGM</code>, <code>Reanudar una acción EGM</code>, <code>Detener la acción en curso</code>, <code>Abrir la oficina</code>, <code>Cambiar el tema de la oficina</code>, <code>Cambiar el motor</code>, <code>Inicializar un proyecto</code>, <code>Demostración (sin modelo, sin tokens)</code> (una lluvia de ideas o una revisión jugadas sin modelo, para descubrir la oficina), <code>Buscar actualizaciones</code>, <code>Probar las notificaciones</code>. Botón «EGM Office» en la barra de estado.</li>
       </ul>
 
@@ -1771,6 +1810,19 @@
       'role.lead': 'den Elefanten',
       'role.goldfish': 'die Goldfische',
       'model.sameAsLead': 'Wie der Elefant',
+      'effort.title': 'EGM Office: Denkaufwand für {role} ({model})',
+      'effort.placeholder': 'auto lässt den Standard des Werkzeugs',
+      'effort.sameAsLead': 'Wie der Elefant',
+      'effort.current': 'Aufwand der Aktion',
+      'effort.summary': 'Aufwand {effort}',
+      'effort.sameAsLeadDesc': 'gleicher Aufwand ({effort})',
+      'effort.auto': 'Standard des Werkzeugs (kein Aufwand übergeben)',
+      'effort.minimal': 'Am schnellsten, fast ohne Nachdenken',
+      'effort.low': 'Schnell: einfache Aufgaben',
+      'effort.medium': 'Ausgewogen: gute Wahl für die Goldfische',
+      'effort.high': 'Gründlich: gute Wahl für den Elefanten',
+      'effort.xhigh': 'Sehr gründlich: große Synthesen, langsamer',
+      'effort.max': 'Maximal: am langsamsten und teuersten',
       'model.sameAsLeadDesc': 'gleiches Modell ({model})',
       'model.typedBefore': 'Zuvor eingegebenes Modell',
       'model.lastChoice': 'letzte Wahl',
@@ -2194,7 +2246,7 @@
       'html.helpBody': `
       <h3>Eine Aktion starten</h3>
       <ul>
-        <li><strong>In diesem Büro</strong>: „Aktion starten“, dann die Aktion, das Modell des Elefanten, das der Goldfische (Copilot, Claude oder Codex, je nach Engine), die Sprache, dann die Argumente: Die Idee eines Brainstormings, die Anweisungen eines Entwurfs oder die Änderung für EGM Lite werden hier im Büro eingegeben, auf mehreren Zeilen (<kbd>Strg</kbd>+<kbd>Eingabe</kbd> zum Starten). Review und Abweichungsbericht bieten die Markdown-Dateien des Projekts an; Auflösung die zu bearbeitenden Berichte. Entwurf bietet zuerst das Ausgangsdokument an (Briefing, RFC, Design; „Automatisch“: <code>concepts_brief.md</code>, sonst <code>discussion_summary.md</code>), dann die Anweisungen; dieses Dokument erscheint im Block Elefant, als „Ausgang“ markiert und schreibgeschützt. Das Dokument, das eine Prüfung liest (oder eine Klärung korrigiert), steht dort an erster Stelle, als „Ziel“ markiert; „Datei“ öffnet es zum Bearbeiten im Editor.</li>
+        <li><strong>In diesem Büro</strong>: „Aktion starten“, dann die Aktion, das Modell des Elefanten und sein Denkaufwand, das der Goldfische und ihrer (Copilot, Claude oder Codex, je nach Engine; Aufwand „auto“ lässt den Standard des Werkzeugs, high für den Elefanten und medium für die Goldfische sind ein guter Ausgleich; „Fortsetzen“ bietet die Aufwände erneut an), die Sprache, dann die Argumente: Die Idee eines Brainstormings, die Anweisungen eines Entwurfs oder die Änderung für EGM Lite werden hier im Büro eingegeben, auf mehreren Zeilen (<kbd>Strg</kbd>+<kbd>Eingabe</kbd> zum Starten). Review und Abweichungsbericht bieten die Markdown-Dateien des Projekts an; Auflösung die zu bearbeitenden Berichte. Entwurf bietet zuerst das Ausgangsdokument an (Briefing, RFC, Design; „Automatisch“: <code>concepts_brief.md</code>, sonst <code>discussion_summary.md</code>), dann die Anweisungen; dieses Dokument erscheint im Block Elefant, als „Ausgang“ markiert und schreibgeschützt. Das Dokument, das eine Prüfung liest (oder eine Klärung korrigiert), steht dort an erster Stelle, als „Ziel“ markiert; „Datei“ öffnet es zum Bearbeiten im Editor.</li>
         <li><strong>Über die Befehlspalette</strong> (<kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>P</kbd>): <code>EGM Office: EGM-Aktion starten</code>, <code>EGM-Aktion fortsetzen</code>, <code>Laufende Aktion stoppen</code>, <code>Büro öffnen</code>, <code>Thema des Büros ändern</code>, <code>Engine wechseln</code>, <code>Projekt initialisieren</code>, <code>Demo (kein Modell, keine Tokens)</code> (ein Brainstorming oder eine Prüfung ohne Modell gespielt, um das Büro kennenzulernen), <code>Nach Updates suchen</code>, <code>Benachrichtigungen testen</code>. Schaltfläche „EGM Office“ in der Statusleiste.</li>
       </ul>
 

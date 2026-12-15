@@ -371,8 +371,17 @@ Utilisation : recharger VS Code, puis lancer **EGM Office: Lancer une action EGM
 depuis la palette de commandes (`Ctrl+Maj+P`, ou `Cmd+Maj+P` sur macOS : taper « EGM Office »
 liste toutes les commandes de l'extension) ou le bouton **EGM Office** de la barre d'état.
 Choisir l'action (brainstorm, revue…), le modèle Copilot de l'éléphant (`auto` ou un
-modèle précis), celui des goldfish (« Comme l'éléphant » ou un autre, par exemple un
-modèle plus rapide), la langue, puis les arguments. L'idée d'un brainstorm, les consignes
+modèle précis), son effort de réflexion, celui des goldfish (« Comme l'éléphant » ou un autre,
+par exemple un modèle plus rapide) et le leur, la langue, puis les arguments. L'effort vaut
+`auto` (la valeur par défaut de l'outil, rien n'est transmis) ou un niveau : low, medium, high,
+xhigh, max (Codex : minimal à xhigh). Il devient `--effort` pour Claude Code,
+`--reasoning-effort` pour Copilot CLI et `model_reasoning_effort` pour Codex ; un modèle peut
+refuser un niveau qu'il ne connaît pas. Un bon équilibre : high pour l'éléphant, qui trie et
+rédige, medium pour les goldfish, qui relisent sous un seul angle (high pour un design complexe
+ou une comparaison au code). La reprise d'une action garde ses modèles (la session de
+l'éléphant leur appartient) mais repropose les efforts, ceux de l'action en tête : Entrée les
+garde, ou un autre niveau remplace celui qu'un modèle a refusé. Willy prend l'effort des
+goldfish avec leur modèle. L'idée d'un brainstorm, les consignes
 d'une rédaction (facultatives) ou le changement d'EGM Lite se tapent dans la fenêtre EGM
 Office, dans une zone sur plusieurs lignes (Entrée va à la ligne, Ctrl+Entrée lance
 l'action, « Annuler » l'abandonne) ; la revue et la résolution proposent les fichiers du

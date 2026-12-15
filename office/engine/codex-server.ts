@@ -16,7 +16,7 @@ import { spawn } from 'node:child_process';
 import { isAbsolute, relative, resolve } from 'node:path';
 import { type Activity, ACTIVITY_MAX, lineReader, toolSummary } from './activity.ts';
 import { type ApprovalAnswer, type ApprovalRequest, refusalPrompt } from './acp.ts';
-import { type CopilotResult, type CopilotRun, type Usage, codexEnv } from './copilot.ts';
+import { type CopilotResult, type CopilotRun, type Usage, codexEnv, effortOf } from './copilot.ts';
 import { groupOptions, killTree } from './kill.ts';
 
 export interface CodexServerRun extends CopilotRun {
@@ -426,7 +426,8 @@ export function runCodexServer(run: CodexServerRun): Promise<CopilotResult> {
         failure = undefined;
         turnStarted = false;
         const ended = new Promise<any>((settle) => { turnEnd = settle; });
-        const reply = await call('turn/start', { threadId, input: [{ type: 'text', text: prompt }] });
+        const effort = effortOf({ engine: 'codex', effort: run.effort });
+        const reply = await call('turn/start', { threadId, input: [{ type: 'text', text: prompt }], ...(effort ? { effort } : {}) });
         if (done || failed('turn/start', reply)) return;
         turnId = String(reply.result?.turn?.id ?? '') || undefined;
         const turn = await ended;
