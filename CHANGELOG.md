@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.35.0 — 2026-12-15
 
-### EGM Office
+### EGM Office (extension 0.35.0)
 
 - **Document cible en tête de l'encart Éléphant** : le document relu par une revue (ou une
   boucle de revue, un rapport d'écarts), ou corrigé par une résolution, s'affiche en tête des
