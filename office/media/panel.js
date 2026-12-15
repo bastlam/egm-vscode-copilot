@@ -2095,8 +2095,12 @@
   // The journal goes down to the bottom of the panel (or of the column beside it, when that one
   // is taller) instead of a fixed height: it scrolls only once it has filled the room it has.
   function fitLog() {
-    fitRoom();
     const list = $('log');
+    // Panel hidden (another tab in front): nothing is laid out, every size reads 0, and the
+    // journal would keep a height taller than the panel once shown again, its end and the bottom
+    // of its scroll bar out of sight. Measured again when the panel shows (fitObserver).
+    if (document.hidden || !list?.getClientRects().length) return;
+    fitRoom();
     const card = list?.closest('.card');
     if (!card) return;
     const top = list.getBoundingClientRect().top + window.scrollY;
@@ -2187,10 +2191,12 @@
 
   // What sits above or beside the journal can change size (gate shown, wider panel, font size).
   const fitObserver = new ResizeObserver(() => fitLog());
-  for (const node of [document.querySelector('header.bar'), document.querySelector('main .top'), document.querySelector('.columns .stack')]) {
+  // The journal's own card too: it gets its size back when the panel shows again.
+  for (const node of [document.querySelector('header.bar'), document.querySelector('main .top'), document.querySelector('.columns .stack'), $('log')?.closest('.card')]) {
     if (node) fitObserver.observe(node);
   }
   window.addEventListener('resize', fitLog);
+  document.addEventListener('visibilitychange', fitLog);
   fitLog();
   // In VS Code's webview, the journal could be left unpainted, blank lines where the text should
   // be, the scroll bar moving over nothing, until the panel was resized or closed and opened again:
