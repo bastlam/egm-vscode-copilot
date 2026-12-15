@@ -358,8 +358,15 @@
     summary.append(time, t('p.thinking', { turn }), hint);
     const box = activityBlock(key);
     details.append(summary, box);
-    // Unfolded: shown at its newest lines.
-    details.addEventListener('toggle', () => { if (details.open) box.scrollTop = box.scrollHeight; });
+    // Unfolded: shown at its newest lines, once laid out (scrolled before, the webview could
+    // leave the block blank), and its own layer rebuilt as the journal's is (repaintLog).
+    details.addEventListener('toggle', () => {
+      if (!details.open) return;
+      requestAnimationFrame(() => {
+        box.scrollTop = box.scrollHeight;
+        repaintLog();
+      });
+    });
     li.append(details);
     $('log').append(li);
     li.scrollIntoView({ block: 'nearest' });
@@ -456,6 +463,12 @@
         if (openFish.has(key)) openFish.delete(key);
         else openFish.add(key);
         renderRoster();
+        // As in the journal: shown at its newest lines once laid out, its layer rebuilt.
+        const view = activityViews.get(key);
+        if (view) requestAnimationFrame(() => {
+          view.box.scrollTop = view.box.scrollHeight;
+          repaintNode($('roster'));
+        });
       });
       open.append(toggle);
     }
@@ -2144,17 +2157,35 @@
   }
   window.addEventListener('resize', fitLog);
   fitLog();
-  // In VS Code's webview, a block unfolded in the journal (a turn, « see what it is doing ») could
-  // leave the journal unpainted: the scroll bar moved, the text stayed, until the window was
-  // resized. Unfolding now rebuilds the journal's layer, as a resize does.
-  $('log').addEventListener('toggle', () => {
-    const list = $('log');
-    list.classList.add('repaint');
-    setTimeout(() => {
-      list.classList.remove('repaint');
-      fitLog();
-    }, 50);
-  }, true);
+  // In VS Code's webview, the journal could be left unpainted, blank lines where the text should
+  // be, the scroll bar moving over nothing, until the panel was resized or closed and opened again:
+  // after a block unfolded (a turn, « see what it is doing »), after lines were added and scrolled
+  // into view, or when the panel came back from the background. Each time, its layer is rebuilt
+  // as a resize does, at most once per REPAINT_MS.
+  const REPAINT_MS = 150;
+  let repaintTimer = null;
+  /** Rebuilds the layer of `node` and of the activity blocks in it, for one frame. */
+  function repaintNode(node) {
+    node.classList.add('repaint');
+    setTimeout(() => node.classList.remove('repaint'), 50);
+  }
+  function repaintLog() {
+    if (repaintTimer) return;
+    repaintTimer = setTimeout(() => {
+      const list = $('log');
+      list.classList.add('repaint');
+      setTimeout(() => {
+        list.classList.remove('repaint');
+        repaintTimer = null;
+        fitLog();
+      }, 50);
+    }, REPAINT_MS);
+  }
+  $('log').addEventListener('toggle', repaintLog, true);
+  $('log').addEventListener('scroll', repaintLog, { passive: true });
+  new MutationObserver(repaintLog).observe($('log'), { childList: true, subtree: true });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) repaintLog(); });
+  window.addEventListener('focus', repaintLog);
 
   applyLanguage();
   send({ type: 'ready' });
