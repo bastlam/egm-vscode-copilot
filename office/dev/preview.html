@@ -10,7 +10,7 @@
     .dev label { display: flex; gap: 4px; align-items: center; }
   </style>
 </head>
-<body>
+<body data-skills="../media/skills">
   <div class="dev">
     <strong>Prévisualisation (hors VS Code)</strong>
     <button type="button" data-run="brainstorm">Rejouer le brainstorm</button>
@@ -23,7 +23,7 @@
   <!-- Same body as media/office.html -->
   <header class="bar">
     <div class="title">
-      <strong id="action">EGM Office</strong>
+      <div class="action-line"><img id="action-icon" alt="" hidden><strong id="action">EGM Office</strong></div>
       <span id="meta" class="muted" data-i18n="html.noAction"></span>
     </div>
     <span id="stage" class="pill stage-pill" hidden></span>

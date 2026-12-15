@@ -964,6 +964,12 @@ async function pickDemo(context) {
   if (picked) playDemo(context, picked.demo);
 }
 
+/** An action's icon: the EGM skill's own (media/skills/<workflow>.svg), if bundled. */
+function actionIcon(context, workflow) {
+  const file = path.join(context.extensionPath, 'media', 'skills', `${workflow}.svg`);
+  return fs.existsSync(file) ? vscode.Uri.file(file) : undefined;
+}
+
 /** The demos as menu items (« Start an action » and the « Demo » command). */
 function demoItems(t = tr()) {
   return [
@@ -1065,6 +1071,7 @@ function html(context, webview) {
     .replaceAll('{{csp}}', `default-src 'none'; img-src ${webview.cspSource} data:; style-src ${webview.cspSource}; script-src 'nonce-${nonce}';`)
     .replaceAll('{{nonce}}', nonce)
     .replaceAll('{{style}}', String(media('office.css')))
+    .replaceAll('{{skills}}', String(media('skills')))
     .replaceAll('{{i18n}}', String(media('i18n.js')))
     .replaceAll('{{sprites}}', String(media('sprites.js')))
     // The room themes: one file each in media/themes/, after their shared kit (see themes/README.md).
@@ -1432,7 +1439,8 @@ async function start(context, preset) {
   const suggested = preset && ACTIONS.find((a) => a.workflow === preset.workflow);
   // The action first: the demo, at the bottom, needs no folder, EGM install nor engine.
   const action = suggested ? actionText(suggested, t) : await vscode.window.showQuickPick([
-    ...ACTIONS.map((a) => ({ ...actionText(a, t), description: a.workflow })),
+    // Each skill's icon, from EGM (media/skills/README.md); the demos keep their play icon.
+    ...ACTIONS.map((a) => ({ ...actionText(a, t), description: a.workflow, iconPath: actionIcon(context, a.workflow) })),
     { label: t('demo.separator'), kind: vscode.QuickPickItemKind.Separator },
     ...demoItems(t),
   ], { title: t('start.title'), placeHolder: t('start.placeholder') });
@@ -1670,6 +1678,7 @@ async function resumeRun(context) {
   const date = (iso) => new Date(iso).toLocaleString(t.locale, { dateStyle: 'short', timeStyle: 'short' });
   const picked = await vscode.window.showQuickPick(runs.map((run) => ({
     label: `${labelOf(run.workflow, t)} — ${date(run.updated)}`,
+    iconPath: actionIcon(context, run.workflow),
     description: `${statusWord(run.status, t)} · ${t.n('turns', run.turns)} · ${ENGINE_LABELS[run.engine ?? 'copilot']} · ${models(run.model, run.goldfishModel ?? run.model, t)}${efforts(run, t)} · ${run.language}`,
     detail: run.args || undefined,
     run,

@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Icônes des actions** : les listes « Lancer une action » et « Reprendre » montrent l'icône de chaque skill EGM
+  (fournie par EGM dans `skills/<skill>/assets/icon.svg`, embarquée dans l'extension). Les démos
+  gardent leur triangle. La même icône précède le titre de l'action en haut à gauche du bureau.
+
 ## 0.37.0 — 2026-12-15
 
 ### EGM Office (extension 0.37.0)
