@@ -8,8 +8,7 @@ Guide utilisateur : [GUIDE.md](../GUIDE.md#egm-office-facultatif-expérimental).
 | --- | --- |
 | [`package.json`](package.json) | Manifeste : commandes, réglages `egmOffice.*`, outils du chat, version (identique à l'installateur). |
 | [`package.nls*.json`](package.nls.json) | Textes du manifeste en en, fr, es, de. |
-| [`extension.cjs`](extension.cjs) | Activation, commandes, choix de l'action et des modèles, pont moteur ↔ panneau, aide de Willy pendant une question (`onHelp()`), outil `egmGoldfish`, offres d'installation et de mise à jour d'EGM. |
-| [`tools.cjs`](tools.cjs) | Outils `egmOffice_start`, `_resume`, `_answer`, `_status`, `_stop` pour le skill `egm-office`. |
+| [`extension.cjs`](extension.cjs) | Activation, commandes, choix de l'action et des modèles, pont moteur ↔ panneau, aide de Willy pendant une question (`onHelp()`), offres d'installation et de mise à jour d'EGM. |
 | [`engines.cjs`](engines.cjs) | Où trouver `copilot`, `claude`, `codex` ; aide à l'installation. |
 | [`project.cjs`](project.cjs) | Runtime EGM du projet ou de l'utilisateur, version installée, commande d'installation. |
 | [`update.cjs`](update.cjs) | Mise à jour de l'extension depuis la dernière release (SHA-256 vérifié). |

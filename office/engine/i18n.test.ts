@@ -20,8 +20,8 @@ test('the interface is translated in English, French, Spanish and German, with t
   }
 });
 
-test('every key the extension, the chat tools and the panel use exists', () => {
-  const source = ['extension.cjs', 'tools.cjs', 'media/panel.js', 'media/office.html']
+test('every key the extension and the panel use exists', () => {
+  const source = ['extension.cjs', 'media/panel.js', 'media/office.html']
     .map((file) => readFileSync(join(office, file), 'utf8')).join('\n');
   const used = new Set<string>();
   for (const m of source.matchAll(/(?:\bt|\btext|tr\(\))(?:\.n)?\(\s*'([\w.-]+)'/g)) used.add(m[1]);

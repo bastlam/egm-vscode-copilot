@@ -549,24 +549,10 @@ again (it thinks, as expected) and gives it that answer again, so it is not lost
 
 ### From Copilot Chat
 
-With `--with-office`, the chat `egm` agent keeps the elephant role but sends goldfish work
-to EGM Office's `#egmGoldfish` tool. Each reviewer runs in a fresh, read-only process using
-the engine configured in `egmOffice.engine` (GitHub Copilot CLI by default, Claude Code, or
-Codex CLI) and appears in the office. Set `egmOffice.goldfishModel` to control their model
-for that engine.
-
-The `/egm-office` skill launches office actions from chat:
-
-| Chat command | Effect |
-| --- | --- |
-| `/egm-office review docs/designs/export-csv.md` | Goldfish review (steps 5-9) |
-| `/egm-office brainstorm Export CSV commands` | Brainstorm with 7 goldfish |
-| `/egm-office draft`, `review-loop`, `resolve`, `lite`, `drift-report` | Other EGM workflows |
-| `/egm-office resume the edits are complete` | Resume a paused, stopped, or interrupted action |
-
-The skill uses `egmOffice_start`, `egmOffice_resume`, `egmOffice_answer`,
-`egmOffice_status`, and `egmOffice_stop`. Enable the **EGM Office** tool group if the tools
-are missing from chat.
+EGM Office has no chat tools: drive it from its office or the Command Palette. Installed with
+or without EGM Office, the chat `egm` agent (`/egm-review`…) stays the elephant in the chat and
+runs its goldfish through its native subagents; it does not go through the office. An earlier
+installation that added the `egm-office` skill removes it at the next update.
 
 ### Choosing an Engine
 

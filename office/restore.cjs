@@ -37,7 +37,7 @@ function restoreMessages(record, events, folder, { label, engine }) {
   const messages = [{
     type: 'reset', action: label, workflow: record.workflow, model: record.model,
     goldfishModel: record.goldfishModel ?? record.model, language: record.language,
-    askInChat: false, engine, project: path.basename(folder), resumed: false,
+    engine, project: path.basename(folder), resumed: false,
   }];
   for (const event of events) messages.push({ type: 'event', event: relativize(event, folder) });
   const last = events.filter((e) => e.type === 'run.start' || e.type === 'run.end').at(-1);

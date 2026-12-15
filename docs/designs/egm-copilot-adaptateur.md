@@ -46,15 +46,15 @@ Faire tourner l'[Elephant-Goldfish Model](https://github.com/google/elephant-gol
   [`adapter_guide()`](../../egm_copilot/__main__.py) : racine du paquet (EGM_ROOT),
   délégation native vers les profils de relecteurs, validations humaines (une question en
   clair quand aucun outil de question n'existe), limites (pas d'isolation du système de
-  fichiers), politique de langue. Avec `--with-office`, il ajoute la délégation par
-  `#egmGoldfish` (`OFFICE_DELEGATION`).
+  fichiers), politique de langue. Identique avec ou sans `--with-office` : EGM Office n'a pas
+  d'outil pour le chat (depuis 0.37.0).
 - **Skills d'entrée** `skills/<egm-*>/SKILL.md`, un par entrée de `SKILLS` (8 : brainstorm,
   draft, lite, review, review-loop, resolve, bootstrap, drift-report), avec
   `disable-model-invocation: true` : ils renvoient au guide puis au `SKILL.md` canonique du
   runtime. Les liens sont relatifs au projet en portée projet, absolus en portée utilisateur
   ([`reference()`](../../egm_copilot/__main__.py)).
 - **Agent `egm`** `agents/egm.agent.md` (l'éléphant) : outils `read, search, edit, agent`
-  (plus l'outil `egmGoldfish` avec EGM Office), modèle facultatif (`--elephant-model`).
+  modèle facultatif (`--elephant-model`).
 - **Huit relecteurs** `agents/egm-<lentille>.agent.md` (`REVIEWERS`) : outils `read, search`,
   `user-invocable: false`, modèle facultatif (`--goldfish-model`), consignes de lecture
   seule et de contexte minimal.
