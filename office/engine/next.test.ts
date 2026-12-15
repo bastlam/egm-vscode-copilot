@@ -129,3 +129,20 @@ test('every step the card can show has its text in every language', () => {
     for (const key of keys) assert.ok(key in i18n.STRINGS[lang], `${lang} ${key}`);
   }
 });
+
+test('EGM Lite with a checklist still to do: read it, then « exec » (not its alternatives)', () => {
+  const checklist = '# Checklist\n\n- [ ] **C1.** Check the SDK.\n- [x] **D1.** Done.\n';
+  const read = (rel: string) => (rel === 'egm_lite_checklist.md' ? checklist : '# Alternatives');
+  const steps = nextSteps({ workflow: 'egm-lite', wrote: ['egm_lite_alternatives.md', 'egm_lite_checklist.md'], read }).steps;
+  assert.deepEqual(steps, [
+    { kind: 'read', path: 'egm_lite_checklist.md' },
+    { kind: 'note', key: 'next.note.liteExec' },
+    { kind: 'action', workflow: 'egm-lite', document: 'egm_lite_checklist.md', exec: true },
+  ]);
+  // Not written in this action (a later round): still found at the root.
+  assert.equal(nextSteps({ workflow: 'egm-lite', wrote: [], read }).steps[0].path, 'egm_lite_checklist.md');
+  // Every task done: the changed document, never Lite's own working files.
+  const done = () => '- [x] **C1.** Done.';
+  assert.deepEqual(nextSteps({ workflow: 'egm-lite', wrote: ['egm_lite_alternatives.md', 'src/App.cs', 'egm_lite_checklist.md'], read: done }).steps,
+    [{ kind: 'read', path: 'src/App.cs' }]);
+});

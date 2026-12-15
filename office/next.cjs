@@ -20,6 +20,11 @@ const FINAL_REPORTS = [/^consolidated_review_report/i, /^goldfish_review/i, /^im
 const BRIEF = /brief|discussion_summary/i;
 /** EGM's mark of a resolved review report (« Status: resolved »), bold or not. */
 const STATUS = /^\W*status\W*:\W*(\w+)/im;
+/** EGM Lite's plan (its checklist) and its other working files, at the project's root. */
+const LITE_CHECKLIST = 'egm_lite_checklist.md';
+const LITE_FILE = /^egm_lite_/i;
+/** A task of the checklist still to do: « - [ ] … ». */
+const OPEN_TASK = /^\s*[-*]\s+\[ \]/m;
 
 const base = (rel) => path.posix.basename(rel);
 const isReport = (rel) => REPORT.test(base(rel));
@@ -101,7 +106,16 @@ function nextSteps({ workflow, args, wrote = [], read = () => null }) {
       break;
     }
     case 'egm-lite': {
-      const document = design ?? files.find((rel) => !isReport(rel)) ?? files[0];
+      // Its checklist with tasks still open: planned and reviewed, not implemented yet. EGM Lite
+      // implements it on « exec », in an action of its own.
+      const checklist = files.find((rel) => base(rel).toLowerCase() === LITE_CHECKLIST) ?? LITE_CHECKLIST;
+      if (OPEN_TASK.test(read(checklist) ?? '')) {
+        readStep(checklist);
+        steps.push({ kind: 'note', key: 'next.note.liteExec' }, { kind: 'action', workflow: 'egm-lite', document: checklist, exec: true });
+        break;
+      }
+      // Otherwise the document it changed, before its own working files (alternatives, checklist).
+      const document = design ?? files.find((rel) => !isReport(rel) && !LITE_FILE.test(base(rel))) ?? files[0];
       readStep(document);
       if (document && DESIGN.test(document)) {
         steps.push({ kind: 'note', key: 'next.note.liteReview' }, { kind: 'action', workflow: 'egm-review', target: document });
