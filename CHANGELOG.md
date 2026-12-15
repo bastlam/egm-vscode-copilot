@@ -4,6 +4,10 @@
 
 ### EGM Office (extension 0.34.0)
 
+- **« Et ensuite ? » après EGM Lite** : la carte proposait de lire les alternatives d'EGM Lite,
+  sans suite. Quand la checklist a encore des tâches à faire, elle propose maintenant de la
+  lire puis de l'implémenter : une nouvelle action EGM Lite avec « exec » déjà écrit. Sinon,
+  elle propose de lire le document modifié, jamais les fichiers de travail d'EGM Lite.
 - **Sortir des relectures d'EGM Lite** : EGM Lite ne valide une checklist ou un diff que sur
   une relecture sans aucun constat, ce qui arrive rarement. À partir de la 2e relecture, s'il
   ne reste aucun bloquant, l'éléphant propose aussi, jamais par défaut, de corriger seulement

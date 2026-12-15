@@ -524,7 +524,9 @@ action wrote, then the usual next step. After a brainstorm, draft the design fro
 After a draft saved in `docs/designs/`, have the goldfish review it. After a review, resolve its
 findings (or resume it if it stopped before its last stage). After a resolve, the card reminds
 you that a person must approve the design before it is implemented, then offers to compare the
-document with the code once implemented. An action button starts nothing: it prepares the
+document with the code once implemented. After EGM Lite, when its checklist still has tasks to
+do, the card offers to read it, then to implement it: a new EGM Lite action with « exec »
+already written. An action button starts nothing: it prepares the
 action with its documents already chosen, and you still pick the models and the language as
 usual. **Later** closes the card; it comes back when the office shows a finished action again.
 

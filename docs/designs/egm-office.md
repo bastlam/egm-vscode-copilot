@@ -332,7 +332,11 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   nomme l'action qu'il prépare (« Rédaction — egm-draft »). Il envoie
   `next.start` : `start(context, preset)` saute le choix de l'action et des documents encore
   présents (`existing()`), mais demande moteur, modèles et langue comme toute action ; après
-  un rapport d'écarts, EGM Lite reçoit un texte prérempli dans le panneau.
+  un rapport d'écarts, EGM Lite reçoit un texte prérempli dans le panneau. Après EGM Lite, une
+  `egm_lite_checklist.md` avec des tâches `- [ ]` encore ouvertes (cherchée à la racine même
+  si l'action ne l'a pas écrite) donne lire la checklist, une note et une action EGM Lite
+  `exec: true`, préremplie avec « exec » ; sinon la carte lit le document modifié, jamais les
+  fichiers de travail `egm_lite_*`.
   Arrêtée sur une question sans document modifié depuis
   ([`pendingQuestion()`](../../office/engine/engine.ts)), elle repose cette question telle
   quelle et la réponse devient le premier tour, sans tour de reprise. Des commentaires
