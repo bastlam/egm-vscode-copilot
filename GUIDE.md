@@ -578,6 +578,9 @@ secondes au moins ; le survoler affiche le fichier ou la commande en cours. Quan
 depuis un moment (au hasard, entre 30 secondes et 2 minutes), Willy lui apporte un café, qui fume
 sur son bureau. L'éléphant le boit un peu plus tard, à un moment au hasard, et la tasse
 disparaît ; Willy en rapportera un autre après un nouveau moment de travail.
+Les goldfish au travail montrent eux aussi ce qu'ils font, dans la bulle au-dessus de leur
+bureau : une loupe quand ils lisent ou cherchent, un globe pour le web, des points quand ils
+réfléchissent. Survoler un goldfish affiche le fichier ou l'adresse en cours.
 
 **Suivi en direct** : la ligne « L'éléphant réfléchit (tour N)… » du journal se déplie, comme
 le récapitulatif d'un tour, et « voir » à côté d'un goldfish dans sa liste déplie de même un

@@ -575,6 +575,39 @@
       else Object.assign(d, { next: { what, text }, last: now });
     }
 
+    /**
+     * An item of a Goldfish's live activity (who: 'goldfish'): while it works at its desk, the
+     * bubble it shows (reading, the web, thinking…), held DOING_MIN as the Elephant's posture.
+     */
+    fishActivity(item, now = this.now()) {
+      const fish = this.fish.get(item?.id);
+      const what = doingOf(item);
+      if (!fish || !what || this.asleep) return;
+      const text = what === 'think' ? '' : String(item.text || '').split(/\r?\n/)[0].replace(/^\w+:\s*/, '').slice(0, 90);
+      const d = fish.doing;
+      if (!d || now - d.since >= DOING_MIN) fish.doing = { what, text, since: now, last: now };
+      else Object.assign(d, { next: { what, text }, last: now });
+    }
+
+    /** What the Goldfish at work at the desk of `key` is doing, { what, text }, or null (its tooltip). */
+    fishDoing(key) {
+      for (const f of this.fish.values()) {
+        if (f.key === key && f.state === 'working' && f.doing) return { what: f.doing.what, text: f.doing.text };
+      }
+      return null;
+    }
+
+    /** Each Goldfish at work moves on to its latest activity, its bubble with it; « thinking » when stale. */
+    updateFishDoing(t) {
+      for (const f of this.fish.values()) {
+        const d = f.doing;
+        // Kept while it walks to its desk: its first lines often come before it sits down.
+        if ((f.state !== 'working' && f.state !== 'walk-in') || (d && t - d.last > DOING_STALE)) f.doing = null;
+        else if (d?.next && t - d.since >= DOING_MIN) f.doing = { ...d.next, since: t, last: d.last };
+        if (f.state === 'working') f.bubble = f.doing ? DOING_BUBBLE[f.doing.what] : 'thinking';
+      }
+    }
+
     /** What the Elephant is doing in its turn, { what, text }, or null (for its tooltip). */
     leadDoing() {
       const d = this.lead.mode === 'typing' && !this.asleep ? this.doing : null;
@@ -806,6 +839,7 @@
       this.last = t;
       if (this.sleepAt && t > this.sleepAt) this.sleep();
       this.updateDoing(t);
+      this.updateFishDoing(t);
       // Dusk or dawn over two seconds of scene time (not frames: a hidden panel draws few).
       const dusk = this.asleep ? 1 : 0;
       if (this.fade?.to !== dusk) this.fade = { to: dusk, from: this.night, at: t };
