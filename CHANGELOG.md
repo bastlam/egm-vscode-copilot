@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Effort de réflexion au lancement** : après le modèle de l'éléphant, puis celui des goldfish,
+  le lancement propose leur effort : `auto` (la valeur par défaut de l'outil, comme avant), low,
+  medium, high, xhigh ou max (Codex : minimal à xhigh), et pour les goldfish « Comme
+  l'éléphant ». Le dernier choix est présélectionné. Il devient `--effort` pour Claude Code,
+  `--reasoning-effort` pour Copilot CLI et `model_reasoning_effort` pour Codex ; une action
+  reprise garde ses efforts.
+
 ## 0.36.0 — 2026-12-15
 
 ### EGM Office (extension 0.36.0)

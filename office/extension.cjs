@@ -510,6 +510,40 @@ async function pickModel(context, engine = 'copilot', role = 'lead', leadModel) 
   return model === SAME_AS_LEAD ? leadModel : model;
 }
 
+/**
+ * Reasoning efforts each engine accepts, as in engine/copilot.ts (EFFORTS): the panel module is
+ * loaded only once the action is chosen, after this pick.
+ */
+const EFFORTS = {
+  claude: ['low', 'medium', 'high', 'xhigh', 'max'],
+  copilot: ['low', 'medium', 'high', 'xhigh', 'max'],
+  codex: ['minimal', 'low', 'medium', 'high', 'xhigh'],
+};
+
+/**
+ * The reasoning effort of `role` after its model: auto (the tool's default), a level, or for the
+ * Goldfish the Elephant's. The last choice comes first: Enter keeps it.
+ */
+async function pickEffort(context, engine = 'copilot', role = 'lead', model = 'auto', leadEffort = 'auto') {
+  const t = tr();
+  const key = `egmOffice.lastEffort.${engine}.${role}`;
+  const levels = EFFORTS[engine] ?? EFFORTS.copilot;
+  let last = context.globalState.get(key, role === 'lead' ? 'auto' : SAME_AS_LEAD);
+  if (last !== SAME_AS_LEAD && last !== 'auto' && !levels.includes(last)) last = 'auto';
+  const items = [
+    ...(role === 'goldfish' ? [{ label: t('effort.sameAsLead'), description: t('effort.sameAsLeadDesc', { effort: leadEffort }), effort: SAME_AS_LEAD }] : []),
+    { label: 'auto', description: t('effort.auto'), effort: 'auto' },
+    ...levels.map((level) => ({ label: level, description: t(`effort.${level}`), effort: level })),
+  ].map((item) => ({ ...item, description: item.effort === last ? `${item.description} · ${t('model.lastChoice')}` : item.description }))
+    .sort((a, b) => (b.effort === last) - (a.effort === last));
+  const picked = await vscode.window.showQuickPick(items, {
+    title: t('effort.title', { role: t(`role.${role}`), model }), placeHolder: t('effort.placeholder'),
+  });
+  if (!picked) return undefined;
+  await context.globalState.update(key, picked.effort);
+  return picked.effort === SAME_AS_LEAD ? leadEffort : picked.effort;
+}
+
 const LANGUAGES = [
   { label: 'Français', language: 'French' },
   { label: 'English', language: 'English' },
@@ -1175,6 +1209,8 @@ async function onHelp(context, message) {
   try {
     result = await mod.askHelper({
       engine: engineName, project: o.project, runDir: live.run.runDir, model, language: o.language, message: text,
+      // The Goldfish's effort, with their model only: another model may not know that level.
+      ...(model === (o.goldfishModel ?? o.model) && o.goldfishEffort ? { effort: o.goldfishEffort } : {}),
       conversation, newQuestion: !!(message.first && message.resume && conversation), readDirs: [o.runtime],
       timeoutMs: 10 * 60_000, signal: controller.signal, bin: o.bin, binArgs: o.binArgs,
     });
@@ -1402,8 +1438,12 @@ async function start(context, preset) {
   if (!engineBinary(engine)) return;
   const model = await pickModel(context, engine, 'lead');
   if (!model) return;
+  const effort = await pickEffort(context, engine, 'lead', model);
+  if (!effort) return;
   const goldfishModel = await pickModel(context, engine, 'goldfish', model);
   if (!goldfishModel) return;
+  const goldfishEffort = await pickEffort(context, engine, 'goldfish', goldfishModel, effort);
+  if (!goldfishEffort) return;
   const language = await pickLanguage(context);
   if (!language) return;
   const asked = await askArgs(context, action, folder, engine, suggested ? existing(folder, preset) : {});
@@ -1412,7 +1452,7 @@ async function start(context, preset) {
   const { args, continueSession } = typeof asked === 'object' ? asked : { args: asked };
   const mod = await loadEngine(context);
   if (!mod) return;
-  launch(context, mod, { folder, runtime, engine, workflow: action.workflow, label: action.label, args, model, goldfishModel, language, continueSession });
+  launch(context, mod, { folder, runtime, engine, workflow: action.workflow, label: action.label, args, model, goldfishModel, effort, goldfishEffort, language, continueSession });
 }
 
 /** "model X", or "elephant X · goldfish Y" when they differ. */
@@ -1445,7 +1485,7 @@ async function loadEngine(context) {
  * `askInChat`: the action is driven from Copilot Chat (egmOffice tools, @egm-office), which asks the
  * Elephant's questions; the panel then only notes them instead of showing them.
  */
-function launch(context, mod, { folder, runtime, engine = configuredEngine(), workflow, label, args, model, goldfishModel = model, language, resume, continueSession, history, askInChat = false }) {
+function launch(context, mod, { folder, runtime, engine = configuredEngine(), workflow, label, args, model, goldfishModel = model, effort, goldfishEffort, language, resume, continueSession, history, askInChat = false }) {
   const settings = vscode.workspace.getConfiguration('egmOffice');
   const bin = engineBinary(engine);
   if (!bin) return undefined;
@@ -1460,6 +1500,8 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
     args,
     model,
     goldfishModel,
+    effort,
+    goldfishEffort,
     language,
     resume,
     continueSession,
@@ -1652,7 +1694,7 @@ async function resumeRun(context, { askInChat = false, message: given } = {}) {
   return launch(context, mod, {
     // Same engine as the earlier part: its lead session only exists in that CLI.
     folder, runtime, engine: run.engine ?? 'copilot', workflow: run.workflow, args: run.args, model: run.model,
-    goldfishModel: run.goldfishModel ?? run.model, language: run.language,
+    goldfishModel: run.goldfishModel ?? run.model, effort: run.effort, goldfishEffort: run.goldfishEffort, language: run.language,
     label: labelOf(run.workflow, t),
     resume: { runDir: run.runDir, sessionId: run.sessionId, message, pending },
     history: readHistory(run.runDir),

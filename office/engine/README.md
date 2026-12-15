@@ -32,4 +32,6 @@ Invariants :
   par `egm_copilot/upstream.py` (`WATCHED`).
 
 Essai réel (consomme des requêtes) :
-`node office/engine/cli.ts --project <dossier> --workflow egm-review --args "<document>"`.
+`node office/engine/cli.ts --project <dossier> --workflow egm-review --args "<document>"`
+(`--effort`, `--goldfish-effort` : effort de réflexion, low à max ; la valeur par défaut de
+l'outil sans eux).

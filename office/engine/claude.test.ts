@@ -9,9 +9,10 @@ import type { OfficeEvent, RunOptions } from './engine.ts';
 import { runChatWave } from './chat.ts';
 import {
   claudeArgs, claudeLeadFlags, claudeGoldfishFlags, copilotArgs, engineArgs, leadFlags, goldfishFlags,
-  leadFlagsFor, goldfishFlagsFor,
+  leadFlagsFor, goldfishFlagsFor, effortArgs, effortOf, codexArgs,
 } from './copilot.ts';
 import { officeGuide } from './protocol.ts';
+import { copilotAcpArgs } from './acp.ts';
 
 const fake = resolve(import.meta.dirname, 'fake-claude.mjs');
 
@@ -244,3 +245,19 @@ test('« always allow » runs the later commands of the action without asking, a
     assert.match(String(end && end.type === 'lead.turn.end' ? end.output : ''), /^Commande : allow \/ allow/);
     assert.ok(existsSync(join(run.runDir, 'approvals', 'allow-all')), 'kept in the run folder for a resume');
   }));
+
+test('the reasoning effort reaches each CLI in its own form, auto and unknown levels pass none', () => {
+  const base = { prompt: 'p', cwd: '.', model: 'm', flags: [], timeoutMs: 1 };
+  assert.deepEqual(effortArgs({ engine: 'claude', effort: 'high' }), ['--effort', 'high']);
+  assert.deepEqual(effortArgs({ engine: 'copilot', effort: 'medium' }), ['--reasoning-effort', 'medium']);
+  assert.deepEqual(effortArgs({ engine: undefined, effort: 'max' }), ['--reasoning-effort', 'max']);
+  assert.deepEqual(effortArgs({ engine: 'codex', effort: 'xhigh' }), ['-c', 'model_reasoning_effort="xhigh"']);
+  for (const effort of [undefined, '', 'auto', 'huge']) assert.deepEqual(effortArgs({ engine: 'claude', effort }), []);
+  assert.deepEqual(effortArgs({ engine: 'codex', effort: 'max' }), [], 'Codex knows no max');
+  assert.equal(effortOf({ engine: 'claude', effort: ' High ' }), 'high');
+  assert.ok(claudeArgs({ ...base, engine: 'claude', effort: 'low' }).join(' ').includes('--effort low'));
+  assert.ok(copilotArgs({ ...base, engine: 'copilot', effort: 'low' }).join(' ').includes('--reasoning-effort low'));
+  assert.ok(codexArgs({ ...base, engine: 'codex', effort: 'low' }).includes('model_reasoning_effort="low"'));
+  assert.ok(copilotAcpArgs({ ...base, engine: 'copilot', effort: 'high' }).join(' ').includes('--reasoning-effort high'));
+  assert.ok(!claudeArgs({ ...base, engine: 'claude' }).includes('--effort'));
+});

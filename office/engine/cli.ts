@@ -47,6 +47,9 @@ const run = new OfficeRun({
   model: previous?.model ?? option('model', 'auto'),
   // --goldfish-model: the Goldfish reviewers' model (the lead's by default); a resumed run keeps its own.
   goldfishModel: previous ? previous.goldfishModel ?? previous.model : option('goldfish-model', '') || option('model', 'auto'),
+  // --effort, --goldfish-effort: reasoning efforts (low, medium, high…); a resumed run keeps its own.
+  effort: previous ? previous.effort : option('effort', '') || undefined,
+  goldfishEffort: previous ? previous.goldfishEffort : option('goldfish-effort', '') || undefined,
   language: previous?.language ?? option('language', 'French'),
   resume: previous ? { runDir: previous.runDir, sessionId: previous.sessionId, message: option('message', '') } : undefined,
   maxParallel: Number(option('max-parallel', '8')),
