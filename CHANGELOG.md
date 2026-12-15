@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Sortir des relectures d'EGM Lite** : EGM Lite ne valide une checklist ou un diff que sur
+  une relecture sans aucun constat, ce qui arrive rarement. À partir de la 2e relecture, s'il
+  ne reste aucun bloquant, l'éléphant propose aussi, jamais par défaut, de corriger seulement
+  les P0/P1 et de contester les P2/P3 en l'état (raisons notées dans la checklist), puis de
+  continuer comme après une validation. Les skills EGM ne changent pas.
+
 ## 0.33.0 — 2026-12-15
 
 ### EGM Office (extension 0.33.0)

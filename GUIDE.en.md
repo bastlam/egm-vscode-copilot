@@ -511,6 +511,13 @@ and a link to the demo, which uses nothing. As with « What next? », a button p
 without starting it. **Later** hides the screen; it comes back at the next opening as long as the
 project has no action.
 
+**Getting out of EGM Lite reviews**: EGM Lite only approves the checklist (before
+implementing) or the code (after) on a review with no finding at all, and a fresh goldfish
+nearly always finds something. From the second review on, when no blocker (P0) is left, the
+elephant also offers, never as the default: fix only the P0/P1 findings and contest the P2/P3
+ones as they stand (their rationale goes into `egm_lite_checklist.md`), then go on as after an
+approval. Nothing is applied unless you pick it.
+
 **What next?**: when an action finishes (neither stopped nor paused), a « What next? » card
 appears next to the office. It follows EGM's « What to Run Next » table: first read what the
 action wrote, then the usual next step. After a brainstorm, draft the design from the brief.
