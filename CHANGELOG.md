@@ -7,6 +7,18 @@
 - **Délai des goldfish réglable** : un goldfish était arrêté après 25 minutes (« délai
   dépassé »), trop court pour un modèle local lent. Le réglage `egmOffice.goldfishTimeoutMinutes`
   (25 par défaut, de 5 à 240) fixe ce délai.
+- **Journal remonté ramené en bas** : chaque nouvelle ligne du journal (une commande lancée, un
+  tour, un livrable…) le faisait défiler jusqu'en bas, même remonté pour relire plus haut ; avec
+  une commande toutes les quelques secondes, le début devenait impossible à lire. Le journal ne
+  suit plus les nouvelles lignes que s'il était déjà en bas, et seul le journal défile, plus le
+  panneau autour.
+- **Fin du journal et des goldfish hors de vue** : quand l'onglet EGM Office passait derrière un
+  autre ou que la session Windows se verrouillait pendant une action, le journal et la colonne
+  Goldfish pouvaient recalculer leur hauteur sans rien mesurer et la garder une fois réaffichés,
+  plus haute que le panneau : leur fin et le bas de leur barre de défilement restaient cachés
+  jusqu'à fermer et rouvrir l'onglet. Le panneau ne mesure plus rien pendant qu'il est caché
+  (journal, colonne Goldfish, question de l'éléphant agrandie), et mesure de nouveau dès qu'il
+  réapparaît.
 
 ## 0.35.0 — 2026-12-15
 
