@@ -2096,9 +2096,10 @@
   // is taller) instead of a fixed height: it scrolls only once it has filled the room it has.
   function fitLog() {
     const list = $('log');
-    // Panel hidden (another tab in front): nothing is laid out, every size reads 0, and the
-    // journal would keep a height taller than the panel once shown again, its end and the bottom
-    // of its scroll bar out of sight. Measured again when the panel shows (fitObserver).
+    // Panel hidden (another tab in front, session locked): nothing is laid out, every size reads
+    // 0, and the journal and the Goldfish column beside it would keep a height taller than the
+    // panel once shown again, their end and the bottom of their scroll bar out of sight. Measured
+    // again when the panel shows (fitObserver, visibilitychange).
     if (document.hidden || !list?.getClientRects().length) return;
     fitRoom();
     const card = list?.closest('.card');
@@ -2133,6 +2134,8 @@
     const gate = $('gate');
     const columns = document.querySelector('.columns');
     if (!document.body.classList.contains('roomy') || gate.hidden || !columns) return;
+    // Panel hidden: nothing to measure (see fitLog); measured again when it shows.
+    if (document.hidden || !gate.getClientRects().length) return;
     const padding = Number.parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
     const gap = Number.parseFloat(getComputedStyle(columns).marginTop) || 0;
     const top = gate.getBoundingClientRect().top + window.scrollY;

@@ -9,11 +9,13 @@
   une commande toutes les quelques secondes, le début devenait impossible à lire. Le journal ne
   suit plus les nouvelles lignes que s'il était déjà en bas, et seul le journal défile, plus le
   panneau autour.
-- **Fin du journal hors de vue** : quand l'onglet EGM Office passait derrière un autre pendant
-  une action, le journal pouvait recalculer sa hauteur sans rien mesurer et la garder une fois
-  réaffiché, plus haute que le panneau : sa fin et le bas de sa barre de défilement restaient
-  cachés jusqu'à fermer et rouvrir l'onglet. Le journal ne se mesure plus pendant que l'onglet est
-  caché, et se mesure de nouveau dès qu'il réapparaît.
+- **Fin du journal et des goldfish hors de vue** : quand l'onglet EGM Office passait derrière un
+  autre ou que la session Windows se verrouillait pendant une action, le journal et la colonne
+  Goldfish pouvaient recalculer leur hauteur sans rien mesurer et la garder une fois réaffichés,
+  plus haute que le panneau : leur fin et le bas de leur barre de défilement restaient cachés
+  jusqu'à fermer et rouvrir l'onglet. Le panneau ne mesure plus rien pendant qu'il est caché
+  (journal, colonne Goldfish, question de l'éléphant agrandie), et mesure de nouveau dès qu'il
+  réapparaît.
 
 ## 0.35.0 — 2026-12-15
 
