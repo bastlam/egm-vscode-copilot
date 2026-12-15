@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **« Et ensuite ? » dans la démo** : à la fin d'une démo, le bouton d'action de la carte
+  préparait une vraie action dans le projet. Il ne lance plus rien (son infobulle le dit) ;
+  « Lire » ouvre toujours le livrable de la démo.
+
 ## 0.34.1 — 2026-12-15
 
 ### EGM Office (extension 0.34.1)
