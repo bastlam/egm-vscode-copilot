@@ -2144,17 +2144,30 @@
   }
   window.addEventListener('resize', fitLog);
   fitLog();
-  // In VS Code's webview, a block unfolded in the journal (a turn, « see what it is doing ») could
-  // leave the journal unpainted: the scroll bar moved, the text stayed, until the window was
-  // resized. Unfolding now rebuilds the journal's layer, as a resize does.
-  $('log').addEventListener('toggle', () => {
-    const list = $('log');
-    list.classList.add('repaint');
-    setTimeout(() => {
-      list.classList.remove('repaint');
-      fitLog();
-    }, 50);
-  }, true);
+  // In VS Code's webview, the journal could be left unpainted, blank lines where the text should
+  // be, the scroll bar moving over nothing, until the panel was resized or closed and opened again:
+  // after a block unfolded (a turn, « see what it is doing »), after lines were added and scrolled
+  // into view, or when the panel came back from the background. Each time, its layer is rebuilt
+  // as a resize does, at most once per REPAINT_MS.
+  const REPAINT_MS = 150;
+  let repaintTimer = null;
+  function repaintLog() {
+    if (repaintTimer) return;
+    repaintTimer = setTimeout(() => {
+      const list = $('log');
+      list.classList.add('repaint');
+      setTimeout(() => {
+        list.classList.remove('repaint');
+        repaintTimer = null;
+        fitLog();
+      }, 50);
+    }, REPAINT_MS);
+  }
+  $('log').addEventListener('toggle', repaintLog, true);
+  $('log').addEventListener('scroll', repaintLog, { passive: true });
+  new MutationObserver(repaintLog).observe($('log'), { childList: true, subtree: true });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) repaintLog(); });
+  window.addEventListener('focus', repaintLog);
 
   applyLanguage();
   send({ type: 'ready' });

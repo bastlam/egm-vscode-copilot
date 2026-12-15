@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Journal qui ne se redessinait pas (suite)** : pendant une action, le journal pouvait
+  afficher des lignes vides à la place du texte, la barre de défilement bougeant sur du vide,
+  jusqu'à la fermeture du panneau. Il se redessine maintenant aussi quand des lignes s'ajoutent,
+  quand on le fait défiler et quand le panneau revient au premier plan, plus seulement quand un
+  bloc se déplie.
+
 ## 0.32.0 — 2026-12-15
 
 ### EGM Office (extension 0.32.0)
