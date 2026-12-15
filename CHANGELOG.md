@@ -4,6 +4,10 @@
 
 ### EGM Office
 
+- **Aide, « Réglages et fichiers »** : un réglage par ligne, dans un ordre logique (langues,
+  moteur et chemins, goldfish, apparence, mises à jour, notifications), au lieu de plusieurs
+  réglages sur une même ligne ; `egmOffice.copilotPath`, `claudePath` et `codexPath` y sont
+  décrits.
 - **Lancement et reprise en même temps** : « Reprendre », cliqué pendant que le bureau demandait
   le texte d'une action en cours de lancement (l'idée d'un brainstorm…), reprenait l'action tout
   en laissant cette demande ouverte : deux cadres attendaient à la fois. La reprise ferme
