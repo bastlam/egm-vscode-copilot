@@ -786,9 +786,11 @@ async function askArgs(context, action, folder, engine, preset = {}) {
   if (action.target) return preset.target ?? pickTarget(action, folder);
   if (action.workflow === 'egm-resolve') return pickResolve(action, folder, engine, preset);
   if (action.workflow === 'egm-draft') return pickDraft(context, action, folder, preset);
-  // EGM Lite after a drift report: the change to make, written for the person to check.
-  const text = action.workflow === 'egm-lite' && preset.report
-    ? tr()('next.liteText', { report: preset.report, document: preset.document ?? tr()('next.theDocument') }) : undefined;
+  // EGM Lite after a drift report: the change to make, written for the person to check; after
+  // its reviewed checklist: « exec », which implements it.
+  const text = action.workflow !== 'egm-lite' ? undefined
+    : preset.exec ? 'exec'
+      : preset.report ? tr()('next.liteText', { report: preset.report, document: preset.document ?? tr()('next.theDocument') }) : undefined;
   return askInPanel(context, action.label, action.prompt, !!action.optional, text);
 }
 
@@ -799,6 +801,7 @@ function existing(folder, preset) {
     const rel = preset[key];
     if (typeof rel === 'string' && rel && fs.existsSync(path.resolve(folder, rel))) kept[key] = rel;
   }
+  if (preset.exec === true) kept.exec = true;
   return kept;
 }
 

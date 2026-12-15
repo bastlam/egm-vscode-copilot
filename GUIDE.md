@@ -636,7 +636,9 @@ conception à partir du brief. Après une rédaction enregistrée dans `docs/des
 relire par les goldfish. Après une revue, résoudre ses constats (ou la reprendre si elle s'est
 arrêtée avant sa dernière étape). Après un resolve, la carte rappelle qu'une personne doit
 approuver la conception avant l'implémentation, puis propose de comparer le document au code
-une fois implémenté. Un bouton d'action ne lance rien : il prépare l'action avec ses
+une fois implémenté. Après EGM Lite, si sa checklist a encore des tâches à faire, la carte
+propose de la lire puis de l'implémenter : une nouvelle action EGM Lite, avec « exec » déjà
+écrit. Un bouton d'action ne lance rien : il prépare l'action avec ses
 documents déjà choisis, et vous choisissez encore les modèles et la langue, comme d'habitude.
 **Plus tard** ferme la carte ; elle revient quand le bureau réaffiche une action terminée.
 
