@@ -1,7 +1,9 @@
 name: Test and package
 
 on:
+  # A push to a pull request's branch runs once (pull_request), not twice.
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
