@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Lancement et reprise en même temps** : « Reprendre », cliqué pendant que le bureau demandait
+  le texte d'une action en cours de lancement (l'idée d'un brainstorm…), reprenait l'action tout
+  en laissant cette demande ouverte : deux cadres attendaient à la fois. La reprise ferme
+  maintenant la demande, ce qui abandonne ce lancement, et ni le lancement ni la reprise ne
+  démarrent si une autre action a commencé pendant leurs questions.
+
 ## 0.36.0 — 2026-12-15
 
 ### EGM Office (extension 0.36.0)

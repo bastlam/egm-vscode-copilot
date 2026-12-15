@@ -822,6 +822,17 @@ function nextMessage(workflow, args, history, folder) {
   return { type: 'next', workflow, steps };
 }
 
+/**
+ * Closes the text asked in the panel, if any, as if cancelled: a newer request replaces it, and an
+ * action that starts or resumes meanwhile (« Resume » clicked while a brainstorm's idea was asked)
+ * ends the launch it belonged to, so two boxes never wait at once.
+ */
+function cancelAsk() {
+  if (!pendingAsk) return;
+  if (panelReady) panel?.webview.postMessage({ type: 'askDone', id: pendingAsk.id });
+  pendingAsk.resolve(undefined);
+}
+
 /** The text asked in the panel, waiting for its answer: { id, message, resolve }. */
 let pendingAsk;
 let askCount = 0;
@@ -833,10 +844,7 @@ let askCount = 0;
  * `optional`: the action may start without any text (a draft's instructions).
  */
 function askInPanel(context, title, prompt, optional = false, text) {
-  if (pendingAsk) {
-    if (panelReady) panel?.webview.postMessage({ type: 'askDone', id: pendingAsk.id });
-    pendingAsk.resolve(undefined);
-  }
+  cancelAsk();
   openPanel(context);
   panel.reveal(undefined, false);
   return new Promise((resolve) => {
@@ -1412,6 +1420,8 @@ async function start(context, preset) {
   const { args, continueSession } = typeof asked === 'object' ? asked : { args: asked };
   const mod = await loadEngine(context);
   if (!mod) return;
+  // Another action started or resumed while this one was being chosen.
+  if (current && !current.finished) return;
   launch(context, mod, { folder, runtime, engine, workflow: action.workflow, label: action.label, args, model, goldfishModel, language, continueSession });
 }
 
@@ -1606,6 +1616,8 @@ async function resumeRun(context, { askInChat = false, message: given } = {}) {
     openPanel(context);
     return;
   }
+  // A launch being prepared in the panel (a brainstorm's idea asked) gives way to the resume.
+  cancelAsk();
   const project = await projectWithEgm(context);
   if (!project) return;
   const { folder, runtime } = project;
@@ -1648,6 +1660,8 @@ async function resumeRun(context, { askInChat = false, message: given } = {}) {
     ignoreFocusOut: true,
   });
   if (message === undefined) return;
+  // Another action started meanwhile (« Start an action » chosen during these questions).
+  if (current && !current.finished) return;
   const { run } = picked;
   return launch(context, mod, {
     // Same engine as the earlier part: its lead session only exists in that CLI.
