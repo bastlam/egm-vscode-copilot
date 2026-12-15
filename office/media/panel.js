@@ -358,8 +358,15 @@
     summary.append(time, t('p.thinking', { turn }), hint);
     const box = activityBlock(key);
     details.append(summary, box);
-    // Unfolded: shown at its newest lines.
-    details.addEventListener('toggle', () => { if (details.open) box.scrollTop = box.scrollHeight; });
+    // Unfolded: shown at its newest lines, once laid out (scrolled before, the webview could
+    // leave the block blank), and its own layer rebuilt as the journal's is (repaintLog).
+    details.addEventListener('toggle', () => {
+      if (!details.open) return;
+      requestAnimationFrame(() => {
+        box.scrollTop = box.scrollHeight;
+        repaintLog();
+      });
+    });
     li.append(details);
     $('log').append(li);
     li.scrollIntoView({ block: 'nearest' });

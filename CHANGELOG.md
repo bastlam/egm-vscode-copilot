@@ -4,11 +4,11 @@
 
 ### EGM Office
 
-- **Journal qui ne se redessinait pas (suite)** : pendant une action, le journal pouvait
-  afficher des lignes vides à la place du texte, la barre de défilement bougeant sur du vide,
-  jusqu'à la fermeture du panneau. Il se redessine maintenant aussi quand des lignes s'ajoutent,
-  quand on le fait défiler et quand le panneau revient au premier plan, plus seulement quand un
-  bloc se déplie.
+- **Journal qui ne se redessinait pas (suite)** : déplier « Voir ce qu'il fait » pouvait laisser
+  le bloc vide, la barre de défilement bougeant sur du vide, jusqu'à la fermeture du panneau. Le
+  bloc défile vers ses dernières lignes une fois mis en page et se redessine avec le journal ;
+  le journal se redessine aussi quand des lignes s'ajoutent, quand on le fait défiler et quand
+  le panneau revient au premier plan.
 
 ## 0.32.0 — 2026-12-15
 
