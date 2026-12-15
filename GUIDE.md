@@ -611,6 +611,14 @@ souvient de ses choix. L'auteur (rédaction, resolve) est proposé en premier ;
 « Nouvel éléphant » démarre sans ce contexte. Il faut le même moteur que l'action
 précédente : sa session n'existe que dans ce moteur.
 
+**Comment commencer** : dans un projet où aucune action n'a encore été lancée, le bureau
+affiche le parcours habituel d'EGM, étape par étape (brainstorm, rédaction, revue, résolution,
+approbation par une personne, rapport de dérive), avec deux boutons pour commencer
+(**Commencer par un brainstorm**, **J'ai déjà un document : le faire relire**) et un lien vers
+la démo, qui ne consomme rien. Comme pour « Et ensuite ? », un bouton prépare l'action sans la
+lancer. **Plus tard** masque l'écran ; il revient à la prochaine ouverture tant que le projet
+n'a aucune action.
+
 **Et ensuite ?** : quand une action se termine (ni arrêtée ni mise en pause), une carte
 « Et ensuite ? » apparaît à côté du bureau. Elle suit le tableau « What to Run Next » d'EGM :
 d'abord lire ce que l'action a écrit, puis l'étape habituelle. Après un brainstorm, rédiger la

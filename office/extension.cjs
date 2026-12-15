@@ -1199,6 +1199,8 @@ async function onMessage(context, message) {
     if (transcript.length) panel?.webview.postMessage({ type: 'restore', messages: transcript, running: !!current && !current.finished });
     if (transcript.length) postEarlier(shown?.folder, shown?.runDir);
     if (transcript.length && activity.length) panel?.webview.postMessage({ type: 'activity', items: activity });
+    // No action in this project yet: how EGM goes, step by step, and how to start.
+    if (!transcript.length && !current && !pendingDemo && !pendingAsk) panel?.webview.postMessage({ type: 'welcome' });
     if (pendingDemo) panel?.webview.postMessage({ type: 'demo', name: pendingDemo });
     pendingDemo = undefined;
     if (pendingAsk) panel?.webview.postMessage(pendingAsk.message);

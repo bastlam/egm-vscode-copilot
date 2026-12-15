@@ -68,6 +68,12 @@ body.no-scene .gate.ask { height: auto; }
 .next-steps { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; margin: 4px 0; }
 .next-steps button { text-align: left; }
 .next-steps .next-note { margin: 0; font-size: 0.9rem; }
+/* The welcome of a project without any action yet: EGM's usual path, step by step. */
+.welcome-plan { margin: 2px 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 3px; }
+.welcome .next-note { margin: 0; font-size: 0.9rem; }
+/* At rest the lists below are empty: the welcome takes the height it needs, never scrolled. */
+.gate.welcome { max-height: none; }
+.welcome-demo { align-self: flex-start; }
 .gate-head { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 .gate-head .gate-label { flex: 1 1 auto; }
 .gate-room { flex: 0 0 auto; display: inline-flex; padding: 3px; background: none; color: var(--link); }

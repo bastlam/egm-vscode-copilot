@@ -34,6 +34,8 @@
   let lastAnswer = '';
   /** The « What next? » card shown (see showNext), or null. */
   let nextCard = null;
+  /** The welcome of a project without any action yet is shown (see showWelcome). */
+  let welcoming = false;
   /** The latest action ended paused (« pause » in its last answer): resuming it is the next step. */
   let endedPaused = false;
   /** The action is driven from Copilot Chat: the chat asks the Elephant's questions, not this panel. */
@@ -1363,6 +1365,7 @@
     for (const node of document.querySelectorAll('[data-i18n-html]')) node.innerHTML = t(node.dataset.i18nHtml);
     renderVersion();
     renderNext();
+    renderWelcome();
     for (const view of activityViews.values()) if (document.contains(view.box)) fillActivity(view);
     for (const key of LENSES) {
       const li = document.createElement('li');
@@ -1407,7 +1410,9 @@
     $('ask-prompt').textContent = String(data.prompt ?? '');
     $('ask-text').value = String(data.text ?? '');
     fitAsk();
-    $('next').hidden = true; // the action it prepares is being set up
+    // The action they prepare is being set up.
+    $('next').hidden = true;
+    $('welcome').hidden = true;
     $('ask').hidden = false;
     $('ask-text').focus();
   }
@@ -1415,6 +1420,7 @@
     askId = null;
     $('ask').hidden = true;
     $('next').hidden = !nextCard;
+    $('welcome').hidden = !welcoming;
   }
   /** Sends the text typed (or, without one, that the action is cancelled) and closes the form. */
   function closeAsk(text) {
@@ -1494,6 +1500,32 @@
     $('next').hidden = askId !== null;
   }
   $('next-later').addEventListener('click', hideNext);
+
+  /**
+   * The welcome of a project where no action has run yet (sent by the extension): EGM's usual
+   * path, from the brainstorm to the drift report, and how to start. Its buttons prepare an action
+   * as « What next? » does; the demo needs no model.
+   */
+  function showWelcome() {
+    welcoming = true;
+    renderWelcome();
+    $('welcome').hidden = askId !== null;
+  }
+  function hideWelcome() {
+    welcoming = false;
+    $('welcome').hidden = true;
+  }
+  function renderWelcome() {
+    for (const button of document.querySelectorAll('#welcome [data-workflow]')) {
+      const { workflow } = button.dataset;
+      button.title = `${t(`action.${workflow}.label`)} — ${workflow}\n${t('next.prepareTitle')}`;
+    }
+  }
+  for (const button of document.querySelectorAll('#welcome [data-workflow]')) {
+    button.addEventListener('click', () => send({ type: 'next.start', workflow: button.dataset.workflow }));
+  }
+  $('welcome-demo').addEventListener('click', () => playDemo('brainstorm'));
+  $('welcome-later').addEventListener('click', hideWelcome);
 
   /** « Answer » sends the free text: there is nothing to send while the box is empty. */
   function fitSend() {
@@ -1884,6 +1916,7 @@
       chatQuestion = null;
       endedPaused = false;
       hideNext();
+      hideWelcome();
       Object.assign(help, { previous: null, asked: 0 });
       roster.clear();
       brainstormLenses.clear();
@@ -1984,6 +2017,8 @@
       onEvent(data.event, false, restoring);
     } else if (data.type === 'next') {
       showNext(data);
+    } else if (data.type === 'welcome') {
+      showWelcome();
     } else if (data.type === 'earlier' && Array.isArray(data.items)) {
       earlierDocs = data.items.filter((item) => item && typeof item.report === 'string');
       // At the start of an action (nothing of its own yet), unfolded: what to read before going on.

@@ -502,6 +502,13 @@ and remembers its choices. The author (draft, resolve) comes first; **New elepha
 without that context. The engine must be the same as the earlier action's: its session exists
 in that engine only.
 
+**How to start**: in a project where no action has run yet, the office shows EGM's usual path
+step by step (brainstorm, draft, review, resolve, approval by a person, drift report), with two
+buttons to start (**Start with a brainstorm**, **I already have a document: have it reviewed**)
+and a link to the demo, which uses nothing. As with « What next? », a button prepares the action
+without starting it. **Later** hides the screen; it comes back at the next opening as long as the
+project has no action.
+
 **What next?**: when an action finishes (neither stopped nor paused), a « What next? » card
 appears next to the office. It follows EGM's « What to Run Next » table: first read what the
 action wrote, then the usual next step. After a brainstorm, draft the design from the brief.
