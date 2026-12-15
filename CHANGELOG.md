@@ -6,7 +6,7 @@
 
 - **Icônes des actions** : la liste « Lancer une action » montre l'icône de chaque skill EGM
   (fournie par EGM dans `skills/<skill>/assets/icon.svg`, embarquée dans l'extension). Les démos
-  gardent leur triangle.
+  gardent leur triangle. La même icône précède le titre de l'action en haut à gauche du bureau.
 
 ## 0.37.0 — 2026-12-15
 

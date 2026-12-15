@@ -1331,6 +1331,16 @@
   let meta = null;
   /** The stage shown, kept for the same reason. */
   let stage = null;
+  /** The EGM skill's icon before the action's name (media/skills/<workflow>.svg); hidden if none. */
+  const showActionIcon = (workflow) => {
+    const icon = $('action-icon');
+    const base = document.body.dataset.skills;
+    icon.hidden = true;
+    if (!base || !/^egm-[a-z-]+$/.test(workflow || '')) return icon.removeAttribute('src');
+    icon.onload = () => { icon.hidden = false; };
+    icon.onerror = () => { icon.hidden = true; };
+    icon.src = `${base}/${workflow}.svg`;
+  };
   const metaText = (data) => `${data.project} · ${data.workflow}${data.engine ? ` · ${data.engine}` : ''} · ${models(data.model, data.goldfishModel)}${data.language ? ` · ${t('p.language', { language: data.language })}` : ''}`;
 
   /** The room drawn for « random »: picked the first time, then kept while the panel stays open. */
@@ -1934,6 +1944,7 @@
       setStage(null);
       scene.reset();
       $('action').textContent = `EGM Office — ${data.action}`;
+      showActionIcon(data.workflow);
       meta = data;
       $('meta').removeAttribute('data-i18n');
       $('meta').textContent = metaText(data);

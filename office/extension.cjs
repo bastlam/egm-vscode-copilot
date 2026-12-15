@@ -1071,6 +1071,7 @@ function html(context, webview) {
     .replaceAll('{{csp}}', `default-src 'none'; img-src ${webview.cspSource} data:; style-src ${webview.cspSource}; script-src 'nonce-${nonce}';`)
     .replaceAll('{{nonce}}', nonce)
     .replaceAll('{{style}}', String(media('office.css')))
+    .replaceAll('{{skills}}', String(media('skills')))
     .replaceAll('{{i18n}}', String(media('i18n.js')))
     .replaceAll('{{sprites}}', String(media('sprites.js')))
     // The room themes: one file each in media/themes/, after their shared kit (see themes/README.md).
