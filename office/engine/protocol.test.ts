@@ -249,3 +249,12 @@ test('the author line does not tell the Elephant it cannot run commands (elephan
     assert.doesNotMatch(prompt, /cannot run commands/);
   }
 });
+
+test('egm-lite reviews get a way out from the second round: fix P0/P1, contest P2/P3, never the default', () => {
+  const guide = officeGuide('/runtime', '/run', 'French');
+  assert.match(guide, /egm-lite only \(spec review and diff review\)/);
+  assert.match(guide, /From the second review round of the same\s+task on, when no unsettled P0 is left/);
+  assert.match(guide, /fix only the P0\/P1\s+findings, contest the P2\/P3/);
+  assert.match(guide, /never as option 0/);
+  assert.match(guide, /accepted\s+CONTEST in egm_lite_checklist\.md/);
+});

@@ -622,6 +622,13 @@ la démo, qui ne consomme rien. Comme pour « Et ensuite ? », un bouton prépar
 lancer. **Plus tard** masque l'écran ; il revient à la prochaine ouverture tant que le projet
 n'a aucune action.
 
+**Sortir des relectures d'EGM Lite** : EGM Lite ne valide la checklist (avant
+l'implémentation) ou le code (après) que sur une relecture sans aucun constat. Or un goldfish
+neuf trouve presque toujours quelque chose. À partir de la 2e relecture, s'il ne reste aucun
+bloquant (P0), l'éléphant propose donc aussi, jamais par défaut : corriger seulement les P0/P1
+et contester les P2/P3 en l'état (ses raisons sont notées dans `egm_lite_checklist.md`), puis
+continuer comme après une validation. Rien n'est appliqué sans que vous le choisissiez.
+
 **Et ensuite ?** : quand une action se termine (ni arrêtée ni mise en pause), une carte
 « Et ensuite ? » apparaît à côté du bureau. Elle suit le tableau « What to Run Next » d'EGM :
 d'abord lire ce que l'action a écrit, puis l'étape habituelle. Après un brainstorm, rédiger la

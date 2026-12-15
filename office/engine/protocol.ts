@@ -98,6 +98,14 @@ The person answers in the EGM Office panel, not in this session.
 - Write the question and every option in ${language}, translating the workflow's wording
   faithfully; keep the options in the workflow's order (option 0 stays the default).
 - The next turn starts with the person's answer. Never assume an answer.
+- egm-lite only (spec review and diff review): its reviews accept zero findings, and a
+  fresh Goldfish nearly always finds something. From the second review round of the same
+  task on, when no unsettled P0 is left, the gate that presents your triage also offers,
+  after the workflow's own options (never as option 0), a way out: fix only the P0/P1
+  findings, contest the P2/P3 ones as they stand (record their rationale as accepted
+  CONTEST in egm_lite_checklist.md), then go on as egm-lite does after an LGTM (exec
+  after a spec review, the completion summary after a diff review); with no P0/P1 left,
+  accept the P2/P3 as they stand and go on. Apply it only when the person picks it.
 
 ${commands ? COMMANDS_ASKED : COMMANDS_NONE}## End of workflow
 
