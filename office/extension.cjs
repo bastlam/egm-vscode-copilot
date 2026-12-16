@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { pathToFileURL } = require('node:url');
-const { readHistory, relativize, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume } = require('./restore.cjs');
+const { readHistory, relativize, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume, beforeResumeStamp, dropBeforeResume } = require('./restore.cjs');
 const { nextSteps } = require('./next.cjs');
 const { transcriptMarkdown, helpFiles } = require('./transcript.cjs');
 const i18n = require('./media/i18n.js');
@@ -1564,9 +1564,22 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
     const notify = status === 'done' ? vscode.window.showInformationMessage : vscode.window.showWarningMessage;
     const t = tr();
     // A finished action completed (« Complete it »): its end, a stop included, offers to go back.
+    // Ended on its own (`done`), the copy goes once that notification is closed without the undo:
+    // the action is finished again, nothing more to undo.
     const undo = canUndoResume(run.runDir) ? t('resume.undo') : undefined;
+    const stamp = beforeResumeStamp(run.runDir);
     notify(t('ext.ended', { label, status: statusWord(status, t) }) + (status === 'done' ? '' : t('ext.canResume')), ...(undo ? [undo] : []))
-      .then((picked) => (picked && picked === undo ? undoResumeOf(context, run.runDir, folder) : undefined));
+      .then((picked) => {
+        if (picked && picked === undo) return undoResumeOf(context, run.runDir, folder);
+        if (undo && status === 'done') {
+          try {
+            dropBeforeResume(run.runDir, stamp);
+          } catch {
+            // Left in place: offered again in « Resume ».
+          }
+        }
+        return undefined;
+      });
     return status;
   }, (error) => {
     state.finished = true;

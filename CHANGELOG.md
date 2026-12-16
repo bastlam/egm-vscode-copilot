@@ -8,7 +8,9 @@
   ramène l'action terminée telle qu'elle était (journal, état, tours, rapports des goldfish). Proposée dans
   la liste « Reprendre » et sur la notification de fin de la reprise, arrêt compris ; l'éléphant est arrêté
   s'il travaille encore. Les documents qu'il a modifiés entre-temps restent tels quels, et sa session garde
-  le souvenir de la reprise. Le dossier de l'action est copié dans `.before-resume/` avant « La compléter ».
+  le souvenir de la reprise. Le dossier de l'action est copié dans `.before-resume/` avant « La compléter » ;
+  cette copie est supprimée quand la reprise se termine d'elle-même (une fois sa notification de fin fermée
+  sans annuler), quand la reprise est annulée, ou remplacée au « La compléter » suivant.
 
 ## 0.38.0 — 2026-12-15
 

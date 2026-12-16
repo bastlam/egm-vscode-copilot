@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { readHistory, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume } = require('../restore.cjs');
+const { readHistory, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume, beforeResumeStamp, dropBeforeResume } = require('../restore.cjs');
 
 const folder = join(tmpdir(), 'projet');
 const record = { workflow: 'egm-review', model: 'auto', language: 'French', turns: 12 };
@@ -94,4 +94,22 @@ test('a second « Complete it » replaces the copy, and the copy is never copied
   writeFileSync(join(runDir, 'run.json'), '{"turns":3}\n');
   undoResume(runDir);
   assert.equal(readFileSync(join(runDir, 'run.json'), 'utf8'), '{"turns":2}\n');
+});
+
+test('a resume that ended on its own drops its copy, but not a newer one', async () => {
+  const runDir = mkdtempSync(join(tmpdir(), 'egm-undo-'));
+  writeFileSync(join(runDir, 'run.json'), '{"turns":1}\n');
+  assert.equal(beforeResumeStamp(runDir), undefined);
+  saveBeforeResume(runDir);
+  const stamp = beforeResumeStamp(runDir);
+  assert.notEqual(stamp, undefined);
+  // Another « Complete it » meanwhile: its copy stays.
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  writeFileSync(join(runDir, 'run.json'), '{"turns":2}\n');
+  saveBeforeResume(runDir);
+  dropBeforeResume(runDir, stamp);
+  assert.equal(canUndoResume(runDir), true, 'a newer copy is kept');
+  dropBeforeResume(runDir, beforeResumeStamp(runDir));
+  assert.equal(canUndoResume(runDir), false);
+  assert.equal(existsSync(join(runDir, '.before-resume')), false);
 });

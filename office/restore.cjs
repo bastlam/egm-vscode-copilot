@@ -85,6 +85,26 @@ function canUndoResume(runDir) {
 }
 
 /**
+ * Which copy is kept (when it was made), to remove that one only: undefined without a copy.
+ */
+function beforeResumeStamp(runDir) {
+  try {
+    return fs.statSync(path.join(runDir, BEFORE_RESUME, 'run.json')).mtimeMs;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * The resume ended on its own (`done`): the copy is removed, and the run can no longer go back.
+ * With `stamp`, only that copy: not a newer one made by another « Complete it » meanwhile.
+ */
+function dropBeforeResume(runDir, stamp) {
+  if (stamp !== undefined && beforeResumeStamp(runDir) !== stamp) return;
+  fs.rmSync(path.join(runDir, BEFORE_RESUME), { recursive: true, force: true });
+}
+
+/**
  * Brings the run's folder back to what it was before « Complete it »: what the resume added is
  * removed, the copy put back. The copy is only removed once every file is back, so a failure
  * part way can be tried again. False when there is no copy.
@@ -100,4 +120,4 @@ function undoResume(runDir) {
   return true;
 }
 
-module.exports = { readHistory, relativize, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume };
+module.exports = { readHistory, relativize, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume, beforeResumeStamp, dropBeforeResume };
