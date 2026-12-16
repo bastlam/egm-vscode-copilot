@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 
 const require = createRequire(import.meta.url);
-const { findRuntime, runtimeFor, installedVersion, scopeOf, outdatedEgm, installTerminal, RELEASES } = require('../project.cjs');
+const { findRuntime, runtimeFor, installedVersion, scopeOf, outdatedEgm, installTerminal, bundledInstaller, RELEASES } = require('../project.cjs');
 
 test('the runtime is the project one first, then the user one, and only once it has skills', () => {
   const root = mkdtempSync(join(tmpdir(), 'egm-project-'));
@@ -97,3 +97,33 @@ test('Linux and macOS: the release script runs in bash, the folder quoted for th
   assert.ok(terminal.script.includes(`curl -fsSL '${RELEASES}/install-egm.sh'`));
   assert.ok(terminal.script.includes(`'--project' '/home/me/l'\\''appli'`));
 });
+
+test('the installer bundled in the extension is used only when it is complete', () => {
+  const root = mkdtempSync(join(tmpdir(), 'egm-installer-'));
+  try {
+    assert.equal(bundledInstaller(root), undefined, 'a VSIX built without EGM');
+    mkdirSync(join(root, 'installer', 'egm_copilot'), { recursive: true });
+    writeFileSync(join(root, 'installer', 'egm_copilot', '__main__.py'), '');
+    assert.equal(bundledInstaller(root), undefined, 'no EGM next to the installer');
+    mkdirSync(join(root, 'installer', 'egm-upstream'));
+    writeFileSync(join(root, 'installer', 'egm-upstream', '.egm-revision'), 'abc\n');
+    assert.equal(bundledInstaller(root), join(root, 'installer'));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('with the bundled installer, the terminal runs it offline with Python 3.10+, else the release script', () => {
+  const win = installTerminal('project', "C:\\Projets\\l'appli", 'win32', "C:\\ext\\l'installer").script;
+  assert.match(win, /& \$python @prefix -I -c '[^\n]*runpy\.run_module\(''egm_copilot''[^\n]*' 'C:\\ext\\l''installer' install '--scope' 'project' '--project' 'C:\\Projets\\l''appli'/);
+  assert.ok(win.includes("sys.version_info >= (3, 10)"));
+  assert.ok(win.includes('WindowsApps'), 'not the Microsoft Store stub');
+  assert.ok(win.indexOf('$python @prefix') < win.indexOf(`${RELEASES}/install-egm.ps1`), 'the release script only without Python');
+  const sh = installTerminal('user', '/p', 'linux', "/ext/l'installer").script;
+  assert.match(sh, /"\$python" -I -c '[^\n]*' '\/ext\/l'\\''installer' install '--scope' 'user'/);
+  assert.ok(sh.indexOf('"$python" -I') < sh.indexOf(`${RELEASES}/install-egm.sh`));
+  assert.ok(sh.trimEnd().endsWith('exec bash'));
+  // Without it: the release script as before.
+  assert.ok(!installTerminal('user', '/p', 'linux').script.includes('$python'));
+});
+

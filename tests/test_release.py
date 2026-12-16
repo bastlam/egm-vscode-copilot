@@ -102,6 +102,33 @@ class ReleaseTests(unittest.TestCase):
         manifest = json.loads((project / ".github/egm-copilot/manifest.json").read_text(encoding="utf-8"))
         self.assertEqual(manifest["revision"], REVISION)
 
+    def test_vsix_installs_egm_offline_with_its_bundled_installer(self):
+        vsix = next(a for a in self.assets if a.name.endswith(".vsix"))
+        extracted = self.base / "vsix"
+        with zipfile.ZipFile(vsix) as archive:
+            names = archive.namelist()
+            types = archive.read("[Content_Types].xml").decode("utf-8")
+            archive.extractall(extracted)
+        for required in ("installer/egm_copilot/__main__.py", "installer/egm_copilot/prereqs.py",
+                         "installer/egm-upstream/.egm-revision", "installer/egm-upstream/skills/egm-review/SKILL.md"):
+            self.assertIn(f"extension/{required}", names)
+        self.assertFalse([n for n in names if "__pycache__" in n])
+        self.assertIn('PartName="/extension/installer/egm-upstream/LICENSE"', types)
+        installer = extracted / "extension" / "installer"
+        # The command of the extension's install terminal (RUN_MODULE in office/project.cjs), no git.
+        project = self.base / "offline project"
+        run_module = "import runpy, sys; sys.path.insert(0, sys.argv.pop(1)); runpy.run_module('egm_copilot', run_name='__main__')"
+        env = {**os.environ, "PATH": os.pathsep.join(
+            p for p in os.environ.get("PATH", "").split(os.pathsep) if not (Path(p) / ("git.exe" if os.name == "nt" else "git")).exists())}
+        env.pop("PYTHONPATH", None)
+        result = subprocess.run([sys.executable, "-I", "-c", run_module, str(installer), "install", "--project", str(project), "--no-fix"],
+                                cwd=self.base, env=env, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("bundled with this release", result.stdout)
+        manifest = json.loads((project / ".github/egm-copilot/manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["revision"], REVISION)
+        self.assertEqual(manifest["version"], __version__)
+
     @unittest.skipUnless(os.name == "nt" and shutil.which("powershell"), "Requires Windows PowerShell")
     def test_powershell_bootstrap_installs_and_refuses_a_tampered_archive(self):
         project = self.base / "ps project"
@@ -135,6 +162,7 @@ class BashBootstrapTests(ReleaseTests):
     test_bootstrap_scripts_pin_this_archive_and_its_digest = None
     test_archive_ships_the_installer_and_egm_but_not_dev_files = None
     test_extracted_archive_installs_without_git = None
+    test_vsix_installs_egm_offline_with_its_bundled_installer = None
     test_powershell_bootstrap_installs_and_refuses_a_tampered_archive = None
 
     @unittest.skipUnless(shutil.which("bash"), "Requires bash")

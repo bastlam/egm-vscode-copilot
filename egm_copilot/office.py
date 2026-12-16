@@ -22,7 +22,39 @@ CONTENT_TYPES = {
     ".mjs": "application/javascript",
     ".ts": "text/plain", ".html": "text/html", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png",
     ".vsixmanifest": "text/xml", ".md": "text/markdown", ".txt": "text/plain",
+    ".py": "text/x-python", ".yaml": "text/yaml", ".yml": "text/yaml",
 }
+# Files of the bundled installer without a known type (LICENSE, .egm-revision...): one override each.
+OTHER_TYPE = "application/octet-stream"
+INSTALLER_DIR = Path(__file__).resolve().parent
+
+
+def installer_files(upstream):
+    """
+    The installer and EGM at the pinned revision, keyed by their path in the extension
+    (`installer/egm_copilot/...`, `installer/egm-upstream/...`): the extension installs EGM in a
+    project from them, offline (see installTerminal in office/project.cjs). Only what the install
+    copies is taken from EGM (RUNTIME_DIRS and RUNTIME_FILES), with the `.egm-revision` marker the
+    installer checks (bundled_source).
+    """
+    from egm_copilot.__main__ import REVISION, RUNTIME_DIRS, RUNTIME_FILES
+
+    files = {}
+    for path in sorted(INSTALLER_DIR.rglob("*.py")):
+        relative = path.relative_to(INSTALLER_DIR)
+        if "__pycache__" not in relative.parts:
+            files[f"installer/egm_copilot/{relative.as_posix()}"] = path.read_bytes()
+    for name in (*RUNTIME_DIRS, *RUNTIME_FILES):
+        origin = upstream / name
+        if not origin.exists():
+            raise ValueError(f"Missing EGM runtime resource: {origin}")
+        for path in sorted(origin.rglob("*")) if origin.is_dir() else [origin]:
+            if path.is_symlink():
+                raise ValueError(f"Symbolic links are not accepted in the EGM source: {path}")
+            if path.is_file():
+                files[f"installer/egm-upstream/{path.relative_to(upstream).as_posix()}"] = path.read_bytes()
+    files["installer/egm-upstream/.egm-revision"] = f"{REVISION}\n".encode("utf-8")
+    return files
 
 
 def office_files(office_dir=OFFICE_DIR):
@@ -47,10 +79,16 @@ def extension_id(office_dir=OFFICE_DIR):
     return f"{package['publisher']}.{package['name']}", package
 
 
-def build_vsix(destination, office_dir=OFFICE_DIR):
-    """Writes a VSIX (zip with an OPC manifest) that `code --install-extension` accepts."""
+def build_vsix(destination, office_dir=OFFICE_DIR, upstream=None):
+    """
+    Writes a VSIX (zip with an OPC manifest) that `code --install-extension` accepts. With
+    `upstream` (EGM at the pinned revision), the installer and EGM go with it: the extension then
+    installs EGM in a project without downloading anything (Python 3.10+ still needed).
+    """
     identifier, package = extension_id(office_dir)
     files = office_files(office_dir)
+    if upstream is not None:
+        files.update(installer_files(Path(upstream)))
     icon = package.get("icon")
     if icon and icon not in files:
         raise ValueError(f"EGM Office icon not found: {icon}")
@@ -93,8 +131,12 @@ def build_vsix(destination, office_dir=OFFICE_DIR):
   </Assets>
 </PackageManifest>
 """
-    suffixes = sorted({Path(name).suffix for name in files} | {".vsixmanifest"})
+    suffixes = sorted({Path(name).suffix for name in files if Path(name).suffix in CONTENT_TYPES} | {".vsixmanifest"})
     types = "".join(f'<Default Extension="{s}" ContentType="{CONTENT_TYPES[s]}" />' for s in suffixes)
+    types += "".join(
+        f'<Override PartName="/extension/{escape(name)}" ContentType="{OTHER_TYPE}" />'
+        for name in files if Path(name).suffix not in CONTENT_TYPES
+    )
     with zipfile.ZipFile(destination, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.writestr(
             "[Content_Types].xml",
@@ -243,7 +285,9 @@ def install_office(office_dir=OFFICE_DIR, run=subprocess.run, engine="copilot"):
         print("EGM Office: GitHub Copilot CLI (`copilot`) was not found; install it and sign in before launching an action.")
     with tempfile.TemporaryDirectory(prefix="egm-office-") as temporary:
         vsix = Path(temporary) / "egm-office.vsix"
-        identifier = build_vsix(vsix, office_dir)
+        # From a release archive, EGM ships with it: the extension can then install it offline too.
+        from egm_copilot.__main__ import REVISION, bundled_source
+        identifier = build_vsix(vsix, office_dir, bundled_source(REVISION))
         run([code, "--install-extension", str(vsix), "--force"], check=True, env=code_env())
     return identifier
 

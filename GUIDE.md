@@ -443,9 +443,13 @@ d'avance et ne coûtent rien.
 **EGM Office: Initialiser un projet**) propose d'en ouvrir un ; la fenêtre se recharge
 sur ce dossier, puis la suite est proposée. Si EGM n'est installé ni pour ce projet ni
 pour l'utilisateur, EGM Office propose de l'installer **pour ce projet** ou **pour tous
-mes projets**, puis demande le moteur (voir « Choisir le moteur ») : le script de la dernière release (voir « Installation Sans Clone ») est
-lancé dans un terminal de VS Code, où l'on voit ce qui s'exécute et où l'on répond aux
-questions sur les prérequis. Sous Windows, il tourne dans Windows PowerShell avec
+mes projets**, puis demande le moteur (voir « Choisir le moteur »). L'installation se fait
+dans un terminal de VS Code, où l'on voit ce qui s'exécute et où l'on répond aux questions
+sur les prérequis. Le VSIX d'une release embarque l'installateur et EGM à la révision
+épinglée : avec un Python 3.10 ou plus sur la machine, rien n'est téléchargé, l'installation
+marche **sans connexion internet**, et la version d'EGM installée est celle de l'extension.
+Sans Python compatible, c'est le script de la dernière release (voir « Installation Sans
+Clone ») qui est lancé : il télécharge l'archive et, sous Windows, un Python portable. Sous Windows, il tourne dans Windows PowerShell avec
 `-ExecutionPolicy Bypass` pour ce seul processus (une stratégie imposée par
 l'organisation reste appliquée). Ce terminal n'est pas restauré au redémarrage de VS Code,
 qui relancerait sinon l'installation. Une fois EGM détecté, EGM Office propose de lancer

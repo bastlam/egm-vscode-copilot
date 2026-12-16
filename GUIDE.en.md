@@ -410,7 +410,10 @@ are written in advance and cost nothing.
 
 **Initialize a project:** launch an action or the initialization command. If no folder is
 open, EGM Office asks to open one. It then offers to install EGM for the project or for
-all projects, and asks for the engine (see **Choosing an engine**).
+all projects, and asks for the engine (see **Choosing an engine**). A release VSIX carries the
+installer and EGM at the pinned revision: with Python 3.10 or later on the machine, nothing is
+downloaded and the install works **offline**. Without a compatible Python, the latest release's
+script runs instead and downloads the archive (and a portable Python on Windows).
 
 When a goldfish leaves, it places an envelope on its desk until the report is read.
 Select the goldfish, desk, speech bubble, or name to open the report. **Previous reports**
