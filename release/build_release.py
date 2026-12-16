@@ -4,7 +4,7 @@ python release/build_release.py [--upstream <EGM checkout at REVISION>] [--out d
 
 Assets (in --out):
   egm-vscode-copilot-<version>.zip   installer + EGM Office sources + EGM at the pinned revision
-  egm-office-<office version>.vsix   the extension alone
+  egm-office-<office version>.vsix   the extension, with the installer and EGM (offline install)
   install-egm.ps1 / install-egm.sh   download this exact archive, check its SHA-256, run the installer
   SHA256SUMS
 """
@@ -102,10 +102,11 @@ def build(out, upstream=None, repo="bastlam/egm-vscode-copilot", version=__versi
             upstream = checked_upstream(upstream)
         archive = out / f"egm-vscode-copilot-{version}.zip"
         write_archive(archive, version, upstream)
+        # The extension carries the installer and EGM too: it installs EGM in a project offline.
+        _, package = office.extension_id()
+        vsix = out / f"egm-office-{package['version']}.vsix"
+        office.build_vsix(vsix, upstream=upstream)
     digest = sha256(archive)
-    _, package = office.extension_id()
-    vsix = out / f"egm-office-{package['version']}.vsix"
-    office.build_vsix(vsix)
     for name in ("install-egm.ps1", "install-egm.sh"):
         (out / name).write_text(
             render_bootstrap(ROOT / "release" / f"{name}.in", version, archive.name, digest, repo),

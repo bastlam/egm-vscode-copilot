@@ -301,7 +301,13 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   [`i18n.js`](../../office/media/i18n.js), partagé avec le panneau) et `egmOffice.language`
   pour les échanges et les livrables (demandée à chaque action par défaut).
 - **EGM dans le projet** : sans runtime, l'extension propose de l'installer (ouverture du
-  dossier si besoin, puis terminal lançant l'installateur de la dernière release). Si la
+  dossier si besoin, puis terminal d'installation, [`installTerminal()`](../../office/project.cjs)).
+  Le VSIX de la release embarque l'installateur (`installer/egm_copilot/`) et la part d'EGM que
+  l'installation copie (`installer/egm-upstream/`, `RUNTIME_DIRS` et `RUNTIME_FILES`, avec le
+  marqueur `.egm-revision`), ajoutés par `build_vsix(upstream=...)`
+  ([`office.py`](../../egm_copilot/office.py)). Le terminal cherche un Python 3.10+ et lance cet
+  installateur (`python -I`, rien n'est téléchargé) ; sans Python compatible, ou avec un VSIX
+  construit sans EGM (`bundledInstaller()` vide), il lance le script de la dernière release. Si la
   version du `manifest.json` est plus ancienne que celle de l'extension, une notification
   propose « Mettre à jour », « Plus tard » ou « Ne plus demander pour cette version »
   ([`offerEgmUpdate()`](../../office/extension.cjs)).

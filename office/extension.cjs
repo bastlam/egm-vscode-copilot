@@ -52,7 +52,7 @@ function engine(context) {
   return enginePromise;
 }
 
-const { findRuntime, runtimeFor, installedVersion, outdatedEgm, installTerminal } = require('./project.cjs');
+const { findRuntime, runtimeFor, installedVersion, outdatedEgm, installTerminal, bundledInstaller } = require('./project.cjs');
 const EGMMarkdown = require('./media/markdown.js');
 const { findUpdate, downloadVerified, compareVersions } = require('./update.cjs');
 
@@ -201,7 +201,8 @@ async function offerEgmInstall(context, folder) {
   const target = runtimeFor(scope, folder);
   if (installing.has(target)) return;
   installing.add(target);
-  const { shellPath, shellArgs, isTransient } = installTerminal(scope, folder);
+  // From the installer and EGM bundled in the extension when there are (offline), else the release.
+  const { shellPath, shellArgs, isTransient } = installTerminal(scope, folder, process.platform, bundledInstaller(context.extensionPath));
   const terminal = vscode.window.createTerminal({ name: t('ext.installTerminal'), shellPath, shellArgs, cwd: folder, isTransient });
   terminal.show();
   // Wait for the runtime (at most 15 minutes), then offer to start an action.
@@ -259,7 +260,7 @@ async function offerEgmUpdate(context, folder, runtime) {
   }
   if (installing.has(runtime)) return;
   installing.add(runtime);
-  const { shellPath, shellArgs, isTransient } = installTerminal(outdated.scope, folder);
+  const { shellPath, shellArgs, isTransient } = installTerminal(outdated.scope, folder, process.platform, bundledInstaller(context.extensionPath));
   const terminal = vscode.window.createTerminal({ name: t('ext.egmUpdateTerminal'), shellPath, shellArgs, cwd: folder, isTransient });
   terminal.show();
   // Wait for the manifest's new version (at most 15 minutes), then say so.
