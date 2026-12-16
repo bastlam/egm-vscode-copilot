@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Chemins de fichiers dans la saisie** : clic droit sur un ou plusieurs fichiers dans l'explorateur de
+  VS Code (ou sur un onglet) › « Ajouter le chemin à EGM Office » ajoute leur chemin absolu à l'endroit
+  du curseur, dans le sujet d'une action ou la réponse à l'éléphant.
+- **Joindre des fichiers…** : clic droit dans la saisie ouvre le sélecteur de fichiers et ajoute le chemin
+  des fichiers choisis à l'endroit du curseur, où qu'ils soient sur le disque.
+
 ## 0.38.0 — 2026-12-15
 
 ### EGM Office (extension 0.38.0)
