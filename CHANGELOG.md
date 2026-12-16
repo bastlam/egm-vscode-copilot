@@ -4,6 +4,11 @@
 
 ### EGM Office
 
+- **Chemins de fichiers dans la saisie** : clic droit sur un ou plusieurs fichiers dans l'explorateur de
+  VS Code (ou sur un onglet) › « Ajouter le chemin à EGM Office » ajoute leur chemin absolu à l'endroit
+  du curseur, dans le sujet d'une action ou la réponse à l'éléphant.
+- **Joindre des fichiers…** : clic droit dans la saisie ouvre le sélecteur de fichiers et ajoute le chemin
+  des fichiers choisis à l'endroit du curseur, où qu'ils soient sur le disque.
 - **Annuler la reprise** : après « Reprendre » › « La compléter » sur une action terminée, « Annuler la reprise »
   ramène l'action terminée telle qu'elle était (journal, état, tours, rapports des goldfish). Proposée dans
   la liste « Reprendre » et sur la notification de fin de la reprise, arrêt compris ; l'éléphant est arrêté

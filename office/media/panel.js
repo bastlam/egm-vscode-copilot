@@ -2036,8 +2036,42 @@
     }
   }
 
+  /**
+   * File paths for the text boxes (topic of the action, answer to the Elephant, helper), at the
+   * cursor: from the explorer's or a tab's context menu « Add the path to EGM Office » (command
+   * egmOffice.addPath), or from the box's own context menu « Attach files… » (command
+   * egmOffice.attachFiles, anywhere on the disk). No drop: a drag from VS Code's explorer never
+   * reaches the panel (VS Code blocks webviews during its drags), and one from the system's
+   * explorer carries no path.
+   */
+  const PATH_BOXES = ['ask-text', 'gate-text', 'helper-text'];
+  let lastBox = null;
+  const visible = (area) => !!area && !area.disabled && area.getClientRects().length > 0;
+  for (const kind of ['focusin', 'contextmenu']) {
+    document.addEventListener(kind, (e) => { if (e.target instanceof HTMLTextAreaElement) lastBox = e.target; });
+  }
+  /** Puts `paths` in `area` at the cursor, apart from the words around them. */
+  function insertPaths(area, paths) {
+    if (!paths.length || !area.isConnected) return;
+    const start = area.selectionStart ?? area.value.length;
+    const end = area.selectionEnd ?? start;
+    const before = area.value.slice(0, start);
+    const after = area.value.slice(end);
+    const text = (before && !/\s$/.test(before) ? ' ' : '') + paths.join('\n') + (after && !/^\s/.test(after) ? ' ' : '');
+    area.focus();
+    area.setRangeText(text, start, end, 'end');
+    area.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
   window.addEventListener('message', (message) => {
     const data = message.data || {};
+    if (data.type === 'insertPaths') {
+      // From a context menu (the explorer's, a tab's, or the text box's « Attach files… »): at the
+      // cursor of the box last used, or of the one shown.
+      const area = visible(lastBox) ? lastBox : PATH_BOXES.map($).find(visible);
+      if (!area) return post({ type: 'pathsNoBox' });
+      return insertPaths(area, Array.isArray(data.paths) ? data.paths.filter((item) => typeof item === 'string') : []);
+    }
     if (data.type === 'demo') return playDemo(data.name);
     if (data.type === 'ask') return showAsk(data);
     if (data.type === 'askDone') return data.id === askId ? hideAsk() : undefined;

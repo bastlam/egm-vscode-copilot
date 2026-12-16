@@ -35,6 +35,8 @@
       'ext.noFolder': 'EGM Office: no folder is open. Open the project folder?',
       'ext.openFolder': 'Open a folder…',
       'ext.openFolderLabel': 'Open this project',
+      'ext.attachLabel': 'Add the path',
+      'ext.addPathNoBox': 'Open a text box in EGM Office (topic of an action or answer to the Elephant), then try again.',
       'ext.notInstalledOffer': 'EGM Office: EGM is installed neither for {folder} nor for your user. Install it now, from the latest release?',
       'ext.installProject': 'For this project',
       'ext.installUser': 'For all my projects',
@@ -537,6 +539,7 @@
       <ul>
         <li><strong>From this office</strong>: “Start an action”, then the action, the elephant’s model and its reasoning effort, the goldfish’s and theirs (Copilot, Claude or Codex, depending on the engine; effort “auto” leaves the tool’s default, high for the elephant and medium for the goldfish make a good balance; “Resume” offers the efforts again), the language, then the arguments: a brainstorm’s idea, a draft’s instructions or the change for EGM Lite are typed here in the office, on several lines (<kbd>Ctrl</kbd>+<kbd>Enter</kbd> to start). Review and drift report list the project’s Markdown files; Resolve lists the reports to resolve. Draft first offers the document to start from (brief, RFC, design; “Automatic”: <code>concepts_brief.md</code>, else <code>discussion_summary.md</code>), then its instructions; that document shows in the Elephant block, marked “start” and read-only. The document a review reads (or a resolve corrects) comes first there, marked “target”; “file” opens it in the editor to edit it.</li>
         <li><strong>From the command palette</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>): <code>EGM Office: Start an EGM action</code>, <code>Resume an EGM action</code>, <code>Stop the current action</code>, <code>Open the office</code>, <code>Change the office theme</code>, <code>Change the engine</code>, <code>Initialize a project</code>, <code>Demo (no model, no token)</code> (a brainstorm or a review played without any model, to discover the office), <code>Check for updates</code>, <code>Test the notifications</code>. “EGM Office” button in the status bar.</li>
+        <li><strong>File paths in the text</strong>: right-click in the text box › « Attach files… » (anywhere on the disk), right-click files in the explorer or a tab › <code>Add the path to EGM Office</code>.</li>
       </ul>
 
       <h3>Chat commands with the <code>egm</code> agent (classic mode)</h3>
@@ -630,6 +633,8 @@
       'ext.noFolder': 'EGM Office : aucun dossier n’est ouvert. Ouvrir le dossier du projet ?',
       'ext.openFolder': 'Ouvrir un dossier…',
       'ext.openFolderLabel': 'Ouvrir ce projet',
+      'ext.attachLabel': 'Ajouter le chemin',
+      'ext.addPathNoBox': 'Ouvrez une saisie dans EGM Office (sujet d’une action ou réponse à l’éléphant), puis recommencez.',
       'ext.notInstalledOffer': 'EGM Office : EGM n’est installé ni pour {folder} ni pour votre utilisateur. L’installer maintenant, depuis la dernière release ?',
       'ext.installProject': 'Pour ce projet',
       'ext.installUser': 'Pour tous mes projets',
@@ -1127,6 +1132,7 @@
       <ul>
         <li><strong>Depuis ce bureau</strong> : « Lancer une action », puis l’action, le modèle de l’éléphant et son effort de réflexion, celui des goldfish et le leur (Copilot, Claude ou Codex, selon le moteur ; l’effort « auto » laisse la valeur par défaut de l’outil, high pour l’éléphant et medium pour les goldfish font un bon équilibre ; « Reprendre » repropose les efforts), la langue, puis les arguments : l’idée d’un brainstorm, les consignes d’une rédaction ou le changement d’EGM Lite se tapent ici, dans le bureau, sur plusieurs lignes (<kbd>Ctrl</kbd>+<kbd>Entrée</kbd> pour lancer). Revue et Rapport de dérive proposent les fichiers Markdown du projet ; Résolution, les rapports à résoudre. Rédaction propose d’abord le document de départ (brief, RFC, design ; « Automatique » : <code>concepts_brief.md</code>, sinon <code>discussion_summary.md</code>), puis ses consignes ; ce document s’affiche dans le bloc Éléphant, marqué « départ » et en lecture seule. Le document relu par une revue (ou corrigé par une résolution) y est en tête, marqué « cible » ; « fichier » l’ouvre dans l’éditeur pour le modifier.</li>
         <li><strong>Depuis la palette</strong> (<kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>P</kbd>) : <code>EGM Office: Lancer une action EGM</code>, <code>Reprendre une action EGM</code>, <code>Arrêter l’action en cours</code>, <code>Ouvrir le bureau</code>, <code>Changer le thème du bureau</code>, <code>Changer le moteur</code>, <code>Initialiser un projet</code>, <code>Démo (aucun modèle, aucun jeton)</code> (un brainstorm ou une revue joués sans modèle, pour découvrir le bureau), <code>Rechercher une mise à jour</code>, <code>Tester les notifications</code>. Bouton « EGM Office » dans la barre d’état.</li>
+        <li><strong>Chemins de fichiers dans la saisie</strong> : clic droit dans la saisie › « Joindre des fichiers… » (n’importe où sur le disque), clic droit sur des fichiers dans l’explorateur ou sur un onglet › <code>Ajouter le chemin à EGM Office</code>.</li>
       </ul>
 
       <h3>Commandes du chat avec l’agent <code>egm</code> (mode classique)</h3>
@@ -1220,6 +1226,8 @@
       'ext.noFolder': 'EGM Office: no hay ninguna carpeta abierta. ¿Abrir la carpeta del proyecto?',
       'ext.openFolder': 'Abrir una carpeta…',
       'ext.openFolderLabel': 'Abrir este proyecto',
+      'ext.attachLabel': 'Añadir la ruta',
+      'ext.addPathNoBox': 'Abra un campo de texto en EGM Office (tema de una acción o respuesta al elefante) y vuelva a intentarlo.',
       'ext.notInstalledOffer': 'EGM Office: EGM no está instalado ni para {folder} ni para su usuario. ¿Instalarlo ahora, desde la última versión publicada?',
       'ext.installProject': 'Para este proyecto',
       'ext.installUser': 'Para todos mis proyectos',
@@ -1717,6 +1725,7 @@
       <ul>
         <li><strong>Desde esta oficina</strong>: «Iniciar una acción», luego la acción, el modelo del elefante y su esfuerzo de razonamiento, el de los goldfish y el suyo (Copilot, Claude o Codex, según el motor; el esfuerzo «auto» deja el valor por defecto de la herramienta, high para el elefante y medium para los goldfish son un buen equilibrio; «Reanudar» vuelve a proponer los esfuerzos), el idioma, luego los argumentos: la idea de una lluvia de ideas, las instrucciones de una redacción o el cambio de EGM Lite se escriben aquí, en la oficina, en varias líneas (<kbd>Ctrl</kbd>+<kbd>Intro</kbd> para iniciar). Revisión e Informe de desviación proponen los archivos Markdown del proyecto; Resolución, los informes a resolver. Redacción propone primero el documento de partida (brief, RFC, diseño; «Automático»: <code>concepts_brief.md</code>, si no <code>discussion_summary.md</code>), luego sus instrucciones; ese documento se muestra en el bloque Elefante, marcado «partida» y de solo lectura. El documento que revisa una revisión (o corrige una resolución) aparece primero, marcado «objetivo»; «archivo» lo abre en el editor para modificarlo.</li>
         <li><strong>Desde la paleta de comandos</strong> (<kbd>Ctrl</kbd>+<kbd>Mayús</kbd>+<kbd>P</kbd>): <code>EGM Office: Iniciar una acción EGM</code>, <code>Reanudar una acción EGM</code>, <code>Detener la acción en curso</code>, <code>Abrir la oficina</code>, <code>Cambiar el tema de la oficina</code>, <code>Cambiar el motor</code>, <code>Inicializar un proyecto</code>, <code>Demostración (sin modelo, sin tokens)</code> (una lluvia de ideas o una revisión jugadas sin modelo, para descubrir la oficina), <code>Buscar actualizaciones</code>, <code>Probar las notificaciones</code>. Botón «EGM Office» en la barra de estado.</li>
+        <li><strong>Rutas de archivos en el texto</strong>: clic derecho en el campo › « Adjuntar archivos… » (en cualquier lugar del disco), clic derecho en archivos del explorador o en una pestaña › <code>Añadir la ruta a EGM Office</code>.</li>
       </ul>
 
       <h3>Comandos del chat con el agente <code>egm</code> (modo clásico)</h3>
@@ -1810,6 +1819,8 @@
       'ext.noFolder': 'EGM Office: Kein Ordner ist geöffnet. Projektordner öffnen?',
       'ext.openFolder': 'Ordner öffnen…',
       'ext.openFolderLabel': 'Dieses Projekt öffnen',
+      'ext.attachLabel': 'Pfad einfügen',
+      'ext.addPathNoBox': 'Öffnen Sie ein Textfeld in EGM Office (Thema einer Aktion oder Antwort an den Elefanten) und versuchen Sie es erneut.',
       'ext.notInstalledOffer': 'EGM Office: EGM ist weder für {folder} noch für Ihren Benutzer installiert. Jetzt aus dem neuesten Release installieren?',
       'ext.installProject': 'Für dieses Projekt',
       'ext.installUser': 'Für alle meine Projekte',
@@ -2307,6 +2318,7 @@
       <ul>
         <li><strong>In diesem Büro</strong>: „Aktion starten“, dann die Aktion, das Modell des Elefanten und sein Denkaufwand, das der Goldfische und ihrer (Copilot, Claude oder Codex, je nach Engine; Aufwand „auto“ lässt den Standard des Werkzeugs, high für den Elefanten und medium für die Goldfische sind ein guter Ausgleich; „Fortsetzen“ bietet die Aufwände erneut an), die Sprache, dann die Argumente: Die Idee eines Brainstormings, die Anweisungen eines Entwurfs oder die Änderung für EGM Lite werden hier im Büro eingegeben, auf mehreren Zeilen (<kbd>Strg</kbd>+<kbd>Eingabe</kbd> zum Starten). Review und Abweichungsbericht bieten die Markdown-Dateien des Projekts an; Auflösung die zu bearbeitenden Berichte. Entwurf bietet zuerst das Ausgangsdokument an (Briefing, RFC, Design; „Automatisch“: <code>concepts_brief.md</code>, sonst <code>discussion_summary.md</code>), dann die Anweisungen; dieses Dokument erscheint im Block Elefant, als „Ausgang“ markiert und schreibgeschützt. Das Dokument, das eine Prüfung liest (oder eine Klärung korrigiert), steht dort an erster Stelle, als „Ziel“ markiert; „Datei“ öffnet es zum Bearbeiten im Editor.</li>
         <li><strong>Über die Befehlspalette</strong> (<kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>P</kbd>): <code>EGM Office: EGM-Aktion starten</code>, <code>EGM-Aktion fortsetzen</code>, <code>Laufende Aktion stoppen</code>, <code>Büro öffnen</code>, <code>Thema des Büros ändern</code>, <code>Engine wechseln</code>, <code>Projekt initialisieren</code>, <code>Demo (kein Modell, keine Tokens)</code> (ein Brainstorming oder eine Prüfung ohne Modell gespielt, um das Büro kennenzulernen), <code>Nach Updates suchen</code>, <code>Benachrichtigungen testen</code>. Schaltfläche „EGM Office“ in der Statusleiste.</li>
+        <li><strong>Dateipfade im Text</strong>: Rechtsklick ins Textfeld › « Dateien anhängen… » (überall auf der Festplatte), Rechtsklick auf Dateien im Explorer oder auf einen Tab › <code>Pfad zu EGM Office hinzufügen</code>.</li>
       </ul>
 
       <h3>Chat-Befehle mit dem Agenten <code>egm</code> (klassischer Modus)</h3>

@@ -1269,6 +1269,7 @@ async function onMessage(context, message) {
     if (pendingAsk && message.id === pendingAsk.id) pendingAsk.resolve(message.cancel ? undefined : String(message.text ?? '').trim());
     return undefined;
   }
+  if (message?.type === 'pathsNoBox') return vscode.window.showWarningMessage(tr()('ext.addPathNoBox'));
   if (message?.type === 'update') return updateFromPanel(context);
   if (message?.type === 'start') return start(context);
   if (message?.type === 'next.start' && typeof message.workflow === 'string') return start(context, message);
@@ -1311,6 +1312,30 @@ async function onMessage(context, message) {
     }
     await sendFile(context, message, notice);
   }
+  return undefined;
+}
+
+/**
+ * « Add the path to EGM Office » (explorer and tab context menus): the paths of the files chosen,
+ * put in the office's text box (a drag from VS Code's explorer never reaches the panel).
+ */
+function addPaths(uri, uris) {
+  const paths = (Array.isArray(uris) && uris.length ? uris : [uri]).filter((item) => item instanceof vscode.Uri).map((item) => item.fsPath);
+  if (!paths.length) return undefined;
+  if (!panel) return vscode.window.showWarningMessage(tr()('ext.addPathNoBox'));
+  panel.reveal(undefined, false);
+  return panel.webview.postMessage({ type: 'insertPaths', paths });
+}
+
+/**
+ * « Attach files… » (context menu of the office's text boxes, `data-vscode-context`): the paths of
+ * the files picked, anywhere on the disk, put at the cursor of the box.
+ */
+async function attachFiles() {
+  const folder = vscode.workspace.workspaceFolders?.[0]?.uri;
+  const picked = await vscode.window.showOpenDialog({ canSelectFiles: true, canSelectFolders: false, canSelectMany: true, openLabel: tr()('ext.attachLabel'), defaultUri: folder });
+  if (picked?.length) return addPaths(undefined, picked);
+  panel?.reveal(undefined, false);
   return undefined;
 }
 
@@ -1855,6 +1880,8 @@ function activate(context) {
     vscode.commands.registerCommand('egmOffice.resume', () => resumeRun(context)),
     vscode.commands.registerCommand('egmOffice.stop', () => stop()),
     vscode.commands.registerCommand('egmOffice.exportJournal', () => exportJournal()),
+    vscode.commands.registerCommand('egmOffice.addPath', (uri, uris) => addPaths(uri, uris)),
+    vscode.commands.registerCommand('egmOffice.attachFiles', () => attachFiles()),
     vscode.commands.registerCommand('egmOffice.testNotifications', (only) => testNotifications(only)),
   );
 }

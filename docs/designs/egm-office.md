@@ -452,6 +452,12 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   `{server}/notify/` (avec `urls`). Un canal en échec n'est signalé qu'une fois par session ;
   la commande `egmOffice.testNotifications` force l'envoi. La démo, jouée dans le panneau, envoie ses `gate`, `question` et `run.end` à
   l'extension (message `demo.notify`), qui les notifie de même.
+- **Chemins de fichiers dans la saisie** : « Joindre des fichiers… » (commande `egmOffice.attachFiles`, menu
+  contextuel des saisies par `data-vscode-context`, sélecteur de VS Code), la commande `egmOffice.addPath` (clic droit dans l'explorateur ou sur un
+  onglet, message `insertPaths`) ajoutent des chemins absolus au curseur de la saisie active.
+  Pas de dépôt sur le panneau : un glisser parti de l'explorateur de VS Code ne l'atteint jamais
+  (VS Code bloque les vues web pendant ses glisser), et un fichier venu de l'explorateur du système n'a
+  pas de chemin dans une page web.
 - **Export du journal** : « Exporter » (bouton du journal, message `export`) ou la commande
   `egmOffice.exportJournal` écrit le journal de l'action affichée en Markdown, à l'endroit
   choisi ([`transcript.cjs`](../../office/transcript.cjs), `transcriptMarkdown()`), à partir de
