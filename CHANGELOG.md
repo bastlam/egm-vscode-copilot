@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Annuler la reprise** : après « Reprendre » › « La compléter » sur une action terminée, « Annuler la reprise »
+  ramène l'action terminée telle qu'elle était (journal, état, tours, rapports des goldfish). Proposée dans
+  la liste « Reprendre » et sur la notification de fin de la reprise, arrêt compris ; l'éléphant est arrêté
+  s'il travaille encore. Les documents qu'il a modifiés entre-temps restent tels quels, et sa session garde
+  le souvenir de la reprise. Le dossier de l'action est copié dans `.before-resume/` avant « La compléter ».
+
 ## 0.38.0 — 2026-12-15
 
 ### EGM Office (extension 0.38.0)

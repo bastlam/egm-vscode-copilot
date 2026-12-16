@@ -58,4 +58,46 @@ function isFinished(record, events) {
   return !/\b(pause|pausa)\b/i.test(String(last?.answer ?? ''));
 }
 
-module.exports = { readHistory, relativize, restoreMessages, isFinished };
+/**
+ * « Complete it » on a finished run: its folder as it was (journal, state, turns, reports), kept in
+ * `.before-resume/` inside it, so « Undo the resume » can bring the finished run back. Only the
+ * run's own files: the documents the Elephant changes in the project are not kept.
+ */
+const BEFORE_RESUME = '.before-resume';
+
+/** Keeps a copy of the run's folder before « Complete it » (an earlier copy is replaced). */
+function saveBeforeResume(runDir) {
+  const target = path.join(runDir, BEFORE_RESUME);
+  const temporary = `${target}.tmp`;
+  fs.rmSync(temporary, { recursive: true, force: true });
+  fs.mkdirSync(temporary);
+  for (const name of fs.readdirSync(runDir)) {
+    if (name === BEFORE_RESUME || name === `${BEFORE_RESUME}.tmp`) continue;
+    fs.cpSync(path.join(runDir, name), path.join(temporary, name), { recursive: true });
+  }
+  fs.rmSync(target, { recursive: true, force: true });
+  fs.renameSync(temporary, target);
+}
+
+/** True when the run was completed from a finished state and can go back to it. */
+function canUndoResume(runDir) {
+  return fs.existsSync(path.join(runDir, BEFORE_RESUME, 'run.json'));
+}
+
+/**
+ * Brings the run's folder back to what it was before « Complete it »: what the resume added is
+ * removed, the copy put back. The copy is only removed once every file is back, so a failure
+ * part way can be tried again. False when there is no copy.
+ */
+function undoResume(runDir) {
+  if (!canUndoResume(runDir)) return false;
+  const saved = path.join(runDir, BEFORE_RESUME);
+  for (const name of fs.readdirSync(runDir)) {
+    if (name !== BEFORE_RESUME) fs.rmSync(path.join(runDir, name), { recursive: true, force: true });
+  }
+  for (const name of fs.readdirSync(saved)) fs.renameSync(path.join(saved, name), path.join(runDir, name));
+  fs.rmSync(saved, { recursive: true, force: true });
+  return true;
+}
+
+module.exports = { readHistory, relativize, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume };

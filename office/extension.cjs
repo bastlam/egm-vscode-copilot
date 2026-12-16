@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { pathToFileURL } = require('node:url');
-const { readHistory, relativize, restoreMessages, isFinished } = require('./restore.cjs');
+const { readHistory, relativize, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume } = require('./restore.cjs');
 const { nextSteps } = require('./next.cjs');
 const { transcriptMarkdown, helpFiles } = require('./transcript.cjs');
 const i18n = require('./media/i18n.js');
@@ -1563,7 +1563,10 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
     if (status === 'done') post(nextMessage(workflow, args, readHistory(run.runDir), folder));
     const notify = status === 'done' ? vscode.window.showInformationMessage : vscode.window.showWarningMessage;
     const t = tr();
-    notify(t('ext.ended', { label, status: statusWord(status, t) }) + (status === 'done' ? '' : t('ext.canResume')));
+    // A finished action completed (« Complete it »): its end, a stop included, offers to go back.
+    const undo = canUndoResume(run.runDir) ? t('resume.undo') : undefined;
+    notify(t('ext.ended', { label, status: statusWord(status, t) }) + (status === 'done' ? '' : t('ext.canResume')), ...(undo ? [undo] : []))
+      .then((picked) => (picked && picked === undo ? undoResumeOf(context, run.runDir, folder) : undefined));
     return status;
   }, (error) => {
     state.finished = true;
@@ -1572,6 +1575,7 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
     vscode.window.showErrorMessage(`EGM Office : ${error?.message ?? error}`);
     return 'failed';
   });
+  state.done = done;
   return { run, state, done, folder, label };
 }
 
@@ -1687,16 +1691,29 @@ async function resumeRun(context) {
   // A finished action (not paused): complete it with the Elephant, or only look at it, asleep,
   // its journal and files in reach, as after VS Code is reopened (no request). Asked from the chat
   // too: a message written by the agent does not mean the person wants to go on.
-  if (isFinished(picked.run, readHistory(picked.run.runDir))) {
+  // Completed from a finished state earlier (« Complete it »): it can go back to that state.
+  const undoable = canUndoResume(picked.run.runDir);
+  const undoItem = { label: t('resume.undo'), detail: t('resume.undoDetail'), undo: true };
+  const finished = isFinished(picked.run, readHistory(picked.run.runDir));
+  if (finished) {
     const choice = await vscode.window.showQuickPick([
       { label: t('resume.consult'), detail: t('resume.consultDetail'), complete: false },
       { label: t('resume.complete'), detail: t('resume.completeDetail'), complete: true },
+      ...(undoable ? [undoItem] : []),
     ], { title: t('resume.finishedTitle', { label: picked.label }), placeHolder: t('resume.finishedPlaceholder'), ignoreFocusOut: true });
     if (!choice) return;
+    if (choice.undo) return undoResumeOf(context, picked.run.runDir, folder);
     if (!choice.complete) {
       showRun(context, picked.run, folder);
       return;
     }
+  } else if (undoable) {
+    const choice = await vscode.window.showQuickPick([
+      { label: t('resume.again'), detail: t('resume.againDetail') },
+      undoItem,
+    ], { title: t('resume.finishedTitle', { label: picked.label }), placeHolder: t('resume.undoPlaceholder'), ignoreFocusOut: true });
+    if (!choice) return;
+    if (choice.undo) return undoResumeOf(context, picked.run.runDir, folder);
   }
   // Stopped on a question of the Elephant, nothing changed since: the question is asked again as it
   // was, without a lead turn (no request); what the person wants to say goes into their answer.
@@ -1718,6 +1735,14 @@ async function resumeRun(context) {
   if (!goldfishEffort) return;
   // Another action started meanwhile (« Start an action » chosen during these questions).
   if (current && !current.finished) return;
+  // « Complete it »: the finished run's folder is kept first, for « Undo the resume ».
+  if (finished) {
+    try {
+      saveBeforeResume(run.runDir);
+    } catch {
+      // No copy: the resume goes on, without the undo.
+    }
+  }
   return launch(context, mod, {
     // Same engine as the earlier part: its lead session only exists in that CLI.
     folder, runtime, engine, workflow: run.workflow, args: run.args, model: run.model,
@@ -1726,6 +1751,40 @@ async function resumeRun(context) {
     resume: { runDir: run.runDir, sessionId: run.sessionId, message, pending },
     history: readHistory(run.runDir),
   });
+}
+
+/**
+ * « Undo the resume »: the run goes back to what it was before « Complete it » (its journal,
+ * state, turns and reports; see restore.cjs). Asked first: the Elephant is stopped if it is still
+ * at work, the documents it changed meanwhile stay as they are, and its session keeps the resume.
+ */
+async function undoResumeOf(context, runDir, folder) {
+  const t = tr();
+  const read = () => {
+    try {
+      return JSON.parse(fs.readFileSync(path.join(runDir, 'run.json'), 'utf8'));
+    } catch {
+      return undefined;
+    }
+  };
+  const label = labelOf(read()?.workflow, t);
+  const confirm = t('resume.undo');
+  if (await vscode.window.showWarningMessage(t('ext.undoConfirm', { label }), { modal: true }, confirm) !== confirm) return;
+  const running = current && !current.finished ? current : undefined;
+  if (running && path.relative(running.run.runDir, runDir) === '') {
+    stop();
+    await running.done;
+  }
+  try {
+    if (!undoResume(runDir)) return;
+  } catch (error) {
+    vscode.window.showErrorMessage(t('ext.undoFailed', { error: String(error?.message ?? error) }));
+    return;
+  }
+  const record = read();
+  // Shown again, asleep, unless another action is at work in the panel.
+  if (record && !(current && !current.finished)) showRun(context, { ...record, runDir }, folder);
+  vscode.window.showInformationMessage(t('ext.undoDone', { label }));
 }
 
 function activate(context) {
