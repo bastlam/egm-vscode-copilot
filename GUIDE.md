@@ -384,7 +384,12 @@ garde, ou un autre niveau remplace celui qu'un modèle a refusé. Willy prend l'
 goldfish avec leur modèle. L'idée d'un brainstorm, les consignes
 d'une rédaction (facultatives) ou le changement d'EGM Lite se tapent dans la fenêtre EGM
 Office, dans une zone sur plusieurs lignes (Entrée va à la ligne, Ctrl+Entrée lance
-l'action, « Annuler » l'abandonne) ; la revue et la résolution proposent les fichiers du
+l'action, « Annuler » l'abandonne). Pour y citer des fichiers de référence, leur chemin absolu
+s'ajoute à l'endroit du curseur, ici comme dans une réponse à l'éléphant : clic droit dans la
+zone › **Joindre des fichiers…** (sélecteur de fichiers, n'importe où sur le disque), ou clic
+droit sur des fichiers dans l'explorateur de VS Code ou sur un onglet › **Ajouter le chemin à
+EGM Office**. Glisser un fichier sur le bureau ne marche pas : VS Code ne laisse pas un glisser
+atteindre le bureau. La revue et la résolution proposent les fichiers du
 projet. La rédaction propose d'abord le document de départ : un brief, une RFC ou un design
 du projet, ou « Automatique » (`concepts_brief.md`, sinon `discussion_summary.md`, comme
 egm-draft les cherche ; sans l'un ni l'autre, l'éléphant demande le contexte), puis ses
@@ -666,7 +671,13 @@ les goldfish déjà passés ne sont pas relancés.
 Une action **terminée** (un brainstorm fini, par exemple) peut aussi être reprise : EGM
 Office demande alors s'il faut **la consulter seulement** (journal, goldfish et documents
 réaffichés, bureau endormi, rien ne se lance, aucune requête) ou **la compléter** (l'éléphant
-reprend sa session avec votre message, comme une reprise ordinaire).
+reprend sa session avec votre message, comme une reprise ordinaire). Après « la compléter »,
+**Annuler la reprise** ramène l'action terminée telle qu'elle était (journal, état, rapports
+des goldfish) : sur la notification de fin de la reprise, arrêt compris (**Arrêter** puis
+**Annuler la reprise** pour annuler tout de suite), ou dans la liste **Reprendre**. L'éléphant
+est arrêté s'il travaille encore ; les documents qu'il a modifiés entre-temps restent tels
+quels (git pour les rétablir), et sa session garde le souvenir de la reprise. Quand la reprise
+se termine d'elle-même, l'annulation n'est proposée que sur sa notification de fin.
 Si l'action s'était arrêtée sur une question de l'éléphant (VS Code rechargé, **Arrêter**
 pendant la question) et qu'aucun document du projet n'a changé depuis, la question est
 réaffichée telle quelle, sans message de reprise : votre réponse est le premier tour de

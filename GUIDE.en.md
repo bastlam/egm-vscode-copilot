@@ -542,12 +542,22 @@ already written. An action button starts nothing: it prepares the
 action with its documents already chosen, and you still pick the models and the language as
 usual. **Later** closes the card; it comes back when the office shows a finished action again.
 
+**File paths in the text:** to point a brainstorm (or an answer to the elephant) to reference
+files, right-click in the text box › **Attach files…** (file picker, anywhere on the disk), or
+right-click files in VS Code's explorer or a tab › **Add the path to EGM Office**: their
+absolute paths go in at the cursor. Dragging a file onto the office does not work: VS Code does
+not let a drag reach it.
+
 Paused, stopped, or interrupted actions can be resumed with **EGM Office: Resume an EGM
 action**. The lead continues in the same Copilot session with the same models and language.
 A **finished** action (a completed brainstorm, say) can be resumed too: EGM Office then asks
 whether to **only look at it** (journal, goldfish and documents shown again, office asleep,
 nothing runs, no request) or to **complete it** (the elephant picks up its session with your
-message, as an ordinary resume).
+message, as an ordinary resume). After **complete it**, **Undo the resume** brings back the
+finished action as it was (journal, state, goldfish reports): on the notification at the end of
+the resume, a stop included, or in the **Resume** list. The elephant is stopped if still at work;
+documents it changed meanwhile stay as they are (git can restore them), and its session remembers
+the resume. When the resume ends on its own, only its end notification offers the undo.
 If the action stopped on an elephant question (VS Code reloaded, or **Stop** during the
 question) and no project document changed since, the question is shown again as it was, with
 no resume message: your answer is the elephant's next turn on its session, as if nothing had

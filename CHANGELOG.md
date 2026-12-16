@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.39.0 — 2026-12-16
 
-### EGM Office
+### EGM Office (extension 0.39.0)
 
 - **Installation d'EGM sans connexion internet** : le VSIX de la release embarque l'installateur et EGM
   à la révision épinglée (seulement les fichiers que l'installation copie ; le VSIX passe d'environ 0,3 à
@@ -10,11 +10,6 @@
   lance cet installateur avec le Python 3.10+ de la machine : rien n'est téléchargé, et la version d'EGM
   installée est celle de l'extension. Sans Python compatible, le script de la dernière release est lancé
   comme avant (internet requis).
-
-## Non publié
-
-### EGM Office
-
 - **Chemins de fichiers dans la saisie** : clic droit sur un ou plusieurs fichiers dans l'explorateur de
   VS Code (ou sur un onglet) › « Ajouter le chemin à EGM Office » ajoute leur chemin absolu à l'endroit
   du curseur, dans le sujet d'une action ou la réponse à l'éléphant.
