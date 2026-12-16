@@ -1,6 +1,6 @@
 # EGM pour GitHub Copilot : l'adaptateur et l'installateur
 
-**Statut :** à jour du code (version 0.38.0, EGM amont `v0.2.0` à `95a088f`), 10 décembre 2026.
+**Statut :** à jour du code (version 0.39.0, EGM amont `v0.2.0` à `95a088f`), 16 décembre 2026.
 **Portée :** le paquet Python [`egm_copilot/`](../../egm_copilot/), les scripts
 [`install.ps1`](../../install.ps1) / [`install.sh`](../../install.sh), la release
 ([`release/`](../../release/)) et le suivi de l'amont. EGM Office (l'extension) est décrit
@@ -107,6 +107,11 @@ Entrée : [`main()`](../../egm_copilot/__main__.py), commandes `install`, `unins
 - [`build_vsix()`](../../egm_copilot/office.py) construit le VSIX en Python à partir de
   [`office/`](../../office/) (zip et manifeste OPC), sans npm ni compilation ; les tests, le
   dossier `dev/`, la CLI de développement et les faux moteurs sont exclus (`EXCLUDED`).
+  Avec `upstream` (EGM à la révision épinglée), il y ajoute l'installateur
+  (`installer/egm_copilot/`) et la part d'EGM que l'installation copie (`installer/egm-upstream/`,
+  `RUNTIME_DIRS` et `RUNTIME_FILES`, marqueur `.egm-revision`), via `installer_files()` :
+  l'extension installe alors EGM dans un projet sans rien télécharger. `install_office()` le
+  fait depuis une archive de release (`bundled_source()`).
 - [`install_office()`](../../egm_copilot/office.py) installe ce VSIX avec
   `code --install-extension --force` et signale une CLI de moteur absente ;
   `uninstall_office()` et `office_status()` passent aussi par `code`.
@@ -123,7 +128,8 @@ Entrée : [`main()`](../../egm_copilot/__main__.py), commandes `install`, `unins
   ([workflow Release](../../.github/workflows/release.yml)) :
   - `egm-vscode-copilot-<version>.zip` : l'installateur, les sources d'EGM Office et EGM à
     la révision épinglée (`egm-upstream/`), avec des dates fixes (archive reproductible) ;
-  - `egm-office-<version>.vsix` : l'extension seule ;
+  - `egm-office-<version>.vsix` : l'extension, avec l'installateur et EGM pour une installation
+    hors ligne (`build_vsix(upstream=...)`) ;
   - `install-egm.ps1` / `install-egm.sh` (modèles `*.in`) : téléchargent cette archive
     précise, vérifient son SHA-256 puis lancent l'installateur ;
   - `SHA256SUMS`.

@@ -63,7 +63,7 @@ installez-le dans VS Code :
   ```
 
 L'extension installe ensuite EGM dans le projet ouvert : aucun script, clonage ni réglage
-manuel. Elle se met à jour toute seule depuis les releases (une fois par jour, ou avec
+manuel, et sans connexion internet si Python 3.10+ est installé (EGM est livré dans le VSIX). Elle se met à jour toute seule depuis les releases (une fois par jour, ou avec
 **EGM Office: Rechercher une mise à jour**).
 
 ### 3. Essayer sans modèle

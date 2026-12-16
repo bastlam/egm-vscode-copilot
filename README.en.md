@@ -62,7 +62,8 @@ it in VS Code:
   code --install-extension egm-office-<version>.vsix
   ```
 
-The extension then installs EGM in the open project: no script, clone, or manual setting.
+The extension then installs EGM in the open project: no script, clone, or manual setting, and
+offline when Python 3.10+ is installed (EGM ships in the VSIX).
 It updates itself from the releases (once a day, or with **EGM Office: Check for updates**).
 
 ### 3. Try it without a model
