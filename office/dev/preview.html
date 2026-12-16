@@ -54,7 +54,7 @@
         <p id="ask-title" class="gate-label"></p>
         <form id="ask-form" class="gate-form">
           <label id="ask-prompt" class="ask-prompt" for="ask-text"></label>
-          <textarea id="ask-text" rows="7"></textarea>
+          <textarea id="ask-text" rows="7" data-vscode-context='{"egmPaths":true}'></textarea>
           <div class="gate-form-buttons">
             <button id="ask-send" class="primary" type="submit" disabled data-i18n="html.askStart"></button>
             <button id="ask-cancel" type="button" data-i18n="p.commentCancel"></button>
@@ -116,7 +116,7 @@
           <div id="gate-question" class="gate-question"></div>
           <div id="gate-options" class="gate-options"></div>
           <form id="gate-form" class="gate-form" hidden>
-            <textarea id="gate-text" rows="3" data-i18n-placeholder="html.yourAnswer"></textarea>
+            <textarea id="gate-text" rows="3" data-vscode-context='{"egmPaths":true}' data-i18n-placeholder="html.yourAnswer"></textarea>
             <div class="gate-form-buttons">
               <button id="gate-send" class="primary" type="submit" disabled data-i18n="html.answer"></button>
               <button id="gate-helper" type="button" hidden aria-controls="helper" data-i18n="html.askHelp" data-i18n-title="html.askHelpTitle"></button>
@@ -137,7 +137,7 @@
           <button id="helper-resume" type="button" class="link-button" hidden data-i18n="html.helperResume" data-i18n-title="html.helperResumeTitle"></button>
           <button id="helper-fresh" type="button" class="link-button" hidden data-i18n="html.helperFresh" data-i18n-title="html.helperFreshTitle"></button>
           <form id="helper-form" class="gate-form helper-form">
-            <textarea id="helper-text" rows="2" data-i18n-placeholder="html.helperPlaceholder"></textarea>
+            <textarea id="helper-text" rows="2" data-vscode-context='{"egmPaths":true}' data-i18n-placeholder="html.helperPlaceholder"></textarea>
             <div class="gate-form-buttons">
               <button id="helper-send" class="primary" type="submit" disabled data-i18n="html.helperSend"></button>
               <button id="helper-stop" type="button" hidden data-i18n="html.stop"></button>
