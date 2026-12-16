@@ -319,7 +319,13 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   VS Code, le panneau réaffiche la dernière action ([`restore.cjs`](../../office/restore.cjs)).
   Une action terminée et non mise en pause ([`isFinished()`](../../office/restore.cjs)) fait
   d'abord choisir entre la consulter, réaffichée sans rien lancer comme à la réouverture
-  (`showRun()`), et la compléter (reprise ordinaire).
+  (`showRun()`), et la compléter (reprise ordinaire). La compléter copie d'abord le dossier de
+  l'action dans `.before-resume/` (`saveBeforeResume()`) : « Annuler la reprise », proposé dans la
+  liste « Reprendre » et sur la notification de fin (arrêt compris), arrête l'éléphant s'il travaille
+  et remet ce dossier en place (`undoResume()`, puis `showRun()`). Les documents du projet et la
+  session du lead ne reviennent pas en arrière. Une reprise terminée d'elle-même (`done`) retire la
+  copie une fois sa notification de fin fermée sans annuler (`dropBeforeResume()`, seulement la copie
+  relevée à la fin, pas une plus récente) ; après un arrêt ou un échec, elle reste.
 - **Comment commencer** : au chargement du panneau (`ready`), sans action en cours ni action
   passée à réafficher (`lastRun()` vide), sans démo ni texte demandé en attente, l'extension
   envoie `welcome` : le panneau affiche la carte `#welcome` (`showWelcome()`), le parcours

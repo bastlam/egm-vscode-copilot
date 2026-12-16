@@ -1,13 +1,13 @@
 // Tests how the EGM Office panel is rebuilt from a run's files after VS Code is reopened (office/restore.cjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { readHistory, restoreMessages, isFinished } = require('../restore.cjs');
+const { readHistory, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume, beforeResumeStamp, dropBeforeResume } = require('../restore.cjs');
 
 const folder = join(tmpdir(), 'projet');
 const record = { workflow: 'egm-review', model: 'auto', language: 'French', turns: 12 };
@@ -56,4 +56,60 @@ test('a finished run is told apart from a paused, stopped or interrupted one', (
   assert.equal(isFinished({ status: 'done' }, answered('option 2: Mettre la revue en pause')), false, 'paused: resumed as before');
   assert.equal(isFinished({ status: 'done' }, answered('Pausa, por favor')), false);
   for (const status of ['stopped', 'failed', 'max-turns', 'running']) assert.equal(isFinished({ status }, []), false, status);
+});
+
+test('« Undo the resume » brings back the run folder as it was before « Complete it »', () => {
+  const runDir = mkdtempSync(join(tmpdir(), 'egm-undo-'));
+  writeFileSync(join(runDir, 'run.json'), '{"status":"done","turns":2}\n');
+  writeFileSync(join(runDir, 'events.jsonl'), '{"type":"run.end","status":"done"}\n');
+  writeFileSync(join(runDir, 'lead-turn-01.md'), 'un');
+  mkdirSync(join(runDir, 'results'));
+  writeFileSync(join(runDir, 'results', '01-style.md'), 'rapport');
+  assert.equal(canUndoResume(runDir), false);
+  assert.equal(undoResume(runDir), false, 'nothing kept: nothing undone');
+  saveBeforeResume(runDir);
+  assert.equal(canUndoResume(runDir), true);
+  // The resume: turns, events, reports and the state change.
+  writeFileSync(join(runDir, 'run.json'), '{"status":"stopped","turns":3}\n');
+  writeFileSync(join(runDir, 'events.jsonl'), '{"type":"run.end","status":"done"}\n{"type":"run.start","resumed":true}\n');
+  writeFileSync(join(runDir, 'lead-turn-02.md'), 'deux');
+  writeFileSync(join(runDir, 'results', '02-design.md'), 'autre');
+  mkdirSync(join(runDir, 'help'));
+  assert.equal(undoResume(runDir), true);
+  assert.equal(readFileSync(join(runDir, 'run.json'), 'utf8'), '{"status":"done","turns":2}\n');
+  assert.equal(readFileSync(join(runDir, 'events.jsonl'), 'utf8'), '{"type":"run.end","status":"done"}\n');
+  assert.deepEqual(readdirSync(runDir).sort(), ['events.jsonl', 'lead-turn-01.md', 'results', 'run.json']);
+  assert.deepEqual(readdirSync(join(runDir, 'results')), ['01-style.md']);
+  assert.equal(existsSync(join(runDir, '.before-resume')), false, 'the copy is gone once used');
+  assert.equal(canUndoResume(runDir), false);
+});
+
+test('a second « Complete it » replaces the copy, and the copy is never copied into itself', () => {
+  const runDir = mkdtempSync(join(tmpdir(), 'egm-undo-'));
+  writeFileSync(join(runDir, 'run.json'), '{"turns":1}\n');
+  saveBeforeResume(runDir);
+  writeFileSync(join(runDir, 'run.json'), '{"turns":2}\n');
+  saveBeforeResume(runDir);
+  assert.deepEqual(readdirSync(join(runDir, '.before-resume')), ['run.json']);
+  writeFileSync(join(runDir, 'run.json'), '{"turns":3}\n');
+  undoResume(runDir);
+  assert.equal(readFileSync(join(runDir, 'run.json'), 'utf8'), '{"turns":2}\n');
+});
+
+test('a resume that ended on its own drops its copy, but not a newer one', async () => {
+  const runDir = mkdtempSync(join(tmpdir(), 'egm-undo-'));
+  writeFileSync(join(runDir, 'run.json'), '{"turns":1}\n');
+  assert.equal(beforeResumeStamp(runDir), undefined);
+  saveBeforeResume(runDir);
+  const stamp = beforeResumeStamp(runDir);
+  assert.notEqual(stamp, undefined);
+  // Another « Complete it » meanwhile: its copy stays.
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  writeFileSync(join(runDir, 'run.json'), '{"turns":2}\n');
+  saveBeforeResume(runDir);
+  dropBeforeResume(runDir, stamp);
+  assert.equal(canUndoResume(runDir), true, 'a newer copy is kept');
+  dropBeforeResume(runDir, beforeResumeStamp(runDir));
+  assert.equal(canUndoResume(runDir), false);
+  assert.equal(existsSync(join(runDir, '.before-resume')), false);
 });

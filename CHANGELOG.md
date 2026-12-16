@@ -9,6 +9,13 @@
   du curseur, dans le sujet d'une action ou la réponse à l'éléphant.
 - **Joindre des fichiers…** : clic droit dans la saisie ouvre le sélecteur de fichiers et ajoute le chemin
   des fichiers choisis à l'endroit du curseur, où qu'ils soient sur le disque.
+- **Annuler la reprise** : après « Reprendre » › « La compléter » sur une action terminée, « Annuler la reprise »
+  ramène l'action terminée telle qu'elle était (journal, état, tours, rapports des goldfish). Proposée dans
+  la liste « Reprendre » et sur la notification de fin de la reprise, arrêt compris ; l'éléphant est arrêté
+  s'il travaille encore. Les documents qu'il a modifiés entre-temps restent tels quels, et sa session garde
+  le souvenir de la reprise. Le dossier de l'action est copié dans `.before-resume/` avant « La compléter » ;
+  cette copie est supprimée quand la reprise se termine d'elle-même (une fois sa notification de fin fermée
+  sans annuler), quand la reprise est annulée, ou remplacée au « La compléter » suivant.
 
 ## 0.38.0 — 2026-12-15
 
