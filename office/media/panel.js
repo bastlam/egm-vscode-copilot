@@ -593,24 +593,30 @@
   // Height of the enlarged question's answer box (0: automatic), see applyAnswerH().
   const ANSWER_MIN = 80;
   let answerH = Number(vscode?.getState()?.answerH) || 0;
+  /** The frame « More room » enlarges: the Elephant's question, or the text an action asks for. */
+  function roomyFrame() {
+    return !$('gate').hidden ? $('gate') : !$('ask').hidden ? $('ask') : null;
+  }
   function setRoomy(on) {
     document.body.classList.toggle('roomy', on);
-    const button = $('gate-room');
-    button.setAttribute('aria-pressed', String(on));
-    // An icon (enlarge / reduce, CSS on aria-pressed): the words go to the tooltip and screen readers.
-    button.dataset.i18nAriaLabel = on ? 'html.roomyOff' : 'html.roomyOn';
-    button.dataset.i18nTitle = on ? 'html.roomyOffTitle' : 'html.roomyOnTitle';
-    button.setAttribute('aria-label', t(button.dataset.i18nAriaLabel));
-    button.title = t(button.dataset.i18nTitle);
+    for (const [id, onTitle] of [['gate-room', 'html.roomyOnTitle'], ['ask-room', 'html.roomyAskOnTitle']]) {
+      const button = $(id);
+      button.setAttribute('aria-pressed', String(on));
+      // An icon (enlarge / reduce, CSS on aria-pressed): the words go to the tooltip and screen readers.
+      button.dataset.i18nAriaLabel = on ? 'html.roomyOff' : 'html.roomyOn';
+      button.dataset.i18nTitle = on ? 'html.roomyOffTitle' : onTitle;
+      button.setAttribute('aria-label', t(button.dataset.i18nAriaLabel));
+      button.title = t(button.dataset.i18nTitle);
+    }
     vscode?.setState({ ...(vscode.getState() || {}), roomy: on });
     fitRoom();
   }
-  $('gate-room').addEventListener('click', () => setRoomy(!document.body.classList.contains('roomy')));
+  for (const id of ['gate-room', 'ask-room']) $(id).addEventListener('click', () => setRoomy(!document.body.classList.contains('roomy')));
   setRoomy(vscode?.getState()?.roomy === true);
   // A folded block's title unfolds them all.
   for (const card of document.querySelectorAll('.columns .card')) {
     card.addEventListener('click', () => {
-      if (document.body.classList.contains('roomy') && !$('gate').hidden) setRoomy(false);
+      if (document.body.classList.contains('roomy') && roomyFrame()) setRoomy(false);
     });
   }
 
@@ -1503,6 +1509,7 @@
     $('welcome').hidden = true;
     $('ask').hidden = false;
     $('ask-text').focus();
+    fitRoom();
   }
   function hideAsk() {
     askId = null;
@@ -2243,9 +2250,9 @@
    * panel. Beside the office or under it (narrow panel), from wherever the question starts.
    */
   function fitRoom() {
-    const gate = $('gate');
+    const gate = roomyFrame();
     const columns = document.querySelector('.columns');
-    if (!document.body.classList.contains('roomy') || gate.hidden || !columns) return;
+    if (!document.body.classList.contains('roomy') || !gate || !columns) return;
     // Panel hidden: nothing to measure (see fitLog); measured again when it shows.
     if (document.hidden || !gate.getClientRects().length) return;
     const padding = Number.parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
@@ -2341,7 +2348,7 @@
   /** The status icon stands for the office without a theme, and while an enlarged question hides it. */
   function nowInstead() {
     const body = document.body.classList;
-    return body.contains('no-scene') || (body.contains('roomy') && !$('gate').hidden);
+    return body.contains('no-scene') || (body.contains('roomy') && !!roomyFrame());
   }
   function drawNow() {
     if (!nowInstead()) return;

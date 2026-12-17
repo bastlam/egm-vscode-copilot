@@ -120,6 +120,8 @@ body.no-scene .gate-room { display: none; }
    titles and the question takes the window's height left (the office stays in view). */
 /* --room-h (set by the panel, fitRoom): from the top of the question down to the folded blocks. */
 body.roomy:not(.no-scene) #gate { height: max(var(--room-h, 0px), var(--question-h, 0px)); max-height: none; }
+/* The brainstorm's text (and the other actions' text) the same way: its box takes the room. */
+body.roomy:not(.no-scene) #ask { height: max(var(--room-h, 0px), var(--question-h, 0px)); max-height: none; }
 body.roomy:not(.no-scene) #gate.helping { height: max(var(--room-h, 0px), var(--question-h, 0px), 26rem); max-height: none; }
 /* The free answer's text area takes the room left under the question and its options. */
 body.roomy:not(.no-scene) #gate:not(.helping) .gate-body { flex: 1 1 auto; min-height: 0; }
@@ -137,14 +139,14 @@ body.roomy:not(.no-scene) #gate:not(.helping) .gate-split { display: block; posi
 body.roomy:not(.no-scene) #gate.sized:not(.helping) .gate-question { flex: 1 1 auto; }
 body.roomy:not(.no-scene) #gate.sized:not(.helping) .gate-form { flex: 0 0 auto; }
 body.roomy:not(.no-scene) #gate.sized:not(.helping) .gate-form textarea { flex: 0 0 auto; height: var(--answer-h); }
-body.roomy:not(.no-scene):has(#gate:not([hidden])) .columns .card { padding: 6px 12px; cursor: pointer; }
-body.roomy:not(.no-scene):has(#gate:not([hidden])) .columns .card > :not(h2) { display: none; }
-body.roomy:not(.no-scene):has(#gate:not([hidden])) .columns .card > h2 { margin: 0; }
-body.roomy:not(.no-scene):has(#gate:not([hidden])) .columns .card > h2::before { content: '▸ '; }
-body.roomy:not(.no-scene):has(#gate:not([hidden])) .log-export { display: none; }
+body.roomy:not(.no-scene):has(#gate:not([hidden])) .columns .card, body.roomy:not(.no-scene):has(#ask:not([hidden])) .columns .card { padding: 6px 12px; cursor: pointer; }
+body.roomy:not(.no-scene):has(#gate:not([hidden])) .columns .card > :not(h2), body.roomy:not(.no-scene):has(#ask:not([hidden])) .columns .card > :not(h2) { display: none; }
+body.roomy:not(.no-scene):has(#gate:not([hidden])) .columns .card > h2, body.roomy:not(.no-scene):has(#ask:not([hidden])) .columns .card > h2 { margin: 0; }
+body.roomy:not(.no-scene):has(#gate:not([hidden])) .columns .card > h2::before, body.roomy:not(.no-scene):has(#ask:not([hidden])) .columns .card > h2::before { content: '▸ '; }
+body.roomy:not(.no-scene):has(#gate:not([hidden])) .log-export, body.roomy:not(.no-scene):has(#ask:not([hidden])) .log-export { display: none; }
 /* Enlarged, the question also takes the office's place: the status icon (as without a theme)
    says what is going on, the question gets the rest of the width. */
-body.roomy:not(.no-scene):has(#gate:not([hidden])) .stage { display: none; }
+body.roomy:not(.no-scene):has(#gate:not([hidden])) .stage, body.roomy:not(.no-scene):has(#ask:not([hidden])) .stage { display: none; }
 .gate-label { margin: 0; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--wait); }
 .gate-question { margin: 6px 0 10px; flex: 0 1 auto; min-height: 3rem; overflow-y: auto; }
 .gate-question > :first-child { margin-top: 0; } .gate-question p { margin: 4px 0; } .gate-question ul, .gate-question ol { margin: 4px 0; padding-left: 20px; }
@@ -216,7 +218,7 @@ body.no-scene main {
 }
 /* What is going on, in place of the room: a head, a bubble, framed in the action's colour. */
 .now { display: none; }
-body.no-scene .now, body.roomy:not(.no-scene):has(#gate:not([hidden])) .now {
+body.no-scene .now, body.roomy:not(.no-scene):has(#gate:not([hidden])) .now, body.roomy:not(.no-scene):has(#ask:not([hidden])) .now {
   grid-area: now; align-self: start; display: flex; flex-direction: column; align-items: center; gap: 6px;
   min-width: 164px; padding: 10px; background: var(--card); border: 3px solid var(--now-color, var(--border)); border-radius: 8px;
 }

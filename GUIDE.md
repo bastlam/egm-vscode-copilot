@@ -496,6 +496,8 @@ n'apparaît qu'une fois ce document écrit. Avec un thème, l'icône d'agrandiss
 l'animation (une petite icône d'état la remplace) et replie les blocs Éléphant, Goldfish et
 Journal : la question prend toute la partie haute du panneau ; l'icône de réduction (ou un clic
 sur le titre d'un bloc) les réaffiche, et le choix est gardé pour les questions suivantes.
+La même icône agrandit le cadre où vous écrivez l'idée d'un brainstorm (ou le texte d'une autre
+action).
 La barre entre la question et la réponse y règle la hauteur de la zone de réponse (en la
 faisant glisser, ou avec les flèches haut et bas ; double-clic pour la hauteur automatique),
 gardée elle aussi. Le réglage `egmOffice.fontSize` (9 à 24 px) change la taille du

@@ -18,6 +18,9 @@
   sont en pointillés. Pendant une revue, des points et le nom de l'étape (« Revue 7/9 », « Revue
   critique ») remplacent l'ancienne pastille d'étape ; une fois l'action terminée, elle nomme
   l'étape suivante, que la carte « Et ensuite ? » prépare. EGM Lite, bootstrap et rapport d'écarts n'ont pas de frise.
+- **Saisie du brainstorm agrandie** : le cadre où l'on écrit l'idée d'un brainstorm (ou le
+  texte d'une autre action) a la même icône d'agrandissement que les questions de l'éléphant :
+  le bureau est masqué, les blocs repliés, et le texte prend toute la partie haute du panneau.
 - **Hauteur de la réponse réglable** : dans la question agrandie, une barre entre la question et la
   réponse se fait glisser (ou se règle avec les flèches haut et bas) pour agrandir la zone de réponse
   quand l'éléphant attend un long texte ; double-clic pour revenir à la hauteur automatique. La

@@ -465,6 +465,8 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   pendant une question) et masque la scène, remplacée par l'icône d'état du mode sans thème
   (`.now`, dessinée par `drawNow()`) : la question prend toute la largeur et descend jusqu'aux blocs (`--room-h`, calculé par `fitRoom()`
   dans [`panel.js`](../../office/media/panel.js)). Le choix est gardé dans l'état du webview.
+  Le cadre `#ask` (l'idée d'un brainstorm, le texte d'une autre action) a la même icône
+  (`#ask-room`) et s'agrandit de la même façon (`roomyFrame()` : la question ou ce cadre).
   Dans ce mode, la barre `#gate-split` entre la question et la réponse règle la hauteur de la
   zone de réponse (glisser, flèches ; double-clic : automatique) : `--answer-h` et classe `sized`
   sur `#gate`, la question prenant le reste ; `applyAnswerH()` la borne pour que la question garde

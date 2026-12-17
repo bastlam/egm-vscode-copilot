@@ -449,7 +449,8 @@ once such a document exists. With a theme, the enlarge icon (top right of the qu
 (a small status icon replaces it) and folds the Elephant, Goldfish, and Journal blocks, so the
 question takes the whole upper part of the panel; the reduce icon (or a click on a block's
 title) shows them again, and the choice
-is kept for the next questions. There, the bar between the question and the answer sets the
+is kept for the next questions. The same icon enlarges the box where you type a brainstorm's
+idea (or another action's text). There, the bar between the question and the answer sets the
 height of the answer box (drag it, or use the up and down arrows; double-click for the
 automatic height), also kept.
 
