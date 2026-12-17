@@ -78,7 +78,9 @@ for (const engine of ENGINES) {
     } finally {
       if (previous === undefined) delete process.env.EGM_FAKE_SLOW; else process.env.EGM_FAKE_SLOW = previous;
       for (const pid of pids()) try { process.kill(pid); } catch { /* gone */ }
-      rmSync(project, { recursive: true, force: true });
+      // On Windows the folder stays locked a moment by the processes just stopped (EPERM, EBUSY):
+      // retried, and never failing a test whose checks passed (it is only a temporary folder).
+      try { rmSync(project, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch { /* left in the temp folder */ }
     }
   });
 }
