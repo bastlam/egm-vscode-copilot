@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.41.0 — 2026-12-17
 
-### EGM Office
+### EGM Office (extension 0.41.0)
 
 - **Question agrandie** : avec l'icône d'agrandissement, une longue question de l'éléphant écrasait
   la zone de réponse et faisait défiler tout le cadre en plus de la question (deux barres de
