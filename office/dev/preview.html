@@ -26,7 +26,7 @@
       <div class="action-line"><img id="action-icon" alt="" hidden><strong id="action">EGM Office</strong></div>
       <span id="meta" class="muted" data-i18n="html.noAction"></span>
     </div>
-    <span id="stage" class="pill stage-pill" hidden></span>
+    <nav id="flow" class="flow" hidden data-i18n-aria-label="flow.label"></nav>
     <span id="status" class="pill idle"></span>
     <button id="start" class="primary" type="button" data-i18n="html.start"></button>
     <button id="resume" type="button" data-i18n="html.resume" data-i18n-title="html.resumeTitle"></button>
@@ -239,6 +239,10 @@
       const events = window.EGM_REPLAY[name];
       const speed = Number(document.getElementById('speed').value);
       window.postMessage({ type: 'reset', action: name === 'review' ? 'Revue' : 'Brainstorm', workflow: events[0].workflow, model: events[0].model, project: 'office-poc' }, '*');
+      // The frieze of EGM's path, as the extension would send it (flow.cjs).
+      window.postMessage({ type: 'flow', workflow: events[0].workflow, steps: name === 'review'
+        ? [{ key: 'brainstorm', state: 'done', doc: 'concepts_brief.md' }, { key: 'draft', state: 'done', doc: 'docs/designs/demo.md' }, { key: 'review', state: 'current' }, { key: 'resolve', state: 'todo' }]
+        : [{ key: 'brainstorm', state: 'current' }, { key: 'draft', state: 'todo' }, { key: 'review', state: 'todo' }, { key: 'resolve', state: 'todo' }] }, '*');
       await new Promise((r) => setTimeout(r, 50));
       let prev = events[0].ts;
       for (const event of events) {

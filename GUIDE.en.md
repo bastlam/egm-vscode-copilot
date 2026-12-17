@@ -536,6 +536,15 @@ elephant also offers, never as the default: fix only the P0/P1 findings and cont
 ones as they stand (their rationale goes into `egm_lite_checklist.md`), then go on as after an
 approval. Nothing is applied unless you pick it.
 
+**Where the process stands**: for a brainstorm, a draft, a review or a resolve, a frieze in the
+top bar shows EGM's usual path: Brainstorm, Draft, Review, Resolve. Steps done in an earlier EGM
+Office action are ticked: the brief the draft started from, the draft that wrote the reviewed
+document, the review that wrote the report being resolved. A click on a step opens its document.
+A step done elsewhere (in the chat, by hand) is dashed. During a review, dots and the stage's
+name ("Review 7/9", "Critical review") show where it is. Once the action is over, it names the
+next step, which the « What next? » card prepares. The other workflows (EGM Lite, bootstrap,
+drift report) have no frieze. On a narrow panel, only the current step keeps its name.
+
 **What next?**: when an action finishes (neither stopped nor paused), a « What next? » card
 appears next to the office. It follows EGM's « What to Run Next » table: first read what the
 action wrote, then the usual next step. After a brainstorm, draft the design from the brief.

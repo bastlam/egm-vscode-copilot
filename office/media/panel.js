@@ -392,13 +392,90 @@
 
   const STAGE_COLORS = { brainstorm: '#b35fe0', 5: '#4f8fe8', 6: '#2fb5a3', 7: '#e0524f', 8: '#4f8fe8', 9: '#5bb34a' };
 
+  /** The EGM stage the Elephant announced (a review's 5 to 9, a brainstorm): shown in the frieze. */
   function setStage(event) {
-    const pill = $('stage');
     stage = event;
-    if (!event) { pill.hidden = true; return; }
-    pill.hidden = false;
-    pill.textContent = t(`stage.${event.stage}`);
-    pill.style.setProperty('--stage-color', STAGE_COLORS[event.stage] || 'var(--fg)');
+    renderFlow();
+  }
+
+  /**
+   * The frieze of EGM's path in the bar (sent by the extension, see flow.cjs; the demo sends its
+   * own): brainstorm, draft, review, resolve, each done (its document a click away), not done in
+   * EGM Office, current, next or to do. Under it: the review's stage (dots and name), the
+   * document the current step works from, or the next step (prepared by « What next? »).
+   */
+  let flow = null;
+  const FLOW_WORKFLOW = { brainstorm: 'egm-brainstorm', draft: 'egm-draft', review: 'egm-review', resolve: 'egm-resolve' };
+  const FLOW_COLORS = { brainstorm: STAGE_COLORS.brainstorm, draft: '#4f8fe8', review: '#4f8fe8', resolve: '#5bb34a' };
+  const fileName = (rel) => String(rel).split('/').pop();
+  function openFlowDoc(rel) {
+    const own = deliverables.find((item) => item.report === rel);
+    showReport(own ?? { report: rel, title: fileName(rel), earlier: true });
+  }
+  function renderFlow() {
+    const nav = $('flow');
+    nav.replaceChildren();
+    nav.hidden = !flow?.steps;
+    if (!flow?.steps) return;
+    const current = flow.steps.find((step) => step.state === 'current');
+    const next = flow.steps.find((step) => step.state === 'next');
+    // The review's stage, as the Elephant announces it (other workflows may name stages too).
+    const reviewStage = current?.key === 'review' && /^[5-9]$/.test(String(stage?.stage ?? '')) ? Number(stage.stage) : null;
+    nav.style.setProperty('--step-color', reviewStage ? STAGE_COLORS[reviewStage] : current ? FLOW_COLORS[current.key] : next ? 'var(--accent)' : 'var(--ok)');
+    const list = document.createElement('ol');
+    for (const step of flow.steps) {
+      const li = document.createElement('li');
+      li.className = step.state;
+      const dot = document.createElement('span');
+      dot.className = 'flow-dot';
+      if (step.state === 'done') dot.textContent = '✓';
+      const label = document.createElement('span');
+      label.className = 'flow-name';
+      const title = t(`action.${FLOW_WORKFLOW[step.key]}.label`);
+      label.textContent = step === current && reviewStage ? `${title} ${reviewStage}/9` : title;
+      li.append(dot, label);
+      const tips = [title];
+      if (step.state === 'done' && step.doc) tips.push(t('flow.open', { file: step.doc }));
+      else if (step.state === 'skipped') tips.push(step.doc ? t('flow.existing', { file: step.doc }) : t('flow.notHere'));
+      else if (step.doc) tips.push(step.doc);
+      li.title = tips.join('\n');
+      if (step.doc && (step.state === 'done' || step.state === 'skipped' || step === current)) {
+        li.dataset.doc = step.doc;
+        li.addEventListener('click', () => openFlowDoc(step.doc));
+      }
+      list.append(li);
+    }
+    nav.append(list);
+    const sub = document.createElement('div');
+    sub.className = 'flow-sub';
+    const text = (value) => {
+      const span = document.createElement('span');
+      span.className = 'flow-label';
+      span.textContent = value;
+      span.title = value;
+      sub.append(span);
+    };
+    if (reviewStage) {
+      const pips = document.createElement('span');
+      pips.className = 'flow-pips';
+      for (let n = 5; n <= 9; n++) {
+        const pip = document.createElement('i');
+        pip.className = n < reviewStage ? 'past' : n === reviewStage ? 'here' : '';
+        pip.title = t(`stage.${n}`);
+        pips.append(pip);
+      }
+      sub.append(pips);
+      text(t(`stage.${reviewStage}`).replace(/^[^—]*—\s*/, ''));
+    } else if (current) {
+      // What the current step works from: the brief of a draft, the design of a review, the report of a resolve.
+      const from = { draft: 'brainstorm', review: 'draft', resolve: 'review' }[current.key];
+      const doc = flow.steps.find((step) => step.key === from)?.doc;
+      if (doc) text(t('flow.from', { file: fileName(doc) }));
+    } else if (next) {
+      // The « What next? » card prepares it: the frieze only says which step it is.
+      text(t('flow.nextStep', { step: t(`action.${FLOW_WORKFLOW[next.key]}.label`) }));
+    } else text(t('flow.done'));
+    if (sub.childElementCount) nav.append(sub);
   }
 
   /** Speech bubble over a Goldfish's desk: findings by severity and the most severe one. */
@@ -1388,7 +1465,7 @@
       $('help-lenses').append(li);
     }
     setStatus(status.key, status.kind);
-    if (stage) setStage(stage);
+    renderFlow();
     if (meta) $('meta').textContent = metaText(meta);
     renderRoster();
     renderLeadFiles();
@@ -1809,7 +1886,10 @@
     // it leaves the panel as it was.
     let started = false;
     const start = () => {
-      if (!started) receive(demo.reset);
+      if (!started) {
+        receive(demo.reset);
+        receive({ ...demo.flow, demo: true });
+      }
       // The demo's turns are short: the dunce brings the Elephant its coffee sooner.
       if (!started) scene.demo = true;
       started = true;
@@ -1840,6 +1920,7 @@
         }
       }
       // Its « What next? » card: a demo one, whose buttons start nothing (see renderNext).
+      if (demo.flowEnd) receive({ ...demo.flowEnd, demo: true });
       if (demo.next) receive({ ...demo.next, demo: true });
       if (demoRun === me) demoRun = null;
     })();
@@ -1980,6 +2061,7 @@
       $('log').replaceChildren();
       $('notes').replaceChildren();
       closeReport();
+      flow = null;
       setStage(null);
       scene.reset();
       $('action').textContent = `EGM Office — ${data.action}`;
@@ -1991,6 +2073,9 @@
       $('export-log').hidden = !!demoRun;
       setStatus('p.state.starting', 'run');
       setRunning(true);
+    } else if (data.type === 'flow') {
+      flow = Array.isArray(data.steps) ? data : null;
+      renderFlow();
     } else if (data.type === 'history' && Array.isArray(data.events)) {
       for (const event of data.events) onEvent(event, true);
       log('lead', t('p.resumeSeparator'));

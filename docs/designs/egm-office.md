@@ -49,6 +49,7 @@ validations EGM par des boutons.
 | [`engines.cjs`](../../office/engines.cjs) | Où trouver chaque CLI (`copilot`, `claude`, `codex`) et comment l'installer. |
 | [`project.cjs`](../../office/project.cjs) | Runtime EGM du projet ou de l'utilisateur, version du manifeste, commande d'installation depuis la dernière release. |
 | [`update.cjs`](../../office/update.cjs) | Dernière release GitHub, VSIX plus récent, contrôle par `SHA256SUMS`. |
+| [`flow.cjs`](../../office/flow.cjs) | Frise du parcours EGM dans la barre du panneau (brainstorm, rédaction, revue, résolution), remontée à travers les actions précédentes du projet. |
 | [`restore.cjs`](../../office/restore.cjs) | Reconstruit le panneau d'une action passée à partir de `run.json` et `events.jsonl`. |
 | [`engine/engine.ts`](../../office/engine/engine.ts) | `OfficeRun` : boucle des tours du lead, vagues de goldfish, événements, `run.json`. |
 | [`engine/protocol.ts`](../../office/engine/protocol.ts) | Contrat avec le lead : guide, invites, marqueurs de fin de tour, validations, dispatch, étapes, résumé des rapports. |
@@ -338,6 +339,19 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   habituel d'EGM et deux boutons qui envoient `next.start` (`egm-brainstorm`, `egm-review`),
   plus la démo du brainstorm. La carte prend la hauteur qu'il lui faut (les blocs du dessous
   sont vides au repos) ; un `reset` ou le texte d'une action demandé la masquent.
+- **Frise du parcours** : pour `egm-brainstorm`, `egm-draft`, `egm-review`, `egm-review-loop`
+  et `egm-resolve`, l'extension envoie un message `flow` ([`flowMessage()`](../../office/extension.cjs))
+  au lancement, à chaque livrable, à la fin et quand le panneau réaffiche une action. Il est
+  calculé par [`flow.cjs`](../../office/flow.cjs) : les documents de l'action (brief, design,
+  rapport, ou les arguments du resolve), puis, en remontant `runsWithDocuments()`, l'action qui a
+  écrit chacun et ce dont elle est partie (la source d'une rédaction). Chaque étape est `done`
+  (écrite par une action EGM Office), `skipped` (faite ailleurs), `current`, `next` ou `todo`.
+  L'action courante n'est `done` qu'une fois terminée sans étape `resume` dans `nextSteps()` ;
+  l'étape suivante est alors `next` si « Et ensuite ? » la prépare (la frise ne fait que la
+  nommer : la carte a déjà le bouton).
+  Le panneau l'affiche dans `#flow` (`renderFlow()`), à la place de l'ancienne pastille d'étape :
+  pour une revue, l'étape annoncée par l'éléphant (5 à 9, événement `stage`) donne les points et
+  le nom ; sinon le document dont part l'étape en cours. La démo envoie sa propre frise.
 - **Et ensuite ?** : à la fin d'une action terminée (statut `done`), et quand le panneau
   réaffiche une action terminée (`restoredTranscript()`, à la réouverture de VS Code ou par
   « consulter »), l'extension envoie au panneau un message `next`

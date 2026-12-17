@@ -30,7 +30,40 @@ a { color: var(--link); cursor: pointer; }
 h2 { font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
 .muted { color: var(--muted); }
 
-.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; container-type: inline-size; }
+/* The frieze of EGM's path (flow.cjs), in the bar: the steps, then under them where the current one
+   is (the review's stages) or what comes next. Its colour: the current step's (--step-color). */
+.flow { flex: 0 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 3px 12px;
+  border: 1px solid var(--step-color, var(--border)); border-radius: 14px; }
+.flow[hidden] { display: none; }
+.flow ol { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; min-width: 0; }
+.flow li { display: inline-flex; align-items: center; gap: 4px; font-size: 0.82rem; color: var(--muted); white-space: nowrap; }
+.flow li + li::before { content: ''; width: 14px; height: 2px; margin: 0 6px; background: var(--border); }
+.flow li.done + li::before { background: var(--ok); }
+.flow li.skipped + li::before, .flow li + li.skipped::before { background: repeating-linear-gradient(90deg, var(--border) 0 3px, transparent 3px 6px); }
+.flow-dot { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--border); box-sizing: border-box; flex: none;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 700; line-height: 1; }
+.flow li.done { color: var(--fg); }
+.flow li.done .flow-dot { background: var(--ok); border-color: var(--ok); color: #fff; }
+.flow li.current { color: var(--step-color, var(--accent)); font-weight: 700; }
+.flow li.current .flow-dot { border-color: var(--step-color, var(--accent)); background: var(--step-color, var(--accent));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--step-color, var(--accent)) 30%, transparent); }
+.flow li.next { color: var(--fg); }
+.flow li.skipped { font-style: italic; }
+.flow li.skipped .flow-dot { border-style: dashed; }
+.flow li[data-doc] { cursor: pointer; }
+.flow li[data-doc]:hover .flow-name { text-decoration: underline; }
+.flow-sub { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; color: var(--step-color, var(--fg)); white-space: nowrap; max-width: 100%; min-width: 0; }
+.flow-sub .flow-label { overflow: hidden; text-overflow: ellipsis; }
+.flow-pips { display: inline-flex; gap: 3px; flex: none; }
+.flow-pips i { width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--step-color, var(--accent)); }
+.flow-pips i.past { background: var(--step-color, var(--accent)); }
+.flow-pips i.here { background: var(--step-color, var(--accent)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--step-color, var(--accent)) 35%, transparent); }
+/* Narrow panel: the current step keeps its name, the others their mark (name in the tooltip). */
+@container (max-width: 560px) {
+  .flow li:not(.current) .flow-name { display: none; }
+  .flow li + li::before { width: 8px; margin: 0 3px; }
+}
 /* Little room (the bottom panel of VS Code open): an offer to hide it. */
 .room-hint { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: -4px 0 10px; padding: 6px 10px; border-radius: 6px;
   border: 1px solid var(--vscode-notificationsInfoIcon-foreground, var(--vscode-focusBorder)); background: var(--vscode-editorWidget-background); }
@@ -236,7 +269,6 @@ body:not(.no-scene) .columns > .stack { max-height: var(--stack-max, none); over
 .log details summary { cursor: pointer; }
 .log pre { white-space: pre-wrap; word-break: break-word; margin: 6px 0 0; font: 0.92rem/1.4 var(--vscode-editor-font-family, monospace); color: var(--fg); }
 
-.pill.stage-pill { border-color: var(--stage-color, var(--border)); color: var(--stage-color, var(--fg)); }
 /*
  * What the action consumed (usage events): a status line fixed at the bottom of the panel, in the
  * body's bottom padding (raised while it shows), which fitLog already keeps free: no page scroll.

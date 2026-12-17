@@ -653,6 +653,16 @@ bloquant (P0), l'éléphant propose donc aussi, jamais par défaut : corriger se
 et contester les P2/P3 en l'état (ses raisons sont notées dans `egm_lite_checklist.md`), puis
 continuer comme après une validation. Rien n'est appliqué sans que vous le choisissiez.
 
+**Où en est le processus** : pour un brainstorm, une rédaction, une revue ou un resolve, une
+frise dans la barre du haut montre le parcours habituel d'EGM : Brainstorm, Rédaction, Revue,
+Résolution. Les étapes faites dans une action EGM Office précédente sont cochées : le brief dont
+la rédaction est partie, la rédaction qui a écrit le document relu, la revue qui a écrit le
+rapport résolu. Un clic sur une étape ouvre son document. Une étape faite ailleurs (dans le chat,
+à la main) est en pointillés. Pendant une revue, des points et le nom de l'étape (« Revue 7/9 »,
+« Revue critique ») montrent où elle en est. Une fois l'action terminée, elle nomme l'étape
+suivante, que la carte « Et ensuite ? » prépare. Les autres workflows (EGM Lite, bootstrap,
+rapport d'écarts) n'ont pas de frise. En panneau étroit, seule l'étape en cours garde son nom.
+
 **Et ensuite ?** : quand une action se termine (ni arrêtée ni mise en pause), une carte
 « Et ensuite ? » apparaît à côté du bureau. Elle suit le tableau « What to Run Next » d'EGM :
 d'abord lire ce que l'action a écrit, puis l'étape habituelle. Après un brainstorm, rédiger la

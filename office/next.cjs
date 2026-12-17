@@ -29,6 +29,13 @@ const OPEN_TASK = /^\s*[-*]\s+\[ \]/m;
 const base = (rel) => path.posix.basename(rel);
 const isReport = (rel) => REPORT.test(base(rel));
 
+/** The report a review wrote: its last stage's, otherwise the latest (undefined: none). */
+function reportOf(files) {
+  const reports = files.filter(isReport);
+  return FINAL_REPORTS.map((name) => reports.findLast((rel) => name.test(base(rel)))).find(Boolean) ?? reports.at(-1);
+}
+const isFinal = (rel) => !!rel && FINAL_REPORTS.some((name) => name.test(base(rel)));
+
 /**
  * The document an action was given: the start of its arguments, when it is a Markdown path
  * (« docs/a.md », « docs/a.md — focus on errors », « docs/a.md » then instructions below).
@@ -78,9 +85,8 @@ function nextSteps({ workflow, args, wrote = [], read = () => null }) {
     case 'egm-review':
     case 'egm-review-loop': {
       const document = argsTarget(args);
-      const reports = files.filter(isReport);
-      const final = FINAL_REPORTS.map((name) => reports.findLast((rel) => name.test(base(rel)))).find(Boolean);
-      const report = final ?? reports.at(-1);
+      const report = reportOf(files);
+      const final = isFinal(report);
       if (!report) {
         steps.push({ kind: 'note', key: 'next.note.nothingWritten' }, { kind: 'resume' });
         break;
@@ -135,4 +141,4 @@ function nextSteps({ workflow, args, wrote = [], read = () => null }) {
   return { steps };
 }
 
-module.exports = { nextSteps, argsTarget, resolveArgs };
+module.exports = { nextSteps, argsTarget, resolveArgs, reportOf, isReport, BRIEF, DESIGN };

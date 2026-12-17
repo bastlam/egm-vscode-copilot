@@ -510,6 +510,13 @@
       'html.elephantAsks': 'The elephant asks you',
       'html.yourAnswer': 'Your answer',
       'html.answer': 'Answer',
+      'flow.label': 'Where the EGM process stands',
+      'flow.open': '{file}: click to open it',
+      'flow.existing': '{file}: not written in EGM Office',
+      'flow.notHere': 'Not done in EGM Office',
+      'flow.from': 'from {file}',
+      'flow.nextStep': 'Next step: {step}',
+      'flow.done': 'Process complete',
       'html.answerTextOnly': 'Send my text only',
       'html.plusText': '+ your text',
       'html.choiceWithText': 'Click an option to send it with your text.',
@@ -576,6 +583,7 @@
 
       <h3>Lights and stages</h3>
       <ul>
+        <li>The bar shows where the action stands in EGM’s usual path: brainstorm, draft, review, resolve. A step done in an earlier EGM Office action is ticked (its document opens on a click); a step done elsewhere is dashed. During a review, dots and the stage’s name show where it is; once the action is over, it names the next step, which “What next?” prepares.</li>
         <li>Review: <span class="dot blue"></span> stages 5 and 8 (big picture), <span class="dot teal"></span> stage 6 (comprehension), <span class="dot red"></span> stage 7 (critical review), <span class="dot green"></span> stage 9 (implementation readiness).</li>
         <li>Brainstorm: <span class="dot violet"></span> violet. <span class="dot amber"></span> Amber pulse: the elephant waits for your answer. Warm light: action finished.</li>
       </ul>
@@ -1107,6 +1115,13 @@
       'html.elephantAsks': 'L’éléphant vous demande',
       'html.yourAnswer': 'Votre réponse',
       'html.answer': 'Répondre',
+      'flow.label': 'Où en est le processus EGM',
+      'flow.open': '{file} : cliquer pour l’ouvrir',
+      'flow.existing': '{file} : pas écrit dans EGM Office',
+      'flow.notHere': 'Pas fait dans EGM Office',
+      'flow.from': 'd’après {file}',
+      'flow.nextStep': 'Prochaine étape : {step}',
+      'flow.done': 'Processus terminé',
       'html.answerTextOnly': 'Envoyer mon texte seul',
       'html.plusText': '+ votre texte',
       'html.choiceWithText': 'Cliquez sur une option pour l’envoyer avec votre texte.',
@@ -1173,6 +1188,7 @@
 
       <h3>Lumières et étapes</h3>
       <ul>
+        <li>La barre montre où en est l’action dans le parcours habituel d’EGM : brainstorm, rédaction, revue, résolution. Une étape faite dans une action EGM Office précédente est cochée (un clic ouvre son document) ; une étape faite ailleurs est en pointillés. Pendant une revue, des points et le nom de l’étape montrent où elle en est ; l’action terminée, elle nomme l’étape suivante, que « Et ensuite ? » prépare.</li>
         <li>Revue : <span class="dot blue"></span> étape 5 et 8 (vue d’ensemble), <span class="dot teal"></span> étape 6 (compréhension), <span class="dot red"></span> étape 7 (revue critique), <span class="dot green"></span> étape 9 (prêt à implémenter).</li>
         <li>Brainstorm : <span class="dot violet"></span> violet. Pulsation <span class="dot amber"></span> ambre : l’éléphant attend votre réponse. Lumière chaude : action terminée.</li>
       </ul>
@@ -1704,6 +1720,13 @@
       'html.elephantAsks': 'El elefante le pregunta',
       'html.yourAnswer': 'Su respuesta',
       'html.answer': 'Responder',
+      'flow.label': 'En qué punto está el proceso EGM',
+      'flow.open': '{file}: pulse para abrirlo',
+      'flow.existing': '{file}: no escrito en EGM Office',
+      'flow.notHere': 'No hecho en EGM Office',
+      'flow.from': 'a partir de {file}',
+      'flow.nextStep': 'Siguiente paso: {step}',
+      'flow.done': 'Proceso terminado',
       'html.answerTextOnly': 'Enviar solo mi texto',
       'html.plusText': '+ su texto',
       'html.choiceWithText': 'Pulse una opción para enviarla con su texto.',
@@ -1770,6 +1793,7 @@
 
       <h3>Luces y etapas</h3>
       <ul>
+        <li>La barra muestra en qué punto está la acción en el recorrido habitual de EGM: lluvia de ideas, redacción, revisión, resolución. Un paso hecho en una acción anterior de EGM Office aparece marcado (un clic abre su documento); un paso hecho en otro lugar aparece en punteado. Durante una revisión, unos puntos y el nombre de la etapa muestran dónde está; terminada la acción, nombra el paso siguiente, que «¿Y ahora?» prepara.</li>
         <li>Revisión: <span class="dot blue"></span> etapas 5 y 8 (visión de conjunto), <span class="dot teal"></span> etapa 6 (comprensión), <span class="dot red"></span> etapa 7 (revisión crítica), <span class="dot green"></span> etapa 9 (listo para implementar).</li>
         <li>Lluvia de ideas: <span class="dot violet"></span> violeta. Pulso <span class="dot amber"></span> ámbar: el elefante espera su respuesta. Luz cálida: acción terminada.</li>
       </ul>
@@ -2301,6 +2325,13 @@
       'html.elephantAsks': 'Der Elefant fragt Sie',
       'html.yourAnswer': 'Ihre Antwort',
       'html.answer': 'Antworten',
+      'flow.label': 'Wo der EGM-Prozess steht',
+      'flow.open': '{file}: zum Öffnen klicken',
+      'flow.existing': '{file}: nicht in EGM Office geschrieben',
+      'flow.notHere': 'Nicht in EGM Office gemacht',
+      'flow.from': 'aus {file}',
+      'flow.nextStep': 'Nächster Schritt: {step}',
+      'flow.done': 'Prozess abgeschlossen',
       'html.answerTextOnly': 'Nur meinen Text senden',
       'html.plusText': '+ Ihr Text',
       'html.choiceWithText': 'Klicken Sie auf eine Option, um sie mit Ihrem Text zu senden.',
@@ -2367,6 +2398,7 @@
 
       <h3>Lichter und Phasen</h3>
       <ul>
+        <li>Die Leiste zeigt, wo die Aktion im üblichen Ablauf von EGM steht: Brainstorming, Entwurf, Review, Auflösung. Ein in einer früheren EGM-Office-Aktion erledigter Schritt ist abgehakt (ein Klick öffnet sein Dokument); ein anderswo erledigter Schritt ist gestrichelt. Während eines Reviews zeigen Punkte und der Name der Phase, wo es steht; nach dem Ende der Aktion nennt sie den nächsten Schritt, den „Und jetzt?“ vorbereitet.</li>
         <li>Review: <span class="dot blue"></span> Phasen 5 und 8 (Gesamtbild), <span class="dot teal"></span> Phase 6 (Verständnis), <span class="dot red"></span> Phase 7 (kritisches Review), <span class="dot green"></span> Phase 9 (Umsetzungsreife).</li>
         <li>Brainstorming: <span class="dot violet"></span> violett. <span class="dot amber"></span> Bernsteinfarbenes Pulsieren: Der Elefant wartet auf Ihre Antwort. Warmes Licht: Aktion beendet.</li>
       </ul>

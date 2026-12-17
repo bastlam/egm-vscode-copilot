@@ -11,6 +11,13 @@
 - **Question agrandie sur toute la partie haute** : l'icône d'agrandissement masque aussi le bureau,
   remplacé par la petite icône d'état du mode sans thème (éléphant qui attend, Willy pendant l'aide…) ;
   la question prend toute la largeur au-dessus des blocs repliés.
+- **Où en est le processus EGM** : une frise dans la barre du haut montre le parcours habituel
+  d'EGM (Brainstorm, Rédaction, Revue, Résolution) pour l'action affichée. Les étapes faites dans
+  une action EGM Office précédente sont cochées, avec leur document à un clic (le brief de la
+  rédaction, la rédaction du document relu, la revue du rapport résolu) ; celles faites ailleurs
+  sont en pointillés. Pendant une revue, des points et le nom de l'étape (« Revue 7/9 », « Revue
+  critique ») remplacent l'ancienne pastille d'étape ; une fois l'action terminée, elle nomme
+  l'étape suivante, que la carte « Et ensuite ? » prépare. EGM Lite, bootstrap et rapport d'écarts n'ont pas de frise.
 - **Hauteur de la réponse réglable** : dans la question agrandie, une barre entre la question et la
   réponse se fait glisser (ou se règle avec les flèches haut et bas) pour agrandir la zone de réponse
   quand l'éléphant attend un long texte ; double-clic pour revenir à la hauteur automatique. La

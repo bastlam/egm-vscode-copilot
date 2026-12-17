@@ -8,6 +8,7 @@ const crypto = require('node:crypto');
 const { pathToFileURL } = require('node:url');
 const { readHistory, relativize, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume, beforeResumeStamp, dropBeforeResume } = require('./restore.cjs');
 const { nextSteps } = require('./next.cjs');
+const { flowSteps } = require('./flow.cjs');
 const { transcriptMarkdown, helpFiles } = require('./transcript.cjs');
 const i18n = require('./media/i18n.js');
 
@@ -728,7 +729,7 @@ function runsWithDocuments(folder) {
     try { record = JSON.parse(fs.readFileSync(path.join(runDir, 'run.json'), 'utf8')); } catch { return []; }
     const wrote = new Set(readHistory(runDir).filter((e) => e?.type === 'deliverable' && typeof e.path === 'string')
       .map((e) => posix(folder, path.resolve(folder, e.path))));
-    return [{ runId: record.runId ?? name, workflow: record.workflow, engine: record.engine ?? 'copilot', sessionId: record.sessionId, updated: record.updated ?? '', wrote }];
+    return [{ runId: record.runId ?? name, name, workflow: record.workflow, args: record.args, engine: record.engine ?? 'copilot', sessionId: record.sessionId, updated: record.updated ?? '', wrote }];
   }).sort((a, b) => String(b.updated).localeCompare(String(a.updated)));
 }
 
@@ -857,6 +858,22 @@ function nextMessage(workflow, args, history, folder) {
 }
 
 /**
+ * The frieze of EGM's path in the panel's bar (flow.cjs) for the action of `runDir`: `wrote`, the
+ * documents it wrote (paths as its `deliverable` events give them), `status` once it ended.
+ */
+function flowMessage(workflow, args, wrote, status, folder, runDir) {
+  const norm = (rel) => posix(folder, path.resolve(folder, rel));
+  const read = (rel) => {
+    try { return fs.readFileSync(path.resolve(folder, rel), 'utf8'); } catch { return null; }
+  };
+  const own = runDir ? path.basename(runDir) : undefined;
+  const runs = runsWithDocuments(folder).filter((run) => run.name !== own);
+  const flow = flowSteps({ workflow, args, status, wrote: wrote.map(norm), runs, read, norm });
+  return { type: 'flow', ...(flow ?? { steps: null }) };
+}
+const deliverablesOf = (history) => history.filter((e) => e?.type === 'deliverable' && typeof e.path === 'string').map((e) => e.path);
+
+/**
  * Closes the text asked in the panel, if any, as if cancelled: a newer request replaces it, and an
  * action that starts or resumes meanwhile (« Resume » clicked while a brainstorm's idea was asked)
  * ends the launch it belonged to, so two boxes never wait at once.
@@ -909,7 +926,7 @@ let transcript = [];
 let panelReady = false;
 /** The project and run folder of the action shown (running, or restored from its files). */
 let shown;
-const KEPT = new Set(['reset', 'history', 'event', 'answered', 'help.previous', 'next']);
+const KEPT = new Set(['reset', 'history', 'event', 'answered', 'help.previous', 'next', 'flow']);
 
 /**
  * What the Elephant and the Goldfish do as they work (thoughts, tools, messages): kept in memory
@@ -1390,6 +1407,7 @@ function restoredTranscript(run, folder) {
     label: labelOf(run.workflow),
     engine: ENGINE_LABELS[run.engine ?? 'copilot'],
   });
+  messages.push(flowMessage(run.workflow, run.args, deliverablesOf(history), run.status, folder, run.runDir));
   if (run.status === 'done') messages.push(nextMessage(run.workflow, run.args, history, folder));
   return messages;
 }
@@ -1573,9 +1591,16 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
     state.helper.all.push(previousHelp.conversation);
     post({ type: 'help.previous', entries: previousHelp.entries });
   }
+  // The frieze of EGM's path, again each time the action writes a document.
+  const wrote = deliverablesOf(history ?? []);
+  post(flowMessage(workflow, args, wrote, 'running', folder, run.runDir));
   run.on('event', (event) => {
     post({ type: 'event', event: relativize(event, folder) });
     notifyEvent(event, { label, project: path.basename(folder) });
+    if (event?.type === 'deliverable' && typeof event.path === 'string') {
+      wrote.push(event.path);
+      post(flowMessage(workflow, args, wrote, 'running', folder, run.runDir));
+    }
   });
   run.on('activity', (item) => postActivity({ ...item, ts: Date.now() }));
   const endHelp = () => {
@@ -1586,6 +1611,7 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
     state.finished = true;
     endHelp();
     // « What next? »: the steps EGM suggests after a finished action (not after a stop or a failure).
+    post(flowMessage(workflow, args, wrote, status, folder, run.runDir));
     if (status === 'done') post(nextMessage(workflow, args, readHistory(run.runDir), folder));
     const notify = status === 'done' ? vscode.window.showInformationMessage : vscode.window.showWarningMessage;
     const t = tr();
