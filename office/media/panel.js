@@ -435,11 +435,14 @@
       label.textContent = step === current && reviewStage ? `${title} ${reviewStage}/9` : title;
       li.append(dot, label);
       const tips = [title];
-      if (step.state === 'done' && step.doc) tips.push(t('flow.open', { file: step.doc }));
-      else if (step.state === 'skipped') tips.push(step.doc ? t('flow.existing', { file: step.doc }) : t('flow.notHere'));
-      else if (step.doc) tips.push(step.doc);
+      const opens = !!step.doc && (step.exists ?? step.state === 'done');
+      if (step.state === 'done' && step.doc) tips.push(opens ? t('flow.open', { file: step.doc }) : step.doc);
+      else if (step.state === 'skipped') tips.push(step.doc ? t(opens ? 'flow.existingOpen' : 'flow.existing', { file: step.doc }) : t('flow.notHere'));
+      else if (step.doc) tips.push(opens ? t('flow.open', { file: step.doc }) : step.doc);
       li.title = tips.join('\n');
-      if (step.doc && (step.state === 'done' || step.state === 'skipped' || step === current)) {
+      // A click opens the step's document when it is in the project (`exists`, checked by the
+      // extension), done here or elsewhere; without it (the demo), only a step done here does.
+      if (opens) {
         li.dataset.doc = step.doc;
         li.addEventListener('click', () => openFlowDoc(step.doc));
       }

@@ -526,11 +526,14 @@ bastingage, coffres de marin où une carte au trésor s'allume pendant le travai
 tonneaux pour chaises, lanternes de bord, tonneau d'eau pour les goldfish), `construction`
 (un chantier : ossature de béton sous échafaudage, grue à tour et baraque de chantier
 derrière la palissade, caisses de chantier où un ordinateur durci s'allume pendant le
-travail, tourets de câble pour chaises, bâche bleue, cuve d'eau en cage pour les goldfish) ou
+travail, tourets de câble pour chaises, bâche bleue, cuve d'eau en cage pour les goldfish),
 `mountain` (la terrasse d'un chalet de station de ski : sommets enneigés, télésiège et sapins
 derrière la barrière, neige damée jusqu'à l'arche, tables en gros bois où un écran de bulletin
 neige s'allume pendant le travail, chaises à plaid, tapis nordique, bain nordique fumant pour
-les goldfish). Les personnages s'habillent selon le décor :
+les goldfish) ou `farwest` (la grand-rue poussiéreuse d'une ville de l'Ouest : mesas rouges et
+saguaros derrière la palissade, ornières jusqu'aux portes battantes du saloon, tables en planches
+où une lampe à pétrole s'allume pendant le travail, bottes de foin pour chaises, peau de vache,
+abreuvoir à chevaux pour les goldfish). Les personnages s'habillent selon le décor :
 en forêt, l'éléphant porte un chapeau à plume de hors-la-loi, les goldfish sont des
 archers en capuche (carquois au dos) et Willy devient un
 écureuil ; dans le vaisseau, l'éléphant porte un casque de commandant à visière, les
@@ -546,12 +549,14 @@ est le chef de chantier (casque blanc, gilet de sécurité), les goldfish porten
 jaune et un gilet à bande réfléchissante, et Willy s'est coiffé d'un cône de signalisation ;
 à la montagne, l'éléphant porte bonnet à pompon, écharpe, anorak et moufles, les goldfish un
 bonnet, des lunettes de ski sur le front et une écharpe, et Willy devient un
-ourson à écharpe rouge.
+ourson à écharpe rouge ; au Far West, l'éléphant est le shérif (chapeau et étoile), les goldfish
+sont des cow-boys (chapeau clair, foulard rouge, bottes à éperons) et Willy un petit âne qui
+garde son cône de papier.
 Les goldfish gardent la couleur de leur angle de revue (tabard, tunique, plastron). Les
 rapports laissés sur les bureaux suivent aussi le thème : feuille pliée nouée d'un gland en
 forêt, tablette de données dans le vaisseau, parchemin scellé au Moyen Âge,
 coquillage à perle au fond marin, chope de bière sur le navire pirate, plan roulé sur le chantier,
-forfait de ski à la montagne. Le bureau
+forfait de ski à la montagne, avis de recherche au Far West. Le bureau
 classique ne change pas (enveloppe à cachet rouge). Les déplacements et les lumières d'étape sont les mêmes
 dans chaque thème, qui s'applique aussitôt au bureau ouvert.
 
@@ -560,7 +565,7 @@ la fenêtre EGM Office, puis la garde tant que la fenêtre reste ouverte ; il ne
 jamais « Aucun thème ».
 
 La commande **EGM Office: Changer le thème du bureau** (palette) propose « Aléatoire », les
-huit pièces et « Aucun thème », puis l'applique aussitôt au bureau ; choisir à nouveau
+neuf pièces et « Aucun thème », puis l'applique aussitôt au bureau ; choisir à nouveau
 « Aléatoire » tire une autre pièce que celle affichée. Le choix est enregistré dans le
 réglage `egmOffice.theme` (de l'espace de travail s'il y est déjà fixé, sinon de
 l'utilisateur).
@@ -659,7 +664,7 @@ continuer comme après une validation. Rien n'est appliqué sans que vous le cho
 frise dans la barre du haut montre le parcours habituel d'EGM : Brainstorm, Rédaction, Revue,
 Résolution. Les étapes faites dans une action EGM Office précédente sont cochées : le brief dont
 la rédaction est partie, la rédaction qui a écrit le document relu, la revue qui a écrit le
-rapport résolu. Un clic sur une étape ouvre son document. Une étape faite ailleurs (dans le chat,
+rapport résolu. Un clic sur une étape ouvre son document, s'il est dans le projet. Une étape faite ailleurs (dans le chat,
 à la main) est en pointillés. Pendant une revue, des points et le nom de l'étape (« Revue 7/9 »,
 « Revue critique ») montrent où elle en est. Une fois l'action terminée, elle nomme l'étape
 suivante, que la carte « Et ensuite ? » prépare. Les autres workflows (EGM Lite, bootstrap,
