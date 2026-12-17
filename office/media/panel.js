@@ -1164,6 +1164,16 @@
     bubble.style.top = `${Math.min(window.innerHeight - 36, rect.bottom + 6)}px`;
   }
 
+  /**
+   * Findings are counted in reports only: a Goldfish's, or a document named as one (« …_report.md »).
+   * A design or a brief only mentions the words (« version majeure »): no counts.
+   */
+  const REPORT_NAME = /report|rapport|review|relecture|revue|goldfish|findings|constats/i;
+  function countable(item) {
+    if (!item) return false;
+    const elephant = item.deliverable || item.earlier || item.source || item.target;
+    return !elephant || REPORT_NAME.test(String(item.report ?? '').split('/').pop());
+  }
   function countChips(parent, s) {
     parent.replaceChildren();
     if (!s) return;
@@ -1203,7 +1213,7 @@
       : item.source ? t('p.sourceHeading', { title: item.title })
       : item.deliverable || item.earlier ? t('p.deliverableHeading', { title: item.title }) : t('p.findingsHeading', { lens: lensName(item.key) || item.title || item.key });
     $('report-title').textContent = title;
-    countChips($('report-counts'), item.summary);
+    countChips($('report-counts'), countable(item) ? item.summary : null);
     $('report-body').textContent = t('p.loading');
     buildToc();
     delete $('report-body').dataset.path;
@@ -2089,7 +2099,7 @@
     } else if (data.type === 'report') {
       if (shownReport && shownReport.report === data.path) {
         // Counted again from the file: a report from an older version may have been miscounted.
-        if (data.summary && !shownReport.deliverable) countChips($('report-counts'), data.summary);
+        if (data.summary && countable(shownReport)) countChips($('report-counts'), data.summary);
         // The same file again (a comment was added): stay where the person was.
         const again = $('report-body').dataset.path === data.path;
         const scroll = $('report').scrollTop;

@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Compteurs de constats dans les rapports seulement** : un document de conception ou un brief
+  ouvert depuis la frise, « Et ensuite ? » ou une action précédente n'affiche plus de compteurs
+  « majeurs / mineurs » trouvés dans son texte (« version majeure »). Les rapports de l'éléphant
+  (`…_report.md`) les affichent désormais, comme ceux des goldfish.
+
 ## 0.41.0 — 2026-12-17
 
 ### EGM Office (extension 0.41.0)
