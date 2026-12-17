@@ -600,13 +600,20 @@
     $('gate-form').hidden = false;
     $('gate-text').value = '';
     fitSend();
-    $('gate-text').placeholder = t(options ? 'html.freeAnswer' : 'html.yourAnswer');
+    $('gate-text').dataset.i18nPlaceholder = options ? 'html.freeAnswer' : 'html.yourAnswer';
+    $('gate-text').placeholder = t($('gate-text').dataset.i18nPlaceholder);
     if (options) {
       options.forEach((option, index) => {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = index === 0 ? 'primary' : '';
         button.textContent = option;
+        // Shown once text is typed: the click sends the option with that text.
+        const plus = document.createElement('span');
+        plus.className = 'gate-plus';
+        plus.dataset.i18n = 'html.plusText';
+        plus.textContent = t('html.plusText');
+        button.append(plus);
         button.addEventListener('click', () => {
           const extra = $('gate-text').value.trim();
           if (extra) answer(`option ${index}: ${option}\n${extra}`, `${option} — ${extra}`);
@@ -618,6 +625,7 @@
     } else {
       $('gate-text').focus();
     }
+    fitSend();
     fitRoom();
     setStatus('p.state.waiting', 'ask');
     renderReportQuestion();
@@ -1531,8 +1539,24 @@
   $('welcome-later').addEventListener('click', hideWelcome);
 
   /** « Answer » sends the free text: there is nothing to send while the box is empty. */
+  /**
+   * The answer's buttons follow the text box. With options and text typed, clicking an option sends
+   * both, which the options say (« + your text ») and the hint recalls; « Answer » then sends the
+   * text alone, so it becomes « Send my text only », no longer the blue button.
+   */
   function fitSend() {
-    $('gate-send').disabled = !$('gate-text').value.trim();
+    const text = !!$('gate-text').value.trim();
+    const withChoices = text && choicesShown();
+    const send = $('gate-send');
+    send.disabled = !text;
+    send.classList.toggle('primary', !withChoices);
+    send.dataset.i18n = withChoices ? 'html.answerTextOnly' : 'html.answer';
+    send.textContent = t(send.dataset.i18n);
+    $('gate').classList.toggle('with-text', withChoices);
+    $('gate-hint').hidden = !withChoices;
+  }
+  function choicesShown() {
+    return !$('gate').hidden && $('gate-options').childElementCount > 0;
   }
   $('gate-text').addEventListener('input', fitSend);
   $('gate-form').addEventListener('submit', (e) => {
@@ -1549,9 +1573,21 @@
     fitSend();
     area.focus();
   });
+  // Ctrl+Enter sends the text, unless the question has options: then the options and the hint
+  // flash, the text going alone only through « Send my text only ».
   $('gate-text').addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('gate-form').requestSubmit();
+    if (e.key !== 'Enter' || !(e.ctrlKey || e.metaKey)) return;
+    e.preventDefault();
+    if (!choicesShown()) {
+      $('gate-form').requestSubmit();
+      return;
+    }
+    const gate = $('gate');
+    gate.classList.remove('nudge');
+    void gate.offsetWidth; // restarts the flash
+    gate.classList.add('nudge');
   });
+  $('gate').addEventListener('animationend', () => $('gate').classList.remove('nudge'));
 
   /** The dunce's help is offered while the demo plays, or once the extension answers it. */
   function helpAvailable() {

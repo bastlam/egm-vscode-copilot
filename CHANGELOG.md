@@ -1,5 +1,16 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Option et texte dans les questions de l'éléphant** : une fois du texte saisi sous une question
+  à options, chaque option affiche « + votre texte » et une ligne rappelle qu'un clic sur une option
+  l'envoie avec ce texte. « Répondre », qui n'envoyait que le texte et faisait souvent oublier
+  l'option, devient « Envoyer mon texte seul », en bouton secondaire, et Ctrl+Entrée fait clignoter
+  les options au lieu d'envoyer le texte seul. Rien ne change pour un simple clic sur une option ni
+  pour les questions sans options.
+
 ## 0.39.0 — 2026-12-16
 
 ### EGM Office (extension 0.39.0)

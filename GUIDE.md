@@ -487,8 +487,10 @@ entre-temps, rien n'est écrit et le bureau l'affiche à nouveau.
 
 Les questions de l'éléphant s'affichent à droite de l'animation (en dessous si le
 panneau est étroit). Une zone de texte libre accompagne toujours les choix
-proposés : remplie, elle part avec l'option cliquée comme précision, ou seule avec
-« Répondre ». Le lien « Ma réponse est en commentaires » y écrit une phrase qui
+proposés : remplie, elle part avec l'option cliquée comme précision (les options
+affichent alors « + votre texte »), ou seule avec « Envoyer mon texte seul », qui remplace
+« Répondre » tant que la zone n'est pas vide. Ctrl+Entrée n'envoie le texte seul que pour une
+question sans options. Le lien « Ma réponse est en commentaires » y écrit une phrase qui
 renvoie l'éléphant aux commentaires laissés dans le dernier document qu'il a écrit ; il
 n'apparaît qu'une fois ce document écrit. Avec un thème, l'icône d'agrandissement (en haut à droite de la question) replie les
 blocs Éléphant, Goldfish et Journal : la question prend toute la hauteur du panneau,
