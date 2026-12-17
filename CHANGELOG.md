@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Thèmes d'entreprise** : une autre extension VS Code peut apporter ses propres pièces (aux
+  couleurs d'une entreprise, par exemple) sans rien changer à EGM Office. Ses thèmes s'ajoutent
+  à la commande « Changer le thème du bureau », sous « Thèmes des extensions », et « Aléatoire »
+  peut les tirer ; rien n'est jamais imposé à l'installation. Nouveau réglage
+  `egmOffice.extensionTheme` et valeur « Thème d'une extension » de `egmOffice.theme`. Plusieurs
+  extensions peuvent cohabiter ; si celle du thème choisi disparaît, le bureau tire une pièce au
+  hasard. Guide pour en créer une : `office/media/themes/COMPANY-THEMES.md`.
+
 ## 0.42.0 — 2026-12-17
 
 ### EGM Office (extension 0.42.0)
