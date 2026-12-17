@@ -448,8 +448,13 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   clignoter les options (classe `nudge`) au lieu d'envoyer le texte seul. Lien « Ma réponse est en commentaires » (dernier livrable de l'éléphant, masqué
   tant qu'il n'en a écrit aucun). L'icône d'agrandissement (avec un thème ; libellés « Plus de place » / « Afficher les blocs » en infobulle et pour les lecteurs d'écran) replie les blocs
   Éléphant, Goldfish et Journal en une ligne chacun (classe `roomy` sur `body`, active seulement
-  pendant une question) ; la question descend jusqu'à eux (`--room-h`, calculé par `fitRoom()`
+  pendant une question) et masque la scène, remplacée par l'icône d'état du mode sans thème
+  (`.now`, dessinée par `drawNow()`) : la question prend toute la largeur et descend jusqu'aux blocs (`--room-h`, calculé par `fitRoom()`
   dans [`panel.js`](../../office/media/panel.js)). Le choix est gardé dans l'état du webview.
+  Dans ce mode, la barre `#gate-split` entre la question et la réponse règle la hauteur de la
+  zone de réponse (glisser, flèches ; double-clic : automatique) : `--answer-h` et classe `sized`
+  sur `#gate`, la question prenant le reste ; `applyAnswerH()` la borne pour que la question garde
+  sa hauteur minimale, et la valeur (`answerH`) est gardée dans l'état du webview.
 - **Notifications** ([`notify.cjs`](../../office/notify.cjs)) : chaque événement d'une action
   passe par `notifyEvent()` de l'extension. `messageFor()` ne retient que `gate`, `question`,
   `approval` (sauf `auto`) et `run.end`, et `send()` l'envoie sur les canaux activés

@@ -513,6 +513,9 @@
    * into their titles while a question is shown (CSS: body.roomy), the office stays in view. Kept
    * for the next questions (and the next openings of the panel) until unfolded.
    */
+  // Height of the enlarged question's answer box (0: automatic), see applyAnswerH().
+  const ANSWER_MIN = 80;
+  let answerH = Number(vscode?.getState()?.answerH) || 0;
   function setRoomy(on) {
     document.body.classList.toggle('roomy', on);
     const button = $('gate-room');
@@ -2165,7 +2168,65 @@
     const top = gate.getBoundingClientRect().top + window.scrollY;
     const room = window.innerHeight - padding - columns.offsetHeight - gap - top;
     document.documentElement.style.setProperty('--room-h', `${Math.floor(room)}px`);
+    applyAnswerH();
   }
+
+  /**
+   * Enlarged question: the bar between the question and the answer sets the text box's height
+   * (dragged, or the up and down arrows), kept for the next questions; a double click gives back
+   * the automatic height (the room the question leaves). 0: automatic.
+   */
+  function applyAnswerH() {
+    const gate = $('gate');
+    gate.classList.toggle('sized', answerH > 0);
+    if (!answerH) {
+      gate.style.removeProperty('--answer-h');
+      return;
+    }
+    gate.style.setProperty('--answer-h', `${answerH}px`);
+    if (!document.body.classList.contains('roomy') || gate.hidden || document.hidden || !gate.getClientRects().length) return;
+    // Never more than the room: the question keeps its smallest height, nothing overflows the frame.
+    const question = $('gate-question');
+    const least = Number.parseFloat(getComputedStyle(question).minHeight) || 0;
+    const spare = question.clientHeight - least - (gate.scrollHeight - gate.clientHeight);
+    const most = Math.max(ANSWER_MIN, $('gate-text').offsetHeight + spare);
+    if (answerH > most) gate.style.setProperty('--answer-h', `${Math.floor(most)}px`);
+  }
+  /** Sets the text box's height (0: automatic), within the room; `keep` saves it for next time. */
+  function setAnswerH(px, keep) {
+    answerH = px ? Math.max(ANSWER_MIN, Math.round(px)) : 0;
+    applyAnswerH();
+    if (answerH) answerH = Math.min(answerH, Number.parseFloat($('gate').style.getPropertyValue('--answer-h')) || answerH);
+    if (keep) vscode?.setState({ ...(vscode.getState() || {}), answerH });
+  }
+  const split = $('gate-split');
+  split.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    split.setPointerCapture(e.pointerId);
+    split.classList.add('dragging');
+    const startY = e.clientY;
+    const start = $('gate-text').offsetHeight;
+    const move = (ev) => setAnswerH(start + startY - ev.clientY, false);
+    const end = () => {
+      split.removeEventListener('pointermove', move);
+      split.removeEventListener('pointerup', end);
+      split.removeEventListener('pointercancel', end);
+      split.classList.remove('dragging');
+      setAnswerH(answerH, true);
+    };
+    split.addEventListener('pointermove', move);
+    split.addEventListener('pointerup', end);
+    split.addEventListener('pointercancel', end);
+  });
+  split.addEventListener('dblclick', () => setAnswerH(0, true));
+  split.addEventListener('keydown', (e) => {
+    const step = { ArrowUp: 24, ArrowDown: -24 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    setAnswerH($('gate-text').offsetHeight + step, true);
+  });
+  applyAnswerH();
   /**
    * Without a theme, an icon tells what is going on instead of the room: what the scene would
    * show (it keeps following the events, hidden), drawn with the same sprites, framed in the
@@ -2192,8 +2253,13 @@
     goldfish: ['goldfish', null, 'thinking'], done: ['elephant', 'happy', 'cup'], stopped: ['elephant', 'idle', 'stop'], error: ['elephant', 'upset', 'bad'],
   };
   let nowShown = '';
+  /** The status icon stands for the office without a theme, and while an enlarged question hides it. */
+  function nowInstead() {
+    const body = document.body.classList;
+    return body.contains('no-scene') || (body.contains('roomy') && !$('gate').hidden);
+  }
   function drawNow() {
-    if (!document.body.classList.contains('no-scene')) return;
+    if (!nowInstead()) return;
     const state = nowState();
     const color = NOW_COLORS[state] || STAGE_COLORS[scene.light.stage] || scene.light.color || '#4f8fe8';
     const time = performance.now();

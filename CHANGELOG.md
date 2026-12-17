@@ -1,5 +1,21 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Question agrandie** : avec l'icône d'agrandissement, une longue question de l'éléphant écrasait
+  la zone de réponse et faisait défiler tout le cadre en plus de la question (deux barres de
+  défilement, bouton « Répondre » coupé). La zone de réponse garde maintenant sa taille et seule la
+  question défile.
+- **Question agrandie sur toute la partie haute** : l'icône d'agrandissement masque aussi le bureau,
+  remplacé par la petite icône d'état du mode sans thème (éléphant qui attend, Willy pendant l'aide…) ;
+  la question prend toute la largeur au-dessus des blocs repliés.
+- **Hauteur de la réponse réglable** : dans la question agrandie, une barre entre la question et la
+  réponse se fait glisser (ou se règle avec les flèches haut et bas) pour agrandir la zone de réponse
+  quand l'éléphant attend un long texte ; double-clic pour revenir à la hauteur automatique. La
+  hauteur choisie est gardée pour les questions suivantes.
+
 ## 0.40.0 — 2026-12-17
 
 ### EGM Office (extension 0.40.0)

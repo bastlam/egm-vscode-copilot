@@ -492,10 +492,13 @@ affichent alors « + votre texte »), ou seule avec « Envoyer mon texte seul »
 « Répondre » tant que la zone n'est pas vide. Ctrl+Entrée n'envoie le texte seul que pour une
 question sans options. Le lien « Ma réponse est en commentaires » y écrit une phrase qui
 renvoie l'éléphant aux commentaires laissés dans le dernier document qu'il a écrit ; il
-n'apparaît qu'une fois ce document écrit. Avec un thème, l'icône d'agrandissement (en haut à droite de la question) replie les
-blocs Éléphant, Goldfish et Journal : la question prend toute la hauteur du panneau,
-l'animation restant visible ; l'icône de réduction (ou un clic sur le titre d'un bloc)
-les déplie, et le choix est gardé pour les questions suivantes. Le réglage `egmOffice.fontSize` (9 à 24 px) change la taille du
+n'apparaît qu'une fois ce document écrit. Avec un thème, l'icône d'agrandissement (en haut à droite de la question) masque
+l'animation (une petite icône d'état la remplace) et replie les blocs Éléphant, Goldfish et
+Journal : la question prend toute la partie haute du panneau ; l'icône de réduction (ou un clic
+sur le titre d'un bloc) les réaffiche, et le choix est gardé pour les questions suivantes.
+La barre entre la question et la réponse y règle la hauteur de la zone de réponse (en la
+faisant glisser, ou avec les flèches haut et bas ; double-clic pour la hauteur automatique),
+gardée elle aussi. Le réglage `egmOffice.fontSize` (9 à 24 px) change la taille du
 texte du bureau ; l'animation garde la sienne. Quand le bureau a peu de hauteur (le plus
 souvent parce que le panneau du bas de VS Code, terminal ou sortie, est ouvert), un bandeau
 propose **Masquer le panneau** (comme `Ctrl+J`) ; **Ne plus proposer** désactive le réglage
