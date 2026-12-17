@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.41.2 — 2026-12-17
 
-### EGM Office
+### EGM Office (extension 0.41.2)
 
 - **Prompt d'implémentation** : après un resolve, la carte « Et ensuite ? » propose de copier un
   prompt pour l'agent de codage qui implémentera la conception : vérifier l'environnement avant
