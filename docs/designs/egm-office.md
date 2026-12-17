@@ -442,7 +442,10 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   [`README.md`](../../office/media/themes/README.md) explique comment écrire un nouveau thème ; `random`
   (défaut) tire une pièce à l'ouverture ; `none` masque la scène.
 - **Validations** : boutons pour les options, réponse libre (bouton désactivé tant qu'elle
-  est vide), lien « Ma réponse est en commentaires » (dernier livrable de l'éléphant, masqué
+  est vide). Avec des options et du texte saisi (`fitSend()`), chaque option montre
+  « + votre texte » (classe `with-text` sur `#gate`), une ligne d'aide le rappelle, et
+  « Répondre » devient « Envoyer mon texte seul », en bouton secondaire ; Ctrl+Entrée fait alors
+  clignoter les options (classe `nudge`) au lieu d'envoyer le texte seul. Lien « Ma réponse est en commentaires » (dernier livrable de l'éléphant, masqué
   tant qu'il n'en a écrit aucun). L'icône d'agrandissement (avec un thème ; libellés « Plus de place » / « Afficher les blocs » en infobulle et pour les lecteurs d'écran) replie les blocs
   Éléphant, Goldfish et Journal en une ligne chacun (classe `roomy` sur `body`, active seulement
   pendant une question) ; la question descend jusqu'à eux (`--room-h`, calculé par `fitRoom()`
