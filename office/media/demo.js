@@ -251,6 +251,14 @@ ${items.join('\n')}
       reset: { type: 'reset', action: review ? x.review : x.brainstorm, workflow, model: x.model, project: x.project },
       steps,
       files,
+      // The frieze of EGM's path as the extension would work it out (flow.cjs): a review of a
+      // design written elsewhere, or a brainstorm; then, once it ends, the next step to start.
+      flow: { type: 'flow', workflow, steps: review
+        ? [{ key: 'brainstorm', state: 'skipped' }, { key: 'draft', state: 'skipped', doc: 'docs/design.md' }, { key: 'review', state: 'current' }, { key: 'resolve', state: 'todo' }]
+        : [{ key: 'brainstorm', state: 'current' }, { key: 'draft', state: 'todo' }, { key: 'review', state: 'todo' }, { key: 'resolve', state: 'todo' }] },
+      flowEnd: { type: 'flow', workflow, steps: review
+        ? [{ key: 'brainstorm', state: 'skipped' }, { key: 'draft', state: 'skipped', doc: 'docs/design.md' }, { key: 'review', state: 'done', doc: deliverable }, { key: 'resolve', state: 'next' }]
+        : [{ key: 'brainstorm', state: 'done', doc: deliverable }, { key: 'draft', state: 'next' }, { key: 'review', state: 'todo' }, { key: 'resolve', state: 'todo' }] },
       // « What next? » as the extension would work it out (next.cjs): read, then the usual next action.
       next: { type: 'next', workflow, steps: [
         { kind: 'read', path: deliverable },

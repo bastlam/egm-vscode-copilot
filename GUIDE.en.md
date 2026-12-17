@@ -449,7 +449,8 @@ once such a document exists. With a theme, the enlarge icon (top right of the qu
 (a small status icon replaces it) and folds the Elephant, Goldfish, and Journal blocks, so the
 question takes the whole upper part of the panel; the reduce icon (or a click on a block's
 title) shows them again, and the choice
-is kept for the next questions. There, the bar between the question and the answer sets the
+is kept for the next questions. The same icon enlarges the box where you type a brainstorm's
+idea (or another action's text). There, the bar between the question and the answer sets the
 height of the answer box (drag it, or use the up and down arrows; double-click for the
 automatic height), also kept.
 
@@ -535,6 +536,15 @@ nearly always finds something. From the second review on, when no blocker (P0) i
 elephant also offers, never as the default: fix only the P0/P1 findings and contest the P2/P3
 ones as they stand (their rationale goes into `egm_lite_checklist.md`), then go on as after an
 approval. Nothing is applied unless you pick it.
+
+**Where the process stands**: for a brainstorm, a draft, a review or a resolve, a frieze in the
+top bar shows EGM's usual path: Brainstorm, Draft, Review, Resolve. Steps done in an earlier EGM
+Office action are ticked: the brief the draft started from, the draft that wrote the reviewed
+document, the review that wrote the report being resolved. A click on a step opens its document.
+A step done elsewhere (in the chat, by hand) is dashed. During a review, dots and the stage's
+name ("Review 7/9", "Critical review") show where it is. Once the action is over, it names the
+next step, which the « What next? » card prepares. The other workflows (EGM Lite, bootstrap,
+drift report) have no frieze. On a narrow panel, only the current step keeps its name.
 
 **What next?**: when an action finishes (neither stopped nor paused), a « What next? » card
 appears next to the office. It follows EGM's « What to Run Next » table: first read what the

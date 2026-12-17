@@ -496,6 +496,8 @@ n'apparaît qu'une fois ce document écrit. Avec un thème, l'icône d'agrandiss
 l'animation (une petite icône d'état la remplace) et replie les blocs Éléphant, Goldfish et
 Journal : la question prend toute la partie haute du panneau ; l'icône de réduction (ou un clic
 sur le titre d'un bloc) les réaffiche, et le choix est gardé pour les questions suivantes.
+La même icône agrandit le cadre où vous écrivez l'idée d'un brainstorm (ou le texte d'une autre
+action).
 La barre entre la question et la réponse y règle la hauteur de la zone de réponse (en la
 faisant glisser, ou avec les flèches haut et bas ; double-clic pour la hauteur automatique),
 gardée elle aussi. Le réglage `egmOffice.fontSize` (9 à 24 px) change la taille du
@@ -652,6 +654,16 @@ neuf trouve presque toujours quelque chose. À partir de la 2e relecture, s'il n
 bloquant (P0), l'éléphant propose donc aussi, jamais par défaut : corriger seulement les P0/P1
 et contester les P2/P3 en l'état (ses raisons sont notées dans `egm_lite_checklist.md`), puis
 continuer comme après une validation. Rien n'est appliqué sans que vous le choisissiez.
+
+**Où en est le processus** : pour un brainstorm, une rédaction, une revue ou un resolve, une
+frise dans la barre du haut montre le parcours habituel d'EGM : Brainstorm, Rédaction, Revue,
+Résolution. Les étapes faites dans une action EGM Office précédente sont cochées : le brief dont
+la rédaction est partie, la rédaction qui a écrit le document relu, la revue qui a écrit le
+rapport résolu. Un clic sur une étape ouvre son document. Une étape faite ailleurs (dans le chat,
+à la main) est en pointillés. Pendant une revue, des points et le nom de l'étape (« Revue 7/9 »,
+« Revue critique ») montrent où elle en est. Une fois l'action terminée, elle nomme l'étape
+suivante, que la carte « Et ensuite ? » prépare. Les autres workflows (EGM Lite, bootstrap,
+rapport d'écarts) n'ont pas de frise. En panneau étroit, seule l'étape en cours garde son nom.
 
 **Et ensuite ?** : quand une action se termine (ni arrêtée ni mise en pause), une carte
 « Et ensuite ? » apparaît à côté du bureau. Elle suit le tableau « What to Run Next » d'EGM :

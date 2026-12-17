@@ -26,7 +26,7 @@
       <div class="action-line"><img id="action-icon" alt="" hidden><strong id="action">EGM Office</strong></div>
       <span id="meta" class="muted" data-i18n="html.noAction"></span>
     </div>
-    <span id="stage" class="pill stage-pill" hidden></span>
+    <nav id="flow" class="flow" hidden data-i18n-aria-label="flow.label"></nav>
     <span id="status" class="pill idle"></span>
     <button id="start" class="primary" type="button" data-i18n="html.start"></button>
     <button id="resume" type="button" data-i18n="html.resume" data-i18n-title="html.resumeTitle"></button>
@@ -51,7 +51,10 @@
         <div id="notes" class="notes" aria-live="polite"></div>
       </section>
       <section id="ask" class="gate ask" hidden aria-labelledby="ask-title">
-        <p id="ask-title" class="gate-label"></p>
+        <div class="gate-head">
+          <p id="ask-title" class="gate-label"></p>
+          <button id="ask-room" class="gate-room" type="button" aria-pressed="false" data-i18n-aria-label="html.roomyOn" data-i18n-title="html.roomyAskOnTitle"><svg class="icon-expand" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4M2 2l4 4M14 2l-4 4M14 14l-4-4M2 14l4-4"/></svg><svg class="icon-shrink" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2v4H2M14 6h-4V2M10 14v-4h4M2 10h4v4M2 2l4 4M14 2l-4 4M14 14l-4-4M2 14l4-4"/></svg></button>
+        </div>
         <form id="ask-form" class="gate-form">
           <label id="ask-prompt" class="ask-prompt" for="ask-text"></label>
           <textarea id="ask-text" rows="7" data-vscode-context='{"egmPaths":true}'></textarea>
@@ -239,6 +242,10 @@
       const events = window.EGM_REPLAY[name];
       const speed = Number(document.getElementById('speed').value);
       window.postMessage({ type: 'reset', action: name === 'review' ? 'Revue' : 'Brainstorm', workflow: events[0].workflow, model: events[0].model, project: 'office-poc' }, '*');
+      // The frieze of EGM's path, as the extension would send it (flow.cjs).
+      window.postMessage({ type: 'flow', workflow: events[0].workflow, steps: name === 'review'
+        ? [{ key: 'brainstorm', state: 'done', doc: 'concepts_brief.md' }, { key: 'draft', state: 'done', doc: 'docs/designs/demo.md' }, { key: 'review', state: 'current' }, { key: 'resolve', state: 'todo' }]
+        : [{ key: 'brainstorm', state: 'current' }, { key: 'draft', state: 'todo' }, { key: 'review', state: 'todo' }, { key: 'resolve', state: 'todo' }] }, '*');
       await new Promise((r) => setTimeout(r, 50));
       let prev = events[0].ts;
       for (const event of events) {
