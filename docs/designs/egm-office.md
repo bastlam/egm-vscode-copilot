@@ -361,7 +361,9 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   sans requête. Chaque étape lit un document (`read`), prépare une action (`action`, avec
   `target`, `report`, `document` ou `source`), reprend l'action (`resume`) ou donne un conseil
   (`note`, dont l'approbation humaine après un resolve : un rapport résolu n'est pas une
-  approbation). Le statut d'un rapport est lu dans sa ligne `Status:`. Le panneau l'affiche
+  approbation), ou copie un prompt (`prompt`, après un resolve : le panneau envoie `copy` avec
+  le texte `next.implementPrompt`, que l'extension met dans le presse-papiers, pour l'agent de
+  codage qui implémentera le document ; « Voir le prompt » l'affiche dans la carte, en `pre.next-prompt`). Le statut d'un rapport est lu dans sa ligne `Status:`. Le panneau l'affiche
   dans la carte `#next` (`showNext()`), sauf après une pause ; l'infobulle d'un bouton d'action
   nomme l'action qu'il prépare (« Rédaction — egm-draft »). Il envoie
   `next.start` : `start(context, preset)` saute le choix de l'action et des documents encore

@@ -61,7 +61,7 @@ test('a review that wrote nothing: resume it', () => {
   assert.deepEqual(kinds(nextSteps({ workflow: 'egm-review', wrote: [] })), ['note', 'resume']);
 });
 
-test('a resolved report: read the document, a person approves it, drift report after implementing', () => {
+test('a resolved report: read the document, a person approves it, an implementation prompt, drift report after implementing', () => {
   const { steps } = nextSteps({
     workflow: 'egm-resolve', args: 'Report: goldfish_review_report.md — Document: docs/designs/cache.md',
     wrote: ['goldfish_review_report.md', 'docs/designs/cache.md'],
@@ -70,6 +70,7 @@ test('a resolved report: read the document, a person approves it, drift report a
   assert.deepEqual(steps, [
     { kind: 'read', path: 'docs/designs/cache.md' },
     { kind: 'note', key: 'next.note.approve' },
+    { kind: 'prompt', document: 'docs/designs/cache.md' },
     { kind: 'action', workflow: 'egm-drift-report', target: 'docs/designs/cache.md' },
   ]);
 });

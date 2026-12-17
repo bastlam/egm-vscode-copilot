@@ -1291,6 +1291,7 @@ async function onMessage(context, message) {
   if (message?.type === 'update') return updateFromPanel(context);
   if (message?.type === 'start') return start(context);
   if (message?.type === 'next.start' && typeof message.workflow === 'string') return start(context, message);
+  if (message?.type === 'copy' && typeof message.text === 'string') return vscode.env.clipboard.writeText(message.text);
   if (message?.type === 'resume') return resumeRun(context);
   if (message?.type === 'stop') return stop();
   if (message?.type === 'export') return exportJournal();

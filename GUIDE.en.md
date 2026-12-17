@@ -551,8 +551,12 @@ appears next to the office. It follows EGM's « What to Run Next » table: first
 action wrote, then the usual next step. After a brainstorm, draft the design from the brief.
 After a draft saved in `docs/designs/`, have the goldfish review it. After a review, resolve its
 findings (or resume it if it stopped before its last stage). After a resolve, the card reminds
-you that a person must approve the design before it is implemented, then offers to compare the
-document with the code once implemented. After EGM Lite, when its checklist still has tasks to
+you that a person must approve the design before it is implemented. **Copy a prompt to
+implement…** puts on the clipboard a prompt to paste in your coding agent's chat: check the
+environment before coding, depart from the document (library, technique, feature) only with your
+agreement, follow the plan's order and finish with a compliance table; **See the prompt** shows
+it in the card before you copy it. The card then offers to
+compare the document with the code once implemented. After EGM Lite, when its checklist still has tasks to
 do, the card offers to read it, then to implement it: a new EGM Lite action with « exec »
 already written. An action button starts nothing: it prepares the
 action with its documents already chosen, and you still pick the models and the language as

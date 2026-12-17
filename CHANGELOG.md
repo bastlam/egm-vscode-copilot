@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Prompt d'implémentation** : après un resolve, la carte « Et ensuite ? » propose de copier un
+  prompt pour l'agent de codage qui implémentera la conception : vérifier l'environnement avant
+  de coder (outils, SDK, bibliothèques), ne s'écarter du document qu'avec votre accord, avancer
+  dans l'ordre du plan et finir par un tableau de conformité, avant le rapport d'écarts.
+  « Voir le prompt » l'affiche dans la carte avant de le copier.
+
 ## 0.41.1 — 2026-12-17
 
 ### EGM Office (extension 0.41.1)
