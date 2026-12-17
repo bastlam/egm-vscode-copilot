@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Thème Far West** (`farwest`) : la grand-rue poussiéreuse d'une ville de l'Ouest, avec des
+  mesas rouges et des saguaros derrière la palissade, des ornières jusqu'aux portes battantes du
+  saloon, des tables en planches où une lampe à pétrole s'allume pendant le travail, des bottes de
+  foin pour chaises, une peau de vache devant le bureau de l'éléphant et un abreuvoir à chevaux
+  pour les goldfish. L'éléphant est le shérif, les goldfish des cow-boys et Willy un petit âne ;
+  les rapports sont des avis de recherche.
+- **Frise du parcours** : une étape n'ouvre son document au clic que s'il existe dans le projet
+  (dans la démo de revue, « Rédaction » ouvrait un document qui n'existe pas).
+
 ## 0.41.2 — 2026-12-17
 
 ### EGM Office (extension 0.41.2)

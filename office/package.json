@@ -285,6 +285,7 @@
             "pirate",
             "construction",
             "mountain",
+            "farwest",
             "random",
             "none"
           ],
@@ -297,6 +298,7 @@
             "%config.theme.pirate%",
             "%config.theme.construction%",
             "%config.theme.mountain%",
+            "%config.theme.farwest%",
             "%config.theme.random%",
             "%config.theme.none%"
           ],

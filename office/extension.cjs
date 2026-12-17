@@ -869,6 +869,8 @@ function flowMessage(workflow, args, wrote, status, folder, runDir) {
   const own = runDir ? path.basename(runDir) : undefined;
   const runs = runsWithDocuments(folder).filter((run) => run.name !== own);
   const flow = flowSteps({ workflow, args, status, wrote: wrote.map(norm), runs, read, norm });
+  // Whether each step's document is in the project: the panel opens it on a click only then.
+  if (flow) flow.steps = flow.steps.map((step) => (step.doc ? { ...step, exists: fs.existsSync(path.resolve(folder, step.doc)) } : step));
   return { type: 'flow', ...(flow ?? { steps: null }) };
 }
 const deliverablesOf = (history) => history.filter((e) => e?.type === 'deliverable' && typeof e.path === 'string').map((e) => e.path);
