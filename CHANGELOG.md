@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.41.1 — 2026-12-17
 
-### EGM Office
+### EGM Office (extension 0.41.1)
 
 - **Compteurs de constats dans les rapports seulement** : un document de conception ou un brief
   ouvert depuis la frise, « Et ensuite ? » ou une action précédente n'affiche plus de compteurs
