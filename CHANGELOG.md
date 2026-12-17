@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.42.0 — 2026-12-17
 
-### EGM Office
+### EGM Office (extension 0.42.0)
 
 - **Thème Far West** (`farwest`) : la grand-rue poussiéreuse d'une ville de l'Ouest, avec des
   mesas rouges et des saguaros derrière la palissade, des ornières jusqu'aux portes battantes du
