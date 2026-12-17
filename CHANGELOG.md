@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.40.0 — 2026-12-17
 
-### EGM Office
+### EGM Office (extension 0.40.0)
 
 - **Option et texte dans les questions de l'éléphant** : une fois du texte saisi sous une question
   à options, chaque option affiche « + votre texte » et une ligne rappelle qu'un clic sur une option
