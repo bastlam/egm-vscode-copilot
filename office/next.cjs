@@ -108,7 +108,9 @@ function nextSteps({ workflow, args, wrote = [], read = () => null }) {
       }
       readStep(document);
       steps.push({ kind: 'note', key: 'next.note.approve' });
-      if (document) steps.push({ kind: 'action', workflow: 'egm-drift-report', target: document });
+      // Implemented outside EGM Office, by a coding agent: a prompt that keeps it to the document
+      // (environment checked first, no departure without the person's say), then the drift report.
+      if (document) steps.push({ kind: 'prompt', document }, { kind: 'action', workflow: 'egm-drift-report', target: document });
       break;
     }
     case 'egm-lite': {

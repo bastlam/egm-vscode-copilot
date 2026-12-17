@@ -1590,6 +1590,38 @@
         button.textContent = t('next.resume');
         if (nextCard.demo) button.title = t('next.demoTitle');
         else button.addEventListener('click', () => send({ type: 'resume' }));
+      } else if (step.kind === 'prompt') {
+        // The prompt for the coding agent that implements the design: copied (by the extension),
+        // then pasted in the agent's chat. Copying is harmless: the demo copies too.
+        const label = t('next.copyPrompt', { file: name(step.document) });
+        button.textContent = label;
+        button.title = t('next.copyPromptTitle');
+        const prompt = t('next.implementPrompt', { file: step.document });
+        button.addEventListener('click', () => {
+          send({ type: 'copy', text: prompt });
+          button.textContent = t('next.promptCopied');
+          setTimeout(() => { button.textContent = label; }, 4000);
+        });
+        // « See the prompt »: the text shown under the buttons, to read (or select) before copying.
+        const row = document.createElement('div');
+        row.className = 'next-prompt-row';
+        const see = document.createElement('button');
+        see.type = 'button';
+        see.className = 'link-button';
+        see.setAttribute('aria-expanded', 'false');
+        see.textContent = t('next.showPrompt');
+        const text = document.createElement('pre');
+        text.className = 'next-prompt';
+        text.hidden = true;
+        text.textContent = prompt;
+        see.addEventListener('click', () => {
+          text.hidden = !text.hidden;
+          see.setAttribute('aria-expanded', String(!text.hidden));
+          see.textContent = t(text.hidden ? 'next.showPrompt' : 'next.hidePrompt');
+        });
+        row.append(button, see);
+        box.append(row, text);
+        continue;
       } else if (step.kind === 'action') {
         if (primary) button.className = 'primary';
         primary = false;

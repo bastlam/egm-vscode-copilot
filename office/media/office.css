@@ -103,6 +103,18 @@ body.no-scene .gate.ask { height: auto; }
 .next-steps { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; margin: 4px 0; }
 .next-steps button { text-align: left; }
 .next-steps .next-note { margin: 0; font-size: 0.9rem; }
+.next-prompt-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+/* The implementation prompt, shown on demand: as copied, line breaks kept. It takes the card's
+   room left and scrolls on its own: the card keeps its height, its buttons stay in view. */
+/* Its steps then lay out in the card itself (display: contents), so that the prompt is the one
+   item that shrinks: the card scrolls only when even its smallest height does not fit. */
+/* A low office (narrow panel) would leave the prompt a few lines: the card then gets 36rem (70% of
+   the panel's height at most). */
+.next:has(.next-prompt:not([hidden])) { max-height: max(var(--question-h, var(--stage-h, 60vh)), min(36rem, 70vh)); }
+.next:has(.next-prompt:not([hidden])) > * { flex: 0 0 auto; }
+.next:has(.next-prompt:not([hidden])) > .next-steps { display: contents; }
+.next:has(.next-prompt:not([hidden])) .next-steps > :not(.next-prompt) { flex: 0 0 auto; align-self: flex-start; }
+.next-steps > .next-prompt { align-self: stretch; flex: 1 1 auto; min-height: 5rem; overflow-y: auto; margin: 0; overflow-wrap: anywhere; padding: 8px 10px; white-space: pre-wrap; font-family: inherit; font-size: 0.85rem; background: var(--button2, rgba(127, 127, 127, 0.1)); border: 1px solid var(--border); border-radius: 4px; user-select: text; }
 /* The welcome of a project without any action yet: EGM's usual path, step by step. */
 .welcome-plan { margin: 2px 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: 3px; }
 .welcome .next-note { margin: 0; font-size: 0.9rem; }
