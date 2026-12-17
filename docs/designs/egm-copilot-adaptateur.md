@@ -58,8 +58,10 @@ Faire tourner l'[Elephant-Goldfish Model](https://github.com/google/elephant-gol
 - **Huit relecteurs** `agents/egm-<lentille>.agent.md` (`REVIEWERS`) : outils `read, search`,
   `user-invocable: false`, modèle facultatif (`--goldfish-model`), consignes de lecture
   seule et de contexte minimal.
-- **Skill `egm-office`** (avec `--with-office`) : `OFFICE_SKILL`, qui pilote EGM Office
-  depuis le chat (voir [egm-office.md](egm-office.md), §6).
+- **Rien de plus avec `--with-office`** : l'option installe l'extension EGM Office (§4) sans
+  ajouter de skill ni d'agent. Le skill `egm-office` des versions antérieures à 0.37.0 n'est
+  plus produit : comme tout fichier géré qui ne l'est plus, la mise à jour le retire (§3 ;
+  voir [egm-office.md](egm-office.md), §6).
 - **Manifeste** `egm-copilot/manifest.json` : `schema: 1`, `package: egm-copilot`,
   `version`, `upstream`, `revision`, `office`, `office_engine`, modèles, dossiers et SHA-256
   de chaque fichier géré.
