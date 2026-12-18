@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.45.0 — 2026-12-18
 
-### EGM Office
+### EGM Office (extension 0.45.0)
 
 - **Question agrandie** : les documents de l'éléphant restent consultables sous son icône (lire
   le document ici, ou « fichier » pour l'ouvrir dans l'éditeur), alors que leur bloc est replié.
