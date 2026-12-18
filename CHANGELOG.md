@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.43.0 — 2026-12-18
 
-### EGM Office
+### EGM Office (extension 0.43.0)
 
 - **Thèmes d'entreprise** : une autre extension VS Code peut apporter ses propres pièces (aux
   couleurs d'une entreprise, par exemple) sans rien changer à EGM Office. Ses thèmes s'ajoutent
