@@ -111,6 +111,9 @@
       this.dunce = this.makeDunce();
       // No action yet: the Elephant and the dunce sleep until one starts.
       this.asleep = true;
+      // The text an action asks for is being typed (a brainstorm's idea): the Elephant is up,
+      // a light bulb over its head, even while the office sleeps.
+      this.pondering = false;
       this.sleepAt = 0;
       this.night = 1; // 0 = day, 1 = night: follows asleep over about two seconds
       this.fit();
@@ -900,7 +903,7 @@
       D.door(ctx, DOOR.x - 12, H - 10);
       // Elephant behind the lead desk, or up and about (drawn behind what is lower on the floor).
       const el = this.el;
-      const mode = this.asleep ? 'sleep' : this.lead.mode;
+      const mode = this.pondering ? 'happy' : this.asleep ? 'sleep' : this.lead.mode;
       let elephantDrawn = el.state === 'seated';
       const drawWalker = () => {
         if (elephantDrawn) return;
@@ -966,7 +969,7 @@
       }
       if (d.bubble) S.bubble(ctx, d.x, d.y - (d.state === 'fall' ? 2 : 18), d.bubble, t);
       const doing = this.leadDoing();
-      const leadBubble = this.asleep ? (Math.floor(t / 1800) % 3 === 2 ? null : 'zzz') : (this.sipping() ? 'coffee' : (doing && DOING_BUBBLE[doing.what]) || this.lead.bubble || el.bubble);
+      const leadBubble = this.pondering ? 'idea' : this.asleep ? (Math.floor(t / 1800) % 3 === 2 ? null : 'zzz') : (this.sipping() ? 'coffee' : (doing && DOING_BUBBLE[doing.what]) || this.lead.bubble || el.bubble);
       if (leadBubble && el.state === 'seated') S.bubble(ctx, LEAD.x - 3, LEAD.y - 22, leadBubble, t);
       else if (leadBubble) S.bubble(ctx, el.x, el.y - 13, leadBubble, t);
       for (const f of seated) if (f.bubble) S.bubble(ctx, f.x, f.y - 12, f.bubble, t);

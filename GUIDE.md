@@ -568,7 +568,8 @@ La commande **EGM Office: Changer le thème du bureau** (palette) propose « Al�
 neuf pièces et « Aucun thème », puis l'applique aussitôt au bureau ; choisir à nouveau
 « Aléatoire » tire une autre pièce que celle affichée. Le choix est enregistré dans le
 réglage `egmOffice.theme` (de l'espace de travail s'il y est déjà fixé, sinon de
-l'utilisateur).
+l'utilisateur). Le dé discret en haut à gauche de la scène tire lui aussi une autre pièce, pour
+ce panneau seulement : le réglage ne change pas.
 
 **Thèmes d'entreprise.** Une autre extension VS Code peut apporter ses propres pièces, par
 exemple aux couleurs d'une entreprise. Une fois installée, elle ne change rien d'elle-même :

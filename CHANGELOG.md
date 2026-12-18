@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Un autre thème d'un clic** : un dé discret en haut à gauche de la scène tire une autre pièce
+  que celle affichée (thèmes des extensions compris), pour ce panneau seulement ; le réglage
+  `egmOffice.theme` ne change pas.
+- **Saisie du brainstorm** : tant que le cadre est ouvert, l'éléphant de la scène se réveille avec
+  une ampoule au-dessus de la tête ; agrandi, l'icône le montre de même (« L'éléphant attend
+  votre idée »), en bleu comme le cadre du brainstorm, au lieu de l'éléphant endormi.
+- **Aide de Willy** : dans la question agrandie (et sans thème), Willy prend l'icône quand son
+  aide est dépliée ; redéplier la question rend l'icône à l'éléphant.
+
 ## 0.43.0 — 2026-12-18
 
 ### EGM Office (extension 0.43.0)
