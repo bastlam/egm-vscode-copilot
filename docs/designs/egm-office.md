@@ -457,6 +457,18 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   aides communes dans `kit.js` ; l'extension les charge tous (`themeFiles()`), et
   [`README.md`](../../office/media/themes/README.md) explique comment écrire un nouveau thème ; `random`
   (défaut) tire une pièce à l'ouverture ; `none` masque la scène.
+- **Thèmes d'autres extensions** (thèmes d'entreprise) : une extension déclare ses thèmes dans
+  son `package.json` (`egmOffice.themesApi`, `egmOffice.themes[]` : `id`, `file`, `label`) ;
+  [`themes.cjs`](../../office/themes.cjs) les trouve dans `vscode.extensions.all` et écarte une
+  autre version de contrat (`THEMES_API`), un nom invalide ou un fichier hors de l'extension.
+  Le panneau charge leurs fichiers après les siens, `window.EGMThemeSource` réglé sur
+  l'identifiant de l'extension : `S.addTheme` les range sous `<extension>/<nom>`, si bien que
+  deux extensions ne se remplacent jamais. Jamais imposés (pas de valeur par défaut fixée par
+  une extension) : la commande les liste, la valeur `extension` de `egmOffice.theme` et
+  `egmOffice.extensionTheme` les désignent, `random` peut les tirer ; extension disparue →
+  `random` et un avertissement. Une extension installée ou retirée recharge le panneau ouvert
+  (`vscode.extensions.onDidChange`), sauf pendant une action ou une question. Guide :
+  [`COMPANY-THEMES.md`](../../office/media/themes/COMPANY-THEMES.md).
 - **Validations** : boutons pour les options, réponse libre (bouton désactivé tant qu'elle
   est vide). Avec des options et du texte saisi (`fitSend()`), chaque option montre
   « + votre texte » (classe `with-text` sur `#gate`), une ligne d'aide le rappelle, et

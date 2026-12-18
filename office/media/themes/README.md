@@ -10,6 +10,10 @@ or change one.
 | [`kit.js`](kit.js) | Helpers shared by the themes, exposed as `window.EGMThemeKit`. |
 | `<name>.js` | One theme: its palette, decor, costumes, report on the desks, then one `S.addTheme('<name>', {...})`. |
 
+A theme for one company (its brand, its premises) does not go here: it ships in its own
+extension, which EGM Office finds when both are installed. See
+[COMPANY-THEMES.md](COMPANY-THEMES.md).
+
 Every other `.js` file of this folder is a theme and a good model to copy from: for instance
 [`forest.js`](forest.js) (costumes over the classic characters) or [`construction.js`](construction.js) (an
 Elephant redrawn over its body, trunk included).

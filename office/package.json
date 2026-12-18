@@ -286,6 +286,7 @@
             "construction",
             "mountain",
             "farwest",
+            "extension",
             "random",
             "none"
           ],
@@ -299,10 +300,17 @@
             "%config.theme.construction%",
             "%config.theme.mountain%",
             "%config.theme.farwest%",
+            "%config.theme.extension%",
             "%config.theme.random%",
             "%config.theme.none%"
           ],
           "markdownDescription": "%config.theme%"
+        },
+        "egmOffice.extensionTheme": {
+          "order": 13,
+          "type": "string",
+          "default": "",
+          "markdownDescription": "%config.extensionTheme%"
         }
       }
     }

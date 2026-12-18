@@ -468,6 +468,15 @@ and No theme, and applies the choice at once to the office; picking Random again
 another room than the one shown. The choice is saved in the `egmOffice.theme` setting (in
 the workspace if it is already set there, otherwise in the user settings).
 
+**Company themes.** Another VS Code extension can bring rooms of its own, in a company's colours
+for instance. Installing it changes nothing by itself: its themes join the **Change the office
+theme** command, under "Themes from extensions", with the extension that brings them, and
+Random can draw them too. Picking one sets `egmOffice.theme` to **Theme from an extension**
+(`extension`) and `egmOffice.extensionTheme` to `<extension id>/<theme>`. Several theme
+extensions can be installed together. If the chosen theme's extension is uninstalled, the
+office picks a room at random and says so once. To create one:
+[`office/media/themes/COMPANY-THEMES.md`](office/media/themes/COMPANY-THEMES.md).
+
 The theme applies immediately to an open office. Character clothing, desk reports, and
 stage movements follow the selected theme.
 

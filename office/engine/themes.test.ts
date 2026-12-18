@@ -40,11 +40,13 @@ test('every room theme of the setting exists and draws every piece of decor', ()
   const S = load();
   const setting = pkg.contributes.configuration.properties['egmOffice.theme'];
   assert.equal(setting.enumItemLabels.length, setting.enum.length);
-  // « none » draws no room (the panel hides the scene) and « random » picks one of the others when
-  // the panel opens; every other value is a drawn theme.
+  // « none » draws no room (the panel hides the scene), « random » picks one of the others when
+  // the panel opens and « extension » draws the theme of another extension
+  // (egmOffice.extensionTheme); every other value is a drawn theme.
   assert.ok(setting.enum.includes('none'));
   assert.ok(setting.enum.includes('random'));
-  const names = setting.enum.filter((name: string) => name !== 'none' && name !== 'random');
+  assert.ok(setting.enum.includes('extension'));
+  const names = setting.enum.filter((name: string) => !['none', 'random', 'extension'].includes(name));
   assert.deepEqual(Object.keys(S.THEMES).sort(), [...names].sort());
   const pieces = ['floor', 'wall', 'aquarium', 'plant', 'door', 'chair', 'desk', 'rug', 'lamp'];
   for (const name of names) {

@@ -56,6 +56,7 @@ function engine(context) {
 const { findRuntime, runtimeFor, installedVersion, outdatedEgm, installTerminal, bundledInstaller } = require('./project.cjs');
 const EGMMarkdown = require('./media/markdown.js');
 const { findUpdate, downloadVerified, compareVersions } = require('./update.cjs');
+const { discoverThemes, themeLabel, resolveTheme } = require('./themes.cjs');
 
 const LAST_UPDATE_CHECK = 'egmOffice.lastUpdateCheck';
 const SKIPPED_VERSION = 'egmOffice.skippedVersion';
@@ -1018,9 +1019,10 @@ function openPanel(context) {
     // Ctrl+F: VS Code's find box, in the document being read (office.css hides the rest then).
     enableFindWidget: true,
     retainContextWhenHidden: true,
-    localResourceRoots: [vscode.Uri.file(path.join(context.extensionPath, 'media'))],
+    localResourceRoots: resourceRoots(context),
   });
   panelReady = false;
+  loadedThemes = themeSignature();
   panel.iconPath = vscode.Uri.file(path.join(context.extensionPath, 'media', 'icon.svg'));
   panel.webview.html = html(context, panel.webview);
   panel.onDidDispose(() => {
@@ -1077,6 +1079,30 @@ async function keepOfficeTab() {
 }
 let keepTries = 0;
 
+/**
+ * Room themes of other extensions (package.json « egmOffice », see themes.cjs), looked up again
+ * at each call: an extension installed or removed since shows at once. Declarations left out
+ * are logged once each.
+ */
+const skippedThemes = new Set();
+function extensionThemes() {
+  const { themes, skipped } = discoverThemes(vscode.extensions.all);
+  for (const { extension, reason } of skipped) {
+    const line = `EGM Office: theme of ${extension} ignored: ${reason}`;
+    if (!skippedThemes.has(line)) { skippedThemes.add(line); console.warn(line); }
+  }
+  return themes;
+}
+/** The themes the open panel loaded, to reload it when extensions bring others. */
+let loadedThemes = '';
+const themeSignature = () => extensionThemes().map((theme) => `${theme.id}=${theme.file}`).join('\n');
+
+/** Folders the panel may read: its media, and the folders of the extensions bringing a theme. */
+function resourceRoots(context) {
+  const roots = [path.join(context.extensionPath, 'media'), ...new Set(extensionThemes().map((theme) => theme.root))];
+  return roots.map((root) => vscode.Uri.file(root));
+}
+
 /** The scripts of media/themes/, in loading order: the shared kit, then the themes by name. */
 function themeFiles(extensionPath) {
   const files = fs.readdirSync(path.join(extensionPath, 'media', 'themes')).filter((f) => f.endsWith('.js') && f !== 'kit.js').sort();
@@ -1095,7 +1121,16 @@ function html(context, webview) {
     .replaceAll('{{i18n}}', String(media('i18n.js')))
     .replaceAll('{{sprites}}', String(media('sprites.js')))
     // The room themes: one file each in media/themes/, after their shared kit (see themes/README.md).
-    .replaceAll('{{themes}}', themeFiles(context.extensionPath).map((file) => `  <script nonce="${nonce}" src="${media(`themes/${file}`)}"></script>`).join('\n'))
+    .replaceAll('{{themes}}', [
+      ...themeFiles(context.extensionPath).map((file) => `  <script nonce="${nonce}" src="${media(`themes/${file}`)}"></script>`),
+      // Then the themes of other extensions: S.addTheme files each under « <extension id>/<name> »,
+      // so two extensions never replace each other's theme.
+      ...extensionThemes().flatMap((theme) => [
+        `  <script nonce="${nonce}">window.EGMThemeSource = ${JSON.stringify(theme.source).replace(/</g, '\\u003c')};</script>`,
+        `  <script nonce="${nonce}" src="${webview.asWebviewUri(vscode.Uri.file(theme.file))}"></script>`,
+      ]),
+      `  <script nonce="${nonce}">window.EGMThemeSource = undefined;</script>`,
+    ].join('\n'))
     .replaceAll('{{scene}}', String(media('scene.js')))
     .replaceAll('{{markdown}}', String(media('markdown.js')))
     .replaceAll('{{demo}}', String(media('demo.js')))
@@ -1103,25 +1138,41 @@ function html(context, webview) {
 }
 
 /**
- * « Change the office theme »: Random first, every room, then No theme (the values of the
- * egmOffice.theme setting). Saved where the setting is already set (workspace, else user), and
- * applied at once to the office, opened to show it. Random picked again draws another room.
+ * « Change the office theme »: Random first, every room, the themes other extensions bring, then
+ * No theme (the values of the egmOffice.theme setting; an extension's theme sets it to
+ * « extension » and egmOffice.extensionTheme to its name). Saved where the setting is already set
+ * (workspace, else user), and applied at once to the office, opened to show it. Random picked
+ * again draws another room.
  */
 async function chooseTheme(context) {
   const t = tr();
   const config = vscode.workspace.getConfiguration('egmOffice');
-  const current = config.get('theme', 'random');
+  const setting = config.get('theme', 'random');
+  const current = setting === 'extension' ? config.get('extensionTheme', '') : setting;
   const values = context.extension.packageJSON.contributes.configuration.properties['egmOffice.theme'].enum;
-  const ids = ['random', ...values.filter((id) => id !== 'random' && id !== 'none'), 'none'];
-  const picked = await vscode.window.showQuickPick(ids.map((id) => ({
+  const own = (id) => ({
     label: t(`theme.${id}`),
     description: id === current ? t('theme.current') : undefined,
     detail: id === 'random' ? t('theme.randomDetail') : id === 'none' ? t('theme.noneDetail') : undefined,
     id,
-  })), { title: t('theme.title'), placeHolder: t('theme.placeholder') });
+  });
+  const brought = extensionThemes().map((theme) => ({
+    label: themeLabel(theme, uiLanguage()),
+    description: [theme.extension, theme.id === current ? t('theme.current') : ''].filter(Boolean).join(' · '),
+    id: theme.id,
+    extension: true,
+  }));
+  const items = [
+    own('random'),
+    ...values.filter((id) => !['random', 'none', 'extension'].includes(id)).map(own),
+    ...(brought.length ? [{ label: t('theme.extensions'), kind: vscode.QuickPickItemKind.Separator }, ...brought] : []),
+    own('none'),
+  ];
+  const picked = await vscode.window.showQuickPick(items, { title: t('theme.title'), placeHolder: t('theme.placeholder') });
   if (!picked) return;
   const target = config.inspect('theme')?.workspaceValue !== undefined ? vscode.ConfigurationTarget.Workspace : vscode.ConfigurationTarget.Global;
-  await config.update('theme', picked.id, target);
+  if (picked.extension) await config.update('extensionTheme', picked.id, target);
+  await config.update('theme', picked.extension ? 'extension' : picked.id, target);
   openPanel(context);
   // Random again: the setting does not change, the office draws another room all the same.
   if (picked.id === 'random' && current === 'random' && panelReady) panel?.webview.postMessage({ ...panelConfig(), reroll: true });
@@ -1178,8 +1229,24 @@ function panelHintMessage() {
 }
 
 function panelConfig() {
-  const size = Number(vscode.workspace.getConfiguration('egmOffice').get('fontSize', 13));
-  return { type: 'config', fontSize: Number.isFinite(size) ? Math.min(24, Math.max(9, Math.round(size))) : 13, lang: uiLanguage(), theme: vscode.workspace.getConfiguration('egmOffice').get('theme', 'random') };
+  const config = vscode.workspace.getConfiguration('egmOffice');
+  const size = Number(config.get('fontSize', 13));
+  return { type: 'config', fontSize: Number.isFinite(size) ? Math.min(24, Math.max(9, Math.round(size))) : 13, lang: uiLanguage(), theme: officeTheme() };
+}
+
+/**
+ * The theme the panel draws (egmOffice.theme). With « extension », the theme of another extension
+ * that egmOffice.extensionTheme names; once that extension is gone, Random, said once.
+ */
+const missingThemes = new Set();
+function officeTheme() {
+  const config = vscode.workspace.getConfiguration('egmOffice');
+  const { theme, missing } = resolveTheme(config.get('theme', 'random'), config.get('extensionTheme', ''), extensionThemes());
+  if (missing && !missingThemes.has(missing)) {
+    missingThemes.add(missing);
+    vscode.window.showWarningMessage(tr()('theme.missing', { id: missing }));
+  }
+  return theme;
 }
 
 /**
@@ -1897,8 +1964,19 @@ function activate(context) {
     vscode.workspace.onDidChangeConfiguration((e) => {
       if (e.affectsConfiguration('egmOffice.engine') || e.affectsConfiguration('egmOffice.uiLanguage')) button.tooltip = tooltip();
       if (e.affectsConfiguration('egmOffice.engine')) checkEngineAfterChange();
-      if (['fontSize', 'uiLanguage', 'theme'].some((key) => e.affectsConfiguration(`egmOffice.${key}`))) panel?.webview.postMessage(panelConfig());
+      if (['fontSize', 'uiLanguage', 'theme', 'extensionTheme'].some((key) => e.affectsConfiguration(`egmOffice.${key}`))) panel?.webview.postMessage(panelConfig());
       if (e.affectsConfiguration('egmOffice.panelHint')) panel?.webview.postMessage(panelHintMessage());
+    }),
+    // An extension bringing room themes installed, removed or updated: the open office reloads
+    // to load them (its page gets the transcript back on 'ready').
+    vscode.extensions.onDidChange(() => {
+      // Not while an action runs or a question waits: the reload would drop the box being
+      // answered. The new themes then load the next time the office opens.
+      if (!panel || themeSignature() === loadedThemes || (current && !current.finished) || pendingAsk) return;
+      loadedThemes = themeSignature();
+      panel.webview.options = { ...panel.webview.options, localResourceRoots: resourceRoots(context) };
+      panelReady = false;
+      panel.webview.html = html(context, panel.webview);
     }),
     vscode.commands.registerCommand('egmOffice.open', () => openPanel(context)),
     vscode.commands.registerCommand('egmOffice.start', () => start(context)),

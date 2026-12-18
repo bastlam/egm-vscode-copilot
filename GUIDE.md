@@ -570,6 +570,16 @@ neuf pièces et « Aucun thème », puis l'applique aussitôt au bureau ; choisi
 réglage `egmOffice.theme` (de l'espace de travail s'il y est déjà fixé, sinon de
 l'utilisateur).
 
+**Thèmes d'entreprise.** Une autre extension VS Code peut apporter ses propres pièces, par
+exemple aux couleurs d'une entreprise. Une fois installée, elle ne change rien d'elle-même :
+ses thèmes s'ajoutent à la commande **Changer le thème du bureau**, sous « Thèmes des
+extensions », avec le nom de l'extension qui les apporte, et « Aléatoire » peut aussi les tirer.
+En choisir un met `egmOffice.theme` sur **Thème d'une extension** (`extension`) et
+`egmOffice.extensionTheme` sur `<identifiant de l'extension>/<thème>`. Plusieurs extensions de
+thèmes peuvent être installées ensemble. Si l'extension du thème choisi est désinstallée, le
+bureau tire une pièce au hasard et le signale une fois. Pour en créer une :
+[`office/media/themes/COMPANY-THEMES.md`](office/media/themes/COMPANY-THEMES.md).
+
 `none` (**Aucun thème**) retire la pièce animée : les listes de l'éléphant et des goldfish
 sont en haut à gauche, puis une icône qui dit ce qui se passe (tête de l'éléphant qui
 réfléchit ou pose une question, tête de goldfish quand ils travaillent, Willy avec un « ? » quand il vous aide, coche quand c'est

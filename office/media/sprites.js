@@ -452,8 +452,13 @@
   const dressed = (name) => (...args) => (THEMES[current].characters[name] ?? CHARACTERS[name])(...args);
   let current = 'classic';
 
+  /**
+   * Adds theme `name`. A theme of another extension is filed under « <extension id>/<name> »: the
+   * panel sets window.EGMThemeSource to the extension's id while its file loads.
+   */
   function addTheme(name, theme) {
-    THEMES[name] = { ...THEMES.classic, ...theme };
+    const source = window.EGMThemeSource;
+    THEMES[source ? `${source}/${name}` : name] = { ...THEMES.classic, ...theme };
   }
 
   /** Switches the decor to theme `name`; an unknown name keeps the classic office. Returns the name used. */
