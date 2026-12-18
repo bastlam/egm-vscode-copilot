@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Question agrandie** : les documents de l'éléphant restent consultables sous son icône (lire
+  le document ici, ou « fichier » pour l'ouvrir dans l'éditeur), alors que leur bloc est replié.
+- **Sans thème** : la question de l'éléphant et la saisie du brainstorm s'agrandissent aussi
+  (icône en haut à droite du cadre) : le cadre prend toute la hauteur à droite de l'icône, les
+  blocs Éléphant, Goldfish et Journal se replient en dessous.
+- **Nouvelle action** : pendant la saisie de son texte (l'idée d'un brainstorm…), les documents,
+  les Goldfish et le journal de l'action précédente sont mis de côté ; « Annuler » les fait
+  revenir, le démarrage de la nouvelle action les remplace.
+
 ## 0.44.0 — 2026-12-18
 
 ### EGM Office (extension 0.44.0)

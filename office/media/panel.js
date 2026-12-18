@@ -879,38 +879,44 @@
     const written = (doc) => deliverables.some((item) => item.report === doc.report);
     if (targetDoc && !written(targetDoc)) items.unshift(targetDoc);
     if (sourceDoc && !written(sourceDoc)) items.push(sourceDoc);
-    $('lead-files').replaceChildren(...items.map((item) => {
-      const li = document.createElement('li');
-      const swatch = document.createElement('span');
-      swatch.className = 'swatch';
-      swatch.style.background = window.EGMSprites.P.gold;
-      const name = document.createElement('a');
-      name.className = 'name';
-      name.textContent = item.title;
-      name.title = t(item.target ? 'p.readTarget' : item.source ? 'p.readSource' : 'p.readDeliverable', { name: item.report });
-      name.addEventListener('click', () => showReport(item));
-      const state = document.createElement('span');
-      state.className = 'state';
-      state.textContent = item.target ? t('p.target') : item.source ? t('p.source') : item.turn ? t('p.turn', { n: item.turn }) : '';
-      if (item.source) {
-        li.className = 'source';
-        swatch.style.background = 'transparent';
-        swatch.style.border = `1px solid ${window.EGMSprites.P.gold}`;
-      }
-      const open = document.createElement('span');
-      open.className = 'open';
-      const a = document.createElement('a');
-      a.textContent = t('p.file');
-      a.title = t('p.openInEditorFile', { path: item.report });
-      a.addEventListener('click', () => send({ type: 'open', path: item.report }));
-      open.append(a);
-      li.append(swatch, name, state, open);
-      return li;
-    }));
+    $('lead-files').replaceChildren(...items.map(leadItem));
+    // The same list under the icon that stands for the office while a question is enlarged.
+    $('now-files').replaceChildren(...items.map(leadItem));
+    $('now-files').hidden = items.length === 0;
     $('lead-empty').hidden = items.length > 0;
     renderEarlierDocs(items);
     // « My answer is in comments » names the latest document the Elephant wrote: none, no link.
     $('gate-comments').hidden = deliverables.length === 0;
+  }
+
+  /** One line of the Elephant's documents: its name (read it here), its state, « file » (open it). */
+  function leadItem(item) {
+    const li = document.createElement('li');
+    const swatch = document.createElement('span');
+    swatch.className = 'swatch';
+    swatch.style.background = window.EGMSprites.P.gold;
+    const name = document.createElement('a');
+    name.className = 'name';
+    name.textContent = item.title;
+    name.title = t(item.target ? 'p.readTarget' : item.source ? 'p.readSource' : 'p.readDeliverable', { name: item.report });
+    name.addEventListener('click', () => showReport(item));
+    const state = document.createElement('span');
+    state.className = 'state';
+    state.textContent = item.target ? t('p.target') : item.source ? t('p.source') : item.turn ? t('p.turn', { n: item.turn }) : '';
+    if (item.source) {
+      li.className = 'source';
+      swatch.style.background = 'transparent';
+      swatch.style.border = `1px solid ${window.EGMSprites.P.gold}`;
+    }
+    const open = document.createElement('span');
+    open.className = 'open';
+    const a = document.createElement('a');
+    a.textContent = t('p.file');
+    a.title = t('p.openInEditorFile', { path: item.report });
+    a.addEventListener('click', () => send({ type: 'open', path: item.report }));
+    open.append(a);
+    li.append(swatch, name, state, open);
+    return li;
   }
 
   /** Under the action's own documents, folded: those of earlier actions, not listed above. */
@@ -1528,13 +1534,16 @@
     $('next').hidden = true;
     $('welcome').hidden = true;
     $('ask').hidden = false;
+    document.body.classList.add('asking');
     scene.pondering = true;
     $('ask-text').focus();
     fitRoom();
   }
-  function hideAsk() {
+  /** `starting`: the text was given, the previous action stays put aside until the new one's reset. */
+  function hideAsk(starting = false) {
     askId = null;
     $('ask').hidden = true;
+    if (!starting) document.body.classList.remove('asking');
     scene.pondering = false;
     $('next').hidden = !nextCard;
     $('welcome').hidden = !welcoming;
@@ -1543,7 +1552,7 @@
   function closeAsk(text) {
     if (askId === null) return;
     send(text === undefined ? { type: 'asked', id: askId, cancel: true } : { type: 'asked', id: askId, text });
-    hideAsk();
+    hideAsk(text !== undefined);
   }
   function fitAsk() {
     $('ask-send').disabled = !askOptional && !$('ask-text').value.trim();
@@ -2095,6 +2104,7 @@
 
   function receive(data, restoring = false) {
     if (data.type === 'reset') {
+      document.body.classList.remove('asking');
       scene.demo = false; // a real action (the demo sets it again just after)
       help.extension = !!data.help;
       endedPaused = false;

@@ -492,12 +492,14 @@ affichent alors « + votre texte »), ou seule avec « Envoyer mon texte seul »
 « Répondre » tant que la zone n'est pas vide. Ctrl+Entrée n'envoie le texte seul que pour une
 question sans options. Le lien « Ma réponse est en commentaires » y écrit une phrase qui
 renvoie l'éléphant aux commentaires laissés dans le dernier document qu'il a écrit ; il
-n'apparaît qu'une fois ce document écrit. Avec un thème, l'icône d'agrandissement (en haut à droite de la question) masque
-l'animation (une petite icône d'état la remplace) et replie les blocs Éléphant, Goldfish et
-Journal : la question prend toute la partie haute du panneau ; l'icône de réduction (ou un clic
+n'apparaît qu'une fois ce document écrit. L'icône d'agrandissement (en haut à droite de la question) masque
+l'animation (une petite icône d'état la remplace ; sans thème, elle est déjà là) et replie les blocs Éléphant, Goldfish et
+Journal : la question prend toute la partie haute du panneau, et les documents de l'éléphant
+restent cliquables sous l'icône ; l'icône de réduction (ou un clic
 sur le titre d'un bloc) les réaffiche, et le choix est gardé pour les questions suivantes.
 La même icône agrandit le cadre où vous écrivez l'idée d'un brainstorm (ou le texte d'une autre
-action).
+action). Pendant cette saisie, les documents, les Goldfish et le journal de l'action précédente
+sont mis de côté ; « Annuler » les fait revenir.
 La barre entre la question et la réponse y règle la hauteur de la zone de réponse (en la
 faisant glisser, ou avec les flèches haut et bas ; double-clic pour la hauteur automatique),
 gardée elle aussi. Le réglage `egmOffice.fontSize` (9 à 24 px) change la taille du
