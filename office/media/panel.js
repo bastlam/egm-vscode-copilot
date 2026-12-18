@@ -1528,12 +1528,14 @@
     $('next').hidden = true;
     $('welcome').hidden = true;
     $('ask').hidden = false;
+    scene.pondering = true;
     $('ask-text').focus();
     fitRoom();
   }
   function hideAsk() {
     askId = null;
     $('ask').hidden = true;
+    scene.pondering = false;
     $('next').hidden = !nextCard;
     $('welcome').hidden = !welcoming;
   }

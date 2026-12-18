@@ -482,7 +482,9 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   dans [`panel.js`](../../office/media/panel.js)). Le choix est gardé dans l'état du webview.
   Le cadre `#ask` (l'idée d'un brainstorm, le texte d'une autre action) a la même icône
   (`#ask-room`) et s'agrandit de la même façon (`roomyFrame()` : la question ou ce cadre) ;
-  l'icône y montre l'éléphant éveillé sous une ampoule (état `idea` de `nowState()`).
+  l'icône y montre l'éléphant éveillé sous une ampoule (état `idea` de `nowState()`), et dans
+  la scène, tant que ce cadre est ouvert, l'éléphant se réveille sous la même ampoule
+  (`pondering` de la scène, posé par `showAsk()` et `hideAsk()`).
   Le dé `#reroll`, en haut à gauche de la scène, tire une autre pièce que celle affichée
   (`randomTheme()` sans la pièce en cours), pour ce panneau seulement : le réglage ne change pas.
   Dans ce mode, la barre `#gate-split` entre la question et la réponse règle la hauteur de la
