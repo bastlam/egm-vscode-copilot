@@ -443,8 +443,9 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   fichier). Déplier la question replie l'aide, et inversement (une seule partie dépliée). L'extension
   ([`onHelp()`](../../office/extension.cjs)) y répond avec
   [`askHelper()`](../../office/engine/helper.ts), la démo avec des textes écrits d'avance ;
-  Willy se lève (`setHelper()` de la scène) ; sans thème, l'icône le montre avec un « ? »
-  (état `helping` de `nowState()`). Ses consignes
+  Willy se lève (`setHelper()` de la scène) ; sans thème ou dans la question agrandie, l'icône
+  le montre avec un « ? » tant que son aide est dépliée (état `helping` de `nowState()`), et
+  rend la place à l'éléphant quand la question est redépliée. Ses consignes
   ([`helperPrompt()`](../../office/engine/helper.ts), jamais montrées dans la zone de saisie)
   lui demandent une aide pragmatique : recommandation d'abord, raisons courtes, puis la réponse
   à envoyer dans un bloc ```` ```answer ````, que le panneau affiche à part (`splitReply()`) et
@@ -480,7 +481,10 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   (`.now`, dessinée par `drawNow()`) : la question prend toute la largeur et descend jusqu'aux blocs (`--room-h`, calculé par `fitRoom()`
   dans [`panel.js`](../../office/media/panel.js)). Le choix est gardé dans l'état du webview.
   Le cadre `#ask` (l'idée d'un brainstorm, le texte d'une autre action) a la même icône
-  (`#ask-room`) et s'agrandit de la même façon (`roomyFrame()` : la question ou ce cadre).
+  (`#ask-room`) et s'agrandit de la même façon (`roomyFrame()` : la question ou ce cadre) ;
+  l'icône y montre l'éléphant éveillé sous une ampoule (état `idea` de `nowState()`).
+  Le dé `#reroll`, en haut à gauche de la scène, tire une autre pièce que celle affichée
+  (`randomTheme()` sans la pièce en cours), pour ce panneau seulement : le réglage ne change pas.
   Dans ce mode, la barre `#gate-split` entre la question et la réponse règle la hauteur de la
   zone de réponse (glisser, flèches ; double-clic : automatique) : `--answer-h` et classe `sized`
   sur `#gate`, la question prenant le reste ; `applyAnswerH()` la borne pour que la question garde

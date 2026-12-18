@@ -1460,6 +1460,13 @@
     randomRoom ??= rooms[Math.floor(Math.random() * rooms.length)];
     return randomRoom;
   }
+  // The dice in the scene's corner: another room than the one shown, for this panel only (the
+  // setting stays; a change of it, or the next opening, draws the room from it again).
+  $('reroll').addEventListener('click', () => {
+    lastRoom = window.EGMSprites.theme();
+    randomRoom = null;
+    window.EGMSprites.setTheme(randomTheme());
+  });
 
   /** Static text of the page (data-i18n attributes) and the help, in the interface language. */
   function applyLanguage() {
@@ -2371,9 +2378,12 @@
    */
   function nowState() {
     const lead = scene.lead;
+    // The text an action asks for (the brainstorm's idea): the Elephant awake, a light bulb.
+    if (!$('ask').hidden) return 'idea';
     if (scene.asleep) return 'idle';
-    // Willy helping to answer the elephant's question takes the icon.
-    if (scene.helper()) return 'helping';
+    // Willy helping to answer the elephant's question takes the icon while his help is unfolded;
+    // the question unfolded again gives it back to the Elephant.
+    if (scene.helper() && $('gate-body').hidden) return 'helping';
     if (lead.bubble === 'question') return 'question';
     if (lead.mode === 'happy' && (lead.bubble === 'cup' || scene.party)) return 'done';
     if (lead.bubble === 'stop') return 'stopped';
@@ -2383,9 +2393,11 @@
     if (running || lead.mode === 'typing') return 'thinking';
     return 'idle';
   }
-  const NOW_COLORS = { question: '#f5b83d', helping: '#f5b83d', done: '#3fbf6f', error: '#e5484d', stopped: '#8a8f9c', idle: '#8a8f9c' };
+  // The brainstorm's idea in the blue of its frame (#ask).
+  const NOW_COLORS = { question: '#f5b83d', idea: 'var(--accent)', helping: '#f5b83d', done: '#3fbf6f', error: '#e5484d', stopped: '#8a8f9c', idle: '#8a8f9c' };
   const NOW_DRAW = {
     idle: ['elephant', 'sleep', 'zzz'], thinking: ['elephant', 'typing', 'thinking'], question: ['elephant', 'waiting', 'question'],
+    idea: ['elephant', 'happy', 'idea'],
     helping: ['dunce', null, 'question'],
     goldfish: ['goldfish', null, 'thinking'], done: ['elephant', 'happy', 'cup'], stopped: ['elephant', 'idle', 'stop'], error: ['elephant', 'upset', 'bad'],
   };
