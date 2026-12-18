@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.44.0 — 2026-12-18
 
-### EGM Office
+### EGM Office (extension 0.44.0)
 
 - **Un autre thème d'un clic** : un dé discret en haut à gauche de la scène tire une autre pièce
   que celle affichée (thèmes des extensions compris), pour ce panneau seulement ; le réglage
