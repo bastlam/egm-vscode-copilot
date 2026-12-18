@@ -475,16 +475,23 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   « + votre texte » (classe `with-text` sur `#gate`), une ligne d'aide le rappelle, et
   « Répondre » devient « Envoyer mon texte seul », en bouton secondaire ; Ctrl+Entrée fait alors
   clignoter les options (classe `nudge`) au lieu d'envoyer le texte seul. Lien « Ma réponse est en commentaires » (dernier livrable de l'éléphant, masqué
-  tant qu'il n'en a écrit aucun). L'icône d'agrandissement (avec un thème ; libellés « Plus de place » / « Afficher les blocs » en infobulle et pour les lecteurs d'écran) replie les blocs
+  tant qu'il n'en a écrit aucun). L'icône d'agrandissement (avec ou sans thème ; libellés « Plus de place » / « Afficher les blocs » en infobulle et pour les lecteurs d'écran) replie les blocs
   Éléphant, Goldfish et Journal en une ligne chacun (classe `roomy` sur `body`, active seulement
   pendant une question) et masque la scène, remplacée par l'icône d'état du mode sans thème
-  (`.now`, dessinée par `drawNow()`) : la question prend toute la largeur et descend jusqu'aux blocs (`--room-h`, calculé par `fitRoom()`
+  (sans thème, la grille passe à « icône | cadre » au-dessus des blocs repliés, sauf en panneau
+  étroit)
+  (`.now`, dessinée par `drawNow()`), sous laquelle la liste `#now-files` reprend les documents
+  de l'éléphant (mêmes lignes que le bloc, `leadItem()` de `renderLeadFiles()`, sans l'état ;
+  pendant une question seulement) : la question prend toute la largeur et descend jusqu'aux blocs (`--room-h`, calculé par `fitRoom()`
   dans [`panel.js`](../../office/media/panel.js)). Le choix est gardé dans l'état du webview.
   Le cadre `#ask` (l'idée d'un brainstorm, le texte d'une autre action) a la même icône
   (`#ask-room`) et s'agrandit de la même façon (`roomyFrame()` : la question ou ce cadre) ;
   l'icône y montre l'éléphant éveillé sous une ampoule (état `idea` de `nowState()`), et dans
   la scène, tant que ce cadre est ouvert, l'éléphant se réveille sous la même ampoule
-  (`pondering` de la scène, posé par `showAsk()` et `hideAsk()`).
+  (`pondering` de la scène, posé par `showAsk()` et `hideAsk()`). Pendant cette saisie, la classe
+  `asking` sur `body` met de côté les documents, les Goldfish et le journal de l'action
+  précédente (les listes vides s'affichent) : « Annuler » les rend, et une fois le texte donné
+  ils restent masqués jusqu'au `reset` de la nouvelle action.
   Le dé `#reroll`, en haut à gauche de la scène, tire une autre pièce que celle affichée
   (`randomTheme()` sans la pièce en cours), pour ce panneau seulement : le réglage ne change pas.
   Dans ce mode, la barre `#gate-split` entre la question et la réponse règle la hauteur de la

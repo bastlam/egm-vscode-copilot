@@ -132,7 +132,6 @@ body.no-scene .gate.ask { height: auto; }
 .gate-room:hover { color: var(--fg); background: var(--button2); }
 .gate-room svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .gate-room[aria-pressed="true"] .icon-expand, .gate-room[aria-pressed="false"] .icon-shrink { display: none; }
-body.no-scene .gate-room { display: none; }
 /* « More room » while the Elephant asks: the Elephant, Goldfish and journal blocks fold into their
    titles and the question takes the window's height left (the office stays in view). */
 /* --room-h (set by the panel, fitRoom): from the top of the question down to the folded blocks. */
@@ -141,26 +140,26 @@ body.roomy:not(.no-scene) #gate { height: max(var(--room-h, 0px), var(--question
 body.roomy:not(.no-scene) #ask { height: max(var(--room-h, 0px), var(--question-h, 0px)); max-height: none; }
 body.roomy:not(.no-scene) #gate.helping { height: max(var(--room-h, 0px), var(--question-h, 0px), 26rem); max-height: none; }
 /* The free answer's text area takes the room left under the question and its options. */
-body.roomy:not(.no-scene) #gate:not(.helping) .gate-body { flex: 1 1 auto; min-height: 0; }
+body.roomy #gate:not(.helping) .gate-body { flex: 1 1 auto; min-height: 0; }
 /* The answer never shrinks below its text box and buttons: a long question scrolls on its own
    instead of pushing the buttons out (and the whole frame scrolling too). */
-body.roomy:not(.no-scene) #gate:not(.helping) .gate-form { flex: 1 0 auto; }
-body.roomy:not(.no-scene) #gate:not(.helping) .gate-form textarea { flex: 1 1 auto; min-height: 5rem; resize: none; }
+body.roomy #gate:not(.helping) .gate-form { flex: 1 0 auto; }
+body.roomy #gate:not(.helping) .gate-form textarea { flex: 1 1 auto; min-height: 5rem; resize: none; }
 /* The bar between the question and the answer (enlarged question only): dragged, it sets the text
    box's height (--answer-h, class sized), the question taking the rest. */
 .gate-split { display: none; }
-body.roomy:not(.no-scene) #gate:not(.helping) .gate-split { display: block; position: relative; flex: 0 0 auto; height: 10px; margin: -6px 0 4px; cursor: row-resize; touch-action: none; }
+body.roomy #gate:not(.helping) .gate-split { display: block; position: relative; flex: 0 0 auto; height: 10px; margin: -6px 0 4px; cursor: row-resize; touch-action: none; }
 .gate-split::after { content: ''; position: absolute; top: 4px; left: calc(50% - 20px); width: 40px; height: 2px; border-radius: 1px; background: var(--border); }
 .gate-split:hover::after, .gate-split:focus-visible::after, .gate-split.dragging::after { left: 0; width: 100%; background: var(--wait); }
 .gate-split:focus-visible { outline: none; }
-body.roomy:not(.no-scene) #gate.sized:not(.helping) .gate-question { flex: 1 1 auto; }
-body.roomy:not(.no-scene) #gate.sized:not(.helping) .gate-form { flex: 0 0 auto; }
-body.roomy:not(.no-scene) #gate.sized:not(.helping) .gate-form textarea { flex: 0 0 auto; height: var(--answer-h); }
-body.roomy:not(.no-scene):has(#gate:not([hidden])) .columns .card, body.roomy:not(.no-scene):has(#ask:not([hidden])) .columns .card { padding: 6px 12px; cursor: pointer; }
-body.roomy:not(.no-scene):has(#gate:not([hidden])) .columns .card > :not(h2), body.roomy:not(.no-scene):has(#ask:not([hidden])) .columns .card > :not(h2) { display: none; }
-body.roomy:not(.no-scene):has(#gate:not([hidden])) .columns .card > h2, body.roomy:not(.no-scene):has(#ask:not([hidden])) .columns .card > h2 { margin: 0; }
-body.roomy:not(.no-scene):has(#gate:not([hidden])) .columns .card > h2::before, body.roomy:not(.no-scene):has(#ask:not([hidden])) .columns .card > h2::before { content: '▸ '; }
-body.roomy:not(.no-scene):has(#gate:not([hidden])) .log-export, body.roomy:not(.no-scene):has(#ask:not([hidden])) .log-export { display: none; }
+body.roomy #gate.sized:not(.helping) .gate-question { flex: 1 1 auto; }
+body.roomy #gate.sized:not(.helping) .gate-form { flex: 0 0 auto; }
+body.roomy #gate.sized:not(.helping) .gate-form textarea { flex: 0 0 auto; height: var(--answer-h); }
+body.roomy:has(#gate:not([hidden])) .columns .card, body.roomy:has(#ask:not([hidden])) .columns .card { padding: 6px 12px; cursor: pointer; }
+body.roomy:has(#gate:not([hidden])) .columns .card > :not(h2), body.roomy:has(#ask:not([hidden])) .columns .card > :not(h2) { display: none; }
+body.roomy:has(#gate:not([hidden])) .columns .card > h2, body.roomy:has(#ask:not([hidden])) .columns .card > h2 { margin: 0; }
+body.roomy:has(#gate:not([hidden])) .columns .card > h2::before, body.roomy:has(#ask:not([hidden])) .columns .card > h2::before { content: '▸ '; }
+body.roomy:has(#gate:not([hidden])) .log-export, body.roomy:has(#ask:not([hidden])) .log-export { display: none; }
 /* Enlarged, the question also takes the office's place: the status icon (as without a theme)
    says what is going on, the question gets the rest of the width. */
 body.roomy:not(.no-scene):has(#gate:not([hidden])) .stage, body.roomy:not(.no-scene):has(#ask:not([hidden])) .stage { display: none; }
@@ -241,10 +240,34 @@ body.no-scene .now, body.roomy:not(.no-scene):has(#gate:not([hidden])) .now, bod
 }
 #now-icon { width: 144px; height: 120px; image-rendering: pixelated; image-rendering: crisp-edges; }
 .now-label { text-align: center; font-size: 0.9rem; color: var(--now-color, var(--fg)); }
+/* The Elephant's documents under the icon, only while a question is enlarged (its card is then
+   folded; without a theme the card stays in view). */
+#now-files { display: none; }
+body.roomy:has(#gate:not([hidden])) #now-files:not([hidden]) {
+  display: flex; align-self: stretch; width: 220px; margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--border);
+}
+.now-files li { grid-template-columns: 10px minmax(0, 1fr) auto; gap: 6px; font-size: 0.9rem; }
+.now-files .state { display: none; }
+/* The text of a new action being typed (#ask): the previous action's documents, Goldfish and
+   journal are put aside, the empty lists shown; « Cancel » brings them back, the new action's
+   start (reset) replaces them. */
+body.asking #lead-files, body.asking #lead-earlier, body.asking #roster, body.asking #roster-earlier,
+body.asking #log, body.asking #now-files, body.asking .log-export { display: none !important; }
+body.asking:not(.roomy) #lead-empty, body.asking:not(.roomy) #roster-empty { display: block !important; }
 body.no-scene .stack { grid-area: lists; overflow-y: auto; min-height: 0; }
 body.no-scene .gate.ask, body.no-scene .gate { grid-area: gate; max-height: none; min-height: 0; min-width: 0; }
 body.no-scene .columns > .card { grid-area: log; display: flex; flex-direction: column; min-height: 0; }
 body.no-scene .columns > .card .log { flex: 1 1 auto; max-height: none; }
+/* No theme, enlarged (« More room »): the icon on the left, the question or the brainstorm over
+   the whole height on its right, the folded blocks in one row under them (narrow: one column,
+   as without enlarging, the blocks folded). */
+@media (min-width: 641px) {
+  body.no-scene.roomy:has(#gate:not([hidden])) main, body.no-scene.roomy:has(#ask:not([hidden])) main {
+    grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-areas: "now gate" "lists log";
+  }
+}
+body.no-scene.roomy:has(#gate:not([hidden])) .columns > .card, body.no-scene.roomy:has(#ask:not([hidden])) .columns > .card { display: block; }
 @media (min-width: 641px) {
   body.no-scene { height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; }
   body.no-scene main { flex: 1 1 auto; min-height: 0; }

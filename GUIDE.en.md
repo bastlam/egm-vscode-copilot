@@ -445,12 +445,14 @@ option you click as a detail (the options then show "+ your text"), or alone wit
 text only**, which replaces **Answer** while the field is not empty. Ctrl+Enter sends the text
 alone only for a question without options. The **My answer is in comments**
 link directs the elephant to comments left in the latest document it wrote; it only shows
-once such a document exists. With a theme, the enlarge icon (top right of the question) hides the animation
-(a small status icon replaces it) and folds the Elephant, Goldfish, and Journal blocks, so the
-question takes the whole upper part of the panel; the reduce icon (or a click on a block's
+once such a document exists. The enlarge icon (top right of the question) hides the animation
+(a small status icon replaces it; with no theme, it is already there) and folds the Elephant, Goldfish, and Journal blocks, so the
+question takes the whole upper part of the panel, the Elephant's documents staying clickable
+under the icon; the reduce icon (or a click on a block's
 title) shows them again, and the choice
 is kept for the next questions. The same icon enlarges the box where you type a brainstorm's
-idea (or another action's text). There, the bar between the question and the answer sets the
+idea (or another action's text). While you type it, the previous action's documents, Goldfish
+and journal are put aside; Cancel brings them back. There, the bar between the question and the answer sets the
 height of the answer box (drag it, or use the up and down arrows; double-click for the
 automatic height), also kept.
 
