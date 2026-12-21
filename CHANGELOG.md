@@ -6,6 +6,8 @@
 
 - **Nouvelle action** : pendant la saisie de son texte, la frise du parcours EGM et l'état de
   l'action précédente sont mis de côté eux aussi, comme ses documents et son journal.
+- **Démo de la revue** : le document revu (une conception fictive) apparaît en tête des fichiers
+  de l'éléphant, lisible, comme dans une vraie revue.
 - **Chemins de dossiers** : clic droit dans une saisie (sujet d'une action, réponse à l'éléphant,
   question à Willy) › « Joindre des dossiers… », à côté de « Joindre des fichiers… » ; depuis
   l'explorateur, « Ajouter le chemin à EGM Office » marche aussi sur les dossiers.
