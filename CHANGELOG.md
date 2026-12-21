@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.46.0 — 2026-12-21
 
-### EGM Office
+### EGM Office (extension 0.46.0)
 
 - **Nouvelle action** : pendant la saisie de son texte, la frise du parcours EGM et l'état de
   l'action précédente sont mis de côté eux aussi, comme ses documents et son journal.
