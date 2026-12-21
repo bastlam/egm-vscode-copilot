@@ -4,6 +4,8 @@
 
 ### EGM Office
 
+- **Nouvelle action** : pendant la saisie de son texte, la frise du parcours EGM et l'état de
+  l'action précédente sont mis de côté eux aussi, comme ses documents et son journal.
 - **Chemins de dossiers** : clic droit dans une saisie (sujet d'une action, réponse à l'éléphant,
   question à Willy) › « Joindre des dossiers… », à côté de « Joindre des fichiers… » ; depuis
   l'explorateur, « Ajouter le chemin à EGM Office » marche aussi sur les dossiers.

@@ -248,11 +248,12 @@ body.roomy:has(#gate:not([hidden])) #now-files:not([hidden]) {
 }
 .now-files li { grid-template-columns: 10px minmax(0, 1fr) auto; gap: 6px; font-size: 0.9rem; }
 .now-files .state { display: none; }
-/* The text of a new action being typed (#ask): the previous action's documents, Goldfish and
-   journal are put aside, the empty lists shown; « Cancel » brings them back, the new action's
+/* The text of a new action being typed (#ask): the previous action's documents, Goldfish,
+   journal, EGM path (frieze) and state are put aside, the empty lists shown; « Cancel » brings them back, the new action's
    start (reset) replaces them. */
 body.asking #lead-files, body.asking #lead-earlier, body.asking #roster, body.asking #roster-earlier,
-body.asking #log, body.asking #now-files, body.asking .log-export { display: none !important; }
+body.asking #log, body.asking #now-files, body.asking .log-export,
+body.asking #flow, body.asking #status { display: none !important; }
 body.asking:not(.roomy) #lead-empty, body.asking:not(.roomy) #roster-empty { display: block !important; }
 body.no-scene .stack { grid-area: lists; overflow-y: auto; min-height: 0; }
 body.no-scene .gate.ask, body.no-scene .gate { grid-area: gate; max-height: none; min-height: 0; min-width: 0; }

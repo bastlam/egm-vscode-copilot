@@ -451,8 +451,8 @@ question takes the whole upper part of the panel, the Elephant's documents stayi
 under the icon; the reduce icon (or a click on a block's
 title) shows them again, and the choice
 is kept for the next questions. The same icon enlarges the box where you type a brainstorm's
-idea (or another action's text). While you type it, the previous action's documents, Goldfish
-and journal are put aside; Cancel brings them back. There, the bar between the question and the answer sets the
+idea (or another action's text). While you type it, the previous action's documents, Goldfish,
+journal, frieze and state are put aside; Cancel brings them back. There, the bar between the question and the answer sets the
 height of the answer box (drag it, or use the up and down arrows; double-click for the
 automatic height), also kept.
 

@@ -489,8 +489,8 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   l'icône y montre l'éléphant éveillé sous une ampoule (état `idea` de `nowState()`), et dans
   la scène, tant que ce cadre est ouvert, l'éléphant se réveille sous la même ampoule
   (`pondering` de la scène, posé par `showAsk()` et `hideAsk()`). Pendant cette saisie, la classe
-  `asking` sur `body` met de côté les documents, les Goldfish et le journal de l'action
-  précédente (les listes vides s'affichent) : « Annuler » les rend, et une fois le texte donné
+  `asking` sur `body` met de côté les documents, les Goldfish, le journal, la frise et l'état de
+  l'action précédente (les listes vides s'affichent) : « Annuler » les rend, et une fois le texte donné
   ils restent masqués jusqu'au `reset` de la nouvelle action.
   Le dé `#reroll`, en haut à gauche de la scène, tire une autre pièce que celle affichée
   (`randomTheme()` sans la pièce en cours), pour ce panneau seulement : le réglage ne change pas.

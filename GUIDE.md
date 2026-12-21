@@ -498,8 +498,8 @@ Journal : la question prend toute la partie haute du panneau, et les documents d
 restent cliquables sous l'icône ; l'icône de réduction (ou un clic
 sur le titre d'un bloc) les réaffiche, et le choix est gardé pour les questions suivantes.
 La même icône agrandit le cadre où vous écrivez l'idée d'un brainstorm (ou le texte d'une autre
-action). Pendant cette saisie, les documents, les Goldfish et le journal de l'action précédente
-sont mis de côté ; « Annuler » les fait revenir.
+action). Pendant cette saisie, les documents, les Goldfish, le journal, la frise et l'état de l'action
+précédente sont mis de côté ; « Annuler » les fait revenir.
 La barre entre la question et la réponse y règle la hauteur de la zone de réponse (en la
 faisant glisser, ou avec les flèches haut et bas ; double-clic pour la hauteur automatique),
 gardée elle aussi. Le réglage `egmOffice.fontSize` (9 à 24 px) change la taille du
