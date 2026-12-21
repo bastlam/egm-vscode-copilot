@@ -1,3 +1,3 @@
 """VS Code installation adapter for the Elephant-Goldfish Model."""
 
-__version__ = "0.45.0"
+__version__ = "0.46.0"
