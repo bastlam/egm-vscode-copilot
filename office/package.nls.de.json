@@ -12,6 +12,7 @@
   "command.exportJournal": "Journal der angezeigten Aktion exportieren",
   "command.addPath": "Pfad zu EGM Office hinzufügen",
   "command.attachFiles": "Dateien anhängen…",
+  "command.attachFolders": "Ordner anhängen…",
   "config.uiLanguage": "Sprache der EGM-Office-Oberfläche: Büro, Protokoll, Hilfe, Auswahlen und Benachrichtigungen. **Sprache von VS Code** folgt dem Editor (Englisch, wenn es keine dieser Sprachen ist). Wird sofort auf das geöffnete Büro angewendet. Befehlstitel und diese Einstellungen folgen der Anzeigesprache von VS Code.",
   "config.uiLanguage.auto": "Sprache von VS Code",
   "config.language": "Sprache des Austauschs, der Freigaben, der Ergebnisse und der Anweisungen an die Goldfische. **Bei jeder Aktion fragen** bietet die Wahl beim Start an (die letzte Wahl ist vorausgewählt).",

@@ -12,6 +12,7 @@
   "command.exportJournal": "Export the journal of the action shown",
   "command.addPath": "Add the path to EGM Office",
   "command.attachFiles": "Attach files…",
+  "command.attachFolders": "Attach folders…",
   "config.uiLanguage": "Language of the EGM Office interface: office, journal, help, pickers and notifications. **VS Code’s language** follows the editor (English when it is none of these). Applied at once to the open office. Command titles and these settings follow VS Code’s display language.",
   "config.uiLanguage.auto": "VS Code’s language",
   "config.language": "Language of the exchanges, approvals, deliverables and goldfish instructions. **Ask for each action** offers the choice at launch (the last choice is preselected).",

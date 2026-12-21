@@ -575,10 +575,11 @@ already written. An action button starts nothing: it prepares the
 action with its documents already chosen, and you still pick the models and the language as
 usual. **Later** closes the card; it comes back when the office shows a finished action again.
 
-**File paths in the text:** to point a brainstorm (or an answer to the elephant) to reference
-files, right-click in the text box › **Attach files…** (file picker, anywhere on the disk), or
-right-click files in VS Code's explorer or a tab › **Add the path to EGM Office**: their
-absolute paths go in at the cursor. Dragging a file onto the office does not work: VS Code does
+**File and folder paths in the text:** to point a brainstorm (an answer to the elephant, or a
+question to Willy) to reference files or folders, right-click in the text box › **Attach
+files…** or **Attach folders…** (picker, anywhere on the disk), or right-click files or folders
+in VS Code's explorer, or a tab › **Add the path to EGM Office**: their absolute paths go in at
+the cursor. Dragging a file onto the office does not work: VS Code does
 not let a drag reach it.
 
 Paused, stopped, or interrupted actions can be resumed with **EGM Office: Resume an EGM

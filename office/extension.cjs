@@ -1416,12 +1416,13 @@ function addPaths(uri, uris) {
 }
 
 /**
- * « Attach files… » (context menu of the office's text boxes, `data-vscode-context`): the paths of
- * the files picked, anywhere on the disk, put at the cursor of the box.
+ * « Attach files… » and « Attach folders… » (context menu of the office's text boxes,
+ * `data-vscode-context`): the paths of the files, or folders, picked anywhere on the disk, put at
+ * the cursor of the box. Two entries: on Windows and Linux one picker cannot offer both.
  */
-async function attachFiles() {
+async function attachFiles(folders = false) {
   const folder = vscode.workspace.workspaceFolders?.[0]?.uri;
-  const picked = await vscode.window.showOpenDialog({ canSelectFiles: true, canSelectFolders: false, canSelectMany: true, openLabel: tr()('ext.attachLabel'), defaultUri: folder });
+  const picked = await vscode.window.showOpenDialog({ canSelectFiles: !folders, canSelectFolders: folders, canSelectMany: true, openLabel: tr()('ext.attachLabel'), defaultUri: folder });
   if (picked?.length) return addPaths(undefined, picked);
   panel?.reveal(undefined, false);
   return undefined;
@@ -1990,6 +1991,7 @@ function activate(context) {
     vscode.commands.registerCommand('egmOffice.exportJournal', () => exportJournal()),
     vscode.commands.registerCommand('egmOffice.addPath', (uri, uris) => addPaths(uri, uris)),
     vscode.commands.registerCommand('egmOffice.attachFiles', () => attachFiles()),
+    vscode.commands.registerCommand('egmOffice.attachFolders', () => attachFiles(true)),
     vscode.commands.registerCommand('egmOffice.testNotifications', (only) => testNotifications(only)),
   );
 }

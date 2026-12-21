@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Chemins de dossiers** : clic droit dans une saisie (sujet d'une action, réponse à l'éléphant,
+  question à Willy) › « Joindre des dossiers… », à côté de « Joindre des fichiers… » ; depuis
+  l'explorateur, « Ajouter le chemin à EGM Office » marche aussi sur les dossiers.
+
 ## 0.45.0 — 2026-12-18
 
 ### EGM Office (extension 0.45.0)

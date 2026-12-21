@@ -385,10 +385,10 @@ goldfish avec leur modèle. L'idée d'un brainstorm, les consignes
 d'une rédaction (facultatives) ou le changement d'EGM Lite se tapent dans la fenêtre EGM
 Office, dans une zone sur plusieurs lignes (Entrée va à la ligne, Ctrl+Entrée lance
 l'action, « Annuler » l'abandonne). Pour y citer des fichiers de référence, leur chemin absolu
-s'ajoute à l'endroit du curseur, ici comme dans une réponse à l'éléphant : clic droit dans la
-zone › **Joindre des fichiers…** (sélecteur de fichiers, n'importe où sur le disque), ou clic
-droit sur des fichiers dans l'explorateur de VS Code ou sur un onglet › **Ajouter le chemin à
-EGM Office**. Glisser un fichier sur le bureau ne marche pas : VS Code ne laisse pas un glisser
+s'ajoute à l'endroit du curseur, ici comme dans une réponse à l'éléphant ou une question à
+Willy : clic droit dans la zone › **Joindre des fichiers…** ou **Joindre des dossiers…**
+(sélecteur, n'importe où sur le disque), ou clic droit sur des fichiers ou des dossiers dans
+l'explorateur de VS Code, ou sur un onglet › **Ajouter le chemin à EGM Office**. Glisser un fichier sur le bureau ne marche pas : VS Code ne laisse pas un glisser
 atteindre le bureau. La revue et la résolution proposent les fichiers du
 projet. La rédaction propose d'abord le document de départ : un brief, une RFC ou un design
 du projet, ou « Automatique » (`concepts_brief.md`, sinon `discussion_summary.md`, comme
