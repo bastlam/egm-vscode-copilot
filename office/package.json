@@ -26,11 +26,13 @@
         { "command": "egmOffice.addPath", "when": "resourceScheme == file", "group": "1_cutcopypaste@9" }
       ],
       "webview/context": [
-        { "command": "egmOffice.attachFiles", "when": "webviewId == 'egmOffice' && egmPaths", "group": "z_egm@1" }
+        { "command": "egmOffice.attachFiles", "when": "webviewId == 'egmOffice' && egmPaths", "group": "z_egm@1" },
+        { "command": "egmOffice.attachFolders", "when": "webviewId == 'egmOffice' && egmPaths", "group": "z_egm@2" }
       ],
       "commandPalette": [
         { "command": "egmOffice.addPath", "when": "false" },
-        { "command": "egmOffice.attachFiles", "when": "false" }
+        { "command": "egmOffice.attachFiles", "when": "false" },
+        { "command": "egmOffice.attachFolders", "when": "false" }
       ]
     },
     "commands": [
@@ -87,6 +89,11 @@
       {
         "command": "egmOffice.attachFiles",
         "title": "%command.attachFiles%",
+        "category": "EGM Office"
+      },
+      {
+        "command": "egmOffice.attachFolders",
+        "title": "%command.attachFolders%",
         "category": "EGM Office"
       },
       {

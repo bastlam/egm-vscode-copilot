@@ -52,6 +52,10 @@ for (const name of names) {
       const question = events.find((e) => e.type === 'gate')!.gate.question;
       for (const n of totals) assert.match(question, new RegExp(`\\b${n}\\b`));
       for (const e of events.filter((e) => e.type === 'deliverable')) assert.ok(d.files[e.path], e.path);
+      // A review names the document it reads (shown first among the Elephant's files), readable too.
+      const targets = events.filter((e) => e.type === 'source' && e.role === 'target');
+      assert.equal(targets.length, name === 'review' ? 1 : 0);
+      for (const e of targets) assert.ok(d.files[e.path], e.path);
     });
   }
 }

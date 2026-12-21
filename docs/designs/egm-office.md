@@ -489,8 +489,8 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   l'icône y montre l'éléphant éveillé sous une ampoule (état `idea` de `nowState()`), et dans
   la scène, tant que ce cadre est ouvert, l'éléphant se réveille sous la même ampoule
   (`pondering` de la scène, posé par `showAsk()` et `hideAsk()`). Pendant cette saisie, la classe
-  `asking` sur `body` met de côté les documents, les Goldfish et le journal de l'action
-  précédente (les listes vides s'affichent) : « Annuler » les rend, et une fois le texte donné
+  `asking` sur `body` met de côté les documents, les Goldfish, le journal, la frise et l'état de
+  l'action précédente (les listes vides s'affichent) : « Annuler » les rend, et une fois le texte donné
   ils restent masqués jusqu'au `reset` de la nouvelle action.
   Le dé `#reroll`, en haut à gauche de la scène, tire une autre pièce que celle affichée
   (`randomTheme()` sans la pièce en cours), pour ce panneau seulement : le réglage ne change pas.
@@ -509,9 +509,13 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   `{server}/notify/` (avec `urls`). Un canal en échec n'est signalé qu'une fois par session ;
   la commande `egmOffice.testNotifications` force l'envoi. La démo, jouée dans le panneau, envoie ses `gate`, `question` et `run.end` à
   l'extension (message `demo.notify`), qui les notifie de même.
-- **Chemins de fichiers dans la saisie** : « Joindre des fichiers… » (commande `egmOffice.attachFiles`, menu
-  contextuel des saisies par `data-vscode-context`, sélecteur de VS Code), la commande `egmOffice.addPath` (clic droit dans l'explorateur ou sur un
-  onglet, message `insertPaths`) ajoutent des chemins absolus au curseur de la saisie active.
+- **Chemins de fichiers et de dossiers dans la saisie** (sujet d'une action, réponse à l'éléphant,
+  question à Willy) : « Joindre des fichiers… » et « Joindre des dossiers… » (commandes
+  `egmOffice.attachFiles` et `egmOffice.attachFolders`, menu contextuel des saisies par
+  `data-vscode-context`, sélecteur de VS Code : deux entrées, car sous Windows et Linux un même
+  sélecteur ne propose pas les deux), la commande `egmOffice.addPath` (clic droit sur des fichiers
+  ou des dossiers dans l'explorateur, ou sur un onglet, message `insertPaths`) ajoutent des chemins
+  absolus au curseur de la saisie active.
   Pas de dépôt sur le panneau : un glisser parti de l'explorateur de VS Code ne l'atteint jamais
   (VS Code bloque les vues web pendant ses glisser), et un fichier venu de l'explorateur du système n'a
   pas de chemin dans une page web.

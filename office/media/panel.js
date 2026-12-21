@@ -2234,8 +2234,9 @@
   /**
    * File paths for the text boxes (topic of the action, answer to the Elephant, helper), at the
    * cursor: from the explorer's or a tab's context menu « Add the path to EGM Office » (command
-   * egmOffice.addPath), or from the box's own context menu « Attach files… » (command
-   * egmOffice.attachFiles, anywhere on the disk). No drop: a drag from VS Code's explorer never
+   * egmOffice.addPath, files or folders), or from the box's own context menu « Attach files… » or
+   * « Attach folders… » (commands egmOffice.attachFiles, egmOffice.attachFolders, anywhere on the
+   * disk). No drop: a drag from VS Code's explorer never
    * reaches the panel (VS Code blocks webviews during its drags), and one from the system's
    * explorer carries no path.
    */

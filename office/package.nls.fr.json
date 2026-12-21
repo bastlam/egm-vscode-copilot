@@ -12,6 +12,7 @@
   "command.exportJournal": "Exporter le journal de l’action affichée",
   "command.addPath": "Ajouter le chemin à EGM Office",
   "command.attachFiles": "Joindre des fichiers…",
+  "command.attachFolders": "Joindre des dossiers…",
   "config.uiLanguage": "Langue de l’interface d’EGM Office : bureau, journal, aide, choix et notifications. **Langue de VS Code** suit l’éditeur (anglais si ce n’est aucune de celles-ci). Appliquée aussitôt au bureau ouvert. Les titres des commandes et ces réglages suivent la langue d’affichage de VS Code.",
   "config.uiLanguage.auto": "Langue de VS Code",
   "config.language": "Langue des échanges, des validations, des livrables et des consignes des goldfish. **Demander à chaque action** propose le choix au lancement (le dernier choix est présélectionné).",

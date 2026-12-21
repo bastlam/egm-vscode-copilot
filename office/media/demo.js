@@ -88,6 +88,7 @@
       holds: 'Ce qui tient',
       holdsItem: 'Le périmètre est court et clair.',
       brief: '# Brief (démo) : export des commandes\n\n> Document fictif de la démo d’EGM Office.\n\n## Problème\n\nLa comptabilité ressaisit chaque mois les commandes à la main.\n\n## Proposition\n\nUn export CSV planifié, filtré par période, réservé aux rôles comptables.\n\n## Points ouverts\n\n- Commandes remboursées : incluses ou non ?\n- Fuseau horaire des dates.\n',
+      design: '# Conception (démo) : export des commandes\n\n> Document fictif de la démo d’EGM Office.\n\n## Objectif\n\nPermettre à la comptabilité d’exporter les commandes d’une période en CSV.\n\n## Solution\n\nUn bouton « Exporter » sur la liste des commandes, ouvert à tout utilisateur connecté, produit un fichier CSV des commandes filtrées.\n\n## Points ouverts\n\n- Commandes remboursées : incluses ou non ?\n',
       critic: '# Rapport critique (démo)\n\n> Document fictif de la démo d’EGM Office.\n\n| Gravité | Constat |\n| --- | --- |\n| Bloquant | Authentification sans autorisation |\n| Bloquant | Section « Alternatives envisagées » absente |\n| Majeur | « Vraiment pénible » : formulation subjective |\n',
     },
     en: {
@@ -172,6 +173,7 @@
       holds: 'What holds',
       holdsItem: 'The scope is short and clear.',
       brief: '# Brief (demo): order export\n\n> Made-up document of the EGM Office demo.\n\n## Problem\n\nEvery month, accounting types the orders in again by hand.\n\n## Proposal\n\nA scheduled CSV export, filtered by period, for accounting roles only.\n\n## Open points\n\n- Refunded orders: in or out?\n- Time zone of the dates.\n',
+      design: '# Design (demo): order export\n\n> Made-up document of the EGM Office demo.\n\n## Goal\n\nLet accounting export a period’s orders as CSV.\n\n## Solution\n\nAn « Export » button on the order list, open to any signed-in user, writes a CSV file of the filtered orders.\n\n## Open points\n\n- Refunded orders: included or not?\n',
       critic: '# Critical report (demo)\n\n> Made-up document of the EGM Office demo.\n\n| Severity | Finding |\n| --- | --- |\n| Blocker | Authentication without authorization |\n| Blocker | No “Alternatives considered” section |\n| Major | “Really annoying”: subjective wording |\n',
     },
   };
@@ -222,11 +224,15 @@ ${items.join('\n')}
     });
     const deliverable = review ? 'docs/critic_report.md' : 'docs/brief-export.md';
     files[deliverable] = review ? x.critic : x.brief;
+    // The document a review reads: first among the Elephant's files, as in a real review.
+    const target = 'docs/design-export.md';
+    if (review) files[target] = x.design;
     // A brainstorm starts like a real one: its idea, typed in the office (here, filled in already).
     const steps = [
       ...(review ? [] : [{ ask: x.bIdea }]),
       [0, { type: 'run.start', model: x.model, workflow }],
       [100, { type: 'stage', stage: review ? '7' : 'brainstorm', label: '' }],
+      ...(review ? [[100, { type: 'source', path: target, role: 'target' }]] : []),
       [100, { type: 'lead.turn.start', turn: 1 }],
       // The Elephant's turns last long enough to see what it does (activity below: reading, the
       // web, writing…), each posture held a few seconds as in a real action.
@@ -254,10 +260,10 @@ ${items.join('\n')}
       // The frieze of EGM's path as the extension would work it out (flow.cjs): a review of a
       // design written elsewhere, or a brainstorm; then, once it ends, the next step to start.
       flow: { type: 'flow', workflow, steps: review
-        ? [{ key: 'brainstorm', state: 'skipped' }, { key: 'draft', state: 'skipped', doc: 'docs/design.md' }, { key: 'review', state: 'current' }, { key: 'resolve', state: 'todo' }]
+        ? [{ key: 'brainstorm', state: 'skipped' }, { key: 'draft', state: 'skipped', doc: target }, { key: 'review', state: 'current' }, { key: 'resolve', state: 'todo' }]
         : [{ key: 'brainstorm', state: 'current' }, { key: 'draft', state: 'todo' }, { key: 'review', state: 'todo' }, { key: 'resolve', state: 'todo' }] },
       flowEnd: { type: 'flow', workflow, steps: review
-        ? [{ key: 'brainstorm', state: 'skipped' }, { key: 'draft', state: 'skipped', doc: 'docs/design.md' }, { key: 'review', state: 'done', doc: deliverable }, { key: 'resolve', state: 'next' }]
+        ? [{ key: 'brainstorm', state: 'skipped' }, { key: 'draft', state: 'skipped', doc: target }, { key: 'review', state: 'done', doc: deliverable }, { key: 'resolve', state: 'next' }]
         : [{ key: 'brainstorm', state: 'done', doc: deliverable }, { key: 'draft', state: 'next' }, { key: 'review', state: 'todo' }, { key: 'resolve', state: 'todo' }] },
       // « What next? » as the extension would work it out (next.cjs): read, then the usual next action.
       next: { type: 'next', workflow, steps: [
