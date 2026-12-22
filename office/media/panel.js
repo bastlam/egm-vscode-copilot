@@ -84,7 +84,9 @@
   function renderUsage() {
     const pill = $('usage');
     const total = usage.lead && usage.goldfish ? addUsage(usage.lead, usage.goldfish) : usage.lead || usage.goldfish;
-    const limit = usage.limit;
+    // The account limit only while an action runs: once it ends (or before a resumed one reports
+    // again) it is no longer current.
+    const limit = running ? usage.limit : null;
     if (!total && !limit) {
       if (!pill.hidden) { pill.hidden = true; fitLog(); }
       return;
@@ -125,9 +127,10 @@
     if (pill.hidden) { pill.hidden = false; fitLog(); }
   }
 
-  function onUsage(event) {
+  function onUsage(event, replay = false) {
     if (event.usage) usage[event.who === 'goldfish' ? 'goldfish' : 'lead'] = addUsage(usage[event.who === 'goldfish' ? 'goldfish' : 'lead'], event.usage);
-    if (event.limit) usage.limit = event.limit;
+    // The limit of an earlier part (history of a resumed action) is out of date: not kept.
+    if (event.limit && !replay) usage.limit = event.limit;
     renderUsage();
   }
 
@@ -138,6 +141,7 @@
     $('resume').disabled = value;
     renderApproval();
     renderVersion();
+    renderUsage();
   }
 
   /**
@@ -845,7 +849,7 @@
         addDeliverable(event);
         break;
       case 'usage':
-        onUsage(event);
+        onUsage(event, replay);
         break;
       case 'source': {
         const doc = { report: event.path, title: event.path.split('/').pop(), source: true, ...(event.role === 'target' ? { target: true } : {}) };
