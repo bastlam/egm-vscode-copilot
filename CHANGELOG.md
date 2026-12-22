@@ -10,6 +10,9 @@
   goldfish. Le choix suivant du modèle rappelle la version vue au dernier lancement.
 - **En-tête** : le nom du skill monte sur la ligne du titre (« Résolution (egm-resolve) ») ; la
   ligne de détails garde le projet, le moteur, les modèles et la langue.
+- **Limite du compte** (Claude Code) : affichée en bas seulement pendant l'exécution d'une
+  action. Une fois l'action finie, ou à la reprise tant que Claude Code ne l'a pas redonnée,
+  elle disparaît : elle n'est plus d'actualité. Les tokens et le coût restent.
 
 ## 0.46.0 — 2026-12-21
 

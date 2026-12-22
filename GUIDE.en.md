@@ -493,7 +493,8 @@ CLI reports it: tokens (input and output), plus premium requests and AI credits 
 CLI, or an estimated cost in dollars with Claude Code. Its tooltip details the elephant and
 the goldfish (including the share served from the cache). With Claude Code, the line also
 shows the account limit (5-hour, weekly) when it is nearly reached (orange) or reached (red),
-with the reset time in the tooltip. Copilot's monthly quota and Codex's limits are not given
+with the reset time in the tooltip, and only while an action runs: once it ends, or on a
+resume until Claude Code reports it again, it is no longer current. Copilot's monthly quota and Codex's limits are not given
 by their CLI: see `/usage` in Copilot CLI or your account settings. Willy's help is not
 counted.
 

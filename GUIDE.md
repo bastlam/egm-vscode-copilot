@@ -644,7 +644,9 @@ CLI du moteur : tokens (entrée et sortie), plus les requêtes premium et crédi
 Copilot CLI, ou un coût estimé en dollars avec Claude Code. Le survol détaille l'éléphant et
 les goldfish (dont la part servie par le cache). Avec Claude Code, cette ligne montre aussi la
 limite du compte (5 h, hebdomadaire) quand elle est bientôt atteinte (orange) ou atteinte
-(rouge), avec l'heure de réinitialisation au survol. Le quota mensuel de Copilot et les
+(rouge), avec l'heure de réinitialisation au survol, et seulement pendant l'exécution d'une
+action : une fois l'action finie, ou à la reprise tant que Claude Code ne l'a pas redonnée,
+elle n'est plus d'actualité. Le quota mensuel de Copilot et les
 limites de Codex ne sont pas fournis par leur CLI : voir `/usage` dans Copilot CLI ou les
 réglages du compte. L'aide de Willy n'est pas comptée.
 
