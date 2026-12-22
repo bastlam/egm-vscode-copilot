@@ -1212,6 +1212,7 @@ async function chooseTheme(context) {
     own('random'),
     ...values.filter((id) => !['random', 'none', 'extension'].includes(id)).map(own),
     ...(brought.length ? [{ label: t('theme.extensions'), kind: vscode.QuickPickItemKind.Separator }, ...brought] : []),
+    { label: '', kind: vscode.QuickPickItemKind.Separator },
     own('none'),
     ...more,
   ];
