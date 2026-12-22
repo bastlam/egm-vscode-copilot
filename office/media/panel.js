@@ -167,6 +167,20 @@
     const input = item.input || {};
     return typeof input.command === 'string' ? input.command : JSON.stringify(input, null, 2);
   };
+  /** Past this many characters, a command is folded in the journal, its beginning in the entry. */
+  const COMMAND_SHOWN = 100;
+  /**
+   * A command of the Elephant in the journal: its beginning in the entry, and the whole command
+   * in a fold below when it has several lines (a script, a here-string) or one long line (a
+   * PowerShell script on one line), as events.jsonl keeps it.
+   */
+  function logCommand(kind, key, item) {
+    const text = approvalText(item).replace(/\s+$/, '');
+    const first = text.split('\n')[0];
+    const shown = first.length > COMMAND_SHOWN ? first.slice(0, COMMAND_SHOWN).replace(/\s+$/, '') : first;
+    const folded = shown !== text;
+    log(kind, t(key, { command: folded ? `${shown} …` : text }), folded ? text : undefined);
+  }
   function renderApproval() {
     const item = running ? approvals[0] : undefined;
     $('approval').hidden = !item;
@@ -817,11 +831,11 @@
       case 'approval':
         // Allowed for the whole action: the command runs at once, the journal says which.
         if (event.auto) {
-          log('lead', t('p.approvalAuto', { command: approvalText(event).split('\n')[0] }));
+          logCommand('lead', 'p.approvalAuto', event);
           break;
         }
         if (!approvals.some((item) => item.id === event.id)) approvals.push(event);
-        log('ask', t('p.approvalAsked', { command: approvalText(event).split('\n')[0] }));
+        logCommand('ask', 'p.approvalAsked', event);
         renderApproval();
         break;
       case 'approval.done':

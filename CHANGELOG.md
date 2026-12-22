@@ -8,6 +8,11 @@
   où il continue de suivre l'action. La même icône ou Échap le remet à sa place ; il y revient
   de lui-même quand une question, une commande à autoriser ou le texte d'une nouvelle action
   attend.
+- **Commandes longues dans le journal** : « L'éléphant demande à lancer » et « Commande lancée
+  sans demander » ne montraient que la première ligne d'une commande sur plusieurs lignes (un
+  script, une chaîne `@' … '@`), et étalaient une longue commande sur une ligne sur tout le
+  journal. Au-delà d'une ligne ou de 100 caractères, l'entrée montre le début de la commande,
+  se termine par « … » et se déplie sur la commande entière.
 - **Hauteur de la réponse, question agrandie** : la barre entre la question et la réponse pouvait
   rester bloquée, et un simple clic juste après un double-clic réduisait aussitôt la zone de
   texte. Un clic sans mouvement ne change plus la hauteur, et la place disponible est mesurée
