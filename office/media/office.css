@@ -183,6 +183,8 @@ body.roomy:not(.no-scene):has(#gate:not([hidden])) .stage, body.roomy:not(.no-sc
 @keyframes gate-nudge { 0%, 100% { outline-color: transparent; } 30%, 70% { outline-color: var(--wait); } }
 .gate.nudge .gate-options button, .gate.nudge .gate-hint { outline: 2px solid transparent; outline-offset: 1px; animation: gate-nudge 0.9s ease-in-out 1; }
 .gate-form { flex: 0 0 auto; display: flex; flex-direction: column; gap: 6px; }
+/* Apart from the options above it, so the text box does not read as one of them. */
+.gate-options:not(:empty) + .gate-form { margin-top: 10px; }
 .gate-body { display: flex; flex-direction: column; min-height: 0; }
 /* Asking the dunce for help: the question folds into one line, the help takes the room left. */
 /* Never shorter than 26rem: below a small room (narrow panel), the question and the help would

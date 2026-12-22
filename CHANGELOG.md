@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Options de l'éléphant en deux clics** : un clic sur une option la sélectionne (en bleu,
+  avec une infobulle), un clic sur l'option sélectionnée l'envoie, pour qu'aucune réponse ne
+  parte par mégarde. Au départ, l'option par défaut est sélectionnée. Avant, cela dépendait du
+  focus : un clic envoyait parfois l'option, parfois la sélectionnait seulement. Un clic compte
+  même si le panneau bouge entre l'appui et le relâchement ; au clavier, Entrée ou Espace sur
+  l'option sélectionnée l'envoie.
+- **Zone de réponse détachée des options** : un espace sépare maintenant la zone de texte
+  des boutons d'option, qu'elle ne semble plus prolonger.
+
 ## 0.50.1 — 2026-12-22
 
 ### EGM Office (extension 0.50.1)
