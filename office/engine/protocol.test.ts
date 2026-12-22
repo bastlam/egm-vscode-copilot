@@ -136,6 +136,8 @@ test('an unreadable dispatch is read again once the lead fixes it; Windows paths
     writeFileSync(file, '{"key": "comprehension", "task": ');
     const [broken] = readDispatches(dir, new Set());
     assert.equal(broken.task, '');
+    assert.equal(broken.key, 'comprehension', 'the lens, from the file name');
+    assert.match(broken.unreadable ?? '', /JSON|end/i, 'why, for the office log');
     const handled = new Set([`${broken.id}@${broken.mtime}`]);
     assert.deepEqual(readDispatches(dir, handled), [], 'unchanged: not read again');
     // Fixed in place, but with the unescaped Windows paths a lead often writes (\r, \n, \b included).

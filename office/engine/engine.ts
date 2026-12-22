@@ -873,8 +873,10 @@ async function runGoldfish(dispatch: Dispatch, ctx: WaveContext): Promise<Goldfi
   const report = join(ctx.resultsDir, `${dispatch.id}.md`);
   const base = { id: dispatch.id, key: dispatch.key, title: dispatch.title, report };
   if (!dispatch.task) {
-    ctx.emit({ type: 'goldfish.end', id: dispatch.id, key: dispatch.key, status: 'not run', ms: 0, report, attempt: 0 });
-    return { ...base, status: 'not run', reason: 'unreadable dispatch file (invalid JSON or no task); fix that file in place or write a new one' };
+    const why = dispatch.unreadable ? `: ${dispatch.unreadable}` : '';
+    const detail = `${dispatch.id}.json${why}`;
+    ctx.emit({ type: 'goldfish.end', id: dispatch.id, key: dispatch.key, status: 'not run', ms: 0, report, attempt: 0, detail });
+    return { ...base, status: 'not run', reason: `unreadable dispatch file (invalid JSON or no task${why}); fix that file in place or write a new one` };
   }
   for (let attempt = 1; attempt <= 2 && !ctx.signal.aborted; attempt += 1) {
     ctx.emit({ type: 'goldfish.start', id: dispatch.id, key: dispatch.key, title: dispatch.title, attempt, ...(dispatch.brainstorm ? { mode: 'brainstorm' as const } : {}) });

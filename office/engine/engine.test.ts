@@ -327,6 +327,25 @@ test('each Copilot CLI Goldfish runs in a Copilot home of its own, its session d
   }
 });
 
+test('a Goldfish whose dispatch file is unreadable is not started, and the office and the lead are told why', async () => {
+  const { runGoldfishWave } = await import('./engine.ts');
+  const project = mkdtempSync(join(tmpdir(), 'egm-wave-'));
+  try {
+    const events: OfficeEvent[] = [];
+    const [outcome] = await runGoldfishWave([
+      { id: '04-design_critic', key: 'design_critic', title: 'design_critic', task: '', unreadable: 'Unexpected end of JSON input' },
+    ], {
+      project, resultsDir: join(project, 'results'), model: 'test-model', language: 'French', maxParallel: 1, timeoutMs: 1000,
+      bin: '/nowhere/copilot', signal: new AbortController().signal, emit: (event) => events.push(event),
+    });
+    assert.deepEqual(events.map((e) => e.type === 'goldfish.end' && [e.key, e.attempt, e.detail]),
+      [['design_critic', 0, '04-design_critic.json: Unexpected end of JSON input']]);
+    assert.match(outcome.reason ?? '', /no task: Unexpected end of JSON input\); fix that file/);
+  } finally {
+    rmSync(project, { recursive: true, force: true });
+  }
+});
+
 test('a failed reviewer says why, in one line', async () => {
   const { failureDetail } = await import('./engine.ts');
   const busy = 'Execution failed: Failed to get response from the AI model; retried 5 times (Request-ID 5B3C) Last error: 503 Sorry, the upstream model provider is currently experiencing high demand.';

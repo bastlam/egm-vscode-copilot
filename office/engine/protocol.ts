@@ -11,6 +11,8 @@ export interface Dispatch {
   title: string;
   /** Modification time of an unreadable file (empty task), so a fixed file is read again. */
   mtime?: number;
+  /** Why the file could not be read (empty task): the JSON error, or a missing task. */
+  unreadable?: string;
   /** Full task for the reviewer, written by the lead (paths absolute). */
   task: string;
   /**
@@ -558,11 +560,13 @@ export function readDispatches(dispatchDir: string, handled: Set<string>): Dispa
       // Some models write the task as an object (persona, target, reading list…): the reviewer
       // gets it as readable JSON rather than nothing.
       if (value.task && typeof value.task === 'object') value.task = JSON.stringify(value.task, null, 2);
-      if (typeof value.task !== 'string' || !value.task.trim()) throw new Error('missing task');
+      if (typeof value.task !== 'string' || !value.task.trim()) throw new Error('no "task" text');
       const brainstorm = /\bMode\s*:?\s*\**\s*BRAINSTORM\b/i.test(value.task);
       found.push({ id, key: String(value.key ?? id), title: String(value.title ?? value.key ?? id), task: value.task, ...(brainstorm ? { brainstorm } : {}) });
     } catch (error) {
-      found.push({ id, key: id, title: id, task: '', mtime });
+      // The lens from the file name (`04-design_critic`), so the office names the Goldfish.
+      const key = id.replace(/^\d+[-_]/, '') || id;
+      found.push({ id, key, title: key, task: '', mtime, unreadable: error instanceof Error ? error.message : String(error) });
     }
   }
   return found;
