@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Pas d'effort avec le modèle auto de Copilot** : Copilot CLI refuse tout effort de réflexion
+  avec ce modèle (« Reasoning effort is not supported when using the "auto" model »), et
+  l'action échouait dès son démarrage. L'effort n'est plus demandé pour un modèle Copilot
+  `auto`, éléphant comme goldfish, ni transmis, même par la reprise d'une action plus ancienne.
+
 ## 0.50.2 — 2026-12-22
 
 ### EGM Office (extension 0.50.2)
