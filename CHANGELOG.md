@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.51.0 — 2026-12-22
 
-### EGM Office
+### EGM Office (extension 0.51.0)
 
 - **Willy réfléchit** : sous la question qu'on vient de poser à Willy, une ligne « Réfléchit »
   avec des points animés et le temps écoulé reste affichée jusqu'à sa réponse, une erreur ou
@@ -11,6 +11,12 @@
   avec ce modèle (« Reasoning effort is not supported when using the "auto" model »), et
   l'action échouait dès son démarrage. L'effort n'est plus demandé pour un modèle Copilot
   `auto`, éléphant comme goldfish, ni transmis, même par la reprise d'une action plus ancienne.
+
+### Maintenance
+
+- CI : tests en Python 3.10 (version minimale) et 3.14 (celle qu'installe `install.ps1` faute
+  de Python) au lieu de 3.13 ; tests du moteur EGM Office une fois par système au lieu de
+  dans chaque job Python.
 
 ## 0.50.2 — 2026-12-22
 
