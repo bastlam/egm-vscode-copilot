@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Options de l'éléphant au premier clic** : dans VS Code, cliquer une option qui n'avait pas
+  le focus la sélectionnait sans l'envoyer, et il fallait cliquer une seconde fois. La page
+  pouvait bouger entre l'appui et le relâchement, et le navigateur ne comptait alors pas le
+  clic. Un appui et un relâchement au même endroit de l'écran envoient maintenant l'option ;
+  le clavier (Entrée, Espace) marche comme avant.
+
 ## 0.50.1 — 2026-12-22
 
 ### EGM Office (extension 0.50.1)

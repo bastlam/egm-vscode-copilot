@@ -675,6 +675,35 @@
     list.hidden = !pending.options?.length;
   }
 
+  /**
+   * A button that acts on a press and release at the same place on the screen, not only on the
+   * browser's click: in VS Code, the first press in the panel can move the page under the pointer
+   * (the panel becoming active), and the browser then drops the click, leaving the option focused
+   * but not sent. Keyboard (Enter, Space) still goes through the click. `act` runs once.
+   */
+  let pressed = null;
+  function pressable(button, act) {
+    let done = false;
+    const once = () => {
+      if (done || !button.isConnected) return;
+      done = true;
+      act();
+    };
+    button.addEventListener('pointerdown', (e) => {
+      if (e.button === 0 && e.isPrimary) pressed = { button, once, x: e.screenX, y: e.screenY, at: e.timeStamp };
+    });
+    // The keyboard's click, or a mouse click the release below did not take (`once` runs once).
+    button.addEventListener('click', once);
+  }
+  // On the screen, not in the page: a page that moved between press and release still counts.
+  window.addEventListener('pointerup', (e) => {
+    const press = pressed;
+    pressed = null;
+    if (!press || e.button !== 0) return;
+    if (Math.hypot(e.screenX - press.x, e.screenY - press.y) > 8 || e.timeStamp - press.at > 2000) return;
+    press.once();
+  }, true);
+
   function answer(text, shown) {
     // The help's conversation stays in the journal and can be resumed at the next question.
     if (help.entries.some((e) => e.who === 'dunce')) {
@@ -723,7 +752,7 @@
         plus.dataset.i18n = 'html.plusText';
         plus.textContent = t('html.plusText');
         button.append(plus);
-        button.addEventListener('click', () => {
+        pressable(button, () => {
           const extra = $('gate-text').value.trim();
           if (extra) answer(`option ${index}: ${option}\n${extra}`, `${option} — ${extra}`);
           else answer(`option ${index}: ${option}`, option);
