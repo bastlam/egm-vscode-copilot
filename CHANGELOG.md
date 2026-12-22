@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Goldfish Copilot sous Windows** : ils ne démarraient plus (« Could not start GitHub Copilot
+  CLI at …\copilot.cmd: UnsupportedWindowsCommandValue ») quand VS Code mettait son propre
+  lanceur `copilot` (`bin\copilot-shim`) dans le PATH : il passe par `copilot.cmd` et refuse une
+  consigne sur plusieurs lignes. EGM Office prend maintenant le binaire natif de l'installation
+  npm de Copilot CLI, et ne garde ce lanceur qu'en dernier recours.
+
 ## 0.48.0 — 2026-12-22
 
 ### EGM Office (extension 0.48.0)

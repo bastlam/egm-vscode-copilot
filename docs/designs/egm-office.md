@@ -46,7 +46,7 @@ validations EGM par des boutons.
 | Fichier | Rôle |
 | --- | --- |
 | [`extension.cjs`](../../office/extension.cjs) | Activation, commandes, choix de l'action, du moteur, des modèles et de leurs efforts, de la langue et de la cible ; pont moteur ↔ panneau ; installation et mise à jour d'EGM dans le projet. |
-| [`engines.cjs`](../../office/engines.cjs) | Où trouver chaque CLI (`copilot`, `claude`, `codex`) et comment l'installer. |
+| [`engines.cjs`](../../office/engines.cjs) | Où trouver chaque CLI (`copilot`, `claude`, `codex`) et comment l'installer. Le lanceur `copilot` de VS Code (`bin/copilot-shim`, dans le PATH) ne sert qu'en dernier recours : il passe par `copilot.cmd` et refuse un argument sur plusieurs lignes, la consigne d'un goldfish (`-p`) ; le binaire natif d'une installation npm (`@github/copilot-<plateforme>-<arch>`) passe avant. |
 | [`project.cjs`](../../office/project.cjs) | Runtime EGM du projet ou de l'utilisateur, version du manifeste, commande d'installation depuis la dernière release. |
 | [`update.cjs`](../../office/update.cjs) | Dernière release GitHub, VSIX plus récent, contrôle par `SHA256SUMS`. |
 | [`flow.cjs`](../../office/flow.cjs) | Frise du parcours EGM dans la barre du panneau (brainstorm, rédaction, revue, résolution), remontée à travers les actions précédentes du projet. |

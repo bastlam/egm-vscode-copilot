@@ -358,9 +358,19 @@ function codexBinary() {
   return configured !== 'codex' ? configured : detectEngine('codex');
 }
 
+/**
+ * Copilot CLI executable: `egmOffice.copilotPath` when set to something else than `copilot`; else
+ * the one findEngineBinary finds, which passes over VS Code's own copilot launcher (bin/copilot-shim,
+ * on PATH): the Goldfish cannot start through it. Else `copilot`, looked up on PATH by spawn.
+ */
+function copilotBinary() {
+  const configured = String(enginePath('copilot') || '').trim() || 'copilot';
+  return configured !== 'copilot' ? configured : detectEngine('copilot') ?? 'copilot';
+}
+
 /** Executable of the engine, or undefined (with an error shown) when Claude Code or Codex cannot be found. */
 function engineBinary(engine) {
-  if (engine === 'copilot') return vscode.workspace.getConfiguration('egmOffice').get('copilotPath', 'copilot');
+  if (engine === 'copilot') return copilotBinary();
   const bin = engine === 'codex' ? codexBinary() : claudeBinary();
   if (!bin) {
     vscode.window.showErrorMessage(tr()(engine === 'codex' ? 'ext.codexMissing' : 'ext.claudeMissing'));
