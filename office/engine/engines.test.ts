@@ -54,6 +54,22 @@ test('Codex is found in a global npm install, and a configured path is used when
     assert.equal(findEngineBinary('codex', join(home, 'absent'), options), undefined);
   }));
 
+test('Copilot: VS Code\'s copilot launcher is passed over for the npm install\'s native binary, kept as a last resort', () =>
+  withHome((home) => {
+    // VS Code puts bin/copilot-shim on PATH: its copilot.exe refuses a prompt on several lines.
+    const shimDir = join(home, 'VS Code', 'bin', 'copilot-shim');
+    const shim = touch(join(shimDir, 'copilot.exe'));
+    const options = { env: { PATH: shimDir, APPDATA: join(home, 'Roaming'), LOCALAPPDATA: join(home, 'Local') }, platform: 'win32', home };
+    assert.equal(findEngineBinary('copilot', 'copilot', options), shim, 'nothing else: the launcher still serves the Elephant');
+    const native = touch(join(home, 'Roaming', 'npm', 'node_modules', '@github', 'copilot', 'node_modules', '@github', 'copilot-win32-x64', 'copilot.exe'));
+    assert.equal(findEngineBinary('copilot', 'copilot', options), native);
+    const installer = touch(join(home, 'Local', 'GitHubCopilotCLI', 'copilot.exe'));
+    assert.equal(findEngineBinary('copilot', 'copilot', options), installer, 'the standalone installer comes first');
+    const onPathBin = join(home, 'bin');
+    const own = touch(join(onPathBin, 'copilot.exe'));
+    assert.equal(findEngineBinary('copilot', 'copilot', { ...options, env: { ...options.env, PATH: `${shimDir};${onPathBin}` } }), own, 'another copilot on PATH wins');
+  }));
+
 test('install commands start a CLI that EGM Office can find, and say how to sign in', () => {
   assert.equal(setupOf('copilot', 'win32').command, 'winget install GitHub.Copilot', 'npm would only give copilot.cmd');
   assert.equal(setupOf('copilot', 'linux').command, 'npm install -g @github/copilot');

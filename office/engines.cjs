@@ -43,15 +43,15 @@ function isFile(file) {
   }
 }
 
-/** An executable reachable through PATH, as `spawn` (no shell) can start it. */
-function onPath(name, env = process.env, platform = process.platform) {
+/** An executable reachable through PATH, as `spawn` (no shell) can start it; `skip` leaves some out. */
+function onPath(name, env = process.env, platform = process.platform, skip = () => false) {
   const extensions = platform === 'win32' ? ['.exe', '.com'] : [''];
   const key = Object.keys(env).find((k) => k.toUpperCase() === 'PATH') ?? 'PATH';
   for (const dir of String(env[key] || '').split(platform === 'win32' ? ';' : ':')) {
     if (!dir) continue;
     for (const extension of extensions) {
       const candidate = path.join(dir, name + extension);
-      if (isFile(candidate)) return candidate;
+      if (isFile(candidate) && !skip(candidate)) return candidate;
     }
   }
   return undefined;
@@ -82,6 +82,37 @@ function codexNpmBinaries(env = process.env, platform = process.platform, home =
 }
 
 /**
+ * VS Code's own `copilot` launcher (`<VS Code>/bin/copilot-shim/copilot.exe`, put on PATH): it
+ * starts the npm install's `copilot.cmd`, and refuses any argument cmd.exe cannot carry, such as a
+ * prompt on several lines (`UnsupportedWindowsCommandValue`), which is how a Goldfish gets its task.
+ */
+function isVsCodeCopilotShim(file) {
+  return path.basename(path.dirname(file)).toLowerCase() === 'copilot-shim';
+}
+
+/**
+ * Native binaries of a global npm install of @github/copilot (`copilot-<platform>-<arch>`, inside
+ * the package or hoisted next to it): what its `copilot.cmd` (Windows) ends up starting.
+ */
+function copilotNpmBinaries(env = process.env, platform = process.platform, home = os.homedir()) {
+  const roots = platform === 'win32'
+    ? [env.APPDATA && path.join(env.APPDATA, 'npm', 'node_modules')]
+    : ['/usr/local/lib/node_modules', '/opt/homebrew/lib/node_modules', path.join(home, '.npm-global', 'lib', 'node_modules')];
+  const exe = platform === 'win32' ? 'copilot.exe' : 'copilot';
+  const found = [];
+  for (const root of roots.filter(Boolean)) {
+    for (const scope of [path.join(root, '@github', 'copilot', 'node_modules', '@github'), path.join(root, '@github')]) {
+      let packages = [];
+      try {
+        packages = fs.readdirSync(scope).filter((name) => name.startsWith(`copilot-${platform}-`));
+      } catch { /* not installed there */ }
+      for (const name of packages) found.push(path.join(scope, name, exe));
+    }
+  }
+  return found;
+}
+
+/**
  * The executable of an engine, or undefined when it cannot be found. `configured` is the
  * egmOffice.<engine>Path setting: another value than the plain command name is taken as is when
  * it names a file or a command on PATH. `extra` lists more candidates (Claude Code's binary
@@ -94,13 +125,19 @@ function findEngineBinary(engine, configured, { env = process.env, platform = pr
   const exe = platform === 'win32' ? `${name}.exe` : name;
   const local = env.LOCALAPPDATA || path.join(home, 'AppData', 'Local');
   const candidates = {
-    copilot: platform === 'win32'
-      ? [path.join(local, 'GitHubCopilotCLI', exe), path.join(local, 'Microsoft', 'WinGet', 'Links', exe)]
-      : [path.join(home, '.local', 'bin', exe), ...system.map((dir) => path.join(dir, exe))],
+    copilot: [
+      ...(platform === 'win32'
+        ? [path.join(local, 'GitHubCopilotCLI', exe), path.join(local, 'Microsoft', 'WinGet', 'Links', exe)]
+        : [path.join(home, '.local', 'bin', exe), ...system.map((dir) => path.join(dir, exe))]),
+      ...copilotNpmBinaries(env, platform, home),
+    ],
     claude: [path.join(home, '.local', 'bin', exe)],
     codex: codexNpmBinaries(env, platform, home),
   }[name];
-  return onPath(name, env, platform) ?? [...candidates, ...extra].find((candidate) => candidate && isFile(candidate));
+  // VS Code's copilot launcher only when there is no other (the Goldfish cannot start through it).
+  const shim = name === 'copilot' ? isVsCodeCopilotShim : () => false;
+  return onPath(name, env, platform, shim) ?? [...candidates, ...extra].find((candidate) => candidate && isFile(candidate))
+    ?? (name === 'copilot' ? onPath(name, env, platform) : undefined);
 }
 
-module.exports = { ENGINE_LABELS, setupOf, findEngineBinary, onPath, codexNpmBinaries };
+module.exports = { ENGINE_LABELS, setupOf, findEngineBinary, onPath, codexNpmBinaries, copilotNpmBinaries, isVsCodeCopilotShim };
