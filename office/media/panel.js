@@ -171,6 +171,7 @@
     const item = running ? approvals[0] : undefined;
     $('approval').hidden = !item;
     if (!item) return;
+    setLogRoomy(false);
     const input = item.input || {};
     const what = String(input.description || (typeof input.command === 'string' ? '' : t('p.approvalTool', { tool: item.tool })));
     $('approval-what').textContent = what;
@@ -686,6 +687,7 @@
     Object.assign(help, { entries: [], resume: false, question, options, asked: help.asked + 1, file: '' });
     $('gate-helper').hidden = !helpAvailable();
     $('gate').hidden = false;
+    setLogRoomy(false);
     renderMarkdown($('gate-question'), message || question);
     $('gate-question').scrollTop = 0;
     const box = $('gate-options');
@@ -1537,6 +1539,35 @@
     if (e.key !== 'Escape') return;
     if (!$('report').hidden) closeReport();
     else if (!$('help').hidden) toggleHelp(false);
+    else if (document.body.classList.contains('log-roomy')) setLogRoomy(false);
+  });
+  /**
+   * The journal enlarged, over the whole panel (#log-room); it keeps following the action. Back
+   * to its place by the same button or Escape, and by itself when something waits for the person
+   * (a question, a command to allow, the text of a new action).
+   */
+  function setLogRoomy(on) {
+    const was = document.body.classList.contains('log-roomy');
+    document.body.classList.toggle('log-roomy', on);
+    const button = $('log-room');
+    button.setAttribute('aria-pressed', String(on));
+    button.dataset.i18nAriaLabel = on ? 'html.logRoomOff' : 'html.logRoomOn';
+    button.dataset.i18nTitle = on ? 'html.logRoomOffTitle' : 'html.logRoomOnTitle';
+    button.setAttribute('aria-label', t(button.dataset.i18nAriaLabel));
+    button.title = t(button.dataset.i18nTitle);
+    if (on !== was) {
+      // The same lines in view: at the end when it was there, else where the reader was.
+      const list = $('log');
+      const atEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 8;
+      requestAnimationFrame(() => {
+        if (atEnd) list.scrollTop = list.scrollHeight;
+        if (!on) fitLog();
+      });
+    }
+  }
+  $('log-room').addEventListener('click', (e) => {
+    e.stopPropagation(); // the journal's card would unfold the blocks folded around a question
+    setLogRoomy(!document.body.classList.contains('log-roomy'));
   });
 
   $('start').addEventListener('click', () => send({ type: 'start' }));
@@ -1563,6 +1594,7 @@
     $('welcome').hidden = true;
     $('ask').hidden = false;
     document.body.classList.add('asking');
+    setLogRoomy(false);
     scene.pondering = true;
     $('ask-text').focus();
     fitRoom();

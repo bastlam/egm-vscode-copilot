@@ -606,6 +606,11 @@ de lecture est mis en évidence (à partir de deux titres). Sur un panneau large
 Fermer l'onglet du bureau n'arrête pas l'action : en le rouvrant, le journal, les
 goldfish, les enveloppes et la validation en attente sont rétablis.
 
+L'icône d'agrandissement à côté de « Exporter » affiche le journal sur tout le panneau ; il
+continue de suivre l'action. L'icône de réduction ou Échap le remet à sa place, et il y revient
+de lui-même quand une question, une commande à autoriser ou le texte d'une nouvelle action vous
+attend.
+
 « Exporter », en haut à droite du journal (ou la commande **EGM Office : Exporter le journal
 de l'action affichée**), enregistre le journal de l'action dans un fichier Markdown, à
 l'endroit choisi (par défaut `journal.md` dans le dossier de l'action) : tours de l'éléphant,

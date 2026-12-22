@@ -501,6 +501,10 @@ counted.
 Closing the office tab does not stop the action. Reopening it restores the log, goldfish,
 envelopes, and pending approval.
 
+The enlarge icon beside **Export** shows the journal over the whole panel; it keeps following
+the action. The reduce icon or Escape puts it back, and it goes back by itself when a question,
+a command to allow or a new action's text waits for you.
+
 **Export**, at the top right of the journal (or the command **EGM Office: Export the journal of
 the action shown**), saves the action's journal as a Markdown file where you choose (by default
 `journal.md` in the action's folder): the elephant's turns, questions and answers, goldfish and

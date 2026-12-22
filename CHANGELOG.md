@@ -4,6 +4,10 @@
 
 ### EGM Office
 
+- **Journal en grand** : une icône à côté de « Exporter » affiche le journal sur tout le panneau,
+  où il continue de suivre l'action. La même icône ou Échap le remet à sa place ; il y revient
+  de lui-même quand une question, une commande à autoriser ou le texte d'une nouvelle action
+  attend.
 - **Hauteur de la réponse, question agrandie** : la barre entre la question et la réponse pouvait
   rester bloquée, et un simple clic juste après un double-clic réduisait aussitôt la zone de
   texte. Un clic sans mouvement ne change plus la hauteur, et la place disponible est mesurée
