@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Willy réfléchit** : sous la question qu'on vient de poser à Willy, une ligne « Réfléchit »
+  avec des points animés et le temps écoulé reste affichée jusqu'à sa réponse, une erreur ou
+  « Arrêter ».
+
 ## 0.50.2 — 2026-12-22
 
 ### EGM Office (extension 0.50.2)

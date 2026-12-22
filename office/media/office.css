@@ -210,6 +210,15 @@ body.no-scene .gate.helping { height: auto; }
 .helper-log li.you { border-color: var(--accent); }
 .helper-log li.dunce { border-color: var(--link); background: var(--vscode-textBlockQuote-background, rgba(127, 127, 127, 0.08)); }
 .helper-log li.earlier { opacity: 0.6; }
+/* Willy at work on the question just sent (panel.js, thinkingEntry). */
+.helper-thinking { display: flex; align-items: baseline; gap: 6px; font-style: italic; opacity: 0.85; }
+.thinking-dots { display: inline-flex; gap: 3px; }
+.thinking-dots i { width: 4px; height: 4px; border-radius: 50%; background: var(--link); animation: thinking-dot 1.2s ease-in-out infinite; }
+.thinking-dots i:nth-child(2) { animation-delay: 0.2s; }
+.thinking-dots i:nth-child(3) { animation-delay: 0.4s; }
+@keyframes thinking-dot { 0%, 80%, 100% { opacity: 0.25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-2px); } }
+.thinking-time { margin-left: auto; font-style: normal; font-size: 0.8rem; opacity: 0.7; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .thinking-dots i { animation: none; opacity: 0.7; } }
 /* The reply Willy suggests sending, set apart from his advice (« Use in my answer » takes it). */
 .helper-answer { margin: 6px 0 2px; padding: 4px 8px; border: 1px dashed var(--link); border-radius: 3px; }
 .helper-answer-label { display: block; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--link); }

@@ -393,7 +393,8 @@ office: **Start** to go. No model is called and no tokens are consumed.
 
 **Ask Willy for help:** during an elephant question, **Ask for
 help** folds the question into one line and opens a conversation with Willy, the dunce-cap character, who stands
-up by his chair with a "?". Pick the model and ask (Ctrl+Enter). Willy answers pragmatically:
+up by his chair with a "?". Pick the model and ask (Ctrl+Enter): "Thinking", with the time elapsed, shows under the
+question until his reply. Willy answers pragmatically:
 his recommendation first, his reasons in a few points, then, in a **Suggested reply to the
 elephant** box, the reply he suggests sending. **Use in my answer** copies that reply (or the
 selected part, or his whole message when he suggests none) into the answer box without sending
