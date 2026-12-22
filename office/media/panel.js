@@ -786,7 +786,10 @@
         roster.set(event.id, item);
         if (ok && event.report) reports.set(event.report, item);
         renderRoster();
-        if (!ok) {
+        if (!ok && event.attempt === 0) {
+          // Its dispatch file could not be read (the Elephant left the JSON broken): the Elephant is told and fixes it.
+          log('bad', t('p.unreadableDispatch', { lens: lensName(event.key) || event.key }), event.detail);
+        } else if (!ok) {
           const cause = event.detail === 'timeout' ? t('p.timeout') : /\b(503|429)\b|high demand|overloaded|rate limit/i.test(event.detail || '') ? t('p.modelBusy') : '';
           const next = event.attempt === 1 ? t('p.retrying') : '';
           log('bad', t('p.failure', { lens: lensName(event.key) || event.key, attempt: event.attempt, cause: cause ? `, ${cause}` : '', next }), event.detail);

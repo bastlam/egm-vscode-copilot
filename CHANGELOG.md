@@ -8,6 +8,11 @@
   rester bloquée, et un simple clic juste après un double-clic réduisait aussitôt la zone de
   texte. Un clic sans mouvement ne change plus la hauteur, et la place disponible est mesurée
   une fois, au début du glissement, au lieu d'être recalculée à chaque mouvement.
+- **Mission de goldfish illisible** : quand l'éléphant écrit un fichier de mission que EGM Office
+  ne peut pas lire (JSON incomplet, sans tâche), le journal disait « échec (essai 0) » sans
+  explication, sous le nom du fichier (`04-design_critic`). Il nomme maintenant le goldfish, dit
+  que sa mission est illisible et que l'éléphant peut la corriger, avec la raison exacte dans le
+  détail. L'éléphant reçoit aussi cette raison.
 
 ## 0.49.0 — 2026-12-22
 
