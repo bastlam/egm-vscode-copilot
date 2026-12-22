@@ -2369,19 +2369,37 @@
     gate.style.setProperty('--answer-h', `${answerH}px`);
     if (!document.body.classList.contains('roomy') || gate.hidden || document.hidden || !gate.getClientRects().length) return;
     // Never more than the room: the question keeps its smallest height, nothing overflows the frame.
-    const question = $('gate-question');
-    const least = Number.parseFloat(getComputedStyle(question).minHeight) || 0;
-    const spare = question.clientHeight - least - (gate.scrollHeight - gate.clientHeight);
-    const most = Math.max(ANSWER_MIN, $('gate-text').offsetHeight + spare);
+    const most = answerRoom();
     if (answerH > most) gate.style.setProperty('--answer-h', `${Math.floor(most)}px`);
   }
-  /** Sets the text box's height (0: automatic), within the room; `keep` saves it for next time. */
-  function setAnswerH(px, keep) {
-    answerH = px ? Math.max(ANSWER_MIN, Math.round(px)) : 0;
-    applyAnswerH();
+  /**
+   * The tallest the text box can be in the layout shown: its height, plus what the question has
+   * above its smallest height, less what overflows the frame.
+   */
+  function answerRoom() {
+    const gate = $('gate');
+    const question = $('gate-question');
+    const least = Number.parseFloat(getComputedStyle(question).minHeight) || 0;
+    const spare = question.clientHeight - least - Math.max(0, gate.scrollHeight - gate.clientHeight);
+    return Math.max(ANSWER_MIN, $('gate-text').offsetHeight + spare);
+  }
+  /**
+   * Sets the text box's height (0: automatic), within the room; `keep` saves it for next time.
+   * `most`: the room measured beforehand (a drag), not measured again on the new height.
+   */
+  function setAnswerH(px, keep, most) {
+    answerH = px ? Math.max(ANSWER_MIN, Math.round(most ? Math.min(px, most) : px)) : 0;
+    if (most) {
+      const gate = $('gate');
+      gate.classList.toggle('sized', answerH > 0);
+      if (answerH) gate.style.setProperty('--answer-h', `${answerH}px`);
+      else gate.style.removeProperty('--answer-h');
+    } else applyAnswerH();
     if (answerH) answerH = Math.min(answerH, Number.parseFloat($('gate').style.getPropertyValue('--answer-h')) || answerH);
     if (keep) vscode?.setState({ ...(vscode.getState() || {}), answerH });
   }
+  /** A drag starts only past this many pixels: a click (or the second one of a double click) changes nothing. */
+  const DRAG_MIN = 4;
   const split = $('gate-split');
   split.addEventListener('pointerdown', (e) => {
     if (e.button !== 0) return;
@@ -2389,14 +2407,22 @@
     split.setPointerCapture(e.pointerId);
     split.classList.add('dragging');
     const startY = e.clientY;
+    // Measured once, in the layout shown when the drag starts: the room does not change while dragging.
     const start = $('gate-text').offsetHeight;
-    const move = (ev) => setAnswerH(start + startY - ev.clientY, false);
+    const most = answerRoom();
+    let moved = false;
+    const move = (ev) => {
+      const dy = startY - ev.clientY;
+      if (!moved && Math.abs(dy) < DRAG_MIN) return;
+      moved = true;
+      setAnswerH(start + dy, false, most);
+    };
     const end = () => {
       split.removeEventListener('pointermove', move);
       split.removeEventListener('pointerup', end);
       split.removeEventListener('pointercancel', end);
       split.classList.remove('dragging');
-      setAnswerH(answerH, true);
+      if (moved) setAnswerH(answerH, true, most);
     };
     split.addEventListener('pointermove', move);
     split.addEventListener('pointerup', end);

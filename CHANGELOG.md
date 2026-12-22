@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Hauteur de la réponse, question agrandie** : la barre entre la question et la réponse pouvait
+  rester bloquée, et un simple clic juste après un double-clic réduisait aussitôt la zone de
+  texte. Un clic sans mouvement ne change plus la hauteur, et la place disponible est mesurée
+  une fois, au début du glissement, au lieu d'être recalculée à chaque mouvement.
+
 ## 0.49.0 — 2026-12-22
 
 ### EGM Office (extension 0.49.0)
