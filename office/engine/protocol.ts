@@ -25,6 +25,8 @@ export interface Dispatch {
 export interface Gate {
   question: string;
   options: string[];
+  /** What the lead wrote before the egm-gate block (why it asks), shown above the question. */
+  context?: string;
 }
 
 export type TurnEnd =
@@ -411,7 +413,8 @@ export function parseTurnEnd(output: string): TurnEnd {
     try {
       const value = JSON.parse(gate[1]) as Partial<Gate>;
       if (typeof value.question === 'string' && Array.isArray(value.options) && value.options.length > 0) {
-        return { kind: 'gate', gate: { question: value.question, options: value.options.map(String) } };
+        const context = asked.slice(0, gate.index).trim();
+        return { kind: 'gate', gate: { question: value.question, options: value.options.map(String), ...(context ? { context } : {}) } };
       }
     } catch { /* fall through: shown as an open question */ }
   }

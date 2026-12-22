@@ -8,7 +8,7 @@ import { goldfishFlags, leadFlags, copilotArgs } from './copilot.ts';
 
 test('a fenced egm-gate block at the end is a single-select gate', () => {
   const end = parseTurnEnd('Résumé.\n\n```egm-gate\n{"question": "Suite ?", "options": ["Étape 8", "Arrêter"]}\n```\n');
-  assert.deepEqual(end, { kind: 'gate', gate: { question: 'Suite ?', options: ['Étape 8', 'Arrêter'] } });
+  assert.deepEqual(end, { kind: 'gate', gate: { question: 'Suite ?', options: ['Étape 8', 'Arrêter'], context: 'Résumé.' } });
   // Seen with gpt-oss-20b through Codex: the closing fence on the JSON's line.
   const glued = parseTurnEnd('```egm-gate\n{"question":"Quel niveau ?","options":["Complet","Une étape"]}```');
   assert.deepEqual(glued, { kind: 'gate', gate: { question: 'Quel niveau ?', options: ['Complet', 'Une étape'] } });
@@ -22,9 +22,9 @@ test('wait and done markers end a turn only on the last line', () => {
 
 test('a gate followed by the done marker is still a gate: the workflow waits for the answer', () => {
   const gate = '```egm-gate\n{"question": "Où enregistrer le document ?", "options": ["docs/designs/", "Autre répertoire"]}\n```';
-  const expected = { kind: 'gate', gate: { question: 'Où enregistrer le document ?', options: ['docs/designs/', 'Autre répertoire'] } };
-  assert.deepEqual(parseTurnEnd(`Prêt à finaliser.\n\n${gate}\n${MARK_DONE}`), expected);
-  assert.deepEqual(parseTurnEnd(`Prêt.\n\n${gate} \n${MARK_DONE}\n`), expected);
+  const expected = (context: string) => ({ kind: 'gate', gate: { question: 'Où enregistrer le document ?', options: ['docs/designs/', 'Autre répertoire'], context } });
+  assert.deepEqual(parseTurnEnd(`Prêt à finaliser.\n\n${gate}\n${MARK_DONE}`), expected('Prêt à finaliser.'));
+  assert.deepEqual(parseTurnEnd(`Prêt.\n\n${gate} \n${MARK_DONE}\n`), expected('Prêt.'));
   assert.equal(parseTurnEnd(`Document enregistré.\n${MARK_DONE}`).kind, 'done');
   assert.match(officeGuide('/runtime', '/run', 'French'), /Never write it in a turn that asks the person something/);
 });
@@ -228,7 +228,7 @@ test('turn-end markers typeset by the model are still recognised', () => {
   assert.deepEqual(parseTurnEnd('Fin.\negm-office: done'), { kind: 'done' });
   // A gate followed by the wait marker is the gate.
   const gate = parseTurnEnd('Étape 5 terminée.\n\n```egm-gate\n{"question": "Suite ?", "options": ["Étape 6"]} \n```\nEGM-OFFICE : WAIT');
-  assert.deepEqual(gate, { kind: 'gate', gate: { question: 'Suite ?', options: ['Étape 6'] } });
+  assert.deepEqual(gate, { kind: 'gate', gate: { question: 'Suite ?', options: ['Étape 6'], context: 'Étape 5 terminée.' } });
   assert.equal(normalizeMarkers('a EGM–OFFICE:WAIT b'), 'a EGM-OFFICE: WAIT b');
 });
 

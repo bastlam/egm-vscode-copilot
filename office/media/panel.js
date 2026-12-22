@@ -815,7 +815,8 @@
       }
       case 'gate':
         log('ask', event.gate.question);
-        showGate(event.gate.question, event.gate.options);
+        // What the Elephant wrote before its choice (why it asks), above the question.
+        showGate(event.gate.question, event.gate.options, event.gate.context ? `${event.gate.context}\n\n**${event.gate.question}**` : undefined);
         break;
       case 'question':
         log('ask', event.question);
