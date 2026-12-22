@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.52.0 — 2026-12-22
 
-### EGM Office
+### EGM Office (extension 0.52.0)
 
 - **Trois bureaux intégrés** : EGM Office ne garde que le **bureau classique** et deux
   nouveaux bureaux, **moderne** (un open space clair) et **tamisé** (sombre et doux, pour
@@ -16,6 +16,7 @@
   d'installer le pack.
 - **Mise à jour du pack** : quand le pack est installé, **Changer le thème du bureau** vérifie
   sa dernière release et propose de le mettre à jour quand une version plus récente existe.
+- **« Aucun thème » en tête de liste**, séparé des pièces ; « Aléatoire » reste présélectionné.
 - **Page de l'extension** : dans la vue Extensions de VS Code, EGM Office se présente maintenant
   en quelques lignes, en anglais puis en français, au lieu de « No README available ».
 
