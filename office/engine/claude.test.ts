@@ -241,6 +241,11 @@ test('the reasoning effort reaches each CLI in its own form, auto and unknown le
   for (const effort of [undefined, '', 'auto', 'huge']) assert.deepEqual(effortArgs({ engine: 'claude', effort }), []);
   assert.deepEqual(effortArgs({ engine: 'codex', effort: 'max' }), [], 'Codex knows no max');
   assert.equal(effortOf({ engine: 'claude', effort: ' High ' }), 'high');
+  // Copilot's auto model refuses any effort: none is passed, even one an older action kept.
+  assert.deepEqual(effortArgs({ engine: 'copilot', effort: 'high', model: 'auto' }), []);
+  assert.deepEqual(effortArgs({ engine: undefined, effort: 'high', model: ' Auto ' }), []);
+  assert.deepEqual(effortArgs({ engine: 'copilot', effort: 'high', model: 'gpt-5' }), ['--reasoning-effort', 'high']);
+  assert.deepEqual(effortArgs({ engine: 'claude', effort: 'high', model: 'auto' }), ['--effort', 'high'], 'only Copilot refuses');
   assert.ok(claudeArgs({ ...base, engine: 'claude', effort: 'low' }).join(' ').includes('--effort low'));
   assert.ok(copilotArgs({ ...base, engine: 'copilot', effort: 'low' }).join(' ').includes('--reasoning-effort low'));
   assert.ok(codexArgs({ ...base, engine: 'codex', effort: 'low' }).includes('model_reasoning_effort="low"'));

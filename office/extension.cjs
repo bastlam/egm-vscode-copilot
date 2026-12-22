@@ -566,6 +566,8 @@ const EFFORTS = {
  * the action's own effort, first instead (the model cannot change there, the effort can).
  */
 async function pickEffort(context, engine = 'copilot', role = 'lead', model = 'auto', leadEffort = 'auto', current) {
+  // Copilot's auto model refuses any effort (engine/copilot.ts, effortAllowed): nothing to ask.
+  if (engine === 'copilot' && String(model).trim().toLowerCase() === 'auto') return 'auto';
   const t = tr();
   const key = `egmOffice.lastEffort.${engine}.${role}`;
   const levels = EFFORTS[engine] ?? EFFORTS.copilot;
