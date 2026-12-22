@@ -844,6 +844,15 @@
       case 'deliverable':
         addDeliverable(event);
         break;
+      case 'model':
+        // The model behind the alias (or auto), once the CLI says it; again if it changes.
+        if (resolved[event.who] === event.model) break;
+        resolved[event.who] = event.model;
+        log('lead', t(event.who === 'goldfish' ? 'p.modelGoldfish' : 'p.modelLead', {
+          model: event.model, asked: event.requested && event.requested !== event.model ? t('p.modelAsked', { requested: event.requested }) : '',
+        }));
+        if (meta) $('meta').textContent = metaText(meta);
+        break;
       case 'usage':
         onUsage(event);
         break;
@@ -1442,6 +1451,17 @@
   }
   /** The header line of the action shown, kept to be written again in another language. */
   let meta = null;
+  /** The model the agent CLI said it uses, for the Elephant and the Goldfish (event `model`). */
+  let resolved = {};
+  /** `alias → model` once the CLI said which model the alias (or auto) stands for. */
+  const shownModel = (alias, who) => (resolved[who] && resolved[who] !== alias ? `${alias} → ${resolved[who]}` : alias);
+  const shownModels = (data) => {
+    const lead = shownModel(data.model, 'lead');
+    const asked = data.goldfishModel ?? data.model;
+    // Goldfish not started yet, on the Elephant's model: shown as the Elephant's.
+    const goldfish = !resolved.goldfish && asked === data.model ? lead : shownModel(asked, 'goldfish');
+    return models(lead, goldfish);
+  };
   /** The stage shown, kept for the same reason. */
   let stage = null;
   /** The EGM skill's icon before the action's name (media/skills/<workflow>.svg); hidden if none. */
@@ -1454,7 +1474,8 @@
     icon.onerror = () => { icon.hidden = true; };
     icon.src = `${base}/${workflow}.svg`;
   };
-  const metaText = (data) => `${data.project} · ${data.workflow}${data.engine ? ` · ${data.engine}` : ''} · ${models(data.model, data.goldfishModel)}${data.language ? ` · ${t('p.language', { language: data.language })}` : ''}`;
+  // The workflow is on the title line (actionTitle): this line keeps the project, engine, models and language.
+  const metaText = (data) => `${data.project}${data.engine ? ` · ${data.engine}` : ''} · ${shownModels(data)}${data.language ? ` · ${t('p.language', { language: data.language })}` : ''}`;
 
   /** The room drawn for « random »: picked the first time, then kept while the panel stays open. */
   let randomRoom = null;
@@ -2135,9 +2156,10 @@
       flow = null;
       setStage(null);
       scene.reset();
-      $('action').textContent = `EGM Office — ${data.action}`;
+      $('action').textContent = `EGM Office — ${data.action}${data.workflow && !String(data.action).includes(data.workflow) ? ` (${data.workflow})` : ''}`;
       showActionIcon(data.workflow);
       meta = data;
+      resolved = {};
       $('meta').removeAttribute('data-i18n');
       $('meta').textContent = metaText(data);
       // Export: a real action only (the demo and the chat's Goldfish keep no run files).

@@ -98,6 +98,11 @@ export interface CopilotRun {
    * JSON events of Claude Code and Codex, and from the session file Copilot CLI keeps anyway.
    */
   onActivity?: (activity: Activity) => void;
+  /**
+   * The model the CLI says it uses (`claude-opus-5-5` for `opus`, the model `auto` picked…), as
+   * soon as it says so; again if it changes. An error in it is ignored.
+   */
+  onModel?: (model: string) => void;
   /** Variables added to the CLI's environment. */
   env?: Record<string, string>;
   /**
@@ -144,6 +149,8 @@ export interface CopilotResult {
   /** What the call consumed, when the CLI reported it. */
   usage?: Usage;
   limit?: UsageLimit;
+  /** The model the CLI said it used last, when it said so. */
+  model?: string;
 }
 
 const count = (value: unknown): number => (typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : 0);
@@ -177,16 +184,88 @@ export function copilotUsage(json: string): Usage | undefined {
   return usage;
 }
 
+/** Names that are no model: a placeholder, or Claude Code's synthetic messages. */
+const NOT_A_MODEL = new Set(['auto', 'none', 'default', '<synthetic>']);
+const modelName = (value: unknown): string | undefined =>
+  (typeof value === 'string' && value.trim() && !NOT_A_MODEL.has(value.trim()) ? value.trim() : undefined);
+
+/**
+ * The model named in one JSON event of an agent CLI, if any: Claude Code's `system/init` and its
+ * assistant messages; Copilot CLI's session events (the model chosen at the start or resume, then
+ * the one of each answer); the `turn_context` of a Codex session file (`~/.codex/sessions`).
+ */
+export function eventModel(event: unknown): string | undefined {
+  const e = event as { type?: string; subtype?: string; model?: unknown; message?: { model?: unknown }; data?: Record<string, unknown>; payload?: { model?: unknown } };
+  if (!e || typeof e !== 'object') return undefined;
+  if (e.type === 'system' && e.subtype === 'init') return modelName(e.model);
+  if (e.type === 'assistant') return modelName(e.message?.model);
+  if (e.type === 'assistant.message' || e.type === 'session.tool_baseline') return modelName(e.data?.model);
+  if (e.type === 'session.start' || e.type === 'session.resume') return modelName(e.data?.selectedModel);
+  if (e.type === 'turn_context') return modelName(e.payload?.model);
+  return undefined;
+}
+
+/** The last model named in a JSON-lines file (a Copilot or Codex session), or undefined. */
+export function fileModel(file: string): string | undefined {
+  let text: string;
+  try { text = readFileSync(file, 'utf8'); } catch { return undefined; }
+  const lines = text.split(/\r?\n/);
+  for (let i = lines.length - 1; i >= 0; i--) {
+    if (!lines[i].includes('odel')) continue;
+    try {
+      const model = eventModel(JSON.parse(lines[i]));
+      if (model) return model;
+    } catch { /* a line being written */ }
+  }
+  return undefined;
+}
+
+/**
+ * The file Codex keeps for the session (thread) `threadId`:
+ * `$CODEX_HOME/sessions/YYYY/MM/DD/rollout-…-<threadId>.jsonl`, looked for in the latest days.
+ */
+export function codexSessionFile(threadId: string, home = process.env.CODEX_HOME || join(homedir(), '.codex')): string | undefined {
+  const root = join(home, 'sessions');
+  const desc = (dir: string): string[] => { try { return readdirSync(dir).filter((name) => /^\d+$/.test(name)).sort().reverse(); } catch { return []; } };
+  let days = 0;
+  for (const year of desc(root)) {
+    for (const month of desc(join(root, year))) {
+      for (const day of desc(join(root, year, month))) {
+        const dir = join(root, year, month, day);
+        let names: string[] = [];
+        try { names = readdirSync(dir); } catch { /* gone */ }
+        const name = names.find((n) => n.endsWith(`${threadId}.jsonl`));
+        if (name) return join(dir, name);
+        if (++days >= 3) return undefined;
+      }
+    }
+  }
+  return undefined;
+}
+
+/**
+ * The model of Copilot CLI's `--usage-output-file`: the one of its metrics that wrote the most
+ * (a call may use a second, small model on the side).
+ */
+export function copilotUsageModel(json: string): string | undefined {
+  let data: { modelMetrics?: Record<string, { usage?: Record<string, unknown> }> };
+  try { data = JSON.parse(json); } catch { return undefined; }
+  const metrics = Object.entries(data?.modelMetrics ?? {}).filter(([name]) => modelName(name));
+  metrics.sort((a, b) => count(b[1]?.usage?.outputTokens) - count(a[1]?.usage?.outputTokens));
+  return metrics[0]?.[0];
+}
+
 /**
  * Reads Claude Code's `stream-json` events: the answer and session of its `result` event, its
  * usage and cost, and the last account limit reported. Output that is not JSON (an older CLI, a
  * crash) is kept as the answer; an error result goes to the errors.
  */
-export function claudeOutput(events: string): { text: string; errors: string[]; failed: boolean; sessionId?: string; usage?: Usage; limit?: UsageLimit } {
+export function claudeOutput(events: string): { text: string; errors: string[]; failed: boolean; sessionId?: string; usage?: Usage; limit?: UsageLimit; model?: string } {
   const lines = events.split(/\r?\n/).filter((line) => line.trim());
   const parsed = lines.flatMap((line) => { try { const value = JSON.parse(line); return value && typeof value === 'object' ? [value] : []; } catch { return []; } });
+  const model = parsed.map(eventModel).findLast(Boolean);
   const result = parsed.findLast((event) => event.type === 'result');
-  if (!result) return { text: parsed.length > 0 ? '' : events, errors: parsed.length > 0 ? lines.filter((line) => !line.trim().startsWith('{')) : [], failed: false };
+  if (!result) return { text: parsed.length > 0 ? '' : events, errors: parsed.length > 0 ? lines.filter((line) => !line.trim().startsWith('{')) : [], failed: false, ...(model ? { model } : {}) };
   const u = result.usage ?? {};
   const usage: Usage = {
     inputTokens: count(u.input_tokens) + count(u.cache_read_input_tokens) + count(u.cache_creation_input_tokens),
@@ -202,7 +281,7 @@ export function claudeOutput(events: string): { text: string; errors: string[]; 
   } : undefined;
   const text = typeof result.result === 'string' ? result.result : '';
   const failed = result.is_error === true;
-  return { text: failed ? '' : text, errors: failed ? [text || String(result.subtype ?? 'error')] : [], failed, sessionId: result.session_id, usage, limit };
+  return { text: failed ? '' : text, errors: failed ? [text || String(result.subtype ?? 'error')] : [], failed, sessionId: result.session_id, usage, limit, ...(model ? { model } : {}) };
 }
 
 /** Reasoning efforts each engine accepts (the model may support fewer). */
@@ -308,22 +387,39 @@ export function codexOutput(events: string): { sessionId?: string; text: string;
 }
 
 /**
+ * `convert`, also telling `onModel` each model an event names (the same one once). For the live
+ * watchers: an error in `onModel` is ignored.
+ */
+export function watchingModel(convert: (event: unknown) => Activity[], onModel?: (model: string) => void, hasActivity = true): (event: unknown) => Activity[] {
+  let last: string | undefined;
+  return (event) => {
+    const model = onModel ? eventModel(event) : undefined;
+    if (model && model !== last) {
+      last = model;
+      try { onModel!(model); } catch { /* the watcher's problem */ }
+    }
+    return hasActivity ? convert(event) : [];
+  };
+}
+
+/**
  * Reads what the agent does as it works: Claude Code and Codex write it on stdout (JSON lines),
  * Copilot CLI in its session's events file, followed from where it stands. An error in `on` is
- * ignored: watching never stops the run.
+ * ignored: watching never stops the run. The model the CLI names goes to `run.onModel`.
  */
 function liveActivity(run: CopilotRun, codex: boolean, claude: boolean, on: (activity: Activity) => void): { stdout(chunk: string): void; stop(): void } {
   const safe = (activity: Activity): void => { try { on(activity); } catch { /* the watcher's problem */ } };
+  const watch = (convert: (event: unknown) => Activity[]) => watchingModel(convert, run.onModel, !!run.onActivity);
   let stopped = false;
   if (codex || claude) {
     const lines = lineReader();
-    const handle = activityLines(codex ? codexActivity : claudeActivity, safe);
+    const handle = activityLines(watch(codex ? codexActivity : claudeActivity), safe);
     return { stdout: (chunk) => handle(lines.push(chunk)), stop: () => { if (!stopped) { stopped = true; handle(lines.end()); } } };
   }
   const id = run.sessionId ?? run.resume;
   if (!id) return { stdout: () => {}, stop: () => {} };
   const home = run.home ?? process.env.COPILOT_HOME ?? join(homedir(), '.copilot');
-  const follower = followFile(join(copilotSessionsDir(home), id, 'events.jsonl'), activityLines(copilotActivity, safe));
+  const follower = followFile(join(copilotSessionsDir(home), id, 'events.jsonl'), activityLines(watch(copilotActivity), safe));
   return { stdout: () => {}, stop: () => { if (!stopped) { stopped = true; follower.stop(); } } };
 }
 
@@ -353,7 +449,7 @@ export function runCopilot(run: CopilotRun): Promise<CopilotResult> {
     let stdout = '';
     let stderr = '';
     let timedOut = false;
-    const live = run.onActivity ? liveActivity(run, codex, claude, run.onActivity) : undefined;
+    const live = run.onActivity || run.onModel ? liveActivity(run, codex, claude, run.onActivity ?? (() => {})) : undefined;
     child.stdout.setEncoding('utf8').on('data', (chunk: string) => { stdout += chunk; live?.stdout(chunk); });
     child.stderr.setEncoding('utf8').on('data', (chunk: string) => { stderr += chunk; });
     const stop = (): void => { killTree(child); };
@@ -373,19 +469,32 @@ export function runCopilot(run: CopilotRun): Promise<CopilotResult> {
       clearInterval(timer);
       run.signal?.removeEventListener('abort', stop);
       const ms = Date.now() - started;
+      // The model the CLI used: its session file (Copilot: before the session is forgotten; Codex,
+      // whose JSON events never name it), else its usage file or its own events (Claude Code).
+      const told = (model: string | undefined): string | undefined => {
+        if (model) { try { run.onModel?.(model); } catch { /* the watcher's problem */ } }
+        return model;
+      };
       if (usageFile) {
         let usage: Usage | undefined;
-        try { usage = copilotUsage(readFileSync(usageFile, 'utf8')); } catch { /* not written (stopped, older CLI) */ }
+        let json = '';
+        try { json = readFileSync(usageFile, 'utf8'); usage = copilotUsage(json); } catch { /* not written (stopped, older CLI) */ }
         rmSync(usageFile, { force: true });
-        resolve({ code, stdout: stdout.trim(), stderr: stderr.trim(), ms, timedOut, ...(usage ? { usage } : {}) });
+        const id = run.sessionId ?? run.resume;
+        const home = run.home ?? process.env.COPILOT_HOME ?? join(homedir(), '.copilot');
+        const model = told((id ? fileModel(join(copilotSessionsDir(home), id, 'events.jsonl')) : undefined) ?? copilotUsageModel(json));
+        resolve({ code, stdout: stdout.trim(), stderr: stderr.trim(), ms, timedOut, ...(usage ? { usage } : {}), ...(model ? { model } : {}) });
         return;
       }
       const out = codex ? codexOutput(stdout) : claudeOutput(stdout);
+      const thread = codex ? out.sessionId : undefined;
+      const model = codex ? told(thread ? fileModel(codexSessionFile(thread) ?? '') : undefined) : 'model' in out ? out.model : undefined;
       resolve({
         code: code === 0 && out.failed ? 1 : code, stdout: out.text.trim(),
         stderr: [...out.errors, stderr.trim()].filter(Boolean).join('\n'),
         ms, timedOut, ...(codex ? { sessionId: out.sessionId } : {}),
         ...(out.usage ? { usage: out.usage } : {}), ...('limit' in out && out.limit ? { limit: out.limit } : {}),
+        ...(model ? { model } : {}),
       });
     };
     child.on('error', (error) => { stderr += String(error); finish(null); });

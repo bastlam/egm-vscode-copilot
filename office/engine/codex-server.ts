@@ -16,7 +16,7 @@ import { spawn } from 'node:child_process';
 import { isAbsolute, relative, resolve } from 'node:path';
 import { type Activity, ACTIVITY_MAX, lineReader, toolSummary } from './activity.ts';
 import { type ApprovalAnswer, type ApprovalRequest, refusalPrompt } from './acp.ts';
-import { type CopilotResult, type CopilotRun, type Usage, codexEnv, effortOf } from './copilot.ts';
+import { type CopilotResult, type CopilotRun, type Usage, codexEnv, codexSessionFile, effortOf, fileModel } from './copilot.ts';
 import { groupOptions, killTree } from './kill.ts';
 
 export interface CodexServerRun extends CopilotRun {
@@ -219,6 +219,7 @@ export function runCodexServer(run: CodexServerRun): Promise<CopilotResult> {
     /** Files each file change touches, from its item (its approval request does not name them). */
     const changes = new Map<string, string[]>();
     let threadId: string | undefined;
+    let threadModel: string | undefined;
     let turnId: string | undefined;
     /** The thread's token totals before this turn, and now (cumulative over every process). */
     let before: Usage | undefined;
@@ -390,9 +391,12 @@ export function runCodexServer(run: CodexServerRun): Promise<CopilotResult> {
         outputTokens: Math.max(0, now.outputTokens - (before?.outputTokens ?? 0)),
         cachedTokens: Math.max(0, now.cachedTokens - (before?.cachedTokens ?? 0)),
       } : undefined;
+      // The thread's model: as thread/start (or resume) answered, else as its session file says.
+      const model = threadModel ?? (threadId ? fileModel(codexSessionFile(threadId) ?? '') : undefined);
+      if (model && !threadModel) { try { run.onModel?.(model); } catch { /* the watcher's problem */ } }
       const result = (): CopilotResult => ({
         code, stdout: answer.trim(), stderr: [error, stderr.trim()].filter(Boolean).join('\n'),
-        ms: Date.now() - started, timedOut, ...(threadId ? { sessionId: threadId } : {}), ...(diff ? { usage: diff } : {}),
+        ms: Date.now() - started, timedOut, ...(threadId ? { sessionId: threadId } : {}), ...(diff ? { usage: diff } : {}), ...(model ? { model } : {}),
       });
       if (exited) { resolveRun(result()); return; }
       // The thread is saved as it goes; closing stdin ends the app-server.
@@ -420,6 +424,11 @@ export function runCodexServer(run: CodexServerRun): Promise<CopilotResult> {
       if (done || failed(run.resume ? 'thread/resume' : 'thread/start', thread)) return;
       threadId = String(thread.result?.thread?.id ?? run.resume ?? '') || undefined;
       if (!threadId) { finish(1, 'thread/start: no thread id'); return; }
+      const named = thread.result?.model;
+      if (typeof named === 'string' && named.trim()) {
+        threadModel = named.trim();
+        try { run.onModel?.(threadModel); } catch { /* the watcher's problem */ }
+      }
       let prompt = run.prompt;
       for (;;) {
         refused = undefined;

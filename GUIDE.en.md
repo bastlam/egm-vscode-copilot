@@ -631,6 +631,13 @@ Later, the **EGM Office: Change the engine** command (same list) or VS Code sett
 (**EGM Office › Engine**) change it. The change affects the next action; resuming an
 action keeps the engine that started it.
 
+**Model actually used.** An alias (`opus`, `sonnet`…) or `auto` lets the engine pick the
+version. As soon as the engine names it, the journal writes it ("Elephant's model:
+claude-opus-5-5 (asked: opus)", likewise for the goldfish) and the header shows it after the
+alias (`opus → claude-opus-5-5`). The next model choice recalls, for each alias, the version
+seen at the last launch: a hint only, as the alias may have moved on since. To pin a version,
+type its full name with "Other…".
+
 ### Claude Code Engine
 
 EGM Office can run the elephant and goldfish with

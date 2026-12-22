@@ -86,6 +86,12 @@ test('a Claude run dispatches, retries a failing Goldfish, ends on DONE and reco
       assert.ok(usage && usage.type === 'usage');
       assert.deepEqual(usage.usage, { inputTokens: 1150, outputTokens: 40, cachedTokens: 1000, costUsd: 0.25 });
       assert.deepEqual(usage.limit, { status: 'allowed_warning', kind: 'five_hour', utilization: 0.82, resetsAt: 1796400000000 });
+      // The model Claude Code resolved, once for the Elephant and once for the Goldfish.
+      const models = events.filter((e) => e.type === 'model');
+      assert.deepEqual(models, [
+        { type: 'model', who: 'lead', requested: 'sonnet', model: 'claude-sonnet-9-9' },
+        { type: 'model', who: 'goldfish', requested: 'sonnet', model: 'claude-sonnet-9-9' },
+      ]);
     } finally {
       delete process.env.EGM_FAKE_CLAUDE_LOG;
     }

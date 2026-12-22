@@ -288,6 +288,16 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
 - **Modèles** : un pour l'éléphant, un pour les goldfish (« comme l'éléphant » possible) ;
   Copilot propose les modèles de l'API de VS Code, Claude et Codex une liste dédiée et une
   saisie libre.
+- **Modèle réellement utilisé** : l'événement `model` (`who`, `requested`, `model`) dit la
+  version derrière un alias ou `auto`, dès que le CLI la nomme et de nouveau si elle change
+  ([`eventModel()`](../../office/engine/copilot.ts)) : `system/init` et messages de Claude
+  Code ; `session.start`/`resume` et `assistant.message` du fichier de session de Copilot CLI
+  (suivi en direct, relu en fin de tour, sinon le fichier d'usage) ; réponse de `thread/start`
+  du serveur Codex, sinon le `turn_context` du fichier de session
+  `~/.codex/sessions/…-<thread>.jsonl` (`codex exec` ne la donne pas dans ses événements). Le
+  panneau l'écrit au journal et dans l'en-tête (`opus → claude-opus-5-5`) ; l'extension la
+  retient par moteur et alias (`egmOffice.seenModel.<moteur>.<alias>`) et l'affiche dans le
+  choix suivant.
 - **Efforts de réflexion** : après chaque modèle, [`pickEffort()`](../../office/extension.cjs)
   propose `auto` (rien n'est transmis), les niveaux du moteur (`EFFORTS` dans
   [`copilot.ts`](../../office/engine/copilot.ts) : low à max, Codex minimal à xhigh) et, pour
