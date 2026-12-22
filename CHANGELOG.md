@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.48.0 — 2026-12-22
 
-### EGM Office
+### EGM Office (extension 0.48.0)
 
 - **Choix du modèle Claude** : les noms complets déjà vus derrière un alias (`claude-opus-5-5`,
   « Version vue derrière opus ») sont proposés dans la liste, pour fixer une version sans la
