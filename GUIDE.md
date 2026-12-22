@@ -784,7 +784,9 @@ la version. Dès que le moteur l'annonce, le journal l'écrit (« Modèle de l'�
 claude-opus-5-5 (demandé : opus) », de même pour les goldfish) et l'en-tête l'affiche après
 l'alias (`opus → claude-opus-5-5`). Au choix suivant du modèle, la liste rappelle la version
 vue au dernier lancement pour chaque alias : une indication seulement, l'alias a pu avancer
-depuis. Pour fixer une version, taper son nom complet avec « Autre… ».
+depuis. Pour fixer une version : avec Claude Code, la liste propose aussi les noms complets
+déjà vus (`claude-opus-5-5`, « Version vue derrière opus ») ; sinon, taper le nom complet avec
+« Autre… », au format `claude-<famille>-<version>` (« Opus 5.5 » n'est pas compris).
 
 ### Moteur Claude Code
 

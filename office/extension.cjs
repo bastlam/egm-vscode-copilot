@@ -418,6 +418,23 @@ function seenModel(context, engine, model, t = tr()) {
   return typeof seen === 'string' && seen && seen !== model ? ` · ${t('model.seen', { model: seen })}` : '';
 }
 
+/**
+ * The full Claude model names seen behind an alias or auto (event `model`, see seenModel), with
+ * the aliases each stood for: offered in the choice, so a version is pinned without typing it.
+ */
+function seenClaudeIds(context) {
+  const prefix = 'egmOffice.seenModel.claude.';
+  const byId = new Map();
+  for (const key of context.globalState.keys?.() ?? []) {
+    if (!key.startsWith(prefix)) continue;
+    const alias = key.slice(prefix.length);
+    const id = context.globalState.get(key);
+    if (typeof id !== 'string' || !id || id === alias) continue;
+    byId.set(id, [...(byId.get(id) ?? []), alias]);
+  }
+  return [...byId].map(([id, aliases]) => ({ id, aliases })).sort((a, b) => b.id.localeCompare(a.id));
+}
+
 /** Last Claude Code model chosen in EGM Office (also used by @egm-office on this engine). */
 function lastClaudeModel(context) {
   return context.globalState.get('egmOffice.lastModel.claude', 'auto');
@@ -434,6 +451,9 @@ async function pickClaudeModel(context, role = 'lead', leadModel) {
   const items = [
     ...(role === 'goldfish' ? [{ label: t('model.sameAsLead'), description: t('model.sameAsLeadDesc', { model: leadModel }), model: SAME_AS_LEAD }] : []),
     ...CLAUDE_MODELS.map((m) => ({ label: m.model, description: t(m.key) + seenModel(context, 'claude', m.model, t), model: m.model })),
+    // The versions seen at earlier launches, to pin one (the last choice is shown once, below).
+    ...seenClaudeIds(context).filter((s) => s.id !== last && !CLAUDE_MODELS.some((m) => m.model === s.id))
+      .map((s) => ({ label: s.id, description: t('model.seenFor', { aliases: s.aliases.join(', ') }), model: s.id })),
     ...(last === SAME_AS_LEAD || CLAUDE_MODELS.some((m) => m.model === last) ? [] : [{ label: last, description: t('model.typedBefore') + seenModel(context, 'claude', last, t), model: last }]),
   ].map((item) => ({ ...item, description: item.model === last ? `${item.description} · ${t('model.lastChoice')}` : item.description }))
     .sort((a, b) => (b.model === last) - (a.model === last));

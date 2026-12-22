@@ -636,8 +636,9 @@ action keeps the engine that started it.
 version. As soon as the engine names it, the journal writes it ("Elephant's model:
 claude-opus-5-5 (asked: opus)", likewise for the goldfish) and the header shows it after the
 alias (`opus → claude-opus-5-5`). The next model choice recalls, for each alias, the version
-seen at the last launch: a hint only, as the alias may have moved on since. To pin a version,
-type its full name with "Other…".
+seen at the last launch: a hint only, as the alias may have moved on since. To pin a version: with Claude Code, the list also offers the full names already seen
+(`claude-opus-5-5`, "Version seen behind opus"); otherwise type the full name with "Other…", as
+`claude-<family>-<version>` ("Opus 5.5" is not understood).
 
 ### Claude Code Engine
 
