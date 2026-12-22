@@ -468,11 +468,15 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   pour savoir où mène une option. Étude :
   [egm-office-aide-etude.md](egm-office-aide-etude.md).
 - **Thèmes** (`egmOffice.theme`, commande « Changer le thème du bureau ») : `classic`,
-  `forest`, `space`, `fantasy`, `ocean`, `pirate`, `construction`, `mountain`, `farwest` : un fichier par thème dans
+  `modern`, `dim` : un fichier par thème dans
   [`media/themes/`](../../office/media/themes/) (décor, costumes, objet de rapport), avec leurs
   aides communes dans `kit.js` ; l'extension les charge tous (`themeFiles()`), et
   [`README.md`](../../office/media/themes/README.md) explique comment écrire un nouveau thème ; `random`
-  (défaut) tire une pièce à l'ouverture ; `none` masque la scène.
+  (défaut) tire une pièce à l'ouverture ; `none` masque la scène. Les autres pièces viennent
+  du [pack de thèmes](https://github.com/bastlam/egm-office-theme_pack), une extension à part (`themes.cjs` : un réglage qui nomme
+  encore une pièce déplacée prend celle du pack s'il est installé, sinon Aléatoire et un
+  message qui propose de l'installer) ; « Plus de thèmes… » l'installe depuis sa dernière
+  release, VSIX vérifié par `SHA256SUMS` comme une mise à jour (`findThemePack()`).
 - **Thèmes d'autres extensions** (thèmes d'entreprise) : une extension déclare ses thèmes dans
   son `package.json` (`egmOffice.themesApi`, `egmOffice.themes[]` : `id`, `file`, `label`) ;
   [`themes.cjs`](../../office/themes.cjs) les trouve dans `vscode.extensions.all` et écarte une

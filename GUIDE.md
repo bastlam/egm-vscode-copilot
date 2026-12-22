@@ -520,58 +520,35 @@ s'applique aussitôt au bureau ouvert. Il est indépendant de `egmOffice.languag
 langue des échanges avec l'éléphant et des livrables. Les titres des commandes et la
 description des réglages suivent la langue d'affichage de VS Code.
 
-Le réglage `egmOffice.theme` change le décor de la pièce : `classic` (le bureau), `forest` (les postes dans une clairière : tables en planches, bocaux de
-lucioles allumés pendant le travail, source à la place de l'aquarium, lanternes dans les
-branches), `space` (le pont d'un vaisseau : consoles à hologramme, hublots sur
-l'espace, cuve lumineuse, sas et néons) ou `fantasy` (la salle d'une école de magie :
-vitraux et bannières, pupitres où une chandelle brûle pendant le travail, grimoires,
-bougies flottantes, bassin enchanté), `ocean` (un fond marin : rayons de lumière, récifs et algues,
-tables de roche à lanterne-méduse, éponges pour chaises, bénitier géant pour les
-goldfish), `pirate` (le pont d'un navire : la mer, une île et la voile derrière le
-bastingage, coffres de marin où une carte au trésor s'allume pendant le travail,
-tonneaux pour chaises, lanternes de bord, tonneau d'eau pour les goldfish), `construction`
-(un chantier : ossature de béton sous échafaudage, grue à tour et baraque de chantier
-derrière la palissade, caisses de chantier où un ordinateur durci s'allume pendant le
-travail, tourets de câble pour chaises, bâche bleue, cuve d'eau en cage pour les goldfish),
-`mountain` (la terrasse d'un chalet de station de ski : sommets enneigés, télésiège et sapins
-derrière la barrière, neige damée jusqu'à l'arche, tables en gros bois où un écran de bulletin
-neige s'allume pendant le travail, chaises à plaid, tapis nordique, bain nordique fumant pour
-les goldfish) ou `farwest` (la grand-rue poussiéreuse d'une ville de l'Ouest : mesas rouges et
-saguaros derrière la palissade, ornières jusqu'aux portes battantes du saloon, tables en planches
-où une lampe à pétrole s'allume pendant le travail, bottes de foin pour chaises, peau de vache,
-abreuvoir à chevaux pour les goldfish). Les personnages s'habillent selon le décor :
-en forêt, l'éléphant porte un chapeau à plume de hors-la-loi, les goldfish sont des
-archers en capuche (carquois au dos) et Willy devient un
-écureuil ; dans le vaisseau, l'éléphant porte un casque de commandant à visière, les
-goldfish une combinaison et un casque de verre (un bocal), et Willy devient un
-petit robot de maintenance à antenne conique ; au Moyen Âge, l'éléphant est couronné,
-les goldfish sont des chevaliers en armure et Willy un vagabond en haillons ;
-au fond marin, l'éléphant porte masque et
-tuba, les goldfish retrouvent leur queue de poisson et Willy est un
-bernard-l'ermite dans un coquillage conique ; sur le navire, l'éléphant est le capitaine
-(tricorne et bandeau sur l'œil), les goldfish sont des matelots en bandana et Willy
-le perroquet du bord, coiffé d'un chapeau de papier plié ; sur le chantier, l'éléphant
-est le chef de chantier (casque blanc, gilet de sécurité), les goldfish portent un casque
-jaune et un gilet à bande réfléchissante, et Willy s'est coiffé d'un cône de signalisation ;
-à la montagne, l'éléphant porte bonnet à pompon, écharpe, anorak et moufles, les goldfish un
-bonnet, des lunettes de ski sur le front et une écharpe, et Willy devient un
-ourson à écharpe rouge ; au Far West, l'éléphant est le shérif (chapeau et étoile), les goldfish
-sont des cow-boys (chapeau clair, foulard rouge, bottes à éperons) et Willy un petit âne qui
-garde son cône de papier.
-Les goldfish gardent la couleur de leur angle de revue (tabard, tunique, plastron). Les
-rapports laissés sur les bureaux suivent aussi le thème : feuille pliée nouée d'un gland en
-forêt, tablette de données dans le vaisseau, parchemin scellé au Moyen Âge,
-coquillage à perle au fond marin, chope de bière sur le navire pirate, plan roulé sur le chantier,
-forfait de ski à la montagne, avis de recherche au Far West. Le bureau
-classique ne change pas (enveloppe à cachet rouge). Les déplacements et les lumières d'étape sont les mêmes
-dans chaque thème, qui s'applique aussitôt au bureau ouvert.
+Le réglage `egmOffice.theme` change le décor de la pièce : `classic` (le bureau),
+`modern` (**Bureau moderne** : un open space clair, parquet de chêne, baies vitrées sur la ville,
+bureaux blancs à écran fin, suspensions blanches ; l'éléphant en blazer, les goldfish avec un
+casque audio autour du cou, Willy avec un badge et un post-it collé sur son cône ; rapports :
+une chemise vert sauge à onglet) ou `dim` (**Bureau tamisé** : un bureau sombre aux couleurs
+douces, qui repose les yeux : moquette anthracite, mur bleu-gris, bibliothèque, fenêtres sur le
+crépuscule, écrans à la lueur ambrée atténuée ; l'éléphant en gilet de laine, les goldfish en
+bonnet et écharpe, Willy en bonnet tricoté ; rapports : une lettre lavande). Le bureau
+classique ne change pas (enveloppe à cachet rouge). Les goldfish gardent la couleur de leur
+angle de revue. Les déplacements et les lumières d'étape sont les mêmes dans chaque thème, qui
+s'applique aussitôt au bureau ouvert.
+
+**Le pack de thèmes.** Les autres pièces (forêt, vaisseau spatial, Moyen Âge fantasy, fond
+marin, navire pirate, chantier, montagne, Far West, et une douzaine d'autres : mine, cuisine de
+restaurant, train de nuit, jardin japonais…) viennent avec le
+[pack de thèmes d'EGM Office](https://github.com/bastlam/egm-office-theme_pack), une extension à part. Tant qu'il n'est pas
+installé, **Plus de thèmes…**, au bas de **Changer le thème du bureau**, le télécharge depuis sa
+dernière release, vérifie son VSIX avec le fichier `SHA256SUMS` de la release, l'installe, puis
+rouvre la liste avec ses pièces. Une fois installé, la liste vérifie sa dernière release et
+propose **Mettre à jour le pack de thèmes** quand une version plus récente existe. Un réglage
+qui nomme encore une pièce déplacée (`forest`, `pirate`…) dessine celle du pack s'il est
+installé ; sinon le bureau tire une pièce au hasard et propose, une fois, d'installer le pack.
 
 `random` (**Aléatoire**, par défaut) tire une de ces pièces au hasard à chaque ouverture de
 la fenêtre EGM Office, puis la garde tant que la fenêtre reste ouverte ; il ne choisit
 jamais « Aucun thème ».
 
-La commande **EGM Office: Changer le thème du bureau** (palette) propose « Aléatoire », les
-neuf pièces et « Aucun thème », puis l'applique aussitôt au bureau ; choisir à nouveau
+La commande **EGM Office: Changer le thème du bureau** (palette) propose « Aucun thème »,
+« Aléatoire », les trois bureaux et les pièces des extensions installées, puis applique le choix aussitôt au bureau ; choisir à nouveau
 « Aléatoire » tire une autre pièce que celle affichée. Le choix est enregistré dans le
 réglage `egmOffice.theme` (de l'espace de travail s'il y est déjà fixé, sinon de
 l'utilisateur). Le dé discret en haut à gauche de la scène tire lui aussi une autre pièce, pour

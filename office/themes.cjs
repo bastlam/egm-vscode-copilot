@@ -13,6 +13,13 @@ const fs = require('node:fs');
  */
 const THEMES_API = 1;
 
+/**
+ * The rooms EGM Office used to ship, now in its theme pack (a separate extension): a setting that
+ * still names one draws the pack's room when the pack is installed.
+ */
+const THEME_PACK = 'bastlam.egm-office-theme-pack';
+const MOVED_THEMES = ['forest', 'space', 'fantasy', 'ocean', 'pirate', 'construction', 'mountain', 'farwest'];
+
 /** A theme's own name: lower case letters, digits and dashes. */
 const NAME = /^[a-z0-9][a-z0-9-]{0,39}$/;
 
@@ -63,11 +70,17 @@ function themeLabel(theme, lang) {
 /**
  * The theme the panel draws: egmOffice.theme, or with « extension » the installed theme
  * egmOffice.extensionTheme names. `missing` is that name when it is not installed: Random then.
+ * A room moved to the theme pack is the pack's when it is installed; else Random, and `moved`
+ * names it.
  */
 function resolveTheme(theme, extensionTheme, themes) {
+  if (MOVED_THEMES.includes(theme)) {
+    const id = `${THEME_PACK}/${theme}`;
+    return themes.some((t) => t.id === id) ? { theme: id } : { theme: 'random', moved: theme };
+  }
   if (theme !== 'extension') return { theme };
   if (themes.some((t) => t.id === extensionTheme)) return { theme: extensionTheme };
   return { theme: 'random', missing: extensionTheme || undefined };
 }
 
-module.exports = { THEMES_API, discoverThemes, themeLabel, resolveTheme };
+module.exports = { THEMES_API, THEME_PACK, MOVED_THEMES, discoverThemes, themeLabel, resolveTheme };

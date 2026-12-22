@@ -55,8 +55,8 @@ function engine(context) {
 
 const { findRuntime, runtimeFor, installedVersion, outdatedEgm, installTerminal, bundledInstaller } = require('./project.cjs');
 const EGMMarkdown = require('./media/markdown.js');
-const { findUpdate, downloadVerified, compareVersions } = require('./update.cjs');
-const { discoverThemes, themeLabel, resolveTheme } = require('./themes.cjs');
+const { findUpdate, findThemePack, findThemePackUpdate, downloadVerified, compareVersions } = require('./update.cjs');
+const { THEME_PACK, discoverThemes, themeLabel, resolveTheme } = require('./themes.cjs');
 
 const LAST_UPDATE_CHECK = 'egmOffice.lastUpdateCheck';
 const SKIPPED_VERSION = 'egmOffice.skippedVersion';
@@ -1179,8 +1179,8 @@ function html(context, webview) {
 }
 
 /**
- * « Change the office theme »: Random first, every room, the themes other extensions bring, then
- * No theme (the values of the egmOffice.theme setting; an extension's theme sets it to
+ * « Change the office theme »: No theme, then Random (preselected), every room, and the themes
+ * other extensions bring (the values of the egmOffice.theme setting; an extension's theme sets it to
  * « extension » and egmOffice.extensionTheme to its name). Saved where the setting is already set
  * (workspace, else user), and applied at once to the office, opened to show it. Random picked
  * again draws another room.
@@ -1203,20 +1203,90 @@ async function chooseTheme(context) {
     id: theme.id,
     extension: true,
   }));
+  // While the theme pack is not installed, an entry offers to download and install it.
+  const pack = vscode.extensions.getExtension(THEME_PACK);
+  const more = pack
+    ? []
+    : [{ label: '', kind: vscode.QuickPickItemKind.Separator }, { label: `$(cloud-download) ${t('theme.more')}`, detail: t('theme.moreDetail'), more: true }];
+  const random = own('random');
   const items = [
-    own('random'),
+    own('none'),
+    { label: '', kind: vscode.QuickPickItemKind.Separator },
+    random,
     ...values.filter((id) => !['random', 'none', 'extension'].includes(id)).map(own),
     ...(brought.length ? [{ label: t('theme.extensions'), kind: vscode.QuickPickItemKind.Separator }, ...brought] : []),
-    own('none'),
+    ...more,
   ];
-  const picked = await vscode.window.showQuickPick(items, { title: t('theme.title'), placeHolder: t('theme.placeholder') });
+  const quickPick = vscode.window.createQuickPick();
+  quickPick.title = t('theme.title');
+  quickPick.placeholder = t('theme.placeholder');
+  quickPick.items = items;
+  // Not the first entry: Enter at once must not take the room away.
+  quickPick.activeItems = [random];
+  // The pack installed: its latest release is looked up meanwhile, and a newer one adds an
+  // entry at the bottom (offline or GitHub unreachable: nothing is added).
+  let open = true;
+  if (pack) {
+    const installed = pack.packageJSON.version;
+    findThemePackUpdate(installed).then((update) => {
+      if (!update || !open) return;
+      const active = quickPick.activeItems;
+      quickPick.items = [...quickPick.items, { label: '', kind: vscode.QuickPickItemKind.Separator }, {
+        label: `$(sync) ${t('theme.updatePack', { current: installed, version: update.version })}`,
+        detail: t('theme.updatePackDetail'),
+        update,
+      }];
+      quickPick.activeItems = active;
+    }, () => {});
+  }
+  const picked = await new Promise((resolve) => {
+    quickPick.onDidAccept(() => { resolve(quickPick.selectedItems[0]); quickPick.hide(); });
+    quickPick.onDidHide(() => resolve(undefined));
+    quickPick.show();
+  });
+  open = false;
+  quickPick.dispose();
   if (!picked) return;
+  if (picked.more || picked.update) {
+    // Once installed, the picker opens again with the pack's rooms in it.
+    if (await installThemePack(picked.update)) chooseTheme(context);
+    return;
+  }
   const target = config.inspect('theme')?.workspaceValue !== undefined ? vscode.ConfigurationTarget.Workspace : vscode.ConfigurationTarget.Global;
   if (picked.extension) await config.update('extensionTheme', picked.id, target);
   await config.update('theme', picked.extension ? 'extension' : picked.id, target);
   openPanel(context);
   // Random again: the setting does not change, the office draws another room all the same.
   if (picked.id === 'random' && current === 'random' && panelReady) panel?.webview.postMessage({ ...panelConfig(), reroll: true });
+}
+
+/**
+ * Downloads the theme pack's VSIX from its latest GitHub release (or the release `found` already
+ * names, for an update), checks it against the release's SHA256SUMS, and installs it with VS
+ * Code's own command (the pack has no code: VS Code loads it, and the open office reloads to
+ * bring its rooms). Resolves true once installed.
+ */
+async function installThemePack(found) {
+  const t = tr();
+  // A folder of its own (mkdtemp), as for an update.
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'egm-office-themes-'));
+  let version;
+  try {
+    await vscode.window.withProgress({ location: vscode.ProgressLocation.Notification, title: t('theme.packInstalling') }, async () => {
+      const pack = found ?? await findThemePack();
+      version = pack.version;
+      const file = path.join(dir, path.basename(pack.name));
+      fs.writeFileSync(file, await downloadVerified(pack));
+      await vscode.commands.executeCommand('workbench.extensions.installExtension', vscode.Uri.file(file));
+    });
+  } catch (error) {
+    vscode.window.showErrorMessage(t('theme.packFailed', { error: error.message }));
+    return false;
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+  vscode.window.showInformationMessage(t('theme.packInstalled', { version }));
+  return true;
 }
 
 /**
@@ -1277,12 +1347,22 @@ function panelConfig() {
 
 /**
  * The theme the panel draws (egmOffice.theme). With « extension », the theme of another extension
- * that egmOffice.extensionTheme names; once that extension is gone, Random, said once.
+ * that egmOffice.extensionTheme names; once that extension is gone, Random, said once. A room
+ * moved to the theme pack: the pack's, or Random until it is installed, said once with a button
+ * that installs the pack.
  */
 const missingThemes = new Set();
 function officeTheme() {
   const config = vscode.workspace.getConfiguration('egmOffice');
-  const { theme, missing } = resolveTheme(config.get('theme', 'random'), config.get('extensionTheme', ''), extensionThemes());
+  const { theme, missing, moved } = resolveTheme(config.get('theme', 'random'), config.get('extensionTheme', ''), extensionThemes());
+  if (moved && !missingThemes.has(moved)) {
+    missingThemes.add(moved);
+    const t = tr();
+    const get = t('theme.getPack');
+    vscode.window.showInformationMessage(t('theme.moved', { name: t(`theme.${moved}`) }), get).then((choice) => {
+      if (choice === get) installThemePack();
+    });
+  }
   if (missing && !missingThemes.has(missing)) {
     missingThemes.add(missing);
     vscode.window.showWarningMessage(tr()('theme.missing', { id: missing }));

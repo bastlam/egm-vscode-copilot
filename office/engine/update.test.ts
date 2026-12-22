@@ -5,7 +5,9 @@ import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 
 const require = createRequire(import.meta.url);
-const { compareVersions, releaseVsix, expectedSha256, findUpdate, downloadVerified, LATEST } = require('../update.cjs');
+const {
+  compareVersions, releaseVsix, expectedSha256, findUpdate, findThemePack, findThemePackUpdate, downloadVerified, LATEST, THEME_PACK_LATEST,
+} = require('../update.cjs');
 
 const release = (vsixVersion: string) => ({
   html_url: 'https://github.com/o/r/releases/tag/v1',
@@ -49,6 +51,30 @@ test('only a newer VSIX of the latest release is an update', async () => {
   assert.equal((await findUpdate('0.9.0', fakeFetch({ [LATEST]: release('0.10.0') })))?.version, '0.10.0');
   assert.equal(await findUpdate('0.10.0', fakeFetch({ [LATEST]: release('0.10.0') })), undefined);
   await assert.rejects(findUpdate('0.9.0', fakeFetch({})), /404/);
+});
+
+test('the theme pack: the VSIX of its latest release, with its checksums', async () => {
+  const packRelease = {
+    html_url: 'https://github.com/o/pack/releases/tag/v1.2.0',
+    assets: [
+      { name: 'egm-office-theme-pack-1.2.0.vsix', browser_download_url: 'https://x/pack' },
+      { name: 'SHA256SUMS', browser_download_url: 'https://x/pack-sums' },
+    ],
+  };
+  assert.deepEqual(await findThemePack(fakeFetch({ [THEME_PACK_LATEST]: packRelease })), {
+    version: '1.2.0', name: 'egm-office-theme-pack-1.2.0.vsix', url: 'https://x/pack', sumsUrl: 'https://x/pack-sums',
+    notes: 'https://github.com/o/pack/releases/tag/v1.2.0',
+  });
+  // EGM Office's own VSIX is not the pack, and a release without checksums is refused.
+  await assert.rejects(findThemePack(fakeFetch({ [THEME_PACK_LATEST]: release('1.0.0') })), /SHA256SUMS/);
+  await assert.rejects(findThemePack(fakeFetch({ [THEME_PACK_LATEST]: { assets: packRelease.assets.slice(0, 1) } })), /SHA256SUMS/);
+  await assert.rejects(findThemePack(fakeFetch({})), /404/);
+  // Nor is the pack an update of EGM Office.
+  assert.equal(releaseVsix(packRelease), undefined);
+  // An update of the pack: only a newer release.
+  const routes = fakeFetch({ [THEME_PACK_LATEST]: packRelease });
+  assert.equal((await findThemePackUpdate('1.1.0', routes))?.version, '1.2.0');
+  assert.equal(await findThemePackUpdate('1.2.0', routes), undefined);
 });
 
 test('the VSIX is used only when its SHA-256 matches SHA256SUMS', async () => {
