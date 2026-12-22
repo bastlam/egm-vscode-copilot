@@ -530,6 +530,10 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   Pas de dépôt sur le panneau : un glisser parti de l'explorateur de VS Code ne l'atteint jamais
   (VS Code bloque les vues web pendant ses glisser), et un fichier venu de l'explorateur du système n'a
   pas de chemin dans une page web.
+- **Journal agrandi** : l'icône `#log-room`, à côté de « Exporter », met `body.log-roomy` : la
+  carte du journal passe en position fixe sur tout le panneau (sous la visionneuse de rapports)
+  et continue de recevoir les lignes. Échap ou la même icône la remettent en place ; une question,
+  une commande à autoriser ou la saisie d'une nouvelle action la referment (`setLogRoomy(false)`).
 - **Export du journal** : « Exporter » (bouton du journal, message `export`) ou la commande
   `egmOffice.exportJournal` écrit le journal de l'action affichée en Markdown, à l'endroit
   choisi ([`transcript.cjs`](../../office/transcript.cjs), `transcriptMarkdown()`), à partir de

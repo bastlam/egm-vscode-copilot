@@ -4,6 +4,10 @@
 
 ### EGM Office
 
+- **Journal en grand** : une icône à côté de « Exporter » affiche le journal sur tout le panneau,
+  où il continue de suivre l'action. La même icône ou Échap le remet à sa place ; il y revient
+  de lui-même quand une question, une commande à autoriser ou le texte d'une nouvelle action
+  attend.
 - **Commandes longues dans le journal** : « L'éléphant demande à lancer » et « Commande lancée
   sans demander » ne montraient que la première ligne d'une commande sur plusieurs lignes (un
   script, une chaîne `@' … '@`), et étalaient une longue commande sur une ligne sur tout le
