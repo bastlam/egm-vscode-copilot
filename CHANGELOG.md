@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Contexte des questions de l'éléphant** : une question à options n'affichait que la question
+  du bloc `egm-gate`, sans l'explication que l'éléphant écrit juste avant (« Le brouillon exclut
+  … ; Comment résoudre cette contradiction ? »). Cette explication s'affiche maintenant au-dessus
+  de la question, mise en gras.
+
 ## 0.50.0 — 2026-12-22
 
 ### EGM Office (extension 0.50.0)
