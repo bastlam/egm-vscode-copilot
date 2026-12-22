@@ -479,8 +479,8 @@ again with its rooms. Once installed, the list looks up its latest release and o
 (`forest`, `pirate`…) draws the pack's when it is installed; otherwise the office picks a room
 at random and offers, once, to install the pack.
 
-The **EGM Office: Change the office theme** command (palette) offers Random, the three
-offices, the rooms of installed extensions, and No theme, and applies the choice at once to the office; picking Random again draws
+The **EGM Office: Change the office theme** command (palette) offers No theme, Random,
+the three offices, and the rooms of installed extensions, and applies the choice at once to the office; picking Random again draws
 another room than the one shown. The choice is saved in the `egmOffice.theme` setting (in
 the workspace if it is already set there, otherwise in the user settings). The faint dice in
 the top-left corner of the scene also draws another room, for this panel only: the setting

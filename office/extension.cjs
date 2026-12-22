@@ -1179,8 +1179,8 @@ function html(context, webview) {
 }
 
 /**
- * « Change the office theme »: Random first, every room, the themes other extensions bring, then
- * No theme (the values of the egmOffice.theme setting; an extension's theme sets it to
+ * « Change the office theme »: No theme, then Random (preselected), every room, and the themes
+ * other extensions bring (the values of the egmOffice.theme setting; an extension's theme sets it to
  * « extension » and egmOffice.extensionTheme to its name). Saved where the setting is already set
  * (workspace, else user), and applied at once to the office, opened to show it. Random picked
  * again draws another room.
@@ -1208,18 +1208,21 @@ async function chooseTheme(context) {
   const more = pack
     ? []
     : [{ label: '', kind: vscode.QuickPickItemKind.Separator }, { label: `$(cloud-download) ${t('theme.more')}`, detail: t('theme.moreDetail'), more: true }];
+  const random = own('random');
   const items = [
-    own('random'),
+    own('none'),
+    { label: '', kind: vscode.QuickPickItemKind.Separator },
+    random,
     ...values.filter((id) => !['random', 'none', 'extension'].includes(id)).map(own),
     ...(brought.length ? [{ label: t('theme.extensions'), kind: vscode.QuickPickItemKind.Separator }, ...brought] : []),
-    { label: '', kind: vscode.QuickPickItemKind.Separator },
-    own('none'),
     ...more,
   ];
   const quickPick = vscode.window.createQuickPick();
   quickPick.title = t('theme.title');
   quickPick.placeholder = t('theme.placeholder');
   quickPick.items = items;
+  // Not the first entry: Enter at once must not take the room away.
+  quickPick.activeItems = [random];
   // The pack installed: its latest release is looked up meanwhile, and a newer one adds an
   // entry at the bottom (offline or GitHub unreachable: nothing is added).
   let open = true;

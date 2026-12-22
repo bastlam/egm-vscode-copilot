@@ -547,8 +547,8 @@ installé ; sinon le bureau tire une pièce au hasard et propose, une fois, d'in
 la fenêtre EGM Office, puis la garde tant que la fenêtre reste ouverte ; il ne choisit
 jamais « Aucun thème ».
 
-La commande **EGM Office: Changer le thème du bureau** (palette) propose « Aléatoire », les
-trois bureaux, les pièces des extensions installées et « Aucun thème », puis l'applique aussitôt au bureau ; choisir à nouveau
+La commande **EGM Office: Changer le thème du bureau** (palette) propose « Aucun thème »,
+« Aléatoire », les trois bureaux et les pièces des extensions installées, puis applique le choix aussitôt au bureau ; choisir à nouveau
 « Aléatoire » tire une autre pièce que celle affichée. Le choix est enregistré dans le
 réglage `egmOffice.theme` (de l'espace de travail s'il y est déjà fixé, sinon de
 l'utilisateur). Le dé discret en haut à gauche de la scène tire lui aussi une autre pièce, pour
