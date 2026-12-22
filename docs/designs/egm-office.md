@@ -304,7 +304,9 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
 - **Efforts de réflexion** : après chaque modèle, [`pickEffort()`](../../office/extension.cjs)
   propose `auto` (rien n'est transmis), les niveaux du moteur (`EFFORTS` dans
   [`copilot.ts`](../../office/engine/copilot.ts) : low à max, Codex minimal à xhigh) et, pour
-  les goldfish, « comme l'éléphant » ; dernier choix en tête, par moteur et par rôle.
+  les goldfish, « comme l'éléphant » ; dernier choix en tête, par moteur et par rôle. Pas de
+  question pour le modèle `auto` de Copilot, qui refuse tout effort : `effortAllowed()` ;
+  `effortOf()` n'en transmet alors aucun, même gardé par une action plus ancienne.
   `effortArgs()` les traduit : `--effort` (Claude Code), `--reasoning-effort` (Copilot CLI, en
   `-p` comme en `--acp`), `-c model_reasoning_effort` (`codex exec`), `effort` de `turn/start`
   (app-server). `RunOptions.effort` et `goldfishEffort`, gardés dans `run.json` ; la reprise

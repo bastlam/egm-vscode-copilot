@@ -15,11 +15,13 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest, windows-latest]
-        python: ['3.10', '3.13']
-        # macOS once, Python 3.13: enough to catch what only breaks there (paths, system tools).
+        # The oldest Python supported (requires-python) and the newest, which install.ps1 installs
+        # when none is found.
+        python: ['3.10', '3.14']
+        # macOS once, Python 3.14: enough to catch what only breaks there (paths, system tools).
         include:
           - os: macos-latest
-            python: '3.13'
+            python: '3.14'
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4

@@ -159,7 +159,7 @@ Entrée : [`main()`](../../egm_copilot/__main__.py), commandes `install`, `unins
 
 - [`tests/`](../../tests/) (unittest) : génération des fichiers, manifeste et refus,
   mise à jour, désinstallation, prérequis, VSIX, release, rapport amont.
-- [CI](../../.github/workflows/test.yml) : Windows et Ubuntu, Python 3.10 et 3.13, tests
+- [CI](../../.github/workflows/test.yml) : Windows et Ubuntu en Python 3.10 et 3.14, macOS en 3.14, tests
   Node d'EGM Office, `bash -n install.sh`, construction du paquet Python.
 
 ## 8. Limites connues

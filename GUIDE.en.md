@@ -355,7 +355,8 @@ or the status-bar button. Choose the action, the elephant model and its reasonin
 goldfish model and theirs, the language, and the arguments. The effort is `auto` (the tool's
 default, nothing passed) or a level: low, medium, high, xhigh, max (Codex: minimal to xhigh).
 It becomes `--effort` for Claude Code, `--reasoning-effort` for Copilot CLI and
-`model_reasoning_effort` for Codex; a model can refuse a level it does not know. A good balance:
+`model_reasoning_effort` for Codex; a model can refuse a level it does not know. With Copilot's
+`auto` model, which refuses any effort, the question is not asked. A good balance:
 high for the elephant, which sorts and writes, medium for the goldfish, which each read from one
 angle (high for a complex design or a check against the code). Resuming an action keeps its
 models (the elephant's session belongs to them) but offers the efforts again, the action's own

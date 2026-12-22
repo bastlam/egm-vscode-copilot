@@ -376,7 +376,8 @@ par exemple un modèle plus rapide) et le leur, la langue, puis les arguments. L
 `auto` (la valeur par défaut de l'outil, rien n'est transmis) ou un niveau : low, medium, high,
 xhigh, max (Codex : minimal à xhigh). Il devient `--effort` pour Claude Code,
 `--reasoning-effort` pour Copilot CLI et `model_reasoning_effort` pour Codex ; un modèle peut
-refuser un niveau qu'il ne connaît pas. Un bon équilibre : high pour l'éléphant, qui trie et
+refuser un niveau qu'il ne connaît pas. Avec le modèle `auto` de Copilot, qui refuse tout
+effort, la question n'est pas posée. Un bon équilibre : high pour l'éléphant, qui trie et
 rédige, medium pour les goldfish, qui relisent sous un seul angle (high pour un design complexe
 ou une comparaison au code). La reprise d'une action garde ses modèles (la session de
 l'éléphant leur appartient) mais repropose les efforts, ceux de l'action en tête : Entrée les

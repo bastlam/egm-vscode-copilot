@@ -291,10 +291,21 @@ export const EFFORTS: Record<Engine, string[]> = {
   codex: ['minimal', 'low', 'medium', 'high', 'xhigh'],
 };
 
-/** The effort to pass, if any: `auto`, empty or a level the engine does not know passes none. */
-export function effortOf(run: { engine?: Engine; effort?: string }): string | undefined {
+/**
+ * The effort to pass, if any: `auto`, empty or a level the engine does not know passes none, nor
+ * does Copilot's `auto` model, which refuses any (« Reasoning effort is not supported when using
+ * the "auto" model »): an action started before the panel stopped asking still goes on.
+ */
+export function effortOf(run: { engine?: Engine; effort?: string; model?: string }): string | undefined {
+  const engine = run.engine ?? 'copilot';
+  if (!effortAllowed(engine, run.model)) return undefined;
   const effort = String(run.effort ?? '').trim().toLowerCase();
-  return EFFORTS[run.engine ?? 'copilot'].includes(effort) ? effort : undefined;
+  return EFFORTS[engine].includes(effort) ? effort : undefined;
+}
+
+/** False when the engine's model takes no effort at all: Copilot's `auto`. */
+export function effortAllowed(engine: Engine, model?: string): boolean {
+  return !(engine === 'copilot' && String(model ?? '').trim().toLowerCase() === 'auto');
 }
 
 /** The effort flag of the run's CLI (Claude Code `--effort`, Copilot CLI `--reasoning-effort`, Codex a config key). */

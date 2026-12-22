@@ -7,6 +7,10 @@
 - **Willy réfléchit** : sous la question qu'on vient de poser à Willy, une ligne « Réfléchit »
   avec des points animés et le temps écoulé reste affichée jusqu'à sa réponse, une erreur ou
   « Arrêter ».
+- **Pas d'effort avec le modèle auto de Copilot** : Copilot CLI refuse tout effort de réflexion
+  avec ce modèle (« Reasoning effort is not supported when using the "auto" model »), et
+  l'action échouait dès son démarrage. L'effort n'est plus demandé pour un modèle Copilot
+  `auto`, éléphant comme goldfish, ni transmis, même par la reprise d'une action plus ancienne.
 
 ## 0.50.2 — 2026-12-22
 
