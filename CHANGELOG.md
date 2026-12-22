@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.47.0 — 2026-12-22
 
-### EGM Office
+### EGM Office (extension 0.47.0)
 
 - **Modèle réellement utilisé** : derrière un alias (`opus`, `sonnet`…) ou `auto`, la version
   que le moteur choisit (Claude Code, Copilot CLI ou Codex CLI) s'affiche dès qu'il la nomme,
