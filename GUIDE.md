@@ -429,7 +429,8 @@ lancée ensuite remplace la démo.
 **Demander de l'aide à Willy** : pendant une question
 de l'éléphant, le bouton **Demander de l'aide** replie la question sur une ligne et ouvre une
 conversation avec Willy, le personnage au bonnet d'âne, qui se lève près de sa chaise avec un « ? ». Choisir le
-modèle, poser sa question (Ctrl+Entrée). Willy répond de façon pragmatique : sa
+modèle, poser sa question (Ctrl+Entrée) : « Réfléchit », avec le temps écoulé, s'affiche dessous
+jusqu'à sa réponse. Willy répond de façon pragmatique : sa
 recommandation d'abord, ses raisons en quelques points, puis, dans un encadré **Réponse
 proposée à l'éléphant**, la réponse qu'il propose d'envoyer. **Utiliser dans ma réponse**
 recopie cette réponse (ou le passage sélectionné, ou tout son message s'il n'en propose pas)

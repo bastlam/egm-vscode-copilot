@@ -48,7 +48,7 @@
    * `resume`: the next message continues `previous`; `asked`: questions shown in this action.
    */
   // extension: a real action offers the help (reset's `help`); file: where the conversation is written.
-  const help = { extension: false, open: false, entries: [], previous: null, resume: false, busy: false, id: 0, asked: 0, question: '', options: null, file: '' };
+  const help = { extension: false, open: false, entries: [], previous: null, resume: false, busy: false, since: 0, id: 0, asked: 0, question: '', options: null, file: '' };
   /** Timestamp of the history event being replayed, so the journal shows its original time. */
   let replayTs;
 
@@ -1974,10 +1974,45 @@
     return { advice: `${value.slice(0, last.index)}${value.slice(last.index + last[0].length)}`.trim(), answer: last[1].trim() };
   }
 
+  /**
+   * Under the question just sent, while Willy works on it: « Willy is thinking… » and for how long
+   * (a reply can take minutes), until his reply, an error or « Stop » takes its place.
+   */
+  let thinkingTimer = null;
+  function thinkingEntry() {
+    const li = document.createElement('li');
+    li.className = 'dunce thinking';
+    li.setAttribute('role', 'status');
+    const who = document.createElement('span');
+    who.className = 'who';
+    who.textContent = t('p.helperDunce');
+    const body = document.createElement('div');
+    body.className = 'helper-thinking';
+    const text = document.createElement('span');
+    text.dataset.i18n = 'p.helperWorking';
+    text.textContent = t('p.helperWorking');
+    const dots = document.createElement('span');
+    dots.className = 'thinking-dots';
+    dots.setAttribute('aria-hidden', 'true');
+    dots.append(...[0, 1, 2].map(() => document.createElement('i')));
+    const elapsed = document.createElement('span');
+    elapsed.className = 'thinking-time';
+    const tick = () => {
+      const s = Math.floor((Date.now() - help.since) / 1000);
+      elapsed.textContent = s < 1 ? '' : s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`;
+    };
+    tick();
+    clearInterval(thinkingTimer);
+    thinkingTimer = setInterval(() => (li.isConnected ? tick() : clearInterval(thinkingTimer)), 1000);
+    body.append(text, dots, elapsed);
+    li.append(who, body);
+    return li;
+  }
+
   function renderHelper() {
     const list = $('helper-log');
     const earlier = help.resume && help.previous ? help.previous.map((e) => helperEntry(e, true)) : [];
-    list.replaceChildren(...earlier, ...help.entries.map((e) => helperEntry(e)));
+    list.replaceChildren(...earlier, ...help.entries.map((e) => helperEntry(e)), ...(help.busy ? [thinkingEntry()] : []));
     list.lastElementChild?.scrollIntoView({ block: 'nearest' });
     $('helper-resume').hidden = !help.previous || help.resume || help.entries.length > 0;
     // Resumed by mistake: undone as long as nothing was sent on the earlier conversation.
@@ -2012,6 +2047,7 @@
     const first = help.entries.length === 0;
     help.entries.push({ who: 'you', text });
     help.busy = true;
+    help.since = Date.now();
     help.id += 1;
     $('helper-text').value = '';
     renderHelper();
