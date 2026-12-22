@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 import subprocess
 import tempfile
@@ -34,7 +35,16 @@ class OfficePackagingTests(unittest.TestCase):
         self.assertIn("extension/engine/approval-mcp.mjs", names)
         # The ACP client of the Copilot CLI Elephant ships too.
         self.assertIn("extension/engine/acp.ts", names)
-        self.assertFalse([n for n in names if n.endswith("README.md")])
+        # The only README is the extension's page (English, then French), not the maintainers' one.
+        self.assertEqual([n for n in names if n.endswith("README.md")], ["extension/README.md"])
+        self.assertNotIn(f"extension/{office.PAGE}", names)
+        self.assertIn('Type="Microsoft.VisualStudio.Services.Content.Details" Path="extension/README.md"', manifest)
+        with zipfile.ZipFile(vsix) as archive:
+            page = archive.read("extension/README.md").decode("utf-8")
+        self.assertIn("## Getting started", page)
+        self.assertIn("## En français", page)
+        # VS Code resolves no relative link there.
+        self.assertFalse(re.findall(r"\]\((?!https://)", page))
         self.assertIn(f'Version="{package["version"]}"', manifest)
         self.assertIn('Path="extension/package.json"', manifest)
         self.assertIn(f"<Icon>extension/{package['icon']}</Icon>", manifest)

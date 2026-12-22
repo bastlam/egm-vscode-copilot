@@ -16,6 +16,8 @@
   d'installer le pack.
 - **Mise à jour du pack** : quand le pack est installé, **Changer le thème du bureau** vérifie
   sa dernière release et propose de le mettre à jour quand une version plus récente existe.
+- **Page de l'extension** : dans la vue Extensions de VS Code, EGM Office se présente maintenant
+  en quelques lignes, en anglais puis en français, au lieu de « No README available ».
 
 ## 0.51.0 — 2026-12-22
 
