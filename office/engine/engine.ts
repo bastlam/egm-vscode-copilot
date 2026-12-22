@@ -310,6 +310,11 @@ export type OfficeEvent =
   | { type: 'source'; path: string; role?: 'target' }
   /** What one CLI call consumed (the lead's turn or a Goldfish attempt), and the account limit when reported. */
   | { type: 'usage'; who: 'lead' | 'goldfish'; key?: string; usage?: Usage; limit?: UsageLimit }
+  /**
+   * The model the agent CLI says it uses for `who` (`claude-opus-5-5` for `opus`, the model `auto`
+   * picked…), once known and again when it changes; `requested`: the model asked for.
+   */
+  | { type: 'model'; who: 'lead' | 'goldfish'; requested: string; model: string }
   | { type: 'run.end'; status: RunStatus; turns: number };
 
 /** The `usage` event of a CLI call, when the CLI reported anything. */
@@ -387,6 +392,8 @@ export class OfficeRun extends EventEmitter {
   private earlierCommands?: 'ask' | 'never';
   /** Codex CLI's lead runs through `codex app-server` (commands asked): see start(). */
   private codexServer = false;
+  /** The last model announced for the Elephant and for the Goldfish (event `model`). */
+  private readonly models: { lead?: string; goldfish?: string } = {};
 
   constructor(options: RunOptions) {
     super();
@@ -552,6 +559,14 @@ export class OfficeRun extends EventEmitter {
 
   get stopped(): boolean {
     return this.abort.signal.aborted;
+  }
+
+  /** Announces the model the CLI uses for `who`, when it is new. */
+  private noteModel(who: 'lead' | 'goldfish', model: string | undefined): void {
+    if (!model || this.models[who] === model) return;
+    this.models[who] = model;
+    const o = this.options;
+    this.emitEvent({ type: 'model', who, requested: who === 'lead' ? o.model : o.goldfishModel ?? o.model, model });
   }
 
   /** Live only, never written to events.jsonl (listeners: `run.on('activity', …)`). */
@@ -725,6 +740,7 @@ export class OfficeRun extends EventEmitter {
       timeoutMs: o.leadTimeoutMs, signal: this.abort.signal,
       ...(first ? { sessionId: this.sessionId } : { resume: this.sessionId }),
       onActivity: (activity: Activity) => this.emitActivity({ who: 'lead', turn: this.turn, ...activity }),
+      onModel: (model: string) => this.noteModel('lead', model),
     };
     if (this.acpLead) {
       // Copilot CLI asks each permission over ACP; a person away does not time out the turn.
@@ -761,6 +777,7 @@ export class OfficeRun extends EventEmitter {
 
   /** Records what a lead turn consumed and the session a new one started. */
   private leadDone(result: CopilotResult, first: boolean): CopilotResult {
+    this.noteModel('lead', result.model);
     const usage = usageEvent('lead', result);
     if (usage) this.emitEvent(usage);
     // Codex (and Copilot CLI over ACP) picks the session id of a new session itself: keep it so
@@ -779,7 +796,7 @@ export class OfficeRun extends EventEmitter {
       project: o.project, resultsDir: join(this.runDir, 'results'), model: o.goldfishModel ?? o.model, effort: o.goldfishEffort, language: o.language,
       maxParallel: o.maxParallel, timeoutMs: o.goldfishTimeoutMs, bin: o.bin, binArgs: o.binArgs,
       engine: o.engine, readDirs: [o.runtime], signal: this.abort.signal, emit: (event) => this.emitEvent(event),
-      activity: (activity) => this.emitActivity(activity),
+      activity: (activity) => this.emitActivity(activity), onModel: (model) => this.noteModel('goldfish', model),
     });
     return outcomes.map(outcomeLine).sort();
   }
@@ -807,6 +824,8 @@ export interface WaveContext {
   emit: (event: OfficeEvent) => void;
   /** What each reviewer does as it works (live, not saved). */
   activity?: (activity: LiveActivity) => void;
+  /** The model the CLI says a reviewer uses. */
+  onModel?: (model: string) => void;
 }
 
 export interface GoldfishOutcome {
@@ -870,6 +889,7 @@ async function runGoldfish(dispatch: Dispatch, ctx: WaveContext): Promise<Goldfi
         prompt: goldfishPrompt(dispatch.task, ctx.language, ctx.engine === 'codex' ? ctx.project : undefined), cwd: ctx.project, model: ctx.model, effort: ctx.effort, bin: ctx.bin, binArgs: ctx.binArgs,
         engine: ctx.engine, flags: goldfishFlagsFor(ctx.engine, ctx.readDirs), timeoutMs: ctx.timeoutMs, signal: ctx.signal, sessionId, home,
         ...(ctx.activity ? { onActivity: (activity: Activity) => ctx.activity!({ who: 'goldfish', id: dispatch.id, attempt, ...activity }) } : {}),
+        ...(ctx.onModel ? { onModel: ctx.onModel } : {}),
       });
     } finally {
       if (sessionId && home) forgetCopilotSession(sessionId, copilotSessionsDir(home));

@@ -779,6 +779,13 @@ documentation ou de revenir à Copilot CLI. La connexion reste à faire ensuite
 .\install.ps1 --scope project --project "C:\Projets\mon-projet" --office-engine claude
 ```
 
+**Modèle réellement utilisé.** Un alias (`opus`, `sonnet`…) ou `auto` laisse le moteur choisir
+la version. Dès que le moteur l'annonce, le journal l'écrit (« Modèle de l'éléphant :
+claude-opus-5-5 (demandé : opus) », de même pour les goldfish) et l'en-tête l'affiche après
+l'alias (`opus → claude-opus-5-5`). Au choix suivant du modèle, la liste rappelle la version
+vue au dernier lancement pour chaque alias : une indication seulement, l'alias a pu avancer
+depuis. Pour fixer une version, taper son nom complet avec « Autre… ».
+
 ### Moteur Claude Code
 
 EGM Office peut faire tourner l'éléphant et les goldfish avec

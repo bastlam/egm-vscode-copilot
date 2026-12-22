@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 import { activityLines, copilotActivity, followFile, lineReader } from './activity.ts';
-import { copilotSessionsDir, effortArgs, type CopilotResult, type CopilotRun, type Usage } from './copilot.ts';
+import { copilotSessionsDir, effortArgs, fileModel, watchingModel, type CopilotResult, type CopilotRun, type Usage } from './copilot.ts';
 import { groupOptions, killTree } from './kill.ts';
 
 /** A permission Copilot CLI asks for, as the panel shows it (`approval` event). */
@@ -212,6 +212,7 @@ export function runCopilotAcp(run: AcpRun): Promise<CopilotResult> {
 
     let usage: Usage | undefined;
     let sessionId: string | undefined;
+    let eventsFile: string | undefined;
     const finish = (code: number | null, error?: string): void => {
       if (done) return;
       done = true;
@@ -223,9 +224,12 @@ export function runCopilotAcp(run: AcpRun): Promise<CopilotResult> {
       for (const id of asked) write({ id, result: { outcome: { outcome: 'cancelled' } } });
       asked.clear();
       flush();
+      // The model of the turn, as the session's events name it (the live watcher told it already).
+      const model = eventsFile ? fileModel(eventsFile) : undefined;
+      if (model) { try { run.onModel?.(model); } catch { /* the watcher's problem */ } }
       const result = (): CopilotResult => ({
         code, stdout: messages.join('\n\n').trim(), stderr: [error, stderr.trim()].filter(Boolean).join('\n'),
-        ms: Date.now() - started, timedOut, ...(sessionId ? { sessionId } : {}), ...(usage ? { usage } : {}),
+        ms: Date.now() - started, timedOut, ...(sessionId ? { sessionId } : {}), ...(usage ? { usage } : {}), ...(model ? { model } : {}),
       });
       if (exited) { resolveRun(result()); return; }
       // The turn ends once the process is gone: the session is saved before the next turn loads
@@ -266,9 +270,9 @@ export function runCopilotAcp(run: AcpRun): Promise<CopilotResult> {
       if (done || failed(run.resume ? 'session/load' : 'session/new', session)) return;
       sessionId = run.resume ? id : String(session.result?.sessionId ?? '') || undefined;
       if (!sessionId) { finish(1, 'session/new: no session id'); return; }
-      const eventsFile = join(copilotSessionsDir(home), sessionId, 'events.jsonl');
+      eventsFile = join(copilotSessionsDir(home), sessionId, 'events.jsonl');
       const before = copilotSessionTotals(eventsFile);
-      if (run.onActivity) follower = followFile(eventsFile, activityLines(copilotActivity, safe));
+      if (run.onActivity || run.onModel) follower = followFile(eventsFile, activityLines(watchingModel(copilotActivity, run.onModel, !!run.onActivity), safe));
       let prompt = run.prompt;
       const tokens: Usage = { inputTokens: 0, outputTokens: 0, cachedTokens: 0 };
       for (;;) {
