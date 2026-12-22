@@ -409,6 +409,15 @@ const CLAUDE_MODELS = [
   { model: 'haiku', key: 'model.claudeHaiku' },
 ];
 
+/**
+ * The model `model` (an alias such as opus, or auto) stood for at the last launch on `engine`, as
+ * the CLI said (event `model`): a hint after the item, or '' when unknown or the same name.
+ */
+function seenModel(context, engine, model, t = tr()) {
+  const seen = model ? context.globalState.get(`egmOffice.seenModel.${engine}.${model}`) : undefined;
+  return typeof seen === 'string' && seen && seen !== model ? ` · ${t('model.seen', { model: seen })}` : '';
+}
+
 /** Last Claude Code model chosen in EGM Office (also used by @egm-office on this engine). */
 function lastClaudeModel(context) {
   return context.globalState.get('egmOffice.lastModel.claude', 'auto');
@@ -424,8 +433,8 @@ async function pickClaudeModel(context, role = 'lead', leadModel) {
   const last = role === 'lead' ? lastClaudeModel(context) : context.globalState.get(key, SAME_AS_LEAD);
   const items = [
     ...(role === 'goldfish' ? [{ label: t('model.sameAsLead'), description: t('model.sameAsLeadDesc', { model: leadModel }), model: SAME_AS_LEAD }] : []),
-    ...CLAUDE_MODELS.map((m) => ({ label: m.model, description: t(m.key), model: m.model })),
-    ...(last === SAME_AS_LEAD || CLAUDE_MODELS.some((m) => m.model === last) ? [] : [{ label: last, description: t('model.typedBefore'), model: last }]),
+    ...CLAUDE_MODELS.map((m) => ({ label: m.model, description: t(m.key) + seenModel(context, 'claude', m.model, t), model: m.model })),
+    ...(last === SAME_AS_LEAD || CLAUDE_MODELS.some((m) => m.model === last) ? [] : [{ label: last, description: t('model.typedBefore') + seenModel(context, 'claude', last, t), model: last }]),
   ].map((item) => ({ ...item, description: item.model === last ? `${item.description} · ${t('model.lastChoice')}` : item.description }))
     .sort((a, b) => (b.model === last) - (a.model === last));
   items.push({ label: t('model.other'), description: t('model.claudeOtherDesc'), model: '' });
@@ -454,8 +463,8 @@ async function pickCodexModel(context, role = 'lead', leadModel) {
   const last = context.globalState.get(key, role === 'lead' ? 'auto' : SAME_AS_LEAD);
   const items = [
     ...(role === 'goldfish' ? [{ label: t('model.sameAsLead'), description: t('model.sameAsLeadDesc', { model: leadModel }), model: SAME_AS_LEAD }] : []),
-    { label: 'auto', description: t('model.codexAuto'), model: 'auto' },
-    ...(last === SAME_AS_LEAD || last === 'auto' ? [] : [{ label: last, description: t('model.typedBefore'), model: last }]),
+    { label: 'auto', description: t('model.codexAuto') + seenModel(context, 'codex', 'auto', t), model: 'auto' },
+    ...(last === SAME_AS_LEAD || last === 'auto' ? [] : [{ label: last, description: t('model.typedBefore') + seenModel(context, 'codex', last, t), model: last }]),
   ].map((item) => ({ ...item, description: item.model === last ? `${item.description} · ${t('model.lastChoice')}` : item.description }))
     .sort((a, b) => (b.model === last) - (a.model === last));
   items.push({ label: t('model.other'), description: t('model.codexOtherDesc'), model: '' });
@@ -484,7 +493,7 @@ async function pickModel(context, engine = 'copilot', role = 'lead', leadModel) 
   const last = context.globalState.get(key, role === 'lead' ? 'auto' : SAME_AS_LEAD);
   const items = [
     ...(role === 'goldfish' ? [{ label: t('model.sameAsLead'), description: t('model.sameAsLeadDesc', { model: leadModel }), model: SAME_AS_LEAD }] : []),
-    { label: 'auto', description: t('model.copilotAuto'), model: 'auto' },
+    { label: 'auto', description: t('model.copilotAuto') + seenModel(context, 'copilot', 'auto', t), model: 'auto' },
   ];
   try {
     const models = await vscode.lm.selectChatModels({ vendor: 'copilot' });
@@ -495,7 +504,7 @@ async function pickModel(context, engine = 'copilot', role = 'lead', leadModel) 
       items.push({ label: m.name || m.id, description: m.id, model: m.id });
     }
   } catch { /* no language model access: auto and free entry remain */ }
-  if (last !== SAME_AS_LEAD && !items.some((item) => item.model === last)) items.push({ label: last, description: t('model.typedBefore'), model: last });
+  if (last !== SAME_AS_LEAD && !items.some((item) => item.model === last)) items.push({ label: last, description: t('model.typedBefore') + seenModel(context, 'copilot', last, t), model: last });
   const ordered = items.map((item) => ({ ...item, description: item.model === last ? `${item.description} · ${t('model.lastChoice')}` : item.description }))
     .sort((a, b) => (b.model === last) - (a.model === last));
   ordered.push({ label: t('model.other'), description: t('model.copilotOtherDesc'), model: '' });
@@ -1668,6 +1677,10 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
   run.on('event', (event) => {
     post({ type: 'event', event: relativize(event, folder) });
     notifyEvent(event, { label, project: path.basename(folder) });
+    // The model an alias (or auto) stood for: shown after it in the next choice of model.
+    if (event?.type === 'model' && typeof event.requested === 'string' && typeof event.model === 'string') {
+      context.globalState.update(`egmOffice.seenModel.${engine}.${event.requested}`, event.model);
+    }
     if (event?.type === 'deliverable' && typeof event.path === 'string') {
       wrote.push(event.path);
       post(flowMessage(workflow, args, wrote, 'running', folder, run.runDir));

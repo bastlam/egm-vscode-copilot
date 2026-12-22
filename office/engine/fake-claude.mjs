@@ -11,7 +11,8 @@ const value = (flag) => (argv.includes(flag) ? argv[argv.indexOf(flag) + 1] : un
 const say = (text) => {
   if (value('--output-format') !== 'stream-json' || !argv.includes('--verbose')) fail('stream-json output expected');
   const events = [
-    { type: 'system', subtype: 'init', session_id: value('--session-id') ?? value('--resume') ?? 'none' },
+    // The model resolved by Claude Code: `sonnet` → claude-sonnet-9-9 (none passed: its default).
+    { type: 'system', subtype: 'init', session_id: value('--session-id') ?? value('--resume') ?? 'none', model: `claude-${model === 'default' ? 'opus' : model}-9-9` },
     { type: 'rate_limit_event', rate_limit_info: { status: 'allowed_warning', rateLimitType: 'five_hour', utilization: 0.82, resetsAt: 1796400000 } },
     { type: 'result', subtype: 'success', is_error: false, result: text, total_cost_usd: 0.25,
       usage: { input_tokens: 100, cache_creation_input_tokens: 50, cache_read_input_tokens: 1000, output_tokens: 40 } },

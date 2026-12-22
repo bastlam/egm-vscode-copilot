@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Modèle réellement utilisé** : derrière un alias (`opus`, `sonnet`…) ou `auto`, la version
+  que le moteur choisit (Claude Code, Copilot CLI ou Codex CLI) s'affiche dès qu'il la nomme,
+  au journal et dans l'en-tête (`opus → claude-opus-5-5`), pour l'éléphant et pour les
+  goldfish. Le choix suivant du modèle rappelle la version vue au dernier lancement.
+
 ## 0.46.0 — 2026-12-21
 
 ### EGM Office (extension 0.46.0)
