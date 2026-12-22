@@ -465,12 +465,22 @@ English, French, Spanish, and German. `egmOffice.uiLanguage` selects it and defa
 VS Code display language. `egmOffice.language` separately controls the language of elephant
 responses and deliverables.
 
-The `egmOffice.theme` setting changes the room: `classic`, `forest`, `space`, `fantasy`,
-`ocean`, `pirate`, `construction`, `mountain`, or `farwest`. `random` (the default) chooses a theme for each office
-window. `none` removes the animated room and shows compact status lists and icons (Willy with a "?" while he helps you).
+The `egmOffice.theme` setting changes the room: `classic`, `modern` (a bright open-plan
+office) or `dim` (a dark office in soft colours that rests the eyes). `random` (the default)
+chooses a theme for each office window. `none` removes the animated room and shows compact status lists and icons (Willy with a "?" while he helps you).
 
-The **EGM Office: Change the office theme** command (palette) offers Random, the nine rooms,
-and No theme, and applies the choice at once to the office; picking Random again draws
+**The theme pack.** The other rooms (forest, spaceship, medieval fantasy, under the sea,
+pirate ship, construction site, mountain, Far West, and a dozen more) come with the
+[EGM Office theme pack](https://github.com/bastlam/egm-office-theme_pack), a separate extension. While it is not installed,
+**More themes…** at the bottom of **Change the office theme** downloads it from its latest
+release, checks the VSIX against the release's `SHA256SUMS`, installs it and opens the list
+again with its rooms. Once installed, the list looks up its latest release and offers
+**Update the theme pack** when a newer version exists. A setting that still names a moved room
+(`forest`, `pirate`…) draws the pack's when it is installed; otherwise the office picks a room
+at random and offers, once, to install the pack.
+
+The **EGM Office: Change the office theme** command (palette) offers Random, the three
+offices, the rooms of installed extensions, and No theme, and applies the choice at once to the office; picking Random again draws
 another room than the one shown. The choice is saved in the `egmOffice.theme` setting (in
 the workspace if it is already set there, otherwise in the user settings). The faint dice in
 the top-left corner of the scene also draws another room, for this panel only: the setting

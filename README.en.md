@@ -91,9 +91,9 @@ token.
 ### 5. Make it yours
 
 - **Office theme**: **EGM Office: Change the office theme** offers Random (the default),
-  nine rooms (office, forest, spaceship, medieval, under the sea, pirate ship,
-  construction site, mountain, Far West), and
-  No theme, without animation.
+  three offices (classic, modern and light, dim and dark), and No theme, without animation.
+  "More themes…" installs the [theme pack](https://github.com/bastlam/egm-office-theme_pack): forest, spaceship, pirate ship,
+  Far West and about twenty more rooms.
 - **Engine**: asked when EGM is installed in a project, then **EGM Office: Change the
   engine** (GitHub Copilot CLI, Claude Code, or Codex CLI).
 - **Languages**: `egmOffice.uiLanguage` for the interface, `egmOffice.language` for the

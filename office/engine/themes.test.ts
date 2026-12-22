@@ -61,9 +61,9 @@ test('every room theme of the setting exists and draws every piece of decor', ()
     assert.match(D.night, /^#[0-9a-f]{6}$/);
     assert.ok(colours.size > 10, name);
   }
-  // The forest really draws differently from the office.
+  // The modern office really draws differently from the classic one.
   const drawn = (name: string) => { S.setTheme(name); const { ctx, colours } = recorder(); S.decor().floor(ctx, 320, 184, 40); return [...colours].sort().join(); };
-  assert.notEqual(drawn('forest'), drawn('classic'));
+  assert.notEqual(drawn('modern'), drawn('classic'));
 });
 
 test('each theme dresses the characters; the classic office keeps them as they are', () => {
@@ -116,8 +116,8 @@ test('each theme leaves its own report on the desks; the classic office keeps it
 test('an unknown theme keeps the classic office and its colours', () => {
   const S = load();
   const rug = S.P.rug;
-  S.setTheme('forest');
-  assert.equal(S.setTheme('spaceship'), 'classic');
+  S.setTheme('modern');
+  assert.equal(S.setTheme('forest'), 'classic', 'a room moved to the theme pack is not built in');
   assert.equal(S.theme(), 'classic');
   assert.equal(S.P.rug, rug);
 });

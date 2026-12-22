@@ -15,8 +15,11 @@ extension, which EGM Office finds when both are installed. See
 [COMPANY-THEMES.md](COMPANY-THEMES.md).
 
 Every other `.js` file of this folder is a theme and a good model to copy from: for instance
-[`forest.js`](forest.js) (costumes over the classic characters) or [`construction.js`](construction.js) (an
-Elephant redrawn over its body, trunk included).
+[`modern.js`](modern.js) or [`dim.js`](dim.js). EGM Office keeps only these sober offices; the
+themed rooms live in the [theme pack](https://github.com/bastlam/egm-office-theme_pack), whose files are models too: for instance
+[`forest.js`](https://github.com/bastlam/egm-office-theme_pack/blob/main/themes/forest.js) (costumes over the classic characters) or
+[`construction.js`](https://github.com/bastlam/egm-office-theme_pack/blob/main/themes/construction.js) (an Elephant redrawn over its body,
+trunk included).
 
 ## How a theme is loaded
 
@@ -109,7 +112,7 @@ head, body, arms, trunk and legs are, and the offsets each `mode`, `dir` and ste
 
 - A vest or a cloak drawn over the Elephant's body hides its trunk, tusks and seated arms:
   draw them again over it, with the same `typing` bob and facing offset (see `foremanElephant`
-  in `construction.js`).
+  in the theme pack's [`construction.js`](https://github.com/bastlam/egm-office-theme_pack/blob/main/themes/construction.js)).
 - Willy's paper cone cap is the slot for a themed hat. In `dunceFallen` the classic cap rolls
   beside him and rocks by one pixel: cover it, or redraw the whole fallen character.
 

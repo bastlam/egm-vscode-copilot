@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 import { runInNewContext } from 'node:vm';
 
 const require = createRequire(import.meta.url);
-const { THEMES_API, discoverThemes, themeLabel, resolveTheme } = require('../themes.cjs');
+const { THEMES_API, THEME_PACK, MOVED_THEMES, discoverThemes, themeLabel, resolveTheme } = require('../themes.cjs');
 const media = join(import.meta.dirname, '..', 'media');
 const pkg = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'package.json'), 'utf8'));
 
@@ -56,10 +56,23 @@ test('declarations left out: another contract version, a bad name, a file outsid
 
 test('the theme drawn: the setting, an installed extension theme, or Random once it is gone', () => {
   const themes = [{ id: 'acme.theme/acme' }];
-  assert.deepEqual(resolveTheme('forest', 'acme.theme/acme', themes), { theme: 'forest' });
+  assert.deepEqual(resolveTheme('modern', 'acme.theme/acme', themes), { theme: 'modern' });
   assert.deepEqual(resolveTheme('extension', 'acme.theme/acme', themes), { theme: 'acme.theme/acme' });
   assert.deepEqual(resolveTheme('extension', 'gone.theme/x', themes), { theme: 'random', missing: 'gone.theme/x' });
   assert.deepEqual(resolveTheme('extension', '', themes), { theme: 'random', missing: undefined });
+});
+
+test('a room moved to the theme pack: the pack\'s when installed, else Random, and said', () => {
+  assert.equal(THEME_PACK, 'bastlam.egm-office-theme-pack');
+  // The setting no longer offers them; a setting written before still names one.
+  const values = pkg.contributes.configuration.properties['egmOffice.theme'].enum;
+  for (const name of MOVED_THEMES) assert.ok(!values.includes(name), name);
+  const pack = MOVED_THEMES.map((name: string) => ({ id: `${THEME_PACK}/${name}` }));
+  assert.deepEqual(resolveTheme('forest', '', pack), { theme: `${THEME_PACK}/forest` });
+  assert.deepEqual(resolveTheme('farwest', '', []), { theme: 'random', moved: 'farwest' });
+  // Each moved room still has a name, for the message.
+  const i18n = readFileSync(join(media, 'i18n.js'), 'utf8');
+  for (const name of MOVED_THEMES) assert.ok(i18n.includes(`'theme.${name}'`), name);
 });
 
 test('a theme file loaded for an extension is filed under its id, and Random can draw it', () => {

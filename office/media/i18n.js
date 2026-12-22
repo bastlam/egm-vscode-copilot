@@ -506,6 +506,17 @@
       'theme.noneDetail': 'No room: an icon tells what is going on',
       'theme.random': 'Random',
       'theme.classic': 'Classic office',
+      'theme.modern': "Modern office",
+      'theme.dim': "Dim office",
+      'theme.moved': "The office theme « {name} » now comes with the EGM Office theme pack: install it to get this room back. Meanwhile the office picks a room at random.",
+      'theme.getPack': "Install the theme pack",
+      'theme.more': "More themes…",
+      'theme.moreDetail': "Download and install the EGM Office theme pack: about twenty more rooms",
+      'theme.packInstalling': "Installing the EGM Office theme pack…",
+      'theme.packInstalled': "The EGM Office theme pack {version} is installed: its rooms are in the list of themes.",
+      'theme.packFailed': "The theme pack could not be installed: {error}",
+      'theme.updatePack': "Update the theme pack ({current} → {version})",
+      'theme.updatePackDetail': "Download and install its latest release, with its new rooms",
       'theme.forest': 'Forest',
       'theme.space': 'Spaceship',
       'theme.fantasy': 'Medieval fantasy',
@@ -636,7 +647,7 @@
         <li><code>egmOffice.maxParallel</code>: most goldfish working at the same time (8 by default).</li>
         <li><code>egmOffice.goldfishTimeoutMinutes</code>: minutes a goldfish may work before it is stopped (25 by default): raise it for a slow local model.</li>
         <li><code>egmOffice.elephantCommands</code>: Claude Code, Copilot CLI and Codex CLI: “ask” (default), every command of the elephant waits for “Allow” in the office; “never”, no terminal.</li>
-        <li><code>egmOffice.theme</code>: look of the office (classic office, forest, spaceship, medieval fantasy, under the sea, pirate ship, construction site, mountain, Far West), the characters in costume to match and the reports left on the desks too (an envelope in the classic office, a folded leaf, a data pad, a sealed scroll, a pearl clam, a tankard of beer, a rolled blueprint, a ski pass, a wanted poster); <strong>Random</strong> (default) picks one of these rooms each time the panel opens; or <strong>No theme</strong>: no room, an icon tells what is going on, framed in the stage’s colour, the questions on its right and the journal over the bottom half (click a name in the lists to read its report). Another installed extension can bring more rooms (a company theme, say): pick them with <strong>EGM Office: Change the office theme</strong>; Random draws them too. The dice in the top-left corner of the office draws another room, for this panel only.</li>
+        <li><code>egmOffice.theme</code>: look of the office (classic office, modern office, dim office), the characters dressed to match and the reports left on the desks too; many more rooms (forest, spaceship, pirate ship, Far West…) come with the EGM Office theme pack, a separate extension; <strong>Random</strong> (default) picks one of these rooms each time the panel opens; or <strong>No theme</strong>: no room, an icon tells what is going on, framed in the stage’s colour, the questions on its right and the journal over the bottom half (click a name in the lists to read its report). Another installed extension can bring more rooms (a company theme, say): pick them with <strong>EGM Office: Change the office theme</strong>; Random draws them too. The dice in the top-left corner of the office draws another room, for this panel only.</li>
         <li><code>egmOffice.fontSize</code>: text size of the office, 9 to 24 px; the animation keeps its size.</li>
         <li><code>egmOffice.panelHint</code> (on by default): when the office is low (VS Code’s bottom panel open), a bar offers to hide that panel (<kbd>Ctrl</kbd>+<kbd>J</kbd>); “Don’t offer again” turns this setting off.</li>
         <li><code>egmOffice.checkUpdates</code>: once a day, looks for a newer EGM Office in the latest release and offers to install it (<code>EGM Office: Check for updates</code> to look now); the footer shows the version at the bottom right and, when a newer one was found (a quiet check also runs at every start), a link to install it (not during an action). It does not update EGM itself: when EGM installed for the project or the user is older than EGM Office, EGM Office offers, on opening the project and before an action, to rerun its installer (<em>Update</em>, <em>Later</em> or <em>Don’t ask again for this version</em>).</li>
@@ -1140,6 +1151,17 @@
       'theme.noneDetail': 'Pas de pièce : une icône dit ce qui se passe',
       'theme.random': 'Aléatoire',
       'theme.classic': 'Bureau classique',
+      'theme.modern': "Bureau moderne",
+      'theme.dim': "Bureau tamisé",
+      'theme.moved': "Le thème « {name} » vient maintenant avec le pack de thèmes d’EGM Office : installez-le pour retrouver cette pièce. En attendant, le bureau tire une pièce au hasard.",
+      'theme.getPack': "Installer le pack de thèmes",
+      'theme.more': "Plus de thèmes…",
+      'theme.moreDetail': "Télécharger et installer le pack de thèmes d’EGM Office : une vingtaine de pièces en plus",
+      'theme.packInstalling': "Installation du pack de thèmes d’EGM Office…",
+      'theme.packInstalled': "Le pack de thèmes d’EGM Office {version} est installé : ses pièces sont dans la liste des thèmes.",
+      'theme.packFailed': "Le pack de thèmes n’a pas pu être installé : {error}",
+      'theme.updatePack': "Mettre à jour le pack de thèmes ({current} → {version})",
+      'theme.updatePackDetail': "Télécharger et installer sa dernière release, avec ses nouvelles pièces",
       'theme.forest': 'Forêt',
       'theme.space': 'Vaisseau spatial',
       'theme.fantasy': 'Moyen Âge fantasy',
@@ -1270,7 +1292,7 @@
         <li><code>egmOffice.maxParallel</code> : nombre maximal de goldfish au travail en même temps (8 par défaut).</li>
         <li><code>egmOffice.goldfishTimeoutMinutes</code> : minutes de travail d’un goldfish avant son arrêt (25 par défaut) : à augmenter pour un modèle local lent.</li>
         <li><code>egmOffice.elephantCommands</code> : Claude Code, Copilot CLI et Codex CLI : « ask » (par défaut), chaque commande de l’éléphant attend « Autoriser » dans le bureau ; « never », pas de terminal.</li>
-        <li><code>egmOffice.theme</code> : apparence du bureau (bureau classique, forêt, vaisseau spatial, Moyen Âge fantasy, fond marin, navire pirate, chantier, montagne, Far West), les personnages en costume assorti, et les rapports laissés sur les bureaux aussi (une enveloppe au bureau classique, une feuille pliée, une tablette, un parchemin scellé, un coquillage à perle, une chope de bière, un plan roulé, un forfait de ski, un avis de recherche) ; <strong>Aléatoire</strong> (par défaut) tire une de ces pièces à chaque ouverture du panneau ; ou <strong>Aucun thème</strong> : pas de pièce, une icône dit ce qui se passe, encadrée de la couleur de l’étape, les questions à sa droite et le journal sur la moitié basse (cliquez un nom dans les listes pour lire son rapport). Une autre extension installée peut apporter d’autres pièces (un thème d’entreprise, par exemple) : choisissez-les avec <strong>EGM Office : Changer le thème du bureau</strong> ; Aléatoire les tire aussi. Le dé en haut à gauche du bureau tire une autre pièce, pour ce panneau seulement.</li>
+        <li><code>egmOffice.theme</code> : apparence du bureau (bureau classique, bureau moderne, bureau tamisé), les personnages en tenue assortie, et les rapports laissés sur les bureaux aussi ; bien d’autres pièces (forêt, vaisseau spatial, navire pirate, Far West…) viennent avec le pack de thèmes d’EGM Office, une extension à part ; <strong>Aléatoire</strong> (par défaut) tire une de ces pièces à chaque ouverture du panneau ; ou <strong>Aucun thème</strong> : pas de pièce, une icône dit ce qui se passe, encadrée de la couleur de l’étape, les questions à sa droite et le journal sur la moitié basse (cliquez un nom dans les listes pour lire son rapport). Une autre extension installée peut apporter d’autres pièces (un thème d’entreprise, par exemple) : choisissez-les avec <strong>EGM Office : Changer le thème du bureau</strong> ; Aléatoire les tire aussi. Le dé en haut à gauche du bureau tire une autre pièce, pour ce panneau seulement.</li>
         <li><code>egmOffice.fontSize</code> : taille du texte du bureau, 9 à 24 px ; l’animation garde sa taille.</li>
         <li><code>egmOffice.panelHint</code> (activé par défaut) : quand le bureau a peu de hauteur (panneau du bas de VS Code ouvert), un bandeau propose de masquer ce panneau (<kbd>Ctrl</kbd>+<kbd>J</kbd>) ; « Ne plus proposer » désactive ce réglage.</li>
         <li><code>egmOffice.checkUpdates</code> : une fois par jour, cherche une version plus récente d’EGM Office dans la dernière release et propose de l’installer (<code>EGM Office: Rechercher une mise à jour</code> pour chercher tout de suite) ; le pied de page affiche la version en bas à droite et, si une plus récente a été trouvée (une vérification discrète a aussi lieu à chaque démarrage), un lien pour l’installer (pas pendant une action). Elle ne met pas EGM lui-même à jour : quand EGM installé pour le projet ou l’utilisateur est plus ancien qu’EGM Office, celle-ci propose, à l’ouverture du projet et avant une action, de relancer son installeur (<em>Mettre à jour</em>, <em>Plus tard</em> ou <em>Ne plus demander pour cette version</em>).</li>
@@ -1774,6 +1796,17 @@
       'theme.noneDetail': 'Sin sala: un icono dice lo que pasa',
       'theme.random': 'Aleatorio',
       'theme.classic': 'Oficina clásica',
+      'theme.modern': "Oficina moderna",
+      'theme.dim': "Oficina en penumbra",
+      'theme.moved': "El tema « {name} » ahora viene con el paquete de temas de EGM Office: instálelo para recuperar esta sala. Mientras tanto, la oficina elige una sala al azar.",
+      'theme.getPack': "Instalar el paquete de temas",
+      'theme.more': "Más temas…",
+      'theme.moreDetail': "Descargar e instalar el paquete de temas de EGM Office: una veintena de salas más",
+      'theme.packInstalling': "Instalando el paquete de temas de EGM Office…",
+      'theme.packInstalled': "El paquete de temas de EGM Office {version} está instalado: sus salas están en la lista de temas.",
+      'theme.packFailed': "No se pudo instalar el paquete de temas: {error}",
+      'theme.updatePack': "Actualizar el paquete de temas ({current} → {version})",
+      'theme.updatePackDetail': "Descargar e instalar su última versión, con sus nuevas salas",
       'theme.forest': 'Bosque',
       'theme.space': 'Nave espacial',
       'theme.fantasy': 'Fantasía medieval',
@@ -1904,7 +1937,7 @@
         <li><code>egmOffice.maxParallel</code>: número máximo de goldfish trabajando a la vez (8 por defecto).</li>
         <li><code>egmOffice.goldfishTimeoutMinutes</code>: minutos de trabajo de un goldfish antes de detenerse (25 por defecto): auméntelo para un modelo local lento.</li>
         <li><code>egmOffice.elephantCommands</code>: Claude Code, Copilot CLI y Codex CLI: «ask» (por defecto), cada comando del elefante espera «Permitir» en la oficina; «never», sin terminal.</li>
-        <li><code>egmOffice.theme</code>: aspecto de la oficina (oficina clásica, bosque, nave espacial, fantasía medieval, fondo marino, barco pirata, obra, montaña, Lejano Oeste), con los personajes disfrazados a juego, y también los informes dejados en los escritorios (un sobre en la oficina clásica, una hoja doblada, una tableta, un pergamino sellado, una almeja con perla, una jarra de cerveza, un plano enrollado, un forfait de esquí, un cartel de «Se busca»); <strong>Aleatorio</strong> (por defecto) elige una de estas salas cada vez que se abre el panel; o <strong>Sin tema</strong>: sin sala, un icono dice lo que pasa, enmarcado en el color de la etapa, las preguntas a su derecha y el diario en la mitad inferior (pulse un nombre en las listas para leer su informe). Otra extensión instalada puede aportar más salas (un tema de empresa, por ejemplo): elíjalas con <strong>EGM Office: Cambiar el tema de la oficina</strong>; Aleatorio también las sortea. El dado de la esquina superior izquierda de la oficina sortea otra sala, solo para este panel.</li>
+        <li><code>egmOffice.theme</code>: aspecto de la oficina (oficina clásica, oficina moderna, oficina en penumbra), con los personajes vestidos a juego, y también los informes dejados en los escritorios; muchas más salas (bosque, nave espacial, barco pirata, Lejano Oeste…) vienen con el paquete de temas de EGM Office, una extensión aparte; <strong>Aleatorio</strong> (por defecto) elige una de estas salas cada vez que se abre el panel; o <strong>Sin tema</strong>: sin sala, un icono dice lo que pasa, enmarcado en el color de la etapa, las preguntas a su derecha y el diario en la mitad inferior (pulse un nombre en las listas para leer su informe). Otra extensión instalada puede aportar más salas (un tema de empresa, por ejemplo): elíjalas con <strong>EGM Office: Cambiar el tema de la oficina</strong>; Aleatorio también las sortea. El dado de la esquina superior izquierda de la oficina sortea otra sala, solo para este panel.</li>
         <li><code>egmOffice.fontSize</code>: tamaño del texto de la oficina, de 9 a 24 px; la animación conserva su tamaño.</li>
         <li><code>egmOffice.panelHint</code> (activado por defecto): cuando la oficina tiene poca altura (panel inferior de VS Code abierto), una barra propone ocultar ese panel (<kbd>Ctrl</kbd>+<kbd>J</kbd>); «No volver a proponer» desactiva este ajuste.</li>
         <li><code>egmOffice.checkUpdates</code>: una vez al día, busca una versión más reciente de EGM Office en la última release y propone instalarla (<code>EGM Office: Buscar actualizaciones</code> para buscar ahora); el pie de página muestra la versión abajo a la derecha y, si se encontró una más reciente (también se comprueba en silencio en cada inicio), un enlace para instalarla (no durante una acción). No actualiza EGM en sí: cuando EGM instalado para el proyecto o el usuario es más antiguo que EGM Office, esta propone, al abrir el proyecto y antes de una acción, volver a ejecutar su instalador (<em>Actualizar</em>, <em>Más tarde</em> o <em>No volver a preguntar para esta versión</em>).</li>
@@ -2408,6 +2441,17 @@
       'theme.noneDetail': 'Kein Raum: Ein Symbol zeigt, was gerade passiert',
       'theme.random': 'Zufällig',
       'theme.classic': 'Klassisches Büro',
+      'theme.modern': "Modernes Büro",
+      'theme.dim': "Gedämpftes Büro",
+      'theme.moved': "Das Thema « {name} » kommt jetzt mit dem Themenpaket von EGM Office: Installieren Sie es, um diesen Raum zurückzubekommen. Bis dahin lost das Büro einen Raum aus.",
+      'theme.getPack': "Themenpaket installieren",
+      'theme.more': "Weitere Themen…",
+      'theme.moreDetail': "Das Themenpaket von EGM Office herunterladen und installieren: rund zwanzig weitere Räume",
+      'theme.packInstalling': "Das Themenpaket von EGM Office wird installiert…",
+      'theme.packInstalled': "Das Themenpaket von EGM Office {version} ist installiert: Seine Räume stehen in der Themenliste.",
+      'theme.packFailed': "Das Themenpaket konnte nicht installiert werden: {error}",
+      'theme.updatePack': "Themenpaket aktualisieren ({current} → {version})",
+      'theme.updatePackDetail': "Die neueste Version herunterladen und installieren, mit ihren neuen Räumen",
       'theme.forest': 'Wald',
       'theme.space': 'Raumschiff',
       'theme.fantasy': 'Mittelalter-Fantasy',
@@ -2538,7 +2582,7 @@
         <li><code>egmOffice.maxParallel</code>: höchstens so viele Goldfische arbeiten gleichzeitig (standardmäßig 8).</li>
         <li><code>egmOffice.goldfishTimeoutMinutes</code>: Arbeitsminuten eines Goldfischs, bevor er gestoppt wird (standardmäßig 25): für ein langsames lokales Modell erhöhen.</li>
         <li><code>egmOffice.elephantCommands</code>: Claude Code, Copilot CLI und Codex CLI: „ask“ (Standard), jeder Befehl des Elefanten wartet im Büro auf „Erlauben“; „never“, kein Terminal.</li>
-        <li><code>egmOffice.theme</code>: Aussehen des Büros (klassisches Büro, Wald, Raumschiff, Mittelalter-Fantasy, Meeresgrund, Piratenschiff, Baustelle, Berge, Wilder Westen), die Figuren im passenden Kostüm und auch die Berichte auf den Schreibtischen (ein Umschlag im klassischen Büro, ein gefaltetes Blatt, ein Datenpad, eine versiegelte Schriftrolle, eine Muschel mit Perle, ein Bierkrug, ein gerollter Bauplan, ein Skipass, ein Steckbrief); <strong>Zufällig</strong> (Standard) wählt bei jedem Öffnen des Panels einen dieser Räume; oder <strong>Kein Thema</strong>: kein Raum, ein Symbol zeigt, was gerade passiert, in der Farbe der Stufe gerahmt, die Fragen rechts davon und das Protokoll in der unteren Hälfte (einen Namen in den Listen anklicken, um seinen Bericht zu lesen). Eine andere installierte Erweiterung kann weitere Räume mitbringen (etwa ein Firmenthema): Wählen Sie sie mit <strong>EGM Office: Thema des Büros ändern</strong>; Zufällig lost sie ebenfalls aus. Der Würfel oben links im Büro lost einen anderen Raum aus, nur für dieses Panel.</li>
+        <li><code>egmOffice.theme</code>: Aussehen des Büros (klassisches Büro, modernes Büro, gedämpftes Büro), die Figuren in passender Kleidung und auch die Berichte auf den Schreibtischen; viele weitere Räume (Wald, Raumschiff, Piratenschiff, Wilder Westen…) bringt das Themenpaket von EGM Office mit, eine eigene Erweiterung; <strong>Zufällig</strong> (Standard) wählt bei jedem Öffnen des Panels einen dieser Räume; oder <strong>Kein Thema</strong>: kein Raum, ein Symbol zeigt, was gerade passiert, in der Farbe der Stufe gerahmt, die Fragen rechts davon und das Protokoll in der unteren Hälfte (einen Namen in den Listen anklicken, um seinen Bericht zu lesen). Eine andere installierte Erweiterung kann weitere Räume mitbringen (etwa ein Firmenthema): Wählen Sie sie mit <strong>EGM Office: Thema des Büros ändern</strong>; Zufällig lost sie ebenfalls aus. Der Würfel oben links im Büro lost einen anderen Raum aus, nur für dieses Panel.</li>
         <li><code>egmOffice.fontSize</code>: Textgröße des Büros, 9 bis 24 px; die Animation behält ihre Größe.</li>
         <li><code>egmOffice.panelHint</code> (standardmäßig an): wenn das Büro wenig Höhe hat (unteres Panel von VS Code offen), bietet eine Leiste an, dieses Panel auszublenden (<kbd>Ctrl</kbd>+<kbd>J</kbd>); „Nicht mehr anbieten“ schaltet diese Einstellung aus.</li>
         <li><code>egmOffice.checkUpdates</code>: sucht einmal täglich im neuesten Release nach einer neueren Version von EGM Office und bietet an, sie zu installieren (<code>EGM Office: Nach Updates suchen</code>, um sofort zu suchen); die Fußzeile zeigt unten rechts die Version und, wenn eine neuere gefunden wurde (bei jedem Start wird auch still geprüft), einen Link, um sie zu installieren (nicht während einer Aktion). EGM selbst wird dabei nicht aktualisiert: Ist das für das Projekt oder den Benutzer installierte EGM älter als EGM Office, bietet EGM Office beim Öffnen des Projekts und vor einer Aktion an, sein Installationsprogramm erneut auszuführen (<em>Aktualisieren</em>, <em>Später</em> oder <em>Für diese Version nicht mehr fragen</em>).</li>

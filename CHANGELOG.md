@@ -1,5 +1,22 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Trois bureaux intégrés** : EGM Office ne garde que le **bureau classique** et deux
+  nouveaux bureaux, **moderne** (un open space clair) et **tamisé** (sombre et doux, pour
+  reposer les yeux).
+- **Les autres pièces passent dans le pack de thèmes** : forêt, vaisseau spatial, Moyen Âge
+  fantasy, fond marin, navire pirate, chantier, montagne et Far West rejoignent le
+  [pack de thèmes](https://github.com/bastlam/egm-office-theme_pack), une extension à part. **Plus de thèmes…**, au bas de
+  **Changer le thème du bureau**, le télécharge depuis sa dernière release, vérifie son VSIX
+  avec `SHA256SUMS` et l'installe. Un réglage qui nomme encore une de ces pièces prend celle
+  du pack s'il est installé ; sinon le bureau tire une pièce au hasard et propose, une fois,
+  d'installer le pack.
+- **Mise à jour du pack** : quand le pack est installé, **Changer le thème du bureau** vérifie
+  sa dernière release et propose de le mettre à jour quand une version plus récente existe.
+
 ## 0.51.0 — 2026-12-22
 
 ### EGM Office (extension 0.51.0)

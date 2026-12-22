@@ -26,7 +26,7 @@ class OfficePackagingTests(unittest.TestCase):
             types = archive.read("[Content_Types].xml").decode("utf-8")
         for required in ("extension/package.json", "extension/extension.cjs", "extension/engine/engine.ts",
                          "extension/engine/protocol.ts", "extension/engine/copilot.ts", "extension/media/office.html",
-                         "extension/media/scene.js", "extension/media/sprites.js", "extension/media/themes/kit.js", "extension/media/themes/forest.js", "extension/media/i18n.js", "extension/media/panel.js"):
+                         "extension/media/scene.js", "extension/media/sprites.js", "extension/media/themes/kit.js", "extension/media/themes/modern.js", "extension/media/themes/dim.js", "extension/media/i18n.js", "extension/media/panel.js"):
             self.assertIn(required, names)
         self.assertFalse([n for n in names if n.startswith("extension/dev/") or n.endswith(".test.ts")])
         self.assertFalse([n for n in names if n.startswith("extension/engine/fake-")], "no fake CLI of the tests")
