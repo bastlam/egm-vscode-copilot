@@ -297,7 +297,8 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   `~/.codex/sessions/…-<thread>.jsonl` (`codex exec` ne la donne pas dans ses événements). Le
   panneau l'écrit au journal et dans l'en-tête (`opus → claude-opus-5-5`) ; l'extension la
   retient par moteur et alias (`egmOffice.seenModel.<moteur>.<alias>`) et l'affiche dans le
-  choix suivant.
+  choix suivant ; pour Claude, les noms complets vus y sont aussi proposés tels quels
+  (`seenClaudeIds()`), et la saisie libre donne le format `claude-<famille>-<version>`.
 - **Efforts de réflexion** : après chaque modèle, [`pickEffort()`](../../office/extension.cjs)
   propose `auto` (rien n'est transmis), les niveaux du moteur (`EFFORTS` dans
   [`copilot.ts`](../../office/engine/copilot.ts) : low à max, Codex minimal à xhigh) et, pour

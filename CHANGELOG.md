@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Choix du modèle Claude** : les noms complets déjà vus derrière un alias (`claude-opus-5-5`,
+  « Version vue derrière opus ») sont proposés dans la liste, pour fixer une version sans la
+  taper ; la saisie libre (« Autre… ») donne le format attendu, `claude-<famille>-<version>`.
+
 ## 0.47.0 — 2026-12-22
 
 ### EGM Office (extension 0.47.0)
