@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.50.2 — 2026-12-22
 
-### EGM Office
+### EGM Office (extension 0.50.2)
 
 - **Options de l'éléphant en deux clics** : un clic sur une option la sélectionne (en bleu,
   avec une infobulle), un clic sur l'option sélectionnée l'envoie, pour qu'aucune réponse ne
