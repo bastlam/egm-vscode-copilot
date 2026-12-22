@@ -1474,7 +1474,8 @@
     icon.onerror = () => { icon.hidden = true; };
     icon.src = `${base}/${workflow}.svg`;
   };
-  const metaText = (data) => `${data.project} · ${data.workflow}${data.engine ? ` · ${data.engine}` : ''} · ${shownModels(data)}${data.language ? ` · ${t('p.language', { language: data.language })}` : ''}`;
+  // The workflow is on the title line (actionTitle): this line keeps the project, engine, models and language.
+  const metaText = (data) => `${data.project}${data.engine ? ` · ${data.engine}` : ''} · ${shownModels(data)}${data.language ? ` · ${t('p.language', { language: data.language })}` : ''}`;
 
   /** The room drawn for « random »: picked the first time, then kept while the panel stays open. */
   let randomRoom = null;
@@ -2155,7 +2156,7 @@
       flow = null;
       setStage(null);
       scene.reset();
-      $('action').textContent = `EGM Office — ${data.action}`;
+      $('action').textContent = `EGM Office — ${data.action}${data.workflow && !String(data.action).includes(data.workflow) ? ` (${data.workflow})` : ''}`;
       showActionIcon(data.workflow);
       meta = data;
       resolved = {};
