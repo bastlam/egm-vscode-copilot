@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.50.1 — 2026-12-22
 
-### EGM Office
+### EGM Office (extension 0.50.1)
 
 - **Contexte des questions de l'éléphant** : une question à options n'affichait que la question
   du bloc `egm-gate`, sans l'explication que l'éléphant écrit juste avant (« Le brouillon exclut
