@@ -29,10 +29,13 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -s tests -v
-      - uses: actions/setup-node@v4
+      # The engine tests do not depend on Python: once per system, in the newest Python's job.
+      - if: matrix.python == '3.14'
+        uses: actions/setup-node@v4
         with:
           node-version: '24'
       - name: EGM Office engine tests
+        if: matrix.python == '3.14'
         run: node --test "office/engine/*.test.ts"
       - if: runner.os == 'Linux'
         run: bash -n install.sh
