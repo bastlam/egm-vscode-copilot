@@ -10,6 +10,8 @@
   focus : un clic envoyait parfois l'option, parfois la sélectionnait seulement. Un clic compte
   même si le panneau bouge entre l'appui et le relâchement ; au clavier, Entrée ou Espace sur
   l'option sélectionnée l'envoie.
+- **Zone de réponse détachée des options** : un espace sépare maintenant la zone de texte
+  des boutons d'option, qu'elle ne semble plus prolonger.
 
 ## 0.50.1 — 2026-12-22
 
