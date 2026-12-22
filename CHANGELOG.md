@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.49.0 — 2026-12-22
 
-### EGM Office
+### EGM Office (extension 0.49.0)
 
 - **Goldfish Copilot sous Windows** : ils ne démarraient plus (« Could not start GitHub Copilot
   CLI at …\copilot.cmd: UnsupportedWindowsCommandValue ») quand VS Code mettait son propre
