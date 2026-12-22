@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.50.0 — 2026-12-22
 
-### EGM Office
+### EGM Office (extension 0.50.0)
 
 - **Journal en grand** : une icône à côté de « Exporter » affiche le journal sur tout le panneau,
   où il continue de suivre l'action. La même icône ou Échap le remet à sa place ; il y revient
