@@ -675,25 +675,38 @@
     list.hidden = !pending.options?.length;
   }
 
+  /** The option a click sends (blue, focused); the others say a click selects them. */
+  function selectOption(button) {
+    if (!button) return;
+    for (const other of button.parentElement.children) {
+      const chosen = other === button;
+      other.classList.toggle('primary', chosen);
+      other.dataset.i18nTitle = chosen ? 'html.optionSend' : 'html.optionSelect';
+      other.title = t(other.dataset.i18nTitle);
+    }
+    button.focus();
+  }
   /**
    * A button that acts on a press and release at the same place on the screen, not only on the
    * browser's click: in VS Code, the first press in the panel can move the page under the pointer
-   * (the panel becoming active), and the browser then drops the click, leaving the option focused
-   * but not sent. Keyboard (Enter, Space) still goes through the click. `act` runs once.
+   * (the panel becoming active), and the browser then drops the click. Keyboard (Enter, Space)
+   * still goes through the click; a press taken on its release is not taken again by its click.
    */
   let pressed = null;
   function pressable(button, act) {
-    let done = false;
-    const once = () => {
-      if (done || !button.isConnected) return;
-      done = true;
+    let takenAt = -Infinity;
+    const take = (at) => {
+      if (!button.isConnected) return;
+      takenAt = at;
       act();
     };
     button.addEventListener('pointerdown', (e) => {
-      if (e.button === 0 && e.isPrimary) pressed = { button, once, x: e.screenX, y: e.screenY, at: e.timeStamp };
+      if (e.button === 0 && e.isPrimary) pressed = { take, x: e.screenX, y: e.screenY, at: e.timeStamp };
     });
-    // The keyboard's click, or a mouse click the release below did not take (`once` runs once).
-    button.addEventListener('click', once);
+    button.addEventListener('click', (e) => {
+      if (e.detail > 0 && e.timeStamp - takenAt < 1000) return; // the same press, already taken
+      take(e.timeStamp);
+    });
   }
   // On the screen, not in the page: a page that moved between press and release still counts.
   window.addEventListener('pointerup', (e) => {
@@ -701,7 +714,7 @@
     pressed = null;
     if (!press || e.button !== 0) return;
     if (Math.hypot(e.screenX - press.x, e.screenY - press.y) > 8 || e.timeStamp - press.at > 2000) return;
-    press.once();
+    press.take(e.timeStamp);
   }, true);
 
   function answer(text, shown) {
@@ -752,14 +765,20 @@
         plus.dataset.i18n = 'html.plusText';
         plus.textContent = t('html.plusText');
         button.append(plus);
+        // Two steps, so that no answer leaves by mistake: a click on another option selects it
+        // (blue), a click on the selected one sends it.
         pressable(button, () => {
+          if (!button.classList.contains('primary')) {
+            selectOption(button);
+            return;
+          }
           const extra = $('gate-text').value.trim();
           if (extra) answer(`option ${index}: ${option}\n${extra}`, `${option} — ${extra}`);
           else answer(`option ${index}: ${option}`, option);
         });
         box.append(button);
       });
-      box.querySelector('button')?.focus();
+      selectOption(box.querySelector('button'));
     } else {
       $('gate-text').focus();
     }

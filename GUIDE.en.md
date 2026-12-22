@@ -440,8 +440,10 @@ lines. The elephant reads them in a later step. Comments appear in green with **
 **Delete** actions.
 
 The elephant's questions appear to the right of the animation, or below it on a narrow
-panel. A free-text field accompanies suggested choices: once filled, it goes with the
-option you click as a detail (the options then show "+ your text"), or alone with **Send my
+panel. A click on an option selects it (in blue; the default one is selected at first), and
+a click on the selected option sends it, so that no answer leaves by mistake. A free-text
+field accompanies suggested choices: once filled, it goes with the option you send as a
+detail (the options then show "+ your text"), or alone with **Send my
 text only**, which replaces **Answer** while the field is not empty. Ctrl+Enter sends the text
 alone only for a question without options. The **My answer is in comments**
 link directs the elephant to comments left in the latest document it wrote; it only shows

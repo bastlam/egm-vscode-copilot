@@ -486,8 +486,10 @@ ajoute dans le fichier, sous la dernière ligne sélectionnée, un commentaire
 entre-temps, rien n'est écrit et le bureau l'affiche à nouveau.
 
 Les questions de l'éléphant s'affichent à droite de l'animation (en dessous si le
-panneau est étroit). Une zone de texte libre accompagne toujours les choix
-proposés : remplie, elle part avec l'option cliquée comme précision (les options
+panneau est étroit). Un clic sur une option la sélectionne (en bleu ; celle par défaut
+l'est au départ), et un clic sur l'option sélectionnée l'envoie : une réponse ne part
+pas par mégarde. Une zone de texte libre accompagne toujours les choix
+proposés : remplie, elle part avec l'option envoyée comme précision (les options
 affichent alors « + votre texte »), ou seule avec « Envoyer mon texte seul », qui remplace
 « Répondre » tant que la zone n'est pas vide. Ctrl+Entrée n'envoie le texte seul que pour une
 question sans options. Le lien « Ma réponse est en commentaires » y écrit une phrase qui
