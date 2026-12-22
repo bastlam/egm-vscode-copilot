@@ -4,6 +4,10 @@
 
 ### EGM Office
 
+- **Hauteur de la réponse, question agrandie** : la barre entre la question et la réponse pouvait
+  rester bloquée, et un simple clic juste après un double-clic réduisait aussitôt la zone de
+  texte. Un clic sans mouvement ne change plus la hauteur, et la place disponible est mesurée
+  une fois, au début du glissement, au lieu d'être recalculée à chaque mouvement.
 - **Mission de goldfish illisible** : quand l'éléphant écrit un fichier de mission que EGM Office
   ne peut pas lire (JSON incomplet, sans tâche), le journal disait « échec (essai 0) » sans
   explication, sous le nom du fichier (`04-design_critic`). Il nomme maintenant le goldfish, dit
