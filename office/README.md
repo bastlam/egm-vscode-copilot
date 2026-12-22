@@ -7,6 +7,7 @@ Guide utilisateur : [GUIDE.md](../GUIDE.md#egm-office-facultatif-expérimental).
 | Chemin | Rôle |
 | --- | --- |
 | [`package.json`](package.json) | Manifeste : commandes, réglages `egmOffice.*`, outils du chat, version (identique à l'installateur). |
+| [`extension-page.md`](extension-page.md) | Page de l'extension dans VS Code (anglais, puis français), embarquée comme son `README.md`. |
 | [`package.nls*.json`](package.nls.json) | Textes du manifeste en en, fr, es, de. |
 | [`extension.cjs`](extension.cjs) | Activation, commandes, choix de l'action, des modèles et de leurs efforts, pont moteur ↔ panneau, aide de Willy pendant une question (`onHelp()`), offres d'installation et de mise à jour d'EGM. |
 | [`engines.cjs`](engines.cjs) | Où trouver `copilot`, `claude`, `codex` ; aide à l'installation. |

@@ -14,9 +14,11 @@ from egm_copilot import prereqs
 from xml.sax.saxutils import escape
 
 OFFICE_DIR = Path(__file__).resolve().parents[1] / "office"
+# What VS Code shows as the extension's page: shipped as its README.md (see build_vsix).
+PAGE = "extension-page.md"
 # The maintainers' README files stay out: VS Code would show office/README.md as the extension's page.
 # engine/fake-*: every fake CLI of the tests (and their helpers), whatever its name.
-EXCLUDED = ("dev/", "engine/cli.ts", "engine/fake-", "README.md", "engine/README.md")
+EXCLUDED = ("dev/", "engine/cli.ts", "engine/fake-", "README.md", "engine/README.md", PAGE)
 CONTENT_TYPES = {
     ".json": "application/json", ".cjs": "application/javascript", ".js": "application/javascript",
     ".mjs": "application/javascript",
@@ -110,6 +112,15 @@ def build_vsix(destination, office_dir=OFFICE_DIR, upstream=None):
             "\n    <Asset Type=\"Microsoft.VisualStudio.Services.Content.License\" "
             "Path=\"extension/LICENSE.txt\" Addressable=\"true\" />"
         )
+    # The extension's page in VS Code (English, then French), under the name VS Code looks for.
+    page_asset = ""
+    page = office_dir / PAGE
+    if page.is_file():
+        files["README.md"] = page.read_bytes()
+        page_asset = (
+            "\n    <Asset Type=\"Microsoft.VisualStudio.Services.Content.Details\" "
+            "Path=\"extension/README.md\" Addressable=\"true\" />"
+        )
     manifest =f"""<?xml version="1.0" encoding="utf-8"?>
 <PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011" xmlns:d="http://schemas.microsoft.com/developer/vsx-schema-design/2011">
   <Metadata>
@@ -129,7 +140,7 @@ def build_vsix(destination, office_dir=OFFICE_DIR, upstream=None):
   </Installation>
   <Dependencies />
   <Assets>
-    <Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true" />{icon_asset}{license_asset}
+    <Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true" />{icon_asset}{license_asset}{page_asset}
   </Assets>
 </PackageManifest>
 """
