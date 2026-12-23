@@ -421,7 +421,8 @@ information. **Copy** puts it on the clipboard; the file is in
 `.egm-office/runs/<action>/opinions/`. EGM Office sends nothing itself.
 
 The reply may take days: stop the action, then **Resume** brings back the question, and the same
-button the document. Paste the reply with its author's name; **Use in my answer** puts both into
+button the document. If a project document changed meanwhile, the elephant asks again: worded
+differently, its question does not find the prepared document, which stays in `opinions/`. Paste the reply with its author's name; **Use in my answer** puts both into
 the answer box, unsent, asking the elephant to record who gave this opinion and why. Each
 document costs one engine request; a more capable model gives a more useful document.
 
@@ -587,6 +588,11 @@ all your projects, or in the workspace when it already sets that setting. The wo
 applies to the next actions: the one in progress, or a resumed one, keeps its own; keep the same
 from the brainstorm to the resolution of a study. **All EGM Office settings…** opens the others. The **gear**, to the right of **Help**, opens the same block at any
 time; a click elsewhere or <kbd>Esc</kbd> closes it.
+
+Rarer settings, in VS Code's settings: `egmOffice.fontSize` (the same text size, 9 to 24 px),
+`egmOffice.maxParallel` (goldfish working at the same time, 8 by default), and
+`egmOffice.copilotPath`, `egmOffice.claudePath`, `egmOffice.codexPath` (the path of an engine's
+CLI when it is not found).
 
 **Getting out of EGM Lite reviews**: EGM Lite only approves the checklist (before
 implementing) or the code (after) on a review with no finding at all, and a fresh goldfish

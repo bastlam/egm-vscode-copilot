@@ -152,7 +152,8 @@ reçoit les échanges écrits dans `help/NN.md`.
 `.egm-office/runs/<id>/` : `run.json` (`RunRecord` : session, moteur, modèles, efforts, langue,
 statut, tours, `commands` : commandes de l'éléphant demandées ou non), `events.jsonl` (journal des événements `OfficeEvent`), `lead-turn-NN.md`,
 `dispatch/`, `results/`, `help/NN.md` (une conversation avec Willy par fichier,
-avec sa session), `approvals/` (commandes de l'éléphant, voir 3.5 : `allow-all`, et sous Claude
+avec sa session), `opinions/` (documents pour l'avis de quelqu'un, `NN-<question>.md`, et leur
+contrôle, `NN.json`), `approvals/` (commandes de l'éléphant, voir 3.5 : `allow-all`, et sous Claude
 Code les demandes et réponses du serveur d'autorisation), `approval-mcp.json` (Claude Code). [`listRuns()`](../../office/engine/engine.ts) les liste pour la reprise.
 
 L'activité en direct (pensées, outils, résultats, messages) n'y est jamais écrite :

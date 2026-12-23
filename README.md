@@ -99,6 +99,8 @@ un brainstorm ou une revue joués dans le bureau, sans modèle ni jeton.
   moteur** (GitHub Copilot CLI, Claude Code ou Codex CLI).
 - **Langues** : `egmOffice.uiLanguage` pour l'interface, `egmOffice.language` pour les
   échanges et les livrables.
+- **Réglages** : la **roue dentée** du bureau, à droite d'**Aide**, réunit les plus utiles :
+  langues, thème, taille du texte, notifications.
 - **Aide** : le bouton **Aide** du bureau résume les commandes, les personnages et les réglages.
 
 ## Pour aller plus loin
@@ -108,7 +110,7 @@ Le [guide détaillé](GUIDE.md) couvre notamment :
 - l'[installation sans l'extension](GUIDE.md#installation-sans-clone-releases), par script ;
 - l'[agent `egm` dans le chat Copilot](GUIDE.md#dans-vs-code) et ses commandes ;
 - [EGM Office](GUIDE.md#egm-office-facultatif-expérimental) en détail : reprise, aide de Willy,
-  commentaires pour l'éléphant, thèmes ;
+  avis d'une autre personne, commentaires pour l'éléphant, thèmes ;
 - le [choix du moteur](GUIDE.md#choisir-le-moteur) (Copilot CLI, Claude Code, Codex CLI) ;
 - la [mise à jour et la suppression](GUIDE.md#version-mise-à-jour-et-suppression) ;
 - les [vérifications et limites](GUIDE.md#vérification-et-limites).
