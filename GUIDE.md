@@ -448,11 +448,13 @@ d'avance et ne coûtent rien.
 
 **Demander l'avis de quelqu'un** : quand la question s'adresse à une autre personne (un choix
 technologique pour l'architecte, par exemple), ce bouton prépare un document Markdown d'une à
-deux pages à lui envoyer. Préciser au besoin pour qui il est et sur quoi insister, choisir le
+deux pages à lui envoyer. Préciser au besoin pour qui il est et quels points trancher, choisir le
 modèle, puis **Préparer le document**. Un agent en lecture seule écrit le contexte, ce que chaque
 option implique et ce qu'on ne sait pas ; EGM Office y met lui-même la question et ses options
 mot pour mot, retire les extraits qui ne sont pas dans leur fichier, liste les sources
-introuvables et indique les documents absents du dépôt partagé. Ce contrôle ne voit pas tout :
+introuvables et indique les documents absents du dépôt partagé. Après une étape de revue, ou si
+vous désignez des points (« les points majeurs »), le document énonce chaque constat, ce que
+recommande le relecteur et les réponses possibles, avec une décision à remplir pour chacun. Ce contrôle ne voit pas tout :
 **relisez le document avant de l'envoyer**, il peut contenir des informations internes.
 **Copier** le met dans le presse-papiers ; le fichier est dans
 `.egm-office/runs/<action>/opinions/`. EGM Office n'envoie rien lui-même.
@@ -460,7 +462,9 @@ introuvables et indique les documents absents du dépôt partagé. Ce contrôle 
 La réponse peut prendre des jours : arrêtez l'action, puis **Reprendre** ramène la question, et le
 même bouton le document. Si un document du projet a changé entre-temps, l'éléphant repose sa
 question : formulée autrement, elle ne retrouve pas le document préparé, qui reste dans
-`opinions/`. Collez la réponse avec le nom de son auteur ; **Utiliser dans ma
+`opinions/`. Le bloc **Avis demandés**, sous les goldfish, liste
+tous les documents préparés pendant l'action, même pour une question déjà passée.
+Collez la réponse avec le nom de son auteur ; **Utiliser dans ma
 réponse** met les deux dans la case de réponse, sans l'envoyer, en demandant à l'éléphant de noter
 qui a donné cet avis et pourquoi. Chaque document coûte une requête du moteur ; un modèle plus
 capable donne un document plus utile.
@@ -515,7 +519,9 @@ affichent alors « + votre texte »), ou seule avec « Envoyer mon texte seul »
 « Répondre » tant que la zone n'est pas vide. Ctrl+Entrée n'envoie le texte seul que pour une
 question sans options. Le lien « Ma réponse est en commentaires » y écrit une phrase qui
 renvoie l'éléphant aux commentaires laissés dans le dernier document qu'il a écrit ; il
-n'apparaît qu'une fois ce document écrit. L'icône d'agrandissement (en haut à droite de la question) masque
+n'apparaît qu'une fois ce document écrit. Une question longue
+agrandit son cadre d'elle-même, en réduisant le journal placé dessous.
+L'icône d'agrandissement (en haut à droite de la question) masque
 l'animation (une petite icône d'état la remplace ; sans thème, elle est déjà là) et replie les blocs Éléphant, Goldfish et
 Journal : la question prend toute la partie haute du panneau, et les documents de l'éléphant
 restent cliquables sous l'icône ; l'icône de réduction (ou un clic
@@ -599,6 +605,7 @@ liste pour passer de l'un à l'autre. Quand l'éléphant attend votre réponse, 
 rappelée dans un encart qui reste en haut du document, même en le faisant défiler : vous le
 lisez en sachant ce qu'il demande, et pouvez y répondre par des commentaires. « Répondre » ferme le document et va à la question.
 Ctrl+F cherche dans le document affiché (le reste du panneau est masqué pendant la lecture).
+**Rafraîchir** relit le fichier après une modification enregistrée dans l'éditeur, sans changer de place.
 Le sommaire liste ses titres (`#`) et sous-titres (`##`) : un clic y amène, et le titre en cours
 de lecture est mis en évidence (à partir de deux titres). Sur un panneau large, il reste ouvert
 à droite et suit la lecture ; sur un panneau étroit, il se replie dans le bouton « Sommaire ».

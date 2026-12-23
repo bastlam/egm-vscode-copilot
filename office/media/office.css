@@ -23,6 +23,9 @@
 html { font-size: var(--fs, 13px); }
 body { margin: 0; padding: 12px 16px 24px; background: var(--bg); color: var(--fg); font: 1rem/1.45 var(--font); }
 button { font: inherit; border: 0; border-radius: 3px; padding: 5px 12px; cursor: pointer; background: var(--button2); color: var(--button2-fg); }
+/* A thin outline on the secondary buttons: some themes give them no background, and they then read
+   as plain text. A shadow takes no room; icons, links and dashed toggles have their own look. */
+:where(button:not(.primary, .danger, .link-button, .icon, .gate-room, .gate-toggle, .reroll, .comment-add, .report-toc button)) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--button2-fg) 28%, transparent); }
 button.primary { background: var(--accent); color: var(--accent-fg); }
 button:disabled { opacity: 0.45; cursor: default; }
 button:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 1px solid var(--vscode-focusBorder, var(--accent)); outline-offset: 2px; }
@@ -91,6 +94,8 @@ h2 { font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; colo
 .reroll circle { fill: currentColor; stroke: none; }
 
 .gate { flex: 1 1 260px; min-width: 240px; margin: 0; padding: 12px; border: 1px solid var(--wait); border-radius: 4px; background: var(--card); display: flex; flex-direction: column; max-height: var(--question-h, var(--stage-h, 60vh)); overflow-y: auto; }
+/* A long question grows past the office's height (--gate-max, set by the panel, fitGate). */
+body:not(.no-scene):not(.roomy) #gate:not(.helping) { max-height: max(var(--question-h, var(--stage-h, 60vh)), var(--gate-max, 0px)); }
 /* The text an action needs (a brainstorm's idea, a draft's instructions), typed here on several
    lines: shown like the Elephant's questions, framed in the accent colour. */
 /* As tall as the top part (--question-h, set by the scene), the text area taking the room left. */
@@ -255,6 +260,7 @@ body.no-scene .gate.helping { height: auto; }
 .opinion-body p { margin: 0; }
 .opinion-body textarea, .opinion-body input { box-sizing: border-box; width: 100%; font: inherit; padding: 6px; border-radius: 3px; border: 1px solid var(--vscode-input-border, var(--border)); background: var(--vscode-input-background, var(--bg)); color: var(--vscode-input-foreground, var(--fg)); }
 .opinion-body textarea { resize: vertical; }
+.opinion-body textarea:read-only { opacity: .7; cursor: default; }
 .opinion-status:empty, .opinion-checks:empty { display: none; }
 .opinion-status.bad { color: var(--bad); }
 .opinion-ready { display: flex; flex-direction: column; gap: 6px; padding: 6px 8px; border: 1px dashed var(--link); border-radius: 3px; }
@@ -280,6 +286,10 @@ body.no-scene main {
   grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
   grid-template-areas: "lists now gate" "log log log";
 }
+/* A long question: its row takes what it needs from the journal's (--gate-row, fitGate). */
+@media (min-width: 641px) {
+  body.no-scene:not(.roomy):has(#gate:not([hidden]):not(.helping)) main { grid-template-rows: var(--gate-row, minmax(0, 1fr)) minmax(0, 1fr); }
+}
 /* What is going on, in place of the room: a head, a bubble, framed in the action's colour. */
 .now { display: none; }
 body.no-scene .now, body.roomy:not(.no-scene):has(#gate:not([hidden])) .now, body.roomy:not(.no-scene):has(#ask:not([hidden])) .now {
@@ -300,7 +310,7 @@ body.roomy:has(#gate:not([hidden])) #now-files:not([hidden]) {
    journal, EGM path (frieze) and state are put aside, the empty lists shown; « Cancel » brings them back, the new action's
    start (reset) replaces them. */
 body.asking #lead-files, body.asking #lead-earlier, body.asking #roster, body.asking #roster-earlier,
-body.asking #log, body.asking #now-files, body.asking .log-export,
+body.asking #opinions-card, body.asking #log, body.asking #now-files, body.asking .log-export,
 body.asking #flow, body.asking #status { display: none !important; }
 body.asking:not(.roomy) #lead-empty, body.asking:not(.roomy) #roster-empty { display: block !important; }
 body.no-scene .stack { grid-area: lists; overflow-y: auto; min-height: 0; }

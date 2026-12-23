@@ -16,6 +16,8 @@ interface Words {
   title: string; intro: string; notShared: string; project: string; question: string; facts: string;
   options: string; option: string; change: string; excerpts: string; source: string; unknown: string;
   answer: string; fields: string[];
+  /** When the reader settles points (review findings) rather than the question itself. */
+  subject: string; points: string; others: string; origin: string; decision: string;
 }
 const WORDS: Record<string, Words> = {
   English: {
@@ -24,6 +26,8 @@ const WORDS: Record<string, Words> = {
     facts: 'What to know before answering', options: 'What each option means here', option: 'Option', change: 'Changing your mind later',
     excerpts: 'Useful excerpts', source: 'Source', unknown: 'What we do not know', answer: 'Your answer',
     fields: ['Your choice', 'Why', 'Conditions, or points to check', 'Name and date'],
+    subject: 'What you are asked to settle', points: 'The points, one by one', others: 'Other points still open',
+    origin: 'Where this comes from: the question asked by the tool', decision: 'Your decision',
   },
   French: {
     title: 'Votre avis sur une question', intro: 'Préparé par un agent à partir des fichiers du projet, puis relu par la personne qui vous l’envoie.',
@@ -31,6 +35,8 @@ const WORDS: Record<string, Words> = {
     facts: 'Ce qu’il faut savoir pour répondre', options: 'Ce que chaque option implique ici', option: 'Option', change: 'Revenir sur ce choix plus tard',
     excerpts: 'Extraits utiles', source: 'Source', unknown: 'Ce qu’on ne sait pas', answer: 'Votre réponse',
     fields: ['Votre choix', 'Pourquoi', 'Conditions ou points à vérifier', 'Nom et date'],
+    subject: 'Ce qu’on vous demande de trancher', points: 'Les points, un par un', others: 'Autres points encore ouverts',
+    origin: 'D’où vient cette demande : la question posée par l’outil', decision: 'Votre décision',
   },
   Spanish: {
     title: 'Su opinión sobre una pregunta', intro: 'Preparado por un agente a partir de los archivos del proyecto y releído por la persona que se lo envía.',
@@ -38,6 +44,8 @@ const WORDS: Record<string, Words> = {
     facts: 'Lo que hay que saber para responder', options: 'Lo que implica aquí cada opción', option: 'Opción', change: 'Cambiar de decisión más adelante',
     excerpts: 'Extractos útiles', source: 'Fuente', unknown: 'Lo que no sabemos', answer: 'Su respuesta',
     fields: ['Su elección', 'Por qué', 'Condiciones o puntos por comprobar', 'Nombre y fecha'],
+    subject: 'Lo que se le pide decidir', points: 'Los puntos, uno por uno', others: 'Otros puntos aún abiertos',
+    origin: 'De dónde viene esta petición: la pregunta de la herramienta', decision: 'Su decisión',
   },
   German: {
     title: 'Ihre Meinung zu einer Frage', intro: 'Von einem Agenten aus den Projektdateien erstellt und von der Person gelesen, die es Ihnen schickt.',
@@ -45,6 +53,8 @@ const WORDS: Record<string, Words> = {
     facts: 'Was man für die Antwort wissen muss', options: 'Was jede Option hier bedeutet', option: 'Option', change: 'Die Entscheidung später ändern',
     excerpts: 'Nützliche Auszüge', source: 'Quelle', unknown: 'Was wir nicht wissen', answer: 'Ihre Antwort',
     fields: ['Ihre Wahl', 'Warum', 'Bedingungen oder zu prüfende Punkte', 'Name und Datum'],
+    subject: 'Was Sie entscheiden sollen', points: 'Die Punkte im Einzelnen', others: 'Weitere offene Punkte',
+    origin: 'Woher diese Anfrage kommt: die Frage des Werkzeugs', decision: 'Ihre Entscheidung',
   },
   Italian: {
     title: 'La sua opinione su una domanda', intro: 'Preparato da un agente a partire dai file del progetto e riletto dalla persona che glielo invia.',
@@ -52,6 +62,8 @@ const WORDS: Record<string, Words> = {
     facts: 'Cosa sapere per rispondere', options: 'Cosa comporta qui ogni opzione', option: 'Opzione', change: 'Cambiare idea più avanti',
     excerpts: 'Estratti utili', source: 'Fonte', unknown: 'Cosa non sappiamo', answer: 'La sua risposta',
     fields: ['La sua scelta', 'Perché', 'Condizioni o punti da verificare', 'Nome e data'],
+    subject: 'Che cosa le si chiede di decidere', points: 'I punti, uno per uno', others: 'Altri punti ancora aperti',
+    origin: 'Da dove viene la richiesta: la domanda dello strumento', decision: 'La sua decisione',
   },
   Portuguese: {
     title: 'A sua opinião sobre uma pergunta', intro: 'Preparado por um agente a partir dos ficheiros do projeto e relido pela pessoa que lho envia.',
@@ -59,6 +71,8 @@ const WORDS: Record<string, Words> = {
     facts: 'O que é preciso saber para responder', options: 'O que cada opção implica aqui', option: 'Opção', change: 'Mudar de decisão mais tarde',
     excerpts: 'Excertos úteis', source: 'Fonte', unknown: 'O que não sabemos', answer: 'A sua resposta',
     fields: ['A sua escolha', 'Porquê', 'Condições ou pontos a verificar', 'Nome e data'],
+    subject: 'O que lhe pedimos que decida', points: 'Os pontos, um a um', others: 'Outros pontos ainda em aberto',
+    origin: 'De onde vem este pedido: a pergunta da ferramenta', decision: 'A sua decisão',
   },
 };
 const wordsOf = (language: string): Words => WORDS[language] ?? WORDS.English;
@@ -120,7 +134,7 @@ export function notShared(project: string, files: string[]): string[] {
 export function opinionPrompt(ctx: HelperContext, o: { note?: string; language: string; decided?: string; local?: string[]; egmRoot?: string }): string {
   const list = (items: string[]): string => (items.length ? items.map((item) => `- ${item}`).join('\n') : '- (none)');
   return [
-    'You prepare a short document that lets someone outside this work answer ONE question.',
+    'You prepare a short document that lets someone outside this work settle what is asked of them.',
     'The person running an EGM workflow was asked the question below by the lead agent (the Elephant)',
     'and is not the right one to answer it. They will send your document to a colleague who knows the',
     'subject but has not followed the study.',
@@ -138,6 +152,23 @@ export function opinionPrompt(ctx: HelperContext, o: { note?: string; language: 
     '',
     o.note?.trim() || '(nothing said)',
     '',
+    '# First: what the reader has to settle',
+    '',
+    'What the person wants to add, just above, comes before the question. Pick one form:',
+    '',
+    '- POINTS: the person names points to settle (« the major points »...), or the question only asks',
+    '  how to go on after a step (next step, update the document, pause) while a report lists',
+    '  findings. The reader does not run the workflow: whether to go on or pause is not their',
+    '  business, the findings are. The document states them one by one.',
+    '- CHOICE: the question itself is about the subject (a technology, a scope, a behaviour).',
+    '',
+    'In the POINTS form, take the points from the report the question names, else from the latest one:',
+    'every one the person designates (the severity or the numbers they give), none left out. When they',
+    'designate none: the blockers and majors, or all of them when there are neither. A comment',
+    '`<!-- ... -->` under a finding is the person\'s decision on it: a point settled that way is not',
+    'asked again, but say so when it bears on another. Undecided points of the same severity in the',
+    'earlier reports go to OTHERS.',
+    '',
     '# Already decided by the person in this action',
     '',
     o.decided || '(nothing yet)',
@@ -153,7 +184,7 @@ export function opinionPrompt(ctx: HelperContext, o: { note?: string; language: 
     'Read the documents above that bear on the question in full, then the code or configuration that does.',
     ...(o.egmRoot ? [`The workflow's own steps are in ${o.egmRoot.replace(/\\/g, '/')}/skills/${ctx.workflow || '<workflow>'}/SKILL.md: read it only when the question is about them.`] : []),
     '',
-    '# How to work',
+    '# How to work: CHOICE form',
     '',
     '1. List for yourself the criteria that separate the possible answers to THIS question (for a',
     '   database: how many write at once, how many servers, who runs it, how it is backed up...).',
@@ -162,6 +193,15 @@ export function opinionPrompt(ctx: HelperContext, o: { note?: string; language: 
     '   on several servers weighs less).',
     '3. Write only what comes out of that. A fact that weighs the same on every answer is left out,',
     '   however important it is to the product.',
+    '',
+    '# How to work: POINTS form',
+    '',
+    '1. For each point, open the passage of the document it is about, not only the report.',
+    '2. State the problem so that someone who has read neither understands it: what the document says',
+    '   or lacks, and what goes wrong if nothing is done.',
+    '3. Give what the reviewer recommends, named as theirs, and the possible answers, with what each',
+    '   one changes. « Leave it as it is » is one of them when it is tenable.',
+    '4. When a decision already taken changes the point, say how.',
     '',
     '# Rules',
     '',
@@ -175,17 +215,37 @@ export function opinionPrompt(ctx: HelperContext, o: { note?: string; language: 
     '  the path relative to the project and the exact title of the heading just above the text you',
     '  read (or the function\'s name in code). One source per bracket, never a line number. A decision',
     '  above has [source: decision] instead. Your own deduction has no source: word it as one.',
-    '- Do not recommend an answer, not even by the wording or by the room given to each.',
-    '- Excerpts are checked by a program: copy whole consecutive lines, character for character. One',
-    '  that differs from its file is removed.',
+    '- Do not recommend an answer yourself, not even by the wording or by the room given to each.',
+    '- Quotes (lines starting with "> ") are checked by a program: copy whole consecutive lines,',
+    '  character for character. One that differs from its file is removed.',
     '- Never copy a password, a key, a token or personal data.',
     '- Do not repeat the question or the options.',
-    `- Write in ${o.language}, plainly. 350 to 550 words in all, excerpts not counted.`,
+    `- Write in ${o.language}, plainly. CHOICE: 350 to 550 words in all, POINTS: 60 to 130 words a point; quotes not counted.`,
     '',
     '# Output',
     '',
-    'Only these parts, each starting with its marker alone on a line, exactly as written here; no',
-    'heading of your own, nothing before or after:',
+    'Only the parts of the form you picked, each starting with its marker alone on a line, exactly as',
+    'written here; no heading of your own, nothing before or after.',
+    '',
+    'POINTS form:',
+    '',
+    '[[PROJECT]]',
+    '(at most 5 lines: what the product is, for whom, what document was reviewed)',
+    '[[SUBJECT]]',
+    '(1 to 3 lines: what the reader must decide, how many points, and in which report they are)',
+    '[[POINT 1]]',
+    '(first line: a short title that states the problem, alone, no number, no mark. Then 3 or 4',
+    'bullets, each with a bold label: the problem; what the document says today, with its source; what',
+    'the reviewer recommends, with its source; the possible answers. Then, when the wording itself is',
+    'at stake, one quote of 8 lines at most with its [source: path | section] alone on the next line)',
+    '[[POINT 2]]',
+    '(and so on: one part for each point)',
+    '[[OTHERS]]',
+    '(one bullet each: the points left to OTHERS, with their source; empty when there are none)',
+    '[[UNKNOWN]]',
+    '(0 to 3 bullets: what is missing to settle a point; say which)',
+    '',
+    'CHOICE form:',
     '',
     '[[PROJECT]]',
     '(at most 5 lines: what the product is, for whom, what is being studied, why this question comes now)',
@@ -220,9 +280,10 @@ const SOURCE = /\[source\s*:\s*([^\]\n]+)\]/gi;
 export function opinionDocument(raw: string, ctx: HelperContext, o: { project: string; language: string; date?: string }): { text: string; checks: OpinionChecks } | undefined {
   const w = wordsOf(o.language);
   const parts = new Map<string, string>();
-  const marks = [...raw.matchAll(/^[ \t#*]*\[\[(PROJECT|FACTS|OPTION \d+|CHANGE|EXCERPTS|UNKNOWN)\]\][ \t*]*$/gm)];
+  const marks = [...raw.matchAll(/^[ \t#*]*\[\[(PROJECT|SUBJECT|POINT \d+|OTHERS|FACTS|OPTION \d+|CHANGE|EXCERPTS|UNKNOWN)\]\][ \t*]*$/gm)];
   marks.forEach((m, i) => parts.set(m[1], raw.slice(m.index + m[0].length, marks[i + 1]?.index ?? raw.length).trim()));
-  if (!parts.get('PROJECT') || !parts.get('FACTS')) return undefined;
+  const points = [...parts].filter(([name, text]) => name.startsWith('POINT ') && text).map(([, text]) => text);
+  if (!parts.get('PROJECT') || !(points.length || parts.get('FACTS'))) return undefined;
 
   const cited = new Set<string>();
   const missing = new Set<string>();
@@ -246,19 +307,28 @@ export function opinionDocument(raw: string, ctx: HelperContext, o: { project: s
     if (text !== undefined) cited.add(relative(o.project, projectFile(o.project, path)!).replace(/\\/g, '/'));
     return label;
   };
-  const sourced = (text = ''): string => text.replace(SOURCE, (_, source) => { const s = shown(source); return s ? ` (${s})` : ''; }).replace(/(\S)[ \t]{2,}\(/g, '$1 (').replace(/[ \t]+([.,;)]|$)/gm, '$1');
+  const sourced = (text = ''): string => text.replace(SOURCE, (_, source) => { const s = shown(source); return s ? ` (${s})` : ''; }).replace(/(\S)[ \t]{2,}\(/g, '$1 (').replace(/[ \t]+([.,;)](?=\s|$)|$)/gm, '$1');
 
-  // Excerpts: each quote with the source under it; kept only when the file has it.
+  // Quotes: each with the source under it; kept only when the file has it.
   let removed = 0;
-  const excerpts: string[] = [];
-  for (const m of (parts.get('EXCERPTS') ?? '').matchAll(/((?:^>.*(?:\n|$))+)\s*(?:\[source\s*:\s*([^\]\n]+)\])?/gim)) {
-    const quote = m[1].trimEnd();
+  const QUOTE = /((?:^>.*(?:\n|$))+)\s*(?:\[source\s*:\s*([^\]\n]+)\])?/gim;
+  const checked = (block: string, source = ''): string => {
+    const quote = block.trimEnd();
     const body = plain(quote.split('\n').map((line) => line.replace(/^>[ \t]?/, '')).join('\n'));
-    if (!body) continue;
-    const name = (m[2] ?? '').split('|')[0].trim().replace(/^`|`$/g, '').replace(/\\/g, '/');
-    if (!name || !read(name)?.includes(body)) { removed += 1; continue; }
-    excerpts.push(`${quote}\n\n${w.source} : ${shown(m[2])}`);
-  }
+    if (!body) return '';
+    const name = source.split('|')[0].trim().replace(/^`|`$/g, '').replace(/\\/g, '/');
+    if (!name || !read(name)?.includes(body)) { removed += 1; return ''; }
+    return `${quote}\n\n${w.source} : ${shown(source)}`;
+  };
+  const excerpts = [...(parts.get('EXCERPTS') ?? '').matchAll(QUOTE)].map((m) => checked(m[1], m[2])).filter(Boolean);
+
+  // A point: its title on the first line, then its text, whose quotes are checked too.
+  const stated = points.map((text, i) => {
+    const [first, ...rest] = text.split('\n');
+    const title = first.replace(/^[#>*\-\s]+|[*\s]+$/g, '').replace(SOURCE, '').replace(/^\d+[.)]\s*/, '').trim();
+    const body = rest.join('\n').replace(QUOTE, (_, block, source) => { const q = checked(block, source); return q ? `\n${q}\n` : ''; });
+    return { title: `${i + 1}. ${title}`, text: sourced(body).replace(/\n{3,}/g, '\n\n').trim() };
+  });
 
   const options = ctx.options?.flatMap((option, i) => {
     const text = parts.get(`OPTION ${i + 1}`);
@@ -268,7 +338,17 @@ export function opinionDocument(raw: string, ctx: HelperContext, o: { project: s
   const question = ctx.options || ctx.leadText.length > 2500 || !ctx.leadText.includes(ctx.question) ? ctx.question : ctx.leadText;
   const asked = question.split('\n').map((line) => `> ${line}`.trimEnd()).join('\n');
   const part = (heading: string, text: string): string[] => (text ? [`## ${heading}`, text] : []);
-  const body = [
+  const body = stated.length ? [
+    // Points to settle: they are the subject; the step's question only says where they come from.
+    ...part(w.project, sourced(parts.get('PROJECT'))),
+    ...part(w.subject, sourced(parts.get('SUBJECT'))),
+    ...part(w.points, stated.map((p) => `### ${p.title}\n\n${p.text}`.trim()).join('\n\n')),
+    ...part(w.others, sourced(parts.get('OTHERS')).split('\n').filter((line) => line.trim()).map((line) => (/^\s*[-*] /.test(line) ? line : `- ${line.trim()}`)).join('\n')),
+    ...part(w.unknown, sourced(parts.get('UNKNOWN'))),
+    `## ${w.origin}`, asked,
+    `## ${w.answer}`, stated.map((p) => `### ${p.title}\n\n- **${w.decision}** : \n- **${w.fields[1]}** : `).join('\n\n'),
+    `- **${w.fields[3]}** : `,
+  ] : [
     ...part(w.project, sourced(parts.get('PROJECT'))),
     `## ${w.question}`, asked,
     ...(ctx.options ? [ctx.options.map((option, i) => `${i + 1}. ${option}`).join('\n')] : []),
@@ -335,7 +415,7 @@ export async function askOpinion(o: OpinionAsk): Promise<OpinionReply> {
   const file = join(dir, `${number}-${slug(ctx.question)}.md`);
   writeFileSync(file, made.text);
   // Beside it, what the panel shows again after a resume: people answer days later.
-  writeFileSync(join(dir, `${number}.json`), `${JSON.stringify({ file: relative(dir, file), question: ctx.question, checks: made.checks }, null, 2)}\n`);
+  writeFileSync(join(dir, `${number}.json`), `${JSON.stringify({ file: relative(dir, file), question: ctx.question, note: o.note?.trim() || undefined, checks: made.checks }, null, 2)}\n`);
   return { file, checks: made.checks };
 }
 

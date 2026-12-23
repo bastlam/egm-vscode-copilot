@@ -464,7 +464,7 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
 - **Taille** ([`fit()`](../../office/media/scene.js)) : la scène prend l'échelle entière la plus
   grande qui tient (55 % de la hauteur de la fenêtre), puis la partie haute gagne 10 % : la
   scène elle-même quand la question est dessous, ou à côté avec de la place ; sinon la
-  scène garde sa taille et la question à côté devient 10 % plus haute (`--question-h`), sans
+  scène garde sa taille et la question à côté devient 10 % plus haute (`--question-h`, plafond que `fitGate()` relève pour une question longue : `--gate-max`, ou `--gate-row` sans thème), sans
   perdre de largeur.
 - **Aide de Willy** pendant une question (sauf action pilotée depuis le chat) :
   « Demander à Willy » replie la question et ouvre une conversation (messages `help.open`,
@@ -492,7 +492,11 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   retiré ; une source dont le fichier ou la section est introuvable est signalée. Une source
   attribuée à la mauvaise section existante n'est pas détectée, d'où la relecture. `notShared()`
   compare à la branche distante, telle que connue localement. Le document et son contrôle restent dans `opinions/` ;
-  `lastOpinion()` les retrouve pour la même question après une reprise.
+  Deux formes, choisies par l'agent : le choix (la question porte sur le sujet) et les points
+  (`[[POINT n]]`, quand la personne en désigne ou que la question demande seulement comment
+  continuer après une étape) ; la question d'étape n'est alors citée qu'à la fin.
+  `lastOpinion()` les retrouve pour la même question après une reprise, et le bloc « Avis demandés »
+  (`#opinions-card`, message `opinions`, `opinionDocuments()` de `restore.cjs`) les liste tous.
 - **Thèmes** (`egmOffice.theme`, commande « Changer le thème du bureau ») : `classic`,
   `modern`, `dim` : un fichier par thème dans
   [`media/themes/`](../../office/media/themes/) (décor, costumes, objet de rapport), avec leurs

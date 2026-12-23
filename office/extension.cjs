@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { pathToFileURL } = require('node:url');
-const { readHistory, relativize, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume, beforeResumeStamp, dropBeforeResume } = require('./restore.cjs');
+const { readHistory, opinionDocuments, relativize, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume, beforeResumeStamp, dropBeforeResume } = require('./restore.cjs');
 const { nextSteps, planState, wroteSinceGoldfish, rereadArgs } = require('./next.cjs');
 const { flowSteps } = require('./flow.cjs');
 const { transcriptMarkdown, helpFiles } = require('./transcript.cjs');
@@ -680,8 +680,14 @@ async function earlierDocuments(folder, exceptRunDir, runs = 10) {
 /** Sends the earlier documents of `folder` to the panel (see earlierDocuments). */
 async function postEarlier(folder, runDir) {
   if (!folder) return;
+  postOpinions(folder, runDir);
   const items = await earlierDocuments(folder, runDir).catch(() => []);
   if (panelReady) panel?.webview.postMessage({ type: 'earlier', items });
+}
+
+/** The documents prepared for someone's opinion in the action shown, for their own list. */
+function postOpinions(folder, runDir) {
+  if (panelReady && folder && runDir) panel?.webview.postMessage({ type: 'opinions', items: opinionDocuments(runDir, folder) });
 }
 
 /** Raw Goldfish reports of the latest EGM Office runs (`.egm-office/runs/<run>/results/<id>.md`). */
@@ -1541,6 +1547,7 @@ async function onOpinion(context, message) {
       readDirs: [o.runtime], timeoutMs: 10 * 60_000, signal: controller.signal, bin: o.bin, binArgs: o.binArgs,
     });
     if (made.stopped || state.controller !== controller) return undefined;
+    if (!made.error) postOpinions(o.project, live.run.runDir);
     return reply(made.error ? { error: made.error } : shownFile(made));
   } catch (error) {
     return state.controller === controller ? reply({ error: String(error?.message ?? error) }) : undefined;
@@ -1664,6 +1671,8 @@ async function sendFile(context, message, notice) {
   try {
     text = target ? fs.readFileSync(target, 'utf8') : '';
   } catch { /* unreadable: shown as missing */ }
+  // The file is read from the disk: changes not saved yet in the editor are not in what is shown.
+  if (!notice && target && vscode.workspace.textDocuments.some((doc) => doc.isDirty && path.relative(doc.uri.fsPath, target) === '')) notice = 'unsaved';
   const mod = text ? await engine(context).catch(() => undefined) : undefined;
   post({
     type: 'report', path: message.path, title: message.title, summary: mod && text ? mod.summarizeReport(text) : message.summary,

@@ -7,9 +7,28 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { readHistory, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume, beforeResumeStamp, dropBeforeResume } = require('../restore.cjs');
+const { readHistory, opinionDocuments, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume, beforeResumeStamp, dropBeforeResume } = require('../restore.cjs');
 
 const folder = join(tmpdir(), 'projet');
+
+test('the documents prepared for an opinion are listed newest first, those removed left out', () => {
+  const project = mkdtempSync(join(tmpdir(), 'egm-opinions-'));
+  const runDir = join(project, '.egm-office', 'runs', 'r');
+  assert.deepEqual(opinionDocuments(runDir, project), []);
+  mkdirSync(join(runDir, 'opinions'), { recursive: true });
+  const add = (n: string, saved: object | string, text?: string) => {
+    writeFileSync(join(runDir, 'opinions', `${n}.json`), typeof saved === 'string' ? saved : JSON.stringify(saved));
+    if (text) writeFileSync(join(runDir, 'opinions', `${n}-q.md`), text);
+  };
+  add('01', { file: '01-q.md', question: 'Quelle base ?' }, 'a');
+  add('02', { file: '02-q.md', question: 'Étape 6 ?', note: 'Points majeurs' }, 'b');
+  add('03', { file: '03-q.md', question: 'Supprimé' });
+  add('04', '{');
+  assert.deepEqual(opinionDocuments(runDir, project).map(({ mtime, ...item }: { mtime: number }) => ({ ...item, dated: mtime > 0 })), [
+    { report: '.egm-office/runs/r/opinions/02-q.md', question: 'Étape 6 ?', note: 'Points majeurs', dated: true },
+    { report: '.egm-office/runs/r/opinions/01-q.md', question: 'Quelle base ?', note: '', dated: true },
+  ]);
+});
 const record = { workflow: 'egm-review', model: 'auto', language: 'French', turns: 12 };
 
 test('a paused run is shown as it was left: journal, reports and deliverables, nothing left open', () => {

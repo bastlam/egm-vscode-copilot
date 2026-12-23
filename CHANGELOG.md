@@ -1,5 +1,24 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Demander l'avis de quelqu'un** : après une étape de revue, ou quand on désigne des points
+  (« les points majeurs »), le document énonce chaque constat avec le passage concerné, la
+  recommandation du relecteur et les réponses possibles, et une décision à remplir pour chacun.
+  Il s'en tenait à la question « Comment souhaitez-vous poursuivre ? ».
+- Pendant que Willy prépare ce document, la précision et le modèle ne sont plus modifiables.
+- Un bloc **Avis demandés**, sous les goldfish, liste les documents préparés pendant l'action.
+- Lecteur de documents : un bouton **Rafraîchir** relit le fichier après une modification dans
+  l'éditeur, sans perdre sa place ; il signale les modifications pas encore enregistrées.
+- Une question longue agrandit son cadre : à côté du bureau, le journal lui laisse la place
+  et les listes restent sous le bureau ; en colonne, elle va jusqu'à la hauteur du panneau. Une question courte ne change rien.
+- Les boutons secondaires ont une fine bordure : avec un thème VS Code qui ne leur donne pas de
+  fond, ils se confondaient avec du texte.
+- Correction : après une commande autorisée, un panneau rouvert pendant l'action restait sur
+  « attend votre réponse » alors que les goldfish travaillaient.
+
 ## 0.55.0 — 2026-12-23
 
 ### EGM Office (extension 0.55.0)

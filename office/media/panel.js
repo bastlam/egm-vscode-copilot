@@ -31,6 +31,8 @@
   let targetDoc = null;
   /** The Elephant's documents from earlier actions and the design documents (extension: earlierDocuments). */
   let earlierDocs = [];
+  /** The documents prepared to ask someone's opinion in this action, newest first (extension: opinionDocuments). */
+  let opinionDocs = [];
   let running = false;
   /** The last answer given to the Elephant: a run that ends right after a « pause » answer is paused. */
   let lastAnswer = '';
@@ -212,6 +214,9 @@
   function dropApproval(id) {
     const at = approvals.findIndex((item) => item.id === id);
     if (at >= 0) approvals.splice(at, 1);
+    // Settled without a click here (a reopened panel replays the action): nothing waits any more,
+    // unless a question does.
+    if (at >= 0 && !approvals.length && $('gate').hidden && status.key === 'p.state.waiting') setStatus('p.state.working', 'run');
     renderApproval();
   }
   $('approval-allow').addEventListener('click', () => answerApproval(true));
@@ -790,6 +795,7 @@
       $('gate-text').focus();
     }
     fitSend();
+    keepLogEnd(fitGate);
     fitRoom();
     setStatus('p.state.waiting', 'ask');
     renderReportQuestion();
@@ -1041,6 +1047,41 @@
     $('lead-earlier').hidden = items.length === 0;
   }
 
+  /** Under the Goldfish: the documents prepared for someone's opinion, named by their question. */
+  function renderOpinionDocs() {
+    const today = new Date().toDateString();
+    const when = (ms) => {
+      const date = new Date(ms);
+      const time = date.toLocaleTimeString(t.locale, { hour: '2-digit', minute: '2-digit' });
+      return date.toDateString() === today ? time : `${date.toLocaleDateString(t.locale, { day: 'numeric', month: 'short' })} ${time}`;
+    };
+    $('opinions-list').replaceChildren(...opinionDocs.map((item) => {
+      const li = document.createElement('li');
+      const swatch = document.createElement('span');
+      swatch.className = 'swatch';
+      swatch.style.background = 'var(--link)';
+      const name = document.createElement('a');
+      name.className = 'name';
+      // What the person asked for first: several documents can be about the same question.
+      name.textContent = [item.note, item.question].filter(Boolean).join(' — ') || fileName(item.report);
+      name.title = [item.question, item.note, item.report].filter(Boolean).join('\n');
+      name.addEventListener('click', () => showReport({ report: item.report, title: fileName(item.report), earlier: true }));
+      const state = document.createElement('span');
+      state.className = 'state';
+      state.textContent = item.mtime ? when(item.mtime) : '';
+      const open = document.createElement('span');
+      open.className = 'open';
+      const a = document.createElement('a');
+      a.textContent = t('p.file');
+      a.title = t('p.openInEditorFile', { path: item.report });
+      a.addEventListener('click', () => send({ type: 'open', path: item.report }));
+      open.append(a);
+      li.append(swatch, name, state, open);
+      return li;
+    }));
+    $('opinions-card').hidden = opinionDocs.length === 0;
+  }
+
   /** A document the Elephant wrote: listed, logged with a link to read it here, envelope on its desk. */
   function addDeliverable(event) {
     const known = deliverables.findIndex((item) => item.report === event.path);
@@ -1266,8 +1307,10 @@
    * A design or a brief only mentions the words (« version majeure »): no counts.
    */
   const REPORT_NAME = /report|rapport|review|relecture|revue|goldfish|findings|constats/i;
+  /** A document prepared for someone's opinion: named after the question, so its name says nothing. */
+  const isOpinion = (item) => /(^|[\\/])runs[\\/][^\\/]+[\\/]opinions[\\/][^\\/]+$/.test(String(item?.report ?? ''));
   function countable(item) {
-    if (!item) return false;
+    if (!item || isOpinion(item)) return false;
     const elephant = item.deliverable || item.earlier || item.source || item.target;
     return !elephant || REPORT_NAME.test(String(item.report ?? '').split('/').pop());
   }
@@ -1306,7 +1349,8 @@
     if (item.deliverable) scene.markLeadRead();
     else if (!item.source && !item.earlier) scene.markRead(item.key);
     renderFiles(item);
-    const title = item.target ? t('p.targetHeading', { title: item.title })
+    const title = isOpinion(item) ? t('p.opinionHeading', { title: item.title })
+      : item.target ? t('p.targetHeading', { title: item.title })
       : item.source ? t('p.sourceHeading', { title: item.title })
       : item.deliverable || item.earlier ? t('p.deliverableHeading', { title: item.title }) : t('p.findingsHeading', { lens: lensName(item.key) || item.title || item.key });
     $('report-title').textContent = title;
@@ -1436,6 +1480,21 @@
   }
 
   $('report-close').addEventListener('click', closeReport);
+  /** Reads the file shown again (changed in the editor, say), at the same place in the text. */
+  let refreshing = '';
+  $('report-refresh').addEventListener('click', () => {
+    if (!shownReport) return;
+    const draft = $('report-body').querySelector('.comment-editor textarea');
+    if (draft?.value.trim()) {
+      // A comment being written would be lost: said, and left to the person.
+      $('report-notice').textContent = t('p.comment.writing');
+      $('report-notice').hidden = false;
+      draft.focus();
+      return;
+    }
+    refreshing = shownReport.report;
+    send({ type: 'read', path: shownReport.report, title: $('report-title').textContent, summary: shownReport.summary });
+  });
   // The pending question sticks under the viewer's title bar, whose height changes with the width.
   new ResizeObserver(() => {
     $('report').style.setProperty('--report-head-h', `${document.querySelector('.report-head').offsetHeight}px`);
@@ -2245,6 +2304,9 @@
       tick();
       opinionTimer = setInterval(tick, 1000);
     } else status.textContent = opinion.error;
+    // What was asked stays as sent while the document is prepared: still readable, not editable.
+    $('opinion-note').readOnly = opinion.busy;
+    $('opinion-model').disabled = opinion.busy;
     $('opinion-make').hidden = opinion.busy;
     $('opinion-make').dataset.i18n = opinion.file ? 'html.opinionAgain' : 'html.opinionMake';
     $('opinion-make').textContent = t($('opinion-make').dataset.i18n);
@@ -2459,6 +2521,7 @@
       if (message.type === 'opinion.send') {
         run.opinionTimer = setTimeout(() => {
           demoFiles[made.file] = made.text;
+          receive({ type: 'opinions', items: [{ report: made.file, question: help.question, note: message.note, mtime: Date.now() }] });
           receive({ type: 'opinion.reply', id: message.id, file: made.file, checks: { removed: 0, missing: [] } });
         }, 1800);
       }
@@ -2549,6 +2612,8 @@
       sourceDoc = null;
       targetDoc = null;
       earlierDocs = [];
+      opinionDocs = [];
+      renderOpinionDocs();
       Object.assign(usage, { lead: null, goldfish: null, limit: null });
       renderUsage();
       renderLeadFiles();
@@ -2591,6 +2656,12 @@
         buildToc();
         $('report-body').dataset.path = data.path;
         if (again) $('report').scrollTop = scroll;
+        if (refreshing === data.path) {
+          // Said even when nothing changed.
+          $('report-refresh').textContent = t('p.refreshed');
+          setTimeout(() => { $('report-refresh').textContent = t('html.refresh'); }, 1500);
+        }
+        refreshing = '';
         $('report-notice').hidden = !data.notice;
         $('report-notice').textContent = data.notice ? t(`p.comment.${data.notice}`) : '';
       }
@@ -2654,6 +2725,9 @@
       // At the start of an action (nothing of its own yet), unfolded: what to read before going on.
       $('lead-earlier').open = deliverables.length === 0 && !sourceDoc && !targetDoc;
       renderLeadFiles();
+    } else if (data.type === 'opinions' && Array.isArray(data.items)) {
+      opinionDocs = data.items.filter((item) => item && typeof item.report === 'string');
+      renderOpinionDocs();
     } else if (data.type === 'activity' && Array.isArray(data.items)) {
       addActivity(data.items);
     } else if (data.type === 'restore' && Array.isArray(data.messages)) {
@@ -2697,7 +2771,8 @@
     if (data.type === 'insertPaths') {
       // From a context menu (the explorer's, a tab's, or the text box's « Attach files… »): at the
       // cursor of the box last used, or of the one shown.
-      const area = visible(lastBox) ? lastBox : PATH_BOXES.map($).find(visible);
+      const free = (box) => visible(box) && !box.readOnly;
+      const area = free(lastBox) ? lastBox : PATH_BOXES.map($).find(free);
       if (!area) return post({ type: 'pathsNoBox' });
       return insertPaths(area, Array.isArray(data.paths) ? data.paths.filter((item) => typeof item === 'string') : []);
     }
@@ -2712,13 +2787,18 @@
   // The journal goes down to the bottom of the panel (or of the column beside it, when that one
   // is taller) instead of a fixed height: it scrolls only once it has filled the room it has.
   function fitLog() {
+    keepLogEnd(measureLog);
+  }
+  function measureLog() {
     const list = $('log');
     // Panel hidden (another tab in front, session locked): nothing is laid out, every size reads
     // 0, and the journal and the Goldfish column beside it would keep a height taller than the
     // panel once shown again, their end and the bottom of their scroll bar out of sight. Measured
     // again when the panel shows (fitObserver, visibilitychange).
     if (document.hidden || !list?.getClientRects().length) return;
+    fitGate();
     fitRoom();
+    liftStack();
     const card = list?.closest('.card');
     if (!card) return;
     const top = list.getBoundingClientRect().top + window.scrollY;
@@ -2743,6 +2823,64 @@
     const oneColumn = stack && card.getBoundingClientRect().top >= stack.getBoundingClientRect().bottom;
     list.style.setProperty('--log-max', `${Math.max(oneColumn ? 360 : 160, Math.floor(room))}px`);
   }
+  /**
+   * A long question, not enlarged: its frame grows past the office's height, as tall as its text
+   * needs and no more. Beside the office, down to the room the lists and the journal keep at
+   * least; under it (narrow panel), up to the panel's height, so that the question and its
+   * buttons still show together. Without a theme, the question's row takes from the journal's.
+   */
+  const LISTS_MIN = 210;
+  /** Runs `fit`, which may shorten the journal: read down to its last line, it stays there. */
+  function keepLogEnd(fit) {
+    const list = $('log');
+    const atEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 8;
+    fit();
+    if (atEnd) list.scrollTop = list.scrollHeight;
+  }
+  function fitGate() {
+    const gate = $('gate');
+    const root = document.documentElement.style;
+    if (document.hidden || document.body.classList.contains('roomy') || !gate.getClientRects().length) return;
+    const padding = Number.parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
+    if (document.body.classList.contains('no-scene')) {
+      root.removeProperty('--gate-row');
+      const question = $('gate-question');
+      const need = gate.offsetHeight + Math.max(0, gate.scrollHeight - gate.clientHeight) + Math.max(0, question.scrollHeight - question.clientHeight);
+      const most = document.querySelector('main').clientHeight - LISTS_MIN;
+      if (need > gate.offsetHeight + 1 && most > gate.offsetHeight) root.setProperty('--gate-row', `${Math.floor(Math.min(need, most))}px`);
+      return;
+    }
+    const box = gate.getBoundingClientRect();
+    const stage = document.querySelector('.stage').getBoundingClientRect();
+    const under = box.top >= stage.bottom - 1;
+    const gap = Number.parseFloat(getComputedStyle(document.querySelector('.columns')).marginTop) || 0;
+    const most = window.innerHeight - padding - (under ? 24 : box.top + window.scrollY + gap + LISTS_MIN);
+    root.setProperty('--gate-max', `${Math.max(0, Math.floor(most))}px`);
+  }
+
+  /**
+   * A frame beside the office taller than it (a long question) pushes the journal down, not the
+   * files' column: it stays right under the office, no wider than what the frame leaves.
+   */
+  function liftStack() {
+    const stack = document.querySelector('.columns .stack');
+    const stage = document.querySelector('.stage');
+    if (!stack) return;
+    stack.style.marginTop = '';
+    stack.style.maxWidth = '';
+    if (document.body.classList.contains('no-scene') || !stage.getClientRects().length) return;
+    const office = stage.getBoundingClientRect();
+    const beside = [...document.querySelectorAll('.top > .gate')].filter((frame) => frame.getClientRects().length).map((frame) => frame.getBoundingClientRect());
+    if (!beside.length || beside.some((frame) => frame.top >= office.bottom - 1)) return;
+    const column = stack.getBoundingClientRect();
+    if ($('log-card').getBoundingClientRect().left <= column.left) return; // one column
+    const lift = Math.floor(document.querySelector('.top').getBoundingClientRect().bottom - office.bottom);
+    const width = Math.floor(Math.min(...beside.map((frame) => frame.left)) - 12 - column.left);
+    if (lift <= 0 || width < 260) return;
+    stack.style.marginTop = `${-lift}px`;
+    if (column.width > width) stack.style.maxWidth = `${width}px`;
+  }
+
   /**
    * « More room » (setRoomy): the question goes down to the folded blocks, at the bottom of the
    * panel. Beside the office or under it (narrow panel), from wherever the question starts.

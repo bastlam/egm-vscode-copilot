@@ -412,17 +412,21 @@ are written in advance and cost nothing.
 
 **Ask someone's opinion:** when the question is for someone else (a technology choice for the
 architect, for example), this button prepares a one to two page Markdown document to send them.
-Say who it is for and what to stress if needed, pick the model, then **Prepare the document**. A
+Say who it is for and which points to settle if needed, pick the model, then **Prepare the document**. A
 read-only agent writes the context, what each option means and what is not known; EGM Office puts
 in the question and its options word for word, removes excerpts that are not in their file, lists
-the sources it cannot find and names the documents missing from the shared repository. This check
+the sources it cannot find and names the documents missing from the shared repository. After a review step, or
+when you name points ("the major points"), the document states each finding, what the reviewer
+recommends and the possible answers, with a decision to fill in for each. This check
 does not see everything: **read the document before sending it**, it may hold internal
 information. **Copy** puts it on the clipboard; the file is in
 `.egm-office/runs/<action>/opinions/`. EGM Office sends nothing itself.
 
 The reply may take days: stop the action, then **Resume** brings back the question, and the same
 button the document. If a project document changed meanwhile, the elephant asks again: worded
-differently, its question does not find the prepared document, which stays in `opinions/`. Paste the reply with its author's name; **Use in my answer** puts both into
+differently, its question does not find the prepared document, which stays in `opinions/`. The **Opinions asked**
+block, under the goldfish, lists every document prepared in the action, even for a past question.
+Paste the reply with its author's name; **Use in my answer** puts both into
 the answer box, unsent, asking the elephant to record who gave this opinion and why. Each
 document costs one engine request; a more capable model gives a more useful document.
 
@@ -444,7 +448,8 @@ to read what came before. They open read-only. While the elephant waits for your
 stays at the top of its document, even when you scroll, so you read it knowing what it asks
 and can answer with comments. **Answer**
 closes the document and goes to the question. Ctrl+F searches the document being read
-(the rest of the panel is hidden while you read). The contents lists its titles
+(the rest of the panel is hidden while you read). **Refresh** reads the file again
+after a change saved in the editor, at the same place. The contents lists its titles
 (`#`) and subtitles (`##`): a click goes there, and the title being read is highlighted (from two
 titles on). On a wide panel it stays open on the right and follows the reading; on a narrow one
 it folds into the "Contents" button.
@@ -465,7 +470,8 @@ detail (the options then show "+ your text"), or alone with **Send my
 text only**, which replaces **Answer** while the field is not empty. Ctrl+Enter sends the text
 alone only for a question without options. The **My answer is in comments**
 link directs the elephant to comments left in the latest document it wrote; it only shows
-once such a document exists. The enlarge icon (top right of the question) hides the animation
+once such a document exists. A long question enlarges its frame by itself, shortening the journal
+below it. The enlarge icon (top right of the question) hides the animation
 (a small status icon replaces it; with no theme, it is already there) and folds the Elephant, Goldfish, and Journal blocks, so the
 question takes the whole upper part of the panel, the Elephant's documents staying clickable
 under the icon; the reduce icon (or a click on a block's
