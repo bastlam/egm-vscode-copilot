@@ -654,6 +654,13 @@ la démo, qui ne consomme rien. Comme pour « Et ensuite ? », un bouton prépar
 lancer. **Plus tard** masque l'écran ; il revient à la prochaine ouverture tant que le projet
 n'a aucune action.
 
+Dessous, à la place des cadres encore vides (éléphant, goldfish, journal), le cadre **Réglages**
+permet de choisir la langue de l'interface, la langue de travail, le thème du bureau (la même
+liste que **EGM Office : Changer le thème du bureau**, avec **Plus de thèmes…** si le pack de
+thèmes n'est pas installé) et la taille du texte. Chaque choix s'applique aussitôt et s'enregistre
+dans les réglages de VS Code : pour tous vos projets, ou dans l'espace de travail s'il fixe déjà ce
+réglage. **Tous les réglages d'EGM Office…** ouvre les autres.
+
 **Sortir des relectures d'EGM Lite** : EGM Lite ne valide la checklist (avant
 l'implémentation) ou le code (après) que sur une relecture sans aucun constat. Or un goldfish
 neuf trouve presque toujours quelque chose. À partir de la 2e relecture, s'il ne reste aucun

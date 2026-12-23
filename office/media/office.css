@@ -25,7 +25,7 @@ body { margin: 0; padding: 12px 16px 24px; background: var(--bg); color: var(--f
 button { font: inherit; border: 0; border-radius: 3px; padding: 5px 12px; cursor: pointer; background: var(--button2); color: var(--button2-fg); }
 button.primary { background: var(--accent); color: var(--accent-fg); }
 button:disabled { opacity: 0.45; cursor: default; }
-button:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible { outline: 1px solid var(--vscode-focusBorder, var(--accent)); outline-offset: 2px; }
+button:focus-visible, textarea:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible { outline: 1px solid var(--vscode-focusBorder, var(--accent)); outline-offset: 2px; }
 a { color: var(--link); cursor: pointer; }
 h2 { font-size: 0.85rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
 .muted { color: var(--muted); }
@@ -126,6 +126,17 @@ body.no-scene .gate.ask { height: auto; }
 /* At rest the lists below are empty: the welcome takes the height it needs, never scrolled. */
 .gate.welcome { max-height: none; }
 .welcome-demo { align-self: flex-start; }
+/* Beside the welcome, a few settings in place of the lists and the journal, still empty. */
+body.welcoming .columns { display: none; }
+.settings { margin-top: 12px; }
+.settings-intro { margin: 0 0 10px; font-size: 0.9rem; }
+.settings-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 12px 16px; }
+.settings-field { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.settings-field label { font-weight: 600; }
+.settings-field > .muted { font-size: 0.85rem; }
+.settings-field select, .settings-field input { width: 100%; font: inherit; padding: 4px 6px; border-radius: 3px; border: 1px solid var(--vscode-dropdown-border, var(--border)); background: var(--vscode-dropdown-background, var(--bg)); color: var(--vscode-dropdown-foreground, var(--fg)); }
+.settings-field input { width: 6em; }
+.settings-all { margin-top: 10px; }
 .gate-head { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 .gate-head .gate-label { flex: 1 1 auto; }
 .gate-room { flex: 0 0 auto; display: inline-flex; padding: 3px; background: none; color: var(--link); }
@@ -288,6 +299,14 @@ body.no-scene.roomy:has(#gate:not([hidden])) .columns > .card, body.no-scene.roo
   body.no-scene main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "now" "gate" "lists" "log"; }
   body.no-scene .now { justify-self: center; }
   body.no-scene .columns > .card .log { max-height: var(--log-max, 360px); }
+}
+/* No theme, at the first start: the welcome beside the icon, the settings under them, as tall as needed. */
+body.no-scene.welcoming { height: auto; }
+body.no-scene.welcoming .columns { display: none; }
+body.no-scene.welcoming main { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; grid-template-areas: "now gate" "log log"; }
+body.no-scene .settings { grid-area: log; margin-top: 0; }
+@media (max-width: 640px) {
+  body.no-scene.welcoming main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "now" "gate" "log"; }
 }
 /* Left column: the Elephant's documents (when it wrote some) above the Goldfish list. */
 .stack { display: flex; flex-direction: column; gap: 12px; min-width: 0; }

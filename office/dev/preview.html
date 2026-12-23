@@ -186,6 +186,34 @@
       <div id="help-body" data-i18n-html="html.helpBody"></div>
     </section>
 
+    <section id="settings" class="card settings" hidden aria-labelledby="settings-title">
+      <h2 id="settings-title" data-i18n="settings.title"></h2>
+      <p class="settings-intro muted" data-i18n="settings.intro"></p>
+      <div class="settings-fields">
+        <div class="settings-field">
+          <label for="set-uiLanguage" data-i18n="settings.uiLanguage"></label>
+          <select id="set-uiLanguage"></select>
+          <span class="muted" data-i18n="settings.uiLanguageNote"></span>
+        </div>
+        <div class="settings-field">
+          <label for="set-language" data-i18n="settings.language"></label>
+          <select id="set-language"></select>
+          <span class="muted" data-i18n="settings.languageNote"></span>
+        </div>
+        <div class="settings-field">
+          <label for="set-theme" data-i18n="settings.theme"></label>
+          <select id="set-theme"></select>
+          <button id="settings-themes" class="link-button" type="button" hidden data-i18n="theme.more" data-i18n-title="theme.moreDetail"></button>
+        </div>
+        <div class="settings-field">
+          <label for="set-fontSize" data-i18n="settings.fontSize"></label>
+          <input id="set-fontSize" type="number" min="9" max="24" step="1">
+          <span class="muted" data-i18n="settings.fontSizeNote"></span>
+        </div>
+      </div>
+      <button id="settings-all" class="link-button settings-all" type="button" data-i18n="settings.all"></button>
+    </section>
+
     <div class="columns">
       <div class="stack">
       <section id="lead-card" class="card">
@@ -270,6 +298,24 @@
     lang.addEventListener('change', applyLang);
     theme.addEventListener('change', applyLang);
     applyLang();
+    // ?welcome: the first start, with the settings the extension would send and save.
+    if (new URLSearchParams(location.search).has('welcome')) {
+      const settings = {
+        type: 'settings', uiLanguage: 'auto', language: 'ask', theme: theme.value, fontSize: 13, moreThemes: true,
+        languages: [['French', 'Français'], ['English', 'English'], ['Spanish', 'Español'], ['German', 'Deutsch'], ['Italian', 'Italiano'], ['Portuguese', 'Português']].map(([id, label]) => ({ id, label })),
+        themes: ['none', 'random', 'classic', 'modern', 'dim'],
+        extensionThemes: [],
+      };
+      window.addEventListener('egm-office-out', (e) => {
+        if (e.detail.type !== 'setting') return;
+        settings[e.detail.key] = e.detail.value;
+        const shown = settings.uiLanguage === 'auto' ? lang.value : settings.uiLanguage;
+        window.postMessage({ type: 'config', fontSize: settings.fontSize, lang: shown, theme: settings.theme }, '*');
+        window.postMessage(settings, '*');
+      });
+      window.postMessage(settings, '*');
+      window.postMessage({ type: 'welcome' }, '*');
+    }
     document.querySelectorAll('[data-run]').forEach((b) => b.addEventListener('click', () => replay(b.dataset.run)));
 
     // &fs=16: what the extension sends for egmOffice.fontSize.

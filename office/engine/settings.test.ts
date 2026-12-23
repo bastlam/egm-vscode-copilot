@@ -1,0 +1,47 @@
+// The welcome screen's settings (settings.cjs): what a choice made in the panel saves.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const require = createRequire(import.meta.url);
+const { FONT_SIZE, fontSize, settingUpdates } = require('../settings.cjs');
+const office = join(import.meta.dirname, '..');
+const { properties } = JSON.parse(readFileSync(join(office, 'package.json'), 'utf8')).contributes.configuration;
+const enums = Object.fromEntries(['uiLanguage', 'language', 'theme'].map((key) => [key, properties[`egmOffice.${key}`].enum]));
+const themes = [{ id: 'acme.themes/lobby' }];
+const updates = (key: unknown, value: unknown) => settingUpdates(key, value, { enums, themes });
+
+test('a choice of the welcome screen saves its setting', () => {
+  assert.deepEqual(updates('uiLanguage', 'de'), [['uiLanguage', 'de']]);
+  assert.deepEqual(updates('language', 'French'), [['language', 'French']]);
+  assert.deepEqual(updates('theme', 'none'), [['theme', 'none']]);
+  // Another extension's theme: its name first, the room is then drawn once.
+  assert.deepEqual(updates('theme', 'acme.themes/lobby'), [['extensionTheme', 'acme.themes/lobby'], ['theme', 'extension']]);
+});
+
+test('the text size stays within the bounds of the setting', () => {
+  const setting = properties['egmOffice.fontSize'];
+  assert.deepEqual(FONT_SIZE, { min: setting.minimum, max: setting.maximum, default: setting.default });
+  assert.deepEqual(updates('fontSize', 15.4), [['fontSize', 15]]);
+  assert.deepEqual(updates('fontSize', 99), [['fontSize', 24]]);
+  assert.equal(fontSize('abc'), 13);
+  assert.equal(fontSize(2), 9);
+  assert.equal(updates('fontSize', '15'), undefined);
+  assert.equal(updates('fontSize', NaN), undefined);
+});
+
+test('any other setting or value is refused', () => {
+  assert.equal(updates('claudePath', 'x'), undefined);
+  assert.equal(updates('uiLanguage', 'it'), undefined);
+  assert.equal(updates('theme', 'extension'), undefined);
+  assert.equal(updates('theme', 'acme.themes/unknown'), undefined);
+  assert.equal(updates(undefined, undefined), undefined);
+});
+
+test('the page and its preview show the same settings card', () => {
+  const card = (file: string) => readFileSync(join(office, file), 'utf8').match(/<section id="settings"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(card('media/office.html'));
+  assert.equal(card('dev/preview.html'), card('media/office.html'));
+});

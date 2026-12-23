@@ -562,6 +562,13 @@ and a link to the demo, which uses nothing. As with « What next? », a button p
 without starting it. **Later** hides the screen; it comes back at the next opening as long as the
 project has no action.
 
+Under it, in place of the blocks still empty (elephant, goldfish, journal), the **Settings** block
+lets you choose the interface language, the working language, the office theme (the same list as
+**EGM Office: Change the office theme**, with **More themes…** when the theme pack is not
+installed) and the text size. Each choice applies at once and is saved in VS Code's settings: for
+all your projects, or in the workspace when it already sets that setting. **All EGM Office
+settings…** opens the others.
+
 **Getting out of EGM Lite reviews**: EGM Lite only approves the checklist (before
 implementing) or the code (after) on a review with no finding at all, and a fresh goldfish
 nearly always finds something. From the second review on, when no blocker (P0) is left, the

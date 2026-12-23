@@ -353,7 +353,13 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   envoie `welcome` : le panneau affiche la carte `#welcome` (`showWelcome()`), le parcours
   habituel d'EGM et deux boutons qui envoient `next.start` (`egm-brainstorm`, `egm-review`),
   plus la démo du brainstorm. La carte prend la hauteur qu'il lui faut (les blocs du dessous
-  sont vides au repos) ; un `reset` ou le texte d'une action demandé la masquent.
+  sont vides au repos) ; un `reset` ou le texte d'une action demandé la masquent. Tant qu'elle est
+  là (`body.welcoming`), la carte `#settings` remplace ces blocs : langue de l'interface, langue de
+  travail, thème, taille du texte. L'extension envoie valeurs et choix (`settings`,
+  `settingsMessage()`), au chargement et à chaque changement ; le panneau renvoie `setting`
+  (`{ key, value }`), que [`settings.cjs`](../../office/settings.cjs) contrôle (ces quatre clés et
+  leurs valeurs seulement) avant que `saveSetting()` l'enregistre, dans l'espace de travail s'il
+  fixe déjà le réglage, sinon pour l'utilisateur.
 - **Frise du parcours** : pour `egm-brainstorm`, `egm-draft`, `egm-review`, `egm-review-loop`
   et `egm-resolve`, l'extension envoie un message `flow` ([`flowMessage()`](../../office/extension.cjs))
   au lancement, à chaque livrable, à la fin et quand le panneau réaffiche une action. Il est
