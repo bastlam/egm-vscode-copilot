@@ -340,7 +340,8 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
 - **Reprise** : une action arrêtée ou interrompue reprend sur la même session du lead avec
   un message facultatif ([`resumeRun()`](../../office/extension.cjs)) ; à la réouverture de
   VS Code, le panneau réaffiche la dernière action ([`restore.cjs`](../../office/restore.cjs)).
-  Une action terminée et non mise en pause ([`isFinished()`](../../office/restore.cjs)) fait
+  Une action terminée et non mise en pause ([`isFinished()`](../../office/restore.cjs) : ni la
+  dernière réponse, ni la première phrase du dernier message de l'éléphant ne parle de pause) fait
   d'abord choisir entre la consulter, réaffichée sans rien lancer comme à la réouverture
   (`showRun()`), et la compléter (reprise ordinaire). La compléter copie d'abord le dossier de
   l'action dans `.before-resume/` (`saveBeforeResume()`) : « Annuler la reprise », proposé dans la

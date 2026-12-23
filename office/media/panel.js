@@ -36,6 +36,10 @@
   let running = false;
   /** The last answer given to the Elephant: a run that ends right after a « pause » answer is paused. */
   let lastAnswer = '';
+  /** The Elephant's last message: opening on a pause (« The review is paused… »), it paused the run too. */
+  let lastOutput = '';
+  const PAUSE_ANSWER = /\b(pause|pausa)\b/i;
+  const PAUSE_SAID = /^[^.!?\n]*\b(?:en pause|paused|on hold|en pausa|pausad[oa]|pausiert)\b/i; // as in restore.cjs
   /** The « What next? » card shown (see showNext), or null. */
   let nextCard = null;
   /** The welcome of a project without any action yet is shown (see showWelcome). */
@@ -825,6 +829,7 @@
     switch (event.type) {
       case 'run.start':
         lastAnswer = '';
+        lastOutput = '';
         setRunning(true);
         setStatus('p.state.working', 'run');
         log('lead', t(event.resumed ? 'p.resumedSession' : 'p.launched', { models: models(event.model, event.goldfishModel) }));
@@ -839,6 +844,7 @@
         break;
       }
       case 'lead.turn.end':
+        lastOutput = String(event.output ?? '');
         liveKeys.delete(leadKey(event.turn));
         refreshActivityStates();
         log('lead', t('p.turnDone', { turn: event.turn, time: seconds(event.ms) }), event.output);
@@ -917,7 +923,7 @@
           done: ['status.done', 'done'], stopped: ['status.stopped', 'bad'], failed: ['status.failed', 'bad'],
           'max-turns': ['p.state.tooManyTurns', 'bad'], running: ['status.running', 'bad'],
         };
-        const paused = event.status === 'done' && /\b(pause|pausa)\b/i.test(lastAnswer);
+        const paused = event.status === 'done' && (PAUSE_ANSWER.test(lastAnswer) || PAUSE_SAID.test(lastOutput.trim()));
         endedPaused = paused;
         const [key, kind] = paused ? ['status.paused', 'ask'] : labels[event.status] || [event.status, 'bad'];
         setStatus(key, kind);

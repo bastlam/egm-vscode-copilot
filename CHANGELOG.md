@@ -8,6 +8,8 @@
   affichée pour la compléter, au lieu d'ouvrir la liste des actions passées.
 - Correction : dans le journal et les questions, un document cité sans son dossier
   (« critic_report.md ») s'ouvre au clic ; un fichier introuvable est signalé.
+- Correction : une revue que l'éléphant met en pause pour vous laisser modifier le document
+  s'affiche « en pause », et non plus « terminée » ; la liste des actions à reprendre aussi.
 
 ## 0.56.0 — 2026-12-23
 

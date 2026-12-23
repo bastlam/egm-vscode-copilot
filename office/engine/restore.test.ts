@@ -75,6 +75,15 @@ test('a finished run is told apart from a paused, stopped or interrupted one', (
   assert.equal(isFinished({ status: 'done' }, answered('option 2: Mettre la revue en pause')), false, 'paused: resumed as before');
   assert.equal(isFinished({ status: 'done' }, answered('Pausa, por favor')), false);
   for (const status of ['stopped', 'failed', 'max-turns', 'running']) assert.equal(isFinished({ status }, []), false, status);
+  // « I update the document first »: the pause is only in what the Elephant says, first thing.
+  const said = (output: string) => [...answered('Je mets à jour le document d’abord'), { type: 'lead.turn.end', output }];
+  for (const output of ['La revue est en pause pour que vous mettiez à jour `docs/x.md`.', 'The review is paused.', 'La revisión está en pausa.', 'Das Review ist pausiert.']) {
+    assert.equal(isFinished({ status: 'done' }, said(output)), false, output);
+  }
+  assert.equal(isFinished({ status: 'done' }, said('La conception est enregistrée.\nLa diffusion en pause a sa propre icône.')), true, 'a pause of the design itself');
+  const panel = readFileSync(join(import.meta.dirname, '..', 'media', 'panel.js'), 'utf8');
+  const rule = /PAUSE_SAID = (\/.*\/i);/;
+  assert.equal(rule.exec(panel)?.[1], rule.exec(readFileSync(join(import.meta.dirname, '..', 'restore.cjs'), 'utf8'))?.[1], 'the panel and the resume read a pause the same way');
 });
 
 test('« Undo the resume » brings back the run folder as it was before « Complete it »', () => {

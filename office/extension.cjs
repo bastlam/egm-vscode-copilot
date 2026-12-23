@@ -2074,7 +2074,7 @@ async function resumeRun(context, own) {
   const items = runs.map((run) => ({
     label: `${labelOf(run.workflow, t)} — ${date(run.updated)}`,
     iconPath: actionIcon(context, run.workflow),
-    description: `${statusWord(run.status, t)} · ${t.n('turns', run.turns)} · ${ENGINE_LABELS[run.engine ?? 'copilot']} · ${models(run.model, run.goldfishModel ?? run.model, t)}${efforts(run, t)} · ${run.language}`,
+    description: `${statusWord(run.status === 'done' && !isFinished(run, readHistory(run.runDir)) ? 'paused' : run.status, t)} · ${t.n('turns', run.turns)} · ${ENGINE_LABELS[run.engine ?? 'copilot']} · ${models(run.model, run.goldfishModel ?? run.model, t)}${efforts(run, t)} · ${run.language}`,
     detail: run.args || undefined,
     run,
   }));
