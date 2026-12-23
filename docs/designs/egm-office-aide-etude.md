@@ -14,7 +14,7 @@ oblige à recopier le contexte.
 
 Idée : donner ce rôle au **personnage au bonnet d'âne**, aujourd'hui décoratif.
 
-- Pendant une question, un bouton **« Demander de l'aide »** ouvre une zone de conversation ;
+- Pendant une question, un bouton **« Demander de l'aide »** (« Demander à Willy » depuis) ouvre une zone de conversation ;
   la question de l'éléphant se replie en panneau extensible (« expansion panel »).
 - On y pose sa question, avec un **modèle au choix**.
 - Le bonnet d'âne **se lève** et affiche une bulle **« ? »**.

@@ -84,8 +84,9 @@ token.
    - for a **brainstorm**, type the idea in the office, on as many lines as needed
      (`Ctrl+Enter` to start).
 5. Follow the work in the office. When the elephant asks a question, answer with the buttons
-   or in free text; **Ask for help** opens a conversation with Willy, the dunce-cap
-   character, who reads the project and helps you answer (each message costs one request).
+   or in free text; **Ask Willy** opens a conversation with Willy, the dunce-cap
+   character, who reads the project and helps you answer (each message costs one request);
+   **Ask someone's opinion** prepares a document to send to the right person.
    Click a goldfish or its desk to read its findings.
 
 ### 5. Make it yours

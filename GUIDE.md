@@ -426,8 +426,8 @@ comme un vrai, par son idée déjà saisie dans le bureau : **Lancer** pour dém
 jeton n'est consommé, et il ne faut ni dossier ouvert ni EGM installé. Une vraie action
 lancée ensuite remplace la démo.
 
-**Demander de l'aide à Willy** : pendant une question
-de l'éléphant, le bouton **Demander de l'aide** replie la question sur une ligne et ouvre une
+**Demander à Willy** : pendant une question
+de l'éléphant, le bouton **Demander à Willy** replie la question sur une ligne et ouvre une
 conversation avec Willy, le personnage au bonnet d'âne, qui se lève près de sa chaise avec un « ? ». Choisir le
 modèle, poser sa question (Ctrl+Entrée) : « Réfléchit », avec le temps écoulé, s'affiche dessous
 jusqu'à sa réponse. Willy répond de façon pragmatique : sa
@@ -445,6 +445,23 @@ requête du moteur (affichée sous le modèle). Les conversations sont gardées 
 `.egm-office/runs/<action>/help/`, avec un lien dans le journal. Pas de bouton quand l'action
 est pilotée depuis le chat (le chat sert déjà d'aide). Dans la démo, les réponses sont écrites
 d'avance et ne coûtent rien.
+
+**Demander l'avis de quelqu'un** : quand la question s'adresse à une autre personne (un choix
+technologique pour l'architecte, par exemple), ce bouton prépare un document Markdown d'une à
+deux pages à lui envoyer. Préciser au besoin pour qui il est et sur quoi insister, choisir le
+modèle, puis **Préparer le document**. Un agent en lecture seule écrit le contexte, ce que chaque
+option implique et ce qu'on ne sait pas ; EGM Office y met lui-même la question et ses options
+mot pour mot, retire les extraits qui ne sont pas dans leur fichier, liste les sources
+introuvables et indique les documents absents du dépôt partagé. Ce contrôle ne voit pas tout :
+**relisez le document avant de l'envoyer**, il peut contenir des informations internes.
+**Copier** le met dans le presse-papiers ; le fichier est dans
+`.egm-office/runs/<action>/opinions/`. EGM Office n'envoie rien lui-même.
+
+La réponse peut prendre des jours : arrêtez l'action, puis **Reprendre** ramène la question, et le
+même bouton le document. Collez la réponse avec le nom de son auteur ; **Utiliser dans ma
+réponse** met les deux dans la case de réponse, sans l'envoyer, en demandant à l'éléphant de noter
+qui a donné cet avis et pourquoi. Chaque document coûte une requête du moteur ; un modèle plus
+capable donne un document plus utile.
 
 **Initialiser un projet** : sans dossier ouvert, lancer une action (ou la commande
 **EGM Office: Initialiser un projet**) propose d'en ouvrir un ; la fenêtre se recharge

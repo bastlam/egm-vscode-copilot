@@ -1,0 +1,355 @@
+// A colleague's opinion: during a question of the Elephant, a short Markdown document that lets
+// someone who has not followed the study answer it. An agent (same CLI as the action, read-only,
+// one call) writes the context; this file puts the question and its options in word for word,
+// removes the excerpts that are not in the files and says which sources it cannot find.
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { isAbsolute, join, relative, resolve } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { runCopilot, goldfishFlagsFor, forgetCopilotSession, copilotSessionsDir, goldfishCopilotHome } from './copilot.ts';
+import type { Engine } from './copilot.ts';
+import { helperContext } from './helper.ts';
+import type { HelperContext } from './helper.ts';
+
+/** The document's own words, in the languages an action can work in. */
+interface Words {
+  title: string; intro: string; notShared: string; project: string; question: string; facts: string;
+  options: string; option: string; change: string; excerpts: string; source: string; unknown: string;
+  answer: string; fields: string[];
+}
+const WORDS: Record<string, Words> = {
+  English: {
+    title: 'Your opinion on a question', intro: 'Prepared by an agent from the project’s files, then read over by the person who sends it to you.',
+    notShared: 'Not in the shared repository yet, or changed since', project: 'The project and the study', question: 'The question, word for word',
+    facts: 'What to know before answering', options: 'What each option means here', option: 'Option', change: 'Changing your mind later',
+    excerpts: 'Useful excerpts', source: 'Source', unknown: 'What we do not know', answer: 'Your answer',
+    fields: ['Your choice', 'Why', 'Conditions, or points to check', 'Name and date'],
+  },
+  French: {
+    title: 'Votre avis sur une question', intro: 'Préparé par un agent à partir des fichiers du projet, puis relu par la personne qui vous l’envoie.',
+    notShared: 'Pas encore dans le dépôt partagé, ou modifié depuis', project: 'Le projet et l’étude', question: 'La question, mot pour mot',
+    facts: 'Ce qu’il faut savoir pour répondre', options: 'Ce que chaque option implique ici', option: 'Option', change: 'Revenir sur ce choix plus tard',
+    excerpts: 'Extraits utiles', source: 'Source', unknown: 'Ce qu’on ne sait pas', answer: 'Votre réponse',
+    fields: ['Votre choix', 'Pourquoi', 'Conditions ou points à vérifier', 'Nom et date'],
+  },
+  Spanish: {
+    title: 'Su opinión sobre una pregunta', intro: 'Preparado por un agente a partir de los archivos del proyecto y releído por la persona que se lo envía.',
+    notShared: 'Aún no está en el repositorio compartido, o ha cambiado desde entonces', project: 'El proyecto y el estudio', question: 'La pregunta, palabra por palabra',
+    facts: 'Lo que hay que saber para responder', options: 'Lo que implica aquí cada opción', option: 'Opción', change: 'Cambiar de decisión más adelante',
+    excerpts: 'Extractos útiles', source: 'Fuente', unknown: 'Lo que no sabemos', answer: 'Su respuesta',
+    fields: ['Su elección', 'Por qué', 'Condiciones o puntos por comprobar', 'Nombre y fecha'],
+  },
+  German: {
+    title: 'Ihre Meinung zu einer Frage', intro: 'Von einem Agenten aus den Projektdateien erstellt und von der Person gelesen, die es Ihnen schickt.',
+    notShared: 'Noch nicht im gemeinsamen Repository oder seitdem geändert', project: 'Das Projekt und die Studie', question: 'Die Frage im Wortlaut',
+    facts: 'Was man für die Antwort wissen muss', options: 'Was jede Option hier bedeutet', option: 'Option', change: 'Die Entscheidung später ändern',
+    excerpts: 'Nützliche Auszüge', source: 'Quelle', unknown: 'Was wir nicht wissen', answer: 'Ihre Antwort',
+    fields: ['Ihre Wahl', 'Warum', 'Bedingungen oder zu prüfende Punkte', 'Name und Datum'],
+  },
+  Italian: {
+    title: 'La sua opinione su una domanda', intro: 'Preparato da un agente a partire dai file del progetto e riletto dalla persona che glielo invia.',
+    notShared: 'Non ancora nel repository condiviso, o modificato da allora', project: 'Il progetto e lo studio', question: 'La domanda, parola per parola',
+    facts: 'Cosa sapere per rispondere', options: 'Cosa comporta qui ogni opzione', option: 'Opzione', change: 'Cambiare idea più avanti',
+    excerpts: 'Estratti utili', source: 'Fonte', unknown: 'Cosa non sappiamo', answer: 'La sua risposta',
+    fields: ['La sua scelta', 'Perché', 'Condizioni o punti da verificare', 'Nome e data'],
+  },
+  Portuguese: {
+    title: 'A sua opinião sobre uma pergunta', intro: 'Preparado por um agente a partir dos ficheiros do projeto e relido pela pessoa que lho envia.',
+    notShared: 'Ainda não está no repositório partilhado, ou foi alterado entretanto', project: 'O projeto e o estudo', question: 'A pergunta, palavra por palavra',
+    facts: 'O que é preciso saber para responder', options: 'O que cada opção implica aqui', option: 'Opção', change: 'Mudar de decisão mais tarde',
+    excerpts: 'Excertos úteis', source: 'Fonte', unknown: 'O que não sabemos', answer: 'A sua resposta',
+    fields: ['A sua escolha', 'Porquê', 'Condições ou pontos a verificar', 'Nome e data'],
+  },
+};
+const wordsOf = (language: string): Words => WORDS[language] ?? WORDS.English;
+
+/** Heading of the part the colleague fills in: what comes after it is their answer. */
+export const answerHeading = (language: string): string => wordsOf(language).answer;
+
+/** What the reader should be told about a document: excerpts removed, sources not found. */
+export interface OpinionChecks {
+  /** Excerpts taken out: their text is not in the file they name. */
+  removed: number;
+  /** Sources whose file, or section in the file, cannot be found. */
+  missing: string[];
+}
+
+/** The questions already answered in this action, latest last (within a size). */
+function decisions(runDir: string): string {
+  let events: Record<string, any>[] = [];
+  try {
+    events = readFileSync(join(runDir, 'events.jsonl'), 'utf8').split('\n').filter(Boolean)
+      .flatMap((line) => { try { return [JSON.parse(line)]; } catch { return []; } });
+  } catch { /* no journal */ }
+  const lines: string[] = [];
+  let asked = '';
+  for (const e of events) {
+    if (e.type === 'gate') asked = String(e.gate?.question ?? '');
+    else if (e.type === 'question') asked = String(e.question ?? '');
+    else if (e.type === 'answer' && asked) lines.push(`- Question: ${asked}\n  Answer: ${String(e.answer ?? '')}`);
+  }
+  const text = lines.join('\n');
+  return text.length > 8000 ? `…${text.slice(-8000)}` : text;
+}
+
+/** The file inside the project a source names, or undefined. */
+function projectFile(project: string, name: string): string | undefined {
+  const file = resolve(project, name.trim().replace(/^`|`$/g, ''));
+  const rel = relative(project, file);
+  if (!rel || rel.startsWith('..') || isAbsolute(rel)) return undefined;
+  return existsSync(file) && statSync(file).isFile() ? file : undefined;
+}
+
+/**
+ * Those of `files` (paths in the project) the reader would not find as they are in the shared
+ * repository: absent from the upstream branch, or different there. Empty outside git.
+ */
+export function notShared(project: string, files: string[]): string[] {
+  const git = (...args: string[]): string => execFileSync('git', ['-C', project, ...args], { encoding: 'utf8', timeout: 10_000, windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  const ok = (...args: string[]): boolean => { try { git(...args); return true; } catch { return false; } };
+  if (!ok('rev-parse', '--git-dir')) return [];
+  const ref = ['@{upstream}', 'origin/HEAD'].find((r) => ok('rev-parse', '--verify', '--quiet', r));
+  if (!ref) return files;
+  return files.filter((file) => {
+    const path = file.replace(/\\/g, '/');
+    return !ok('cat-file', '-e', `${ref}:./${path}`) || !ok('diff', '--quiet', ref, '--', path);
+  });
+}
+
+/** The agent's instructions: what bears on the choice, sourced, with nothing decided for the reader. */
+export function opinionPrompt(ctx: HelperContext, o: { note?: string; language: string; decided?: string; local?: string[]; egmRoot?: string }): string {
+  const list = (items: string[]): string => (items.length ? items.map((item) => `- ${item}`).join('\n') : '- (none)');
+  return [
+    'You prepare a short document that lets someone outside this work answer ONE question.',
+    'The person running an EGM workflow was asked the question below by the lead agent (the Elephant)',
+    'and is not the right one to answer it. They will send your document to a colleague who knows the',
+    'subject but has not followed the study.',
+    '',
+    '# The question (put into the document by a program, word for word)',
+    '',
+    ctx.question || '(none)',
+    ...(ctx.options ? ['', ...ctx.options.map((option, i) => `${i + 1}. ${option}`)] : ['', '(open question: no options)']),
+    '',
+    "# The Elephant's message around it",
+    '',
+    ctx.leadText || '(none)',
+    '',
+    '# Who it is for, and what the person wants to add',
+    '',
+    o.note?.trim() || '(nothing said)',
+    '',
+    '# Already decided by the person in this action',
+    '',
+    o.decided || '(nothing yet)',
+    '',
+    '# Files',
+    '',
+    `Action: ${ctx.workflow || '(unknown)'}, about: ${ctx.args || '(nothing named)'}`,
+    'Documents this action wrote:',
+    list(ctx.deliverables),
+    'Reviewers\' reports of this action:',
+    list(ctx.reports),
+    ...(o.local?.length ? ['The reader CANNOT open these (they are only on the person\'s computer):', list(o.local)] : []),
+    'Read the documents above that bear on the question in full, then the code or configuration that does.',
+    ...(o.egmRoot ? [`The workflow's own steps are in ${o.egmRoot.replace(/\\/g, '/')}/skills/${ctx.workflow || '<workflow>'}/SKILL.md: read it only when the question is about them.`] : []),
+    '',
+    '# How to work',
+    '',
+    '1. List for yourself the criteria that separate the possible answers to THIS question (for a',
+    '   database: how many write at once, how many servers, who runs it, how it is backed up...).',
+    '2. For each, look for what the files and the decisions above say, including when they say that',
+    '   the information is missing, and including what follows from them (one server planned: a limit',
+    '   on several servers weighs less).',
+    '3. Write only what comes out of that. A fact that weighs the same on every answer is left out,',
+    '   however important it is to the product.',
+    '',
+    '# Rules',
+    '',
+    '- Read-only: never create, edit or delete a file, never run tests, a build or git, never browse',
+    '  the web, never start a subagent.',
+    '- The reader is an expert of the subject: do not explain what a technology is, nor its well-known',
+    '  strengths and limits. Say what it changes in this project.',
+    '- The document must be understood without opening any file. Explain the study\'s own words and',
+    '  EGM\'s, or do without them.',
+    '- Name the source of every fact about the project right after it: [source: path | section], with',
+    '  the path relative to the project and the exact title of the heading just above the text you',
+    '  read (or the function\'s name in code). One source per bracket, never a line number. A decision',
+    '  above has [source: decision] instead. Your own deduction has no source: word it as one.',
+    '- Do not recommend an answer, not even by the wording or by the room given to each.',
+    '- Excerpts are checked by a program: copy whole consecutive lines, character for character. One',
+    '  that differs from its file is removed.',
+    '- Never copy a password, a key, a token or personal data.',
+    '- Do not repeat the question or the options.',
+    `- Write in ${o.language}, plainly. 350 to 550 words in all, excerpts not counted.`,
+    '',
+    '# Output',
+    '',
+    'Only these parts, each starting with its marker alone on a line, exactly as written here; no',
+    'heading of your own, nothing before or after:',
+    '',
+    '[[PROJECT]]',
+    '(at most 5 lines: what the product is, for whom, what is being studied, why this question comes now)',
+    '[[FACTS]]',
+    '(3 to 6 bullets: **criterion**: the fact and its source, then what it changes between the answers)',
+    ...(ctx.options ? [
+      ...ctx.options.map((_, i) => `[[OPTION ${i + 1}]]`),
+      '(2 or 3 bullets for each: what would have to be built, operated or accepted in this project.',
+      'An option that only leaves room for another answer, such as « other », gets neither marker nor text)',
+    ] : []),
+    '[[CHANGE]]',
+    '(1 or 2 lines: what changing the decision later would cost in this project)',
+    '[[EXCERPTS]]',
+    '(0 to 2 excerpts that weigh on the choice, 15 lines at most each: every line starts with "> ",',
+    'then its [source: path | section] alone on the next line. Leave the part empty rather than fill it)',
+    '[[UNKNOWN]]',
+    '(2 to 4 bullets: what is missing that would tip the choice, and towards which answer; say so,',
+    'with the source, when the study itself notes that it is missing)',
+  ].join('\n');
+}
+
+/** The text compared with a file's: spaces, Markdown marks and the shape of quotes do not count. */
+const plain = (text: string): string => text.replace(/[*`_]/g, '').replace(/[’‘]/g, "'").replace(/[“”«»]/g, '"').replace(/\s+/g, ' ').trim().toLowerCase();
+
+const SOURCE = /\[source\s*:\s*([^\]\n]+)\]/gi;
+
+/**
+ * The document to send, from the agent's parts: the question and the options as the Elephant asked
+ * them, excerpts and sources checked against the project's files. Undefined when the agent's
+ * answer has not the parts asked for.
+ */
+export function opinionDocument(raw: string, ctx: HelperContext, o: { project: string; language: string; date?: string }): { text: string; checks: OpinionChecks } | undefined {
+  const w = wordsOf(o.language);
+  const parts = new Map<string, string>();
+  const marks = [...raw.matchAll(/^[ \t#*]*\[\[(PROJECT|FACTS|OPTION \d+|CHANGE|EXCERPTS|UNKNOWN)\]\][ \t*]*$/gm)];
+  marks.forEach((m, i) => parts.set(m[1], raw.slice(m.index + m[0].length, marks[i + 1]?.index ?? raw.length).trim()));
+  if (!parts.get('PROJECT') || !parts.get('FACTS')) return undefined;
+
+  const cited = new Set<string>();
+  const missing = new Set<string>();
+  const contents = new Map<string, string | undefined>();
+  const read = (name: string): string | undefined => {
+    if (!contents.has(name)) {
+      const file = projectFile(o.project, name);
+      contents.set(name, file ? plain(readFileSync(file, 'utf8')) : undefined);
+    }
+    return contents.get(name);
+  };
+  /** A source as shown, after a look at the file it names; a decision needs none. */
+  const shown = (source: string): string => {
+    const [name, ...rest] = source.split('|').map((s) => s.trim().replace(/^`|`$/g, ''));
+    if (/^decision$/i.test(name)) return '';
+    const path = name.replace(/\\/g, '/');
+    const section = rest.join(' | ').replace(/^#+\s*/, '');
+    const text = read(path);
+    const label = section ? `${path}, ${section}` : path;
+    if (text === undefined || (section && !text.includes(plain(section)))) missing.add(label);
+    if (text !== undefined) cited.add(relative(o.project, projectFile(o.project, path)!).replace(/\\/g, '/'));
+    return label;
+  };
+  const sourced = (text = ''): string => text.replace(SOURCE, (_, source) => { const s = shown(source); return s ? ` (${s})` : ''; }).replace(/(\S)[ \t]{2,}\(/g, '$1 (').replace(/[ \t]+([.,;)]|$)/gm, '$1');
+
+  // Excerpts: each quote with the source under it; kept only when the file has it.
+  let removed = 0;
+  const excerpts: string[] = [];
+  for (const m of (parts.get('EXCERPTS') ?? '').matchAll(/((?:^>.*(?:\n|$))+)\s*(?:\[source\s*:\s*([^\]\n]+)\])?/gim)) {
+    const quote = m[1].trimEnd();
+    const body = plain(quote.split('\n').map((line) => line.replace(/^>[ \t]?/, '')).join('\n'));
+    if (!body) continue;
+    const name = (m[2] ?? '').split('|')[0].trim().replace(/^`|`$/g, '').replace(/\\/g, '/');
+    if (!name || !read(name)?.includes(body)) { removed += 1; continue; }
+    excerpts.push(`${quote}\n\n${w.source} : ${shown(m[2])}`);
+  }
+
+  const options = ctx.options?.flatMap((option, i) => {
+    const text = parts.get(`OPTION ${i + 1}`);
+    return text ? [`### ${w.option} ${i + 1}\n\n> ${option}\n\n${sourced(text)}`] : [];
+  }) ?? [];
+  // An open question may lean on the message around it: shown whole when it is short enough.
+  const question = ctx.options || ctx.leadText.length > 2500 || !ctx.leadText.includes(ctx.question) ? ctx.question : ctx.leadText;
+  const asked = question.split('\n').map((line) => `> ${line}`.trimEnd()).join('\n');
+  const part = (heading: string, text: string): string[] => (text ? [`## ${heading}`, text] : []);
+  const body = [
+    ...part(w.project, sourced(parts.get('PROJECT'))),
+    `## ${w.question}`, asked,
+    ...(ctx.options ? [ctx.options.map((option, i) => `${i + 1}. ${option}`).join('\n')] : []),
+    ...part(w.facts, sourced(parts.get('FACTS'))),
+    ...part(w.options, options.join('\n\n')),
+    ...part(w.change, sourced(parts.get('CHANGE'))),
+    ...part(w.excerpts, excerpts.join('\n\n')),
+    ...part(w.unknown, sourced(parts.get('UNKNOWN'))),
+    `## ${w.answer}`, w.fields.map((field) => `- **${field}** : `).join('\n'),
+  ];
+  const local = notShared(o.project, [...cited]);
+  const head = [`# ${w.title}`, `_${[o.date, w.intro].filter(Boolean).join(' · ')}_`, ...(local.length ? [`_${w.notShared} : ${local.map((f) => `\`${f}\``).join(', ')}_`] : [])];
+  return { text: `${[...head, ...body].join('\n\n').trim()}\n`, checks: { removed, missing: [...missing] } };
+}
+
+export interface OpinionAsk {
+  engine?: Engine;
+  project: string;
+  runDir: string;
+  model: string;
+  effort?: string;
+  language: string;
+  /** Who it is for, what to insist on. */
+  note?: string;
+  readDirs?: string[];
+  timeoutMs: number;
+  signal?: AbortSignal;
+  bin?: string;
+  binArgs?: string[];
+}
+
+export interface OpinionReply {
+  file?: string;
+  checks?: OpinionChecks;
+  error?: string;
+  stopped?: boolean;
+}
+
+const slug = (text: string): string => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 50).replace(/^-+|-+$/g, '') || 'question';
+
+/** Prepares the document for the question asked now, in the run's `opinions/` folder (one call). */
+export async function askOpinion(o: OpinionAsk): Promise<OpinionReply> {
+  const engine = o.engine ?? 'copilot';
+  const ctx = helperContext(o.runDir, o.project);
+  // The target (a review's document, a draft's brief) is not one the action wrote.
+  const target = ctx.args && ctx.args.length < 400 && projectFile(o.project, ctx.args) ? [ctx.args] : [];
+  const local = notShared(o.project, [...new Set([...target, ...ctx.deliverables])].filter((f) => projectFile(o.project, f)));
+  const prompt = opinionPrompt(ctx, { note: o.note, language: o.language, decided: decisions(o.runDir), local, egmRoot: o.readDirs?.[0] });
+  const home = engine === 'copilot' ? goldfishCopilotHome() : undefined;
+  const sessionId = engine === 'codex' ? undefined : randomUUID();
+  const result = await runCopilot({
+    engine, prompt, cwd: o.project, model: o.model, effort: o.effort, bin: o.bin, binArgs: o.binArgs,
+    flags: goldfishFlagsFor(engine, o.readDirs), timeoutMs: o.timeoutMs, signal: o.signal, home, ...(sessionId ? { sessionId } : {}),
+  });
+  if (sessionId && home) forgetCopilotSession(sessionId, copilotSessionsDir(home));
+  if (o.signal?.aborted) return { stopped: true };
+  if (result.timedOut) return { error: 'timeout' };
+  if (result.code !== 0) return { error: result.stderr.trim().split('\n').filter(Boolean).pop()?.slice(0, 200) || `exit code ${result.code}` };
+  const made = opinionDocument(result.stdout, ctx, { project: o.project, language: o.language, date: new Date().toISOString().slice(0, 10) });
+  if (!made) return { error: 'the answer has not the parts asked for' };
+  const dir = join(o.runDir, 'opinions');
+  mkdirSync(dir, { recursive: true });
+  const number = String(readdirSync(dir).filter((name) => name.endsWith('.json')).length + 1).padStart(2, '0');
+  const file = join(dir, `${number}-${slug(ctx.question)}.md`);
+  writeFileSync(file, made.text);
+  // Beside it, what the panel shows again after a resume: people answer days later.
+  writeFileSync(join(dir, `${number}.json`), `${JSON.stringify({ file: relative(dir, file), question: ctx.question, checks: made.checks }, null, 2)}\n`);
+  return { file, checks: made.checks };
+}
+
+/** The latest document prepared for the question asked now, when there is one. */
+export function lastOpinion(runDir: string, project: string): { file: string; checks: OpinionChecks } | undefined {
+  const dir = join(runDir, 'opinions');
+  if (!existsSync(dir)) return undefined;
+  const { question } = helperContext(runDir, project);
+  for (const name of readdirSync(dir).filter((n) => n.endsWith('.json')).sort().reverse()) {
+    try {
+      const saved = JSON.parse(readFileSync(join(dir, name), 'utf8'));
+      const file = join(dir, saved.file);
+      if (saved.question === question && existsSync(file)) return { file, checks: { removed: saved.checks?.removed ?? 0, missing: saved.checks?.missing ?? [] } };
+    } catch { /* unreadable: the one before */ }
+  }
+  return undefined;
+}

@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Demander l'avis de quelqu'un** : quand une question de l'éléphant s'adresse à une autre
+  personne (un architecte, par exemple), un agent prépare un document d'une à deux pages à lui
+  envoyer : le contexte, la question et ses options mot pour mot, ce que chacune implique, ce
+  qu'on ne sait pas. EGM Office retire les extraits qui ne sont pas mot pour mot dans leur
+  fichier et signale les sources introuvables. On le relit, on le copie, puis on colle la réponse
+  reçue avec le nom de son auteur. L'action peut être arrêtée en attendant : la reprise ramène
+  la question et le document.
+- Le bouton « Demander de l'aide » devient **« Demander à Willy »**.
+
 ## 0.54.0 — 2026-12-23
 
 ### EGM Office (extension 0.54.0)
