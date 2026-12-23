@@ -12,6 +12,9 @@
   goldfish, « Et ensuite ? » propose de faire relire le plan avant de l'implémenter : une revue
   du plan d'implémentation seul, qui vérifie aussi que rien n'est resté hors des étapes. Après
   cette seconde relecture, elle reste possible mais n'est plus mise en avant.
+- **« Et ensuite ? » en deux clics**, comme les questions de l'éléphant : un clic sélectionne un
+  bouton (en bleu), un clic sur le bouton sélectionné le valide. L'étape conseillée est
+  sélectionnée au départ ; les liens « Lire » et « Voir le prompt » s'ouvrent toujours en un clic.
 - **Revue déjà résolue** : après une revue dont les constats ont été résolus en route, « Et
   ensuite ? » ne propose plus de les résoudre une seconde fois, mais passe à la suite. Le statut
   d'un rapport écrit en français, en espagnol ou en allemand est reconnu.

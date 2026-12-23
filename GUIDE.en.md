@@ -598,7 +598,9 @@ compare the document with the code once implemented. After EGM Lite, when its ch
 do, the card offers to read it, then to implement it: a new EGM Lite action with « exec »
 already written. An action button starts nothing: it prepares the
 action with its documents already chosen, and you still pick the models and the language as
-usual. **Later** closes the card; it comes back when the office shows a finished action again.
+usual. As with the elephant's questions, a click selects a button (in blue; the
+suggested step at first) and a click on the selected button confirms it.
+**Later** closes the card; it comes back when the office shows a finished action again.
 
 **File and folder paths in the text:** to point a brainstorm (an answer to the elephant, or a
 question to Willy) to reference files or folders, right-click in the text box › **Attach

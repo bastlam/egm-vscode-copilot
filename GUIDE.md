@@ -693,6 +693,9 @@ carte propose ensuite de comparer le document au code une fois implémenté. Apr
 propose de la lire puis de l'implémenter : une nouvelle action EGM Lite, avec « exec » déjà
 écrit. Un bouton d'action ne lance rien : il prépare l'action avec ses
 documents déjà choisis, et vous choisissez encore les modèles et la langue, comme d'habitude.
+Comme pour les
+questions de l'éléphant, un clic sélectionne un bouton (en bleu ; l'étape conseillée au départ) et
+un clic sur le bouton sélectionné le valide.
 **Plus tard** ferme la carte ; elle revient quand le bureau réaffiche une action terminée.
 
 Une action mise en pause (« Pause Review », « je modifie le document moi-même »),

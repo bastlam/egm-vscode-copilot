@@ -177,7 +177,7 @@ test('every step the card can show has its text in every language', () => {
     { workflow: 'egm-drift-report', wrote: ['drift_report.md'] },
   ];
   const keys = new Set(['next.title', 'next.intro', 'next.later', 'next.read', 'next.resume', 'next.prepareTitle', 'next.theDocument', 'next.liteText',
-    'next.do.reread', 'next.note.planChanged', 'next.note.planChangedAgain']);
+    'next.do.reread', 'next.select', 'next.confirm', 'next.note.planChanged', 'next.note.planChangedAgain']);
   for (const run of runs) {
     for (const step of nextSteps(run).steps) {
       if (step.kind === 'note') keys.add(step.key);
