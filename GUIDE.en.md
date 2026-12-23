@@ -470,7 +470,8 @@ detail (the options then show "+ your text"), or alone with **Send my
 text only**, which replaces **Answer** while the field is not empty. Ctrl+Enter sends the text
 alone only for a question without options. The **My answer is in comments**
 link directs the elephant to comments left in the latest document it wrote; it only shows
-once such a document exists. The enlarge icon (top right of the question) hides the animation
+once such a document exists. A long question enlarges its frame by itself, shortening the journal
+below it. The enlarge icon (top right of the question) hides the animation
 (a small status icon replaces it; with no theme, it is already there) and folds the Elephant, Goldfish, and Journal blocks, so the
 question takes the whole upper part of the panel, the Elephant's documents staying clickable
 under the icon; the reduce icon (or a click on a block's

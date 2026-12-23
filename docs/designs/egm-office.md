@@ -464,7 +464,7 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
 - **Taille** ([`fit()`](../../office/media/scene.js)) : la scène prend l'échelle entière la plus
   grande qui tient (55 % de la hauteur de la fenêtre), puis la partie haute gagne 10 % : la
   scène elle-même quand la question est dessous, ou à côté avec de la place ; sinon la
-  scène garde sa taille et la question à côté devient 10 % plus haute (`--question-h`), sans
+  scène garde sa taille et la question à côté devient 10 % plus haute (`--question-h`, plafond que `fitGate()` relève pour une question longue : `--gate-max`, ou `--gate-row` sans thème), sans
   perdre de largeur.
 - **Aide de Willy** pendant une question (sauf action pilotée depuis le chat) :
   « Demander à Willy » replie la question et ouvre une conversation (messages `help.open`,

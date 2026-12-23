@@ -519,7 +519,9 @@ affichent alors « + votre texte »), ou seule avec « Envoyer mon texte seul »
 « Répondre » tant que la zone n'est pas vide. Ctrl+Entrée n'envoie le texte seul que pour une
 question sans options. Le lien « Ma réponse est en commentaires » y écrit une phrase qui
 renvoie l'éléphant aux commentaires laissés dans le dernier document qu'il a écrit ; il
-n'apparaît qu'une fois ce document écrit. L'icône d'agrandissement (en haut à droite de la question) masque
+n'apparaît qu'une fois ce document écrit. Une question longue
+agrandit son cadre d'elle-même, en réduisant le journal placé dessous.
+L'icône d'agrandissement (en haut à droite de la question) masque
 l'animation (une petite icône d'état la remplace ; sans thème, elle est déjà là) et replie les blocs Éléphant, Goldfish et
 Journal : la question prend toute la partie haute du panneau, et les documents de l'éléphant
 restent cliquables sous l'icône ; l'icône de réduction (ou un clic

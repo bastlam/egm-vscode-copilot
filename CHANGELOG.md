@@ -12,6 +12,8 @@
 - Un bloc **Avis demandés**, sous les goldfish, liste les documents préparés pendant l'action.
 - Lecteur de documents : un bouton **Rafraîchir** relit le fichier après une modification dans
   l'éditeur, sans perdre sa place ; il signale les modifications pas encore enregistrées.
+- Une question longue agrandit son cadre : à côté du bureau, le journal et les listes lui laissent
+  la place ; en colonne, elle va jusqu'à la hauteur du panneau. Une question courte ne change rien.
 - Correction : après une commande autorisée, un panneau rouvert pendant l'action restait sur
   « attend votre réponse » alors que les goldfish travaillaient.
 

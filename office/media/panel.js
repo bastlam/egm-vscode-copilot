@@ -795,6 +795,7 @@
       $('gate-text').focus();
     }
     fitSend();
+    keepLogEnd(fitGate);
     fitRoom();
     setStatus('p.state.waiting', 'ask');
     renderReportQuestion();
@@ -2792,6 +2793,7 @@
     // panel once shown again, their end and the bottom of their scroll bar out of sight. Measured
     // again when the panel shows (fitObserver, visibilitychange).
     if (document.hidden || !list?.getClientRects().length) return;
+    fitGate();
     fitRoom();
     const card = list?.closest('.card');
     if (!card) return;
@@ -2817,6 +2819,41 @@
     const oneColumn = stack && card.getBoundingClientRect().top >= stack.getBoundingClientRect().bottom;
     list.style.setProperty('--log-max', `${Math.max(oneColumn ? 360 : 160, Math.floor(room))}px`);
   }
+  /**
+   * A long question, not enlarged: its frame grows past the office's height, as tall as its text
+   * needs and no more. Beside the office, down to the room the lists and the journal keep at
+   * least; under it (narrow panel), up to the panel's height, so that the question and its
+   * buttons still show together. Without a theme, the question's row takes from the journal's.
+   */
+  const LISTS_MIN = 210;
+  /** Runs `fit`, which may shorten the journal: read down to its last line, it stays there. */
+  function keepLogEnd(fit) {
+    const list = $('log');
+    const atEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 8;
+    fit();
+    if (atEnd) list.scrollTop = list.scrollHeight;
+  }
+  function fitGate() {
+    const gate = $('gate');
+    const root = document.documentElement.style;
+    if (document.hidden || document.body.classList.contains('roomy') || !gate.getClientRects().length) return;
+    const padding = Number.parseFloat(getComputedStyle(document.body).paddingBottom) || 0;
+    if (document.body.classList.contains('no-scene')) {
+      root.removeProperty('--gate-row');
+      const question = $('gate-question');
+      const need = gate.offsetHeight + Math.max(0, gate.scrollHeight - gate.clientHeight) + Math.max(0, question.scrollHeight - question.clientHeight);
+      const most = document.querySelector('main').clientHeight - LISTS_MIN;
+      if (need > gate.offsetHeight + 1 && most > gate.offsetHeight) root.setProperty('--gate-row', `${Math.floor(Math.min(need, most))}px`);
+      return;
+    }
+    const box = gate.getBoundingClientRect();
+    const stage = document.querySelector('.stage').getBoundingClientRect();
+    const under = box.top >= stage.bottom - 1;
+    const gap = Number.parseFloat(getComputedStyle(document.querySelector('.columns')).marginTop) || 0;
+    const most = window.innerHeight - padding - (under ? 24 : box.top + window.scrollY + gap + LISTS_MIN);
+    root.setProperty('--gate-max', `${Math.max(0, Math.floor(most))}px`);
+  }
+
   /**
    * « More room » (setRoomy): the question goes down to the folded blocks, at the bottom of the
    * panel. Beside the office or under it (narrow panel), from wherever the question starts.
@@ -2978,7 +3015,7 @@
   setInterval(drawNow, 150);
 
   // What sits above or beside the journal can change size (gate shown, wider panel, font size).
-  const fitObserver = new ResizeObserver(() => fitLog());
+  const fitObserver = new ResizeObserver(() => keepLogEnd(fitLog));
   // The journal's own card too: it gets its size back when the panel shows again.
   for (const node of [document.querySelector('header.bar'), document.querySelector('main .top'), document.querySelector('.columns .stack'), $('log')?.closest('.card')]) {
     if (node) fitObserver.observe(node);
