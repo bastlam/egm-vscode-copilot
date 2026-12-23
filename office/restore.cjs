@@ -20,6 +20,28 @@ function readHistory(runDir) {
   }
 }
 
+/**
+ * The documents prepared to ask someone's opinion in this run (`opinions/`), newest first, for the
+ * panel's own list: { report, question, note, mtime }.
+ */
+function opinionDocuments(runDir, folder) {
+  const dir = path.join(runDir, 'opinions');
+  let names = [];
+  try { names = fs.readdirSync(dir).filter((name) => /^\d+\.json$/.test(name)); } catch { return []; }
+  return names.sort((a, b) => parseInt(b, 10) - parseInt(a, 10)).flatMap((name) => {
+    try {
+      const saved = JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8'));
+      const file = path.join(dir, path.basename(saved.file));
+      // When it was prepared: the document itself may have been edited since.
+      const { mtimeMs } = fs.statSync(path.join(dir, name));
+      if (!fs.existsSync(file)) return [];
+      return [{ report: path.relative(folder, file).split(path.sep).join('/'), question: String(saved.question ?? ''), note: String(saved.note ?? ''), mtime: mtimeMs }];
+    } catch {
+      return []; // unreadable, or removed by the person
+    }
+  });
+}
+
 /** Report paths are shown relative to the project when they are inside it. */
 function relativize(event, folder) {
   const rel = (file) => path.relative(folder, file).split(path.sep).join('/');
@@ -120,4 +142,4 @@ function undoResume(runDir) {
   return true;
 }
 
-module.exports = { readHistory, relativize, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume, beforeResumeStamp, dropBeforeResume };
+module.exports = { readHistory, opinionDocuments, relativize, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume, beforeResumeStamp, dropBeforeResume };

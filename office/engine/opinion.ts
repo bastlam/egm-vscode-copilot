@@ -415,7 +415,7 @@ export async function askOpinion(o: OpinionAsk): Promise<OpinionReply> {
   const file = join(dir, `${number}-${slug(ctx.question)}.md`);
   writeFileSync(file, made.text);
   // Beside it, what the panel shows again after a resume: people answer days later.
-  writeFileSync(join(dir, `${number}.json`), `${JSON.stringify({ file: relative(dir, file), question: ctx.question, checks: made.checks }, null, 2)}\n`);
+  writeFileSync(join(dir, `${number}.json`), `${JSON.stringify({ file: relative(dir, file), question: ctx.question, note: o.note?.trim() || undefined, checks: made.checks }, null, 2)}\n`);
   return { file, checks: made.checks };
 }
 

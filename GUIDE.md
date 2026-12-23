@@ -462,7 +462,9 @@ recommande le relecteur et les réponses possibles, avec une décision à rempli
 La réponse peut prendre des jours : arrêtez l'action, puis **Reprendre** ramène la question, et le
 même bouton le document. Si un document du projet a changé entre-temps, l'éléphant repose sa
 question : formulée autrement, elle ne retrouve pas le document préparé, qui reste dans
-`opinions/`. Collez la réponse avec le nom de son auteur ; **Utiliser dans ma
+`opinions/`. Le bloc **Avis demandés**, sous les goldfish, liste
+tous les documents préparés pendant l'action, même pour une question déjà passée.
+Collez la réponse avec le nom de son auteur ; **Utiliser dans ma
 réponse** met les deux dans la case de réponse, sans l'envoyer, en demandant à l'éléphant de noter
 qui a donné cet avis et pourquoi. Chaque document coûte une requête du moteur ; un modèle plus
 capable donne un document plus utile.

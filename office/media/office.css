@@ -301,7 +301,7 @@ body.roomy:has(#gate:not([hidden])) #now-files:not([hidden]) {
    journal, EGM path (frieze) and state are put aside, the empty lists shown; « Cancel » brings them back, the new action's
    start (reset) replaces them. */
 body.asking #lead-files, body.asking #lead-earlier, body.asking #roster, body.asking #roster-earlier,
-body.asking #log, body.asking #now-files, body.asking .log-export,
+body.asking #opinions-card, body.asking #log, body.asking #now-files, body.asking .log-export,
 body.asking #flow, body.asking #status { display: none !important; }
 body.asking:not(.roomy) #lead-empty, body.asking:not(.roomy) #roster-empty { display: block !important; }
 body.no-scene .stack { grid-area: lists; overflow-y: auto; min-height: 0; }

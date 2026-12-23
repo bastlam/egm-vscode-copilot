@@ -424,7 +424,9 @@ information. **Copy** puts it on the clipboard; the file is in
 
 The reply may take days: stop the action, then **Resume** brings back the question, and the same
 button the document. If a project document changed meanwhile, the elephant asks again: worded
-differently, its question does not find the prepared document, which stays in `opinions/`. Paste the reply with its author's name; **Use in my answer** puts both into
+differently, its question does not find the prepared document, which stays in `opinions/`. The **Opinions asked**
+block, under the goldfish, lists every document prepared in the action, even for a past question.
+Paste the reply with its author's name; **Use in my answer** puts both into
 the answer box, unsent, asking the elephant to record who gave this opinion and why. Each
 document costs one engine request; a more capable model gives a more useful document.
 

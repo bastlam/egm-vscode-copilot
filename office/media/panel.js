@@ -31,6 +31,8 @@
   let targetDoc = null;
   /** The Elephant's documents from earlier actions and the design documents (extension: earlierDocuments). */
   let earlierDocs = [];
+  /** The documents prepared to ask someone's opinion in this action, newest first (extension: opinionDocuments). */
+  let opinionDocs = [];
   let running = false;
   /** The last answer given to the Elephant: a run that ends right after a « pause » answer is paused. */
   let lastAnswer = '';
@@ -1039,6 +1041,41 @@
     }));
     $('lead-earlier-title').textContent = t('p.earlierDocs', { n: items.length });
     $('lead-earlier').hidden = items.length === 0;
+  }
+
+  /** Under the Goldfish: the documents prepared for someone's opinion, named by their question. */
+  function renderOpinionDocs() {
+    const today = new Date().toDateString();
+    const when = (ms) => {
+      const date = new Date(ms);
+      const time = date.toLocaleTimeString(t.locale, { hour: '2-digit', minute: '2-digit' });
+      return date.toDateString() === today ? time : `${date.toLocaleDateString(t.locale, { day: 'numeric', month: 'short' })} ${time}`;
+    };
+    $('opinions-list').replaceChildren(...opinionDocs.map((item) => {
+      const li = document.createElement('li');
+      const swatch = document.createElement('span');
+      swatch.className = 'swatch';
+      swatch.style.background = 'var(--link)';
+      const name = document.createElement('a');
+      name.className = 'name';
+      // What the person asked for first: several documents can be about the same question.
+      name.textContent = [item.note, item.question].filter(Boolean).join(' — ') || fileName(item.report);
+      name.title = [item.question, item.note, item.report].filter(Boolean).join('\n');
+      name.addEventListener('click', () => showReport({ report: item.report, title: fileName(item.report), earlier: true }));
+      const state = document.createElement('span');
+      state.className = 'state';
+      state.textContent = item.mtime ? when(item.mtime) : '';
+      const open = document.createElement('span');
+      open.className = 'open';
+      const a = document.createElement('a');
+      a.textContent = t('p.file');
+      a.title = t('p.openInEditorFile', { path: item.report });
+      a.addEventListener('click', () => send({ type: 'open', path: item.report }));
+      open.append(a);
+      li.append(swatch, name, state, open);
+      return li;
+    }));
+    $('opinions-card').hidden = opinionDocs.length === 0;
   }
 
   /** A document the Elephant wrote: listed, logged with a link to read it here, envelope on its desk. */
@@ -2462,6 +2499,7 @@
       if (message.type === 'opinion.send') {
         run.opinionTimer = setTimeout(() => {
           demoFiles[made.file] = made.text;
+          receive({ type: 'opinions', items: [{ report: made.file, question: help.question, note: message.note, mtime: Date.now() }] });
           receive({ type: 'opinion.reply', id: message.id, file: made.file, checks: { removed: 0, missing: [] } });
         }, 1800);
       }
@@ -2552,6 +2590,8 @@
       sourceDoc = null;
       targetDoc = null;
       earlierDocs = [];
+      opinionDocs = [];
+      renderOpinionDocs();
       Object.assign(usage, { lead: null, goldfish: null, limit: null });
       renderUsage();
       renderLeadFiles();
@@ -2657,6 +2697,9 @@
       // At the start of an action (nothing of its own yet), unfolded: what to read before going on.
       $('lead-earlier').open = deliverables.length === 0 && !sourceDoc && !targetDoc;
       renderLeadFiles();
+    } else if (data.type === 'opinions' && Array.isArray(data.items)) {
+      opinionDocs = data.items.filter((item) => item && typeof item.report === 'string');
+      renderOpinionDocs();
     } else if (data.type === 'activity' && Array.isArray(data.items)) {
       addActivity(data.items);
     } else if (data.type === 'restore' && Array.isArray(data.messages)) {
