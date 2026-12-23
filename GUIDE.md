@@ -661,7 +661,9 @@ thèmes n'est pas installé) et la taille du texte. La case **Me notifier quand 
 question** active ou non les notifications du système (réglage `egmOffice.notifications.system`,
 qui vaut aussi pour une commande à autoriser et la fin d'une action). Chaque choix s'applique aussitôt et s'enregistre
 dans les réglages de VS Code : pour tous vos projets, ou dans l'espace de travail s'il fixe déjà ce
-réglage. **Tous les réglages d'EGM Office…** ouvre les autres. La **roue dentée**, à droite
+réglage. La langue de travail vaut pour les prochaines actions : celle en cours, ou une action
+reprise, garde la sienne ; gardez la même du brainstorm à la résolution d'une étude. **Tous les
+réglages d'EGM Office…** ouvre les autres. La **roue dentée**, à droite
 d'**Aide**, ouvre ce même cadre à tout moment ; un clic ailleurs ou <kbd>Échap</kbd> le referme.
 
 **Sortir des relectures d'EGM Lite** : EGM Lite ne valide la checklist (avant
