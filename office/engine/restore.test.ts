@@ -126,8 +126,13 @@ test('« Undo the resume » brings back the run folder as it was before « Compl
   writeFileSync(join(runDir, 'results', '01-style.md'), 'rapport');
   assert.equal(canUndoResume(runDir), false);
   assert.equal(undoResume(runDir), false, 'nothing kept: nothing undone');
+  mkdirSync(join(runDir, 'opinions'));
+  writeFileSync(join(runDir, 'opinions', '01-avis.md'), 'vide');
   saveBeforeResume(runDir);
   assert.equal(canUndoResume(runDir), true);
+  // Meanwhile the person fills one in, and adds another.
+  writeFileSync(join(runDir, 'opinions', '01-avis.md'), 'rempli');
+  writeFileSync(join(runDir, 'opinions', '02-reponse.md'), 'reçu');
   // The resume: turns, events, reports and the state change.
   writeFileSync(join(runDir, 'run.json'), '{"status":"stopped","turns":3}\n');
   writeFileSync(join(runDir, 'events.jsonl'), '{"type":"run.end","status":"done"}\n{"type":"run.start","resumed":true}\n');
@@ -137,8 +142,10 @@ test('« Undo the resume » brings back the run folder as it was before « Compl
   assert.equal(undoResume(runDir), true);
   assert.equal(readFileSync(join(runDir, 'run.json'), 'utf8'), '{"status":"done","turns":2}\n');
   assert.equal(readFileSync(join(runDir, 'events.jsonl'), 'utf8'), '{"type":"run.end","status":"done"}\n');
-  assert.deepEqual(readdirSync(runDir).sort(), ['events.jsonl', 'lead-turn-01.md', 'results', 'run.json']);
+  assert.deepEqual(readdirSync(runDir).sort(), ['events.jsonl', 'lead-turn-01.md', 'opinions', 'results', 'run.json']);
   assert.deepEqual(readdirSync(join(runDir, 'results')), ['01-style.md']);
+  assert.equal(readFileSync(join(runDir, 'opinions', '01-avis.md'), 'utf8'), 'rempli', 'what the person typed stays');
+  assert.equal(readFileSync(join(runDir, 'opinions', '02-reponse.md'), 'utf8'), 'reçu');
   assert.equal(existsSync(join(runDir, '.before-resume')), false, 'the copy is gone once used');
   assert.equal(canUndoResume(runDir), false);
 });
@@ -187,4 +194,18 @@ test('a document named without its folder: the run\'s own first, the latest one,
   assert.equal(namedDocuments('report.md', events, folder).includes(at('docs', 'designs', 'critic_report.md')), false, 'the whole name only');
   assert.ok(namedDocuments('smiley.md', events, folder).includes(at('docs', 'designs', 'smiley.md')), 'beside its documents');
   assert.deepEqual(namedDocuments('smiley.md', [], folder), [at('docs', 'designs', 'smiley.md')]);
+});
+
+test('an empty questionnaire is no reply to another one: what all of them share does not count', () => {
+  const { newQuestions, editQuestion } = require('../media/markdown.js');
+  const folder = mkdtempSync(join(tmpdir(), 'egm-blank-'));
+  const runDir = join(folder, '.egm-office', 'runs', 'r');
+  const blank = (title: string, names: string[]): string => names.reduce((text, name) => editQuestion(text, { action: 'add', title: name, detail: '' }).text, newQuestions(title, 'French'));
+  const outside = join(folder, 'recu.md');
+  mkdirSync(join(runDir, 'opinions'), { recursive: true });
+  writeFileSync(join(runDir, 'opinions', '01-budget.md'), blank('Budget', ['Coût', 'Délai', 'Équipe']));
+  writeFileSync(join(runDir, 'opinions', '01.json'), JSON.stringify({ file: '01-budget.md', question: '' }));
+  writeFileSync(outside, blank('Sécurité', ['Accès']));
+  const file = saveReceivedOpinion(runDir, folder, outside);
+  assert.equal(opinionDocuments(runDir, folder).find((d: { report: string }) => file.endsWith(d.report.split('/').pop()!)).received, undefined);
 });

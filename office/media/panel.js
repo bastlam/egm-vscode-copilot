@@ -1600,9 +1600,13 @@
     if (!data.notice || sent.action === 'delete') return;
     if (sent.action === 'add') return add && openQuestionEditor(add, undefined, sent);
     const { questions } = window.EGMMarkdown.readQuestions(data.text);
-    const index = questions.findIndex((q, i) => q.source === sent.source || i === sent.index);
+    // The same question, wherever it is now; else the one of that title. Never another at its place.
+    const title = String(sent.source).split('\n')[0];
+    let index = questions.findIndex((q) => q.source === sent.source);
+    if (index < 0) index = questions.findIndex((q) => q.title === title);
     const heading = $('report-body').querySelectorAll('.question-tools')[index]?.parentElement;
     if (heading) openQuestionEditor(heading, { ...questions[index], index }, sent);
+    else if (add) openQuestionEditor(add, undefined, sent); // gone: what was typed is not lost
   }
   function growAnswer(area) {
     area.style.height = 'auto';
@@ -1627,13 +1631,16 @@
     ].filter(Boolean).join(' ');
   }
 
+  /** What is typed in a field, as the file gives it back once saved. */
+  const typedAnswer = (field) => window.EGMMarkdown.answerText(field.area.value);
+
   /** Writes what was typed in the file; the extension answers with the file (`filled`). */
   function saveAnswers() {
     if (!answers) return;
-    const changed = answers.fields.filter((field) => field.touched && field.area.value.trim() !== field.was);
+    const changed = answers.fields.filter((field) => field.touched && typedAnswer(field) !== field.was);
     if (!changed.length) return;
     const changes = changed.map((field) => ({ index: field.index, was: field.was, value: field.area.value }));
-    for (const field of changed) field.was = field.area.value.replace(/\r\n?/g, '\n').trim();
+    for (const field of changed) field.was = typedAnswer(field);
     send({ type: 'opinion.fill', path: answers.path, changes });
   }
 
@@ -1647,7 +1654,7 @@
       return true;
     }
     if (data.notice || form?.fields.length !== answers.fields.length) return false;
-    for (const field of answers.fields) if (field.area.value.trim() === form.fields[field.index].value) field.touched = false;
+    for (const field of answers.fields) if (typedAnswer(field) === form.fields[field.index].value) field.touched = false;
     $('answers-state').textContent = t('p.answersSaved');
     return true;
   }
@@ -2772,12 +2779,12 @@
     const demo = window.EGMDemo.demo(name, t.lang);
     const me = { cancelled: false, answer: null, name, helpTimer: null };
     demoRun = me;
-    demoFiles = demo.files;
     // Like a real action, the demo starts once its text (a brainstorm's idea) is given: cancelling
     // it leaves the panel as it was.
     let started = false;
     const start = () => {
       if (!started) {
+        demoFiles = demo.files; // not before: a demo cancelled at its idea leaves the real action's documents
         receive(demo.reset);
         receive({ ...demo.flow, demo: true });
         receive({ type: 'opinions', items: [] }); // as for a real action: a questionnaire can be written at once
@@ -2900,6 +2907,7 @@
       else demoRun.answer?.();
       return true;
     }
+    if (!demoFiles) return false; // its idea is still asked: the panel is the real action's
     if (String(message.type).startsWith('opinion.')) {
       const run = demoRun;
       clearTimeout(run.opinionTimer);

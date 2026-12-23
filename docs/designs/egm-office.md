@@ -346,7 +346,8 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   (`showRun()`), et la compléter (reprise ordinaire). La compléter copie d'abord le dossier de
   l'action dans `.before-resume/` (`saveBeforeResume()`) : « Annuler la reprise », proposé dans la
   liste « Reprendre » et sur la notification de fin (arrêt compris), arrête l'éléphant s'il travaille
-  et remet ce dossier en place (`undoResume()`, puis `showRun()`). Les documents du projet et la
+  et remet ce dossier en place (`undoResume()`, puis `showRun()`), sauf `opinions/`, laissé tel quel :
+  la personne y écrit. Les documents du projet et la
   session du lead ne reviennent pas en arrière. Une reprise terminée d'elle-même (`done`) retire la
   copie une fois sa notification de fin fermée sans annuler (`dropBeforeResume()`, seulement la copie
   relevée à la fin, pas une plus récente) ; après un arrêt ou un échec, elle reste.

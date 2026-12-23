@@ -1,5 +1,22 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- Correction : « Annuler la reprise » effaçait les avis demandés, remplis ou importés depuis la
+  reprise. Ils restent maintenant tels quels.
+- Correction : après une démo de brainstorm annulée à la saisie de l'idée, un questionnaire créé sur
+  l'action affichée n'était pas enregistré.
+- Corrections dans les avis demandés :
+  - un bloc de code dans une question ou une réponse ne cache plus les questions suivantes, et ses
+    lignes « # » ne passent plus en gras ;
+  - une question refusée parce que le fichier a changé ne se rouvre plus sur une autre question ;
+  - une fin de ligne avec un espace n'affiche plus à tort que le fichier a changé ;
+  - un questionnaire vide importé n'est plus classé comme une réponse reçue.
+- Corrections : chemins abîmés dans une action venue d'un dossier à la racine (`/app`) ; accents
+  abîmés dans un `.gitignore` qui n'est pas en UTF-8 quand on change l'option de partage.
+
 ## 0.57.1 — 2026-12-23
 
 ### EGM Office (extension 0.57.1)

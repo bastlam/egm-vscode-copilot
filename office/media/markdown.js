@@ -211,20 +211,21 @@
    */
   function readAnswers(markdown) {
     const lines = String(markdown ?? '').replace(/\r\n?/g, '\n').split('\n');
-    const title = (line) => /^(#{1,6})\s+(.*?)(?:\s+#+)?\s*$/.exec(line);
-    const heading = lines.findLastIndex((line) => { const h = title(line); return !!h && HEADING_KEYS.has(labelKey(h[2])); });
-    if (heading < 0) return null;
-    const level = title(lines[heading])[1].length;
+    const all = titles(lines);
+    const part = all.findLast((h) => HEADING_KEYS.has(labelKey(h.text)));
+    if (!part) return null;
+    const { line: heading, level } = part;
+    const titleAt = new Map(all.map((h) => [h.line, h]));
     const fields = [];
     const loose = [];
     let point = '';
     let open = null;
     let end = lines.length - 1;
     for (let i = heading + 1; i < lines.length; i += 1) {
-      const h = title(lines[i]);
-      if (h && h[1].length <= level) { end = i - 1; break; }
+      const h = titleAt.get(i);
+      if (h && h.level <= level) { end = i - 1; break; }
       if (h) {
-        point = h[2].replace(/\*\*/g, '').trim();
+        point = h.text.replace(/\*\*/g, '').trim();
         open = null;
         continue;
       }
@@ -245,6 +246,21 @@
     return { heading, end, loose, fields: fields.map(({ lines: value, ...field }) => ({ ...field, value: value.join('\n').trim() })) };
   }
 
+  const FENCE = /^\s*```/;
+  /** Lines with their code block closed when it was left open: it would swallow what follows. */
+  const closed = (lines) => (lines.filter((line) => FENCE.test(line)).length % 2 ? [...lines, '```'] : lines);
+
+  /** An answer as typed, given as readAnswers reads it once written. */
+  function answerText(value) {
+    return closed(String(value ?? '').replace(/\r\n?/g, '\n').split('\n').map((line) => line.trimEnd()).join('\n').trim().split('\n')).join('\n');
+  }
+
+  /** True for a line every document of this kind has: the answer part's heading, or a field. */
+  function answerLine(line) {
+    const h = /^#{1,6}\s+(.*)$/.exec(line);
+    return h ? HEADING_KEYS.has(labelKey(h[1])) : !!answerField(line);
+  }
+
   /**
    * Writes answers into the document: `changes` is [{ index, was, value }], `index` in the fields
    * of readAnswers and `was` the value the panel showed. Returns { text }, or { error: 'changed' }
@@ -261,20 +277,30 @@
       const field = form.fields[change?.index];
       if (!field || field.value !== change.was || typeof change.value !== 'string') return { error: 'changed' };
       const { prefix } = answerField(lines[field.start]);
-      const [first, ...rest] = change.value.replace(/\r\n?/g, '\n').trim().split('\n').map((line) => line.trimEnd());
+      const value = answerText(change.value).split('\n');
+      // A code block starts on a line of its own, else only its closing line would read as one.
+      const [first, ...rest] = FENCE.test(value[0]) ? ['', ...value] : value;
       // The lines after the first are indented: they stay in the list item, and never read as a field.
       lines.splice(field.start, field.end - field.start + 1, `${prefix} ${first}`, ...rest.map((line) => (line ? `  ${line}` : '')));
     }
     return { text: lines.join(eol) };
   }
 
-  /** The titles of a text, those shown in code blocks left out: [{ line, level, text }]. */
+  /**
+   * The titles of a text, those shown in code blocks left out: [{ line, level, text }]. A block
+   * without its closing line before the next answer field is no block: it hides nothing.
+   */
   function titles(lines) {
     const found = [];
-    let code = false;
+    let codeEnd = -1;
     lines.forEach((line, i) => {
-      if (/^\s*```/.test(line)) code = !code;
-      const h = !code && /^(#{1,6})\s+(.*?)(?:\s+#+)?\s*$/.exec(line); // « C# » keeps its sign
+      if (i <= codeEnd) return;
+      if (FENCE.test(line)) {
+        const next = lines.findIndex((other, k) => k > i && (FENCE.test(other) || answerField(other)));
+        if (next > 0 && FENCE.test(lines[next])) codeEnd = next;
+        return;
+      }
+      const h = /^(#{1,6})\s+(.*?)(?:\s+#+)?\s*$/.exec(line); // « C# » keeps its sign
       if (h) found.push({ line: i, level: h[1].length, text: h[2] });
     });
     return found;
@@ -370,20 +396,23 @@
     lines.splice(from, to - from, ...(from ? [''] : []), ...block, ...(block.length && more ? [''] : []), ...(more ? [] : block.length ? [''] : []));
   }
 
-  /** The text of a question as typed: a title in it would cut the document, so it becomes bold. */
+  /**
+   * The text of a question as typed: a title in it would cut the document, so it becomes bold
+   * (not in a code block, where « # » is a comment).
+   */
   function detailLines(detail, level) {
-    return String(detail ?? '').replace(/\r\n?/g, '\n').trim().split('\n').map((line) => {
-      const h = /^(#{1,6})\s+(.*?)\s*#*\s*$/.exec(line);
+    let code = false;
+    return freeLines(detail).map((line) => {
+      if (FENCE.test(line)) code = !code;
+      const h = !code && /^(#{1,6})\s+(.*?)(?:\s+#+)?\s*$/.exec(line);
       const safe = h && h[1].length <= level ? `**${h[2]}**` : line.trimEnd();
       return answerField(safe) ? `  ${safe}` : safe;
     });
   }
-  /** A text typed freely; a code block left open is closed: it would swallow what follows. */
+  /** A text typed freely, by lines, its code block closed. */
   function freeLines(detail) {
     const text = String(detail ?? '').replace(/\r\n?/g, '\n').trim();
-    const block = text ? text.split('\n') : [];
-    if (block.filter((line) => /^\s*```/.test(line)).length % 2) block.push('```');
-    return block;
+    return text ? closed(text.split('\n')) : [];
   }
   const titleText = (title) => String(title ?? '').replace(/\s+/g, ' ').replace(/^[#\s]+/, '').replace(/^\d+[.)]\s+/, '').trim();
 
@@ -464,7 +493,7 @@
     return `# ${titleText(title)}\n\n## ${ANSWER_HEADINGS[lang]}\n\n- **${ANSWER_LABELS.name[lang]}** : \n`;
   }
 
-  const api = { parse, inline, editComment, commentLines, readAnswers, fillAnswers, readQuestions, readContext, readNote, editQuestion, newQuestions };
+  const api = { parse, inline, editComment, commentLines, readAnswers, fillAnswers, answerText, answerLine, readQuestions, readContext, readNote, editQuestion, newQuestions };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.EGMMarkdown = api;
 }(typeof window !== 'undefined' ? window : globalThis));

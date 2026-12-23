@@ -182,6 +182,16 @@ class InstallationTests(unittest.TestCase):
             self.assertEqual(gone.read_bytes(), b"removed later")
             self.assertEqual(sorted(p.name for p in root.iterdir()), ["gone.md", "kept.md"])
 
+    def test_a_gitignore_in_another_encoding_is_kept_byte_for_byte(self):
+        project = self.base / "latin"
+        (project / ".git").mkdir(parents=True)
+        ignore = project / ".gitignore"
+        ignore.write_bytes(b"donn\xe9es/\n")
+        self.assertEqual(update_gitignore(project), ignore)
+        self.assertTrue(ignore.read_bytes().startswith(b"donn\xe9es/\n\n# >>> EGM"))
+        update_gitignore(project, add=False)
+        self.assertEqual(ignore.read_bytes(), b"donn\xe9es/\n")
+
     def test_gitignore_block_is_only_written_in_a_git_tree_and_removed_with_its_file(self):
         project = (self.base / "plain").resolve()  # Windows CI: RUNNER~1 short names resolve to the long path
         project.mkdir()
