@@ -56,6 +56,15 @@ if (helperFirst || prompt.startsWith('Next message from the person') || prompt.s
   process.exit(0);
 }
 
+// A colleague's opinion: read-only, one call, the parts of the document.
+if (prompt.startsWith('You prepare a short document')) {
+  if (!has('--deny-tool=write') || !has('--deny-tool=shell')) fail('the opinion is not read-only');
+  const note = /what the person wants to add\n\n(.*)/.exec(prompt)?.[1];
+  if (note === 'FAIL') fail('opinion crashed', 1);
+  process.stdout.write(note === 'NOTHING' ? 'Je ne sais pas.\n' : `[[PROJECT]]\nNote : ${note}\n[[FACTS]]\n- Un fait.\n[[UNKNOWN]]\n- Rien.\n`);
+  process.exit(0);
+}
+
 if (prompt.startsWith('You are an EGM Goldfish reviewer')) {
   if (!has('--deny-tool=write') || !has('--deny-tool=shell')) fail('goldfish is not read-only');
   // Like the real CLI: the session is saved in $COPILOT_HOME/session-state (when the test sets a home).

@@ -51,6 +51,8 @@
    */
   // extension: a real action offers the help (reset's `help`); file: where the conversation is written.
   const help = { extension: false, open: false, entries: [], previous: null, resume: false, busy: false, since: 0, id: 0, asked: 0, question: '', options: null, file: '' };
+  /** A colleague's opinion on the question asked now: its document (`file`), and what to check in it. */
+  const opinion = { open: false, busy: false, since: 0, id: 0, file: '', checks: null, heading: '', error: '' };
   /** Timestamp of the history event being replayed, so the journal shows its original time. */
   let replayTs;
 
@@ -646,6 +648,7 @@
 
   function hideGate() {
     closeHelper();
+    resetOpinion();
     $('gate').hidden = true;
     $('gate-options').replaceChildren();
     $('gate-form').hidden = true;
@@ -742,8 +745,10 @@
    */
   function showGate(question, options, message) {
     closeHelper();
+    resetOpinion();
     Object.assign(help, { entries: [], resume: false, question, options, asked: help.asked + 1, file: '' });
     $('gate-helper').hidden = !helpAvailable();
+    $('gate-opinion').hidden = !helpAvailable();
     $('gate').hidden = false;
     setLogRoomy(false);
     renderMarkdown($('gate-question'), message || question);
@@ -1988,13 +1993,16 @@
    */
   function foldQuestion(folded) {
     const toggle = $('gate-toggle');
-    toggle.hidden = !help.open;
+    if (!folded) opinion.open = false;
+    toggle.hidden = !help.open && !opinion.open;
     toggle.setAttribute('aria-expanded', String(!folded));
     $('gate-body').hidden = folded;
     const first = String(help.question).split('\n').find((line) => line.trim()) || '';
     toggle.textContent = help.options ? t.n('p.gateFolded', help.options.length, { question: first }) : first;
     toggle.title = first;
     foldHelper(help.open && !folded);
+    $('opinion').hidden = !opinion.open;
+    $('gate').classList.toggle('helping', help.open || opinion.open);
   }
 
   /** The help folded into one line (exchanges so far, last reply) under its title, or unfolded. */
@@ -2170,19 +2178,23 @@
     send({ type: 'help.send', id: help.id, text, model: $('helper-model').value, first, resume: first && help.resume, question: help.asked - 1 });
   }
 
+  /** A model list with its cost, for Willy's help and for the opinion's document. */
+  function fillModels(select, cost, data) {
+    const models = Array.isArray(data.models) ? data.models : [];
+    select.replaceChildren(...models.map((m) => {
+      const option = document.createElement('option');
+      option.value = m.id;
+      option.textContent = m.label || m.id;
+      return option;
+    }));
+    if (data.selected) select.value = data.selected;
+    cost.textContent = data.cost || '';
+  }
+
   /** The extension's (or the demo's) side of the help: the models, then each reply. */
   function onHelper(data) {
     if (data.type === 'help.models') {
-      const select = $('helper-model');
-      const models = Array.isArray(data.models) ? data.models : [];
-      select.replaceChildren(...models.map((m) => {
-        const option = document.createElement('option');
-        option.value = m.id;
-        option.textContent = m.label || m.id;
-        return option;
-      }));
-      if (data.selected) select.value = data.selected;
-      $('helper-cost').textContent = data.cost || '';
+      fillModels($('helper-model'), $('helper-cost'), data);
       return;
     }
     if (data.type !== 'help.reply' || data.id !== help.id || !help.open) return;
@@ -2194,6 +2206,130 @@
     renderHelper();
     scene.setHelper(data.error || data.stopped ? 'error' : 'answered');
   }
+
+  /**
+   * « Ask someone's opinion »: the question folds and gives its place to the document's block. The
+   * document is written by an agent (extension: onOpinion), read over and sent by the person, who
+   * pastes the reply below, now or after the action was stopped and resumed.
+   */
+  function openOpinion() {
+    if (opinion.open || !helpAvailable()) return;
+    closeHelper();
+    opinion.open = true;
+    foldQuestion(true);
+    renderOpinion();
+    send({ type: 'opinion.open' });
+    $('opinion-note').focus({ preventScroll: true });
+  }
+
+  /** Another question, or none: what was prepared for the last one is put away. */
+  function resetOpinion() {
+    if (opinion.busy) send({ type: 'opinion.stop', id: opinion.id });
+    if (opinion.busy) scene.setHelper(null);
+    Object.assign(opinion, { open: false, busy: false, file: '', checks: null, error: '' });
+    for (const id of ['opinion-note', 'opinion-name', 'opinion-text']) $(id).value = '';
+    $('gate-opinion').hidden = true;
+    $('opinion').hidden = true;
+    $('gate').classList.remove('helping');
+    foldQuestion(false);
+    renderOpinion();
+  }
+
+  let opinionTimer = null;
+  function renderOpinion() {
+    clearInterval(opinionTimer);
+    const status = $('opinion-status');
+    status.classList.toggle('bad', !opinion.busy && !!opinion.error);
+    const tick = () => { status.textContent = t('p.opinionWorking', { time: `${Math.floor((Date.now() - opinion.since) / 1000)} s` }); };
+    if (opinion.busy) {
+      tick();
+      opinionTimer = setInterval(tick, 1000);
+    } else status.textContent = opinion.error;
+    $('opinion-make').hidden = opinion.busy;
+    $('opinion-make').dataset.i18n = opinion.file ? 'html.opinionAgain' : 'html.opinionMake';
+    $('opinion-make').textContent = t($('opinion-make').dataset.i18n);
+    $('opinion-make').classList.toggle('primary', !opinion.file);
+    $('opinion-stop').hidden = !opinion.busy;
+    $('opinion-ready').hidden = !opinion.file || opinion.busy;
+    // What it is for, until there is a document; where the reply goes, from then on.
+    $('opinion-intro').hidden = !!opinion.file;
+    $('opinion-form').hidden = !opinion.file;
+    $('opinion-file').textContent = opinion.file ? t('p.opinionReady', { file: opinion.file }) : '';
+    const { removed = 0, missing = [] } = opinion.checks || {};
+    $('opinion-checks').replaceChildren(...[
+      ...(removed ? [t.n('p.opinionRemoved', removed)] : []),
+      ...missing.map((source) => t('p.opinionMissing', { source })),
+    ].map((text) => {
+      const li = document.createElement('li');
+      li.textContent = text;
+      return li;
+    }));
+    fitOpinion();
+  }
+  function fitOpinion() {
+    $('opinion-use').disabled = !$('opinion-name').value.trim() || !$('opinion-text').value.trim();
+  }
+
+  function makeOpinion() {
+    if (opinion.busy) return;
+    Object.assign(opinion, { busy: true, since: Date.now(), id: opinion.id + 1, error: '' });
+    renderOpinion();
+    if (!help.open) scene.setHelper('thinking');
+    send({ type: 'opinion.send', id: opinion.id, note: $('opinion-note').value.trim(), model: $('opinion-model').value });
+  }
+
+  /** The extension's (or the demo's) side: the models and an earlier document, then the new one. */
+  function onOpinion(data) {
+    if (data.type === 'opinion.state') {
+      fillModels($('opinion-model'), $('opinion-cost'), data);
+      opinion.heading = String(data.heading ?? '');
+      if (data.file && !opinion.file) Object.assign(opinion, { file: String(data.file), checks: data.checks });
+      renderOpinion();
+      return;
+    }
+    if (data.type === 'opinion.copied') {
+      $('opinion-copy').textContent = t('p.opinionCopied');
+      setTimeout(() => { $('opinion-copy').textContent = t('html.opinionCopy'); }, 2000);
+      return;
+    }
+    if (data.type !== 'opinion.reply' || data.id !== opinion.id || !opinion.busy) return;
+    opinion.busy = false;
+    if (data.error) opinion.error = t('p.opinionError', { error: data.error });
+    else if (data.file) {
+      Object.assign(opinion, { file: String(data.file), checks: data.checks });
+      log('dunce-help', t('p.opinionReady', { file: opinion.file }));
+    }
+    renderOpinion();
+    if (!help.open) scene.setHelper(null);
+  }
+
+  /** The reply received goes into the answer box, with its author, unsent; of a whole document returned, the answer only. */
+  function useOpinion() {
+    const name = $('opinion-name').value.trim();
+    let text = $('opinion-text').value.trim();
+    const lines = text.split('\n');
+    const at = lines.findLastIndex((line) => opinion.heading && line.replace(/^[#\s]+/, '').trim() === opinion.heading);
+    if (at >= 0) text = lines.slice(at + 1).join('\n').trim() || text;
+    if (!name || !text) return;
+    const area = $('gate-text');
+    const add = t('p.opinionAnswer', { name, text });
+    area.value = area.value.trim() ? `${area.value.trim()}\n${add}` : add;
+    fitSend();
+    foldQuestion(false);
+    area.focus();
+  }
+
+  $('gate-opinion').addEventListener('click', openOpinion);
+  $('opinion-close').addEventListener('click', () => { foldQuestion(false); $('gate-opinion').focus(); });
+  $('opinion-make').addEventListener('click', makeOpinion);
+  $('opinion-stop').addEventListener('click', () => {
+    send({ type: 'opinion.stop', id: opinion.id });
+    onOpinion({ type: 'opinion.reply', id: opinion.id });
+  });
+  $('opinion-read').addEventListener('click', () => showReport({ report: opinion.file, title: opinion.file.split('/').pop(), earlier: true }));
+  $('opinion-copy').addEventListener('click', () => send({ type: 'opinion.copy', path: opinion.file }));
+  for (const id of ['opinion-name', 'opinion-text']) $(id).addEventListener('input', fitOpinion);
+  $('opinion-form').addEventListener('submit', (e) => { e.preventDefault(); useOpinion(); });
 
   $('gate-helper').addEventListener('click', openHelper);
   $('gate-toggle').addEventListener('click', () => foldQuestion(!$('gate-body').hidden));
@@ -2313,6 +2449,23 @@
     if (message.type === 'asked' && message.id === DEMO_ASK) {
       if (message.cancel) stopDemo();
       else demoRun.answer?.();
+      return true;
+    }
+    if (String(message.type).startsWith('opinion.')) {
+      const run = demoRun;
+      clearTimeout(run.opinionTimer);
+      const made = window.EGMDemo.opinion(t.lang, help.question, help.options);
+      if (message.type === 'opinion.open') setTimeout(() => receive({ type: 'opinion.state', ...window.EGMDemo.helpModels(t.lang), heading: made.heading }), 50);
+      if (message.type === 'opinion.send') {
+        run.opinionTimer = setTimeout(() => {
+          demoFiles[made.file] = made.text;
+          receive({ type: 'opinion.reply', id: message.id, file: made.file, checks: { removed: 0, missing: [] } });
+        }, 1800);
+      }
+      if (message.type === 'opinion.copy') {
+        send({ type: 'copy', text: demoFiles[message.path] ?? '' });
+        receive({ type: 'opinion.copied' });
+      }
       return true;
     }
     if (String(message.type).startsWith('help.')) {
@@ -2480,6 +2633,8 @@
         setStatus('p.state.working', 'run');
         log('ask', t('p.yourAnswer', { text: String(data.text ?? '').replace(/^option \d+: /, '') }));
       }
+    } else if (typeof data.type === 'string' && data.type.startsWith('opinion.')) {
+      onOpinion(data);
     } else if (data.type === 'help.models' || data.type === 'help.reply') {
       onHelper(data);
     } else if (data.type === 'help.previous' && Array.isArray(data.entries)) {
@@ -2518,7 +2673,7 @@
    * reaches the panel (VS Code blocks webviews during its drags), and one from the system's
    * explorer carries no path.
    */
-  const PATH_BOXES = ['ask-text', 'gate-text', 'helper-text'];
+  const PATH_BOXES = ['ask-text', 'gate-text', 'helper-text', 'opinion-note'];
   let lastBox = null;
   const visible = (area) => !!area && !area.disabled && area.getClientRects().length > 0;
   for (const kind of ['focusin', 'contextmenu']) {

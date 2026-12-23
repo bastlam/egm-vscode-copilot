@@ -1419,8 +1419,9 @@ function officeTheme() {
 /**
  * Models offered in the dunce's help, for the action's engine: the same lists as the pickers, the
  * Goldfish's model added when typed. Selected: the last one chosen for the help, else the Goldfish's.
+ * `opinion`: for a colleague's opinion, with its own last choice.
  */
-async function helperModels(context, engine, goldfishModel) {
+async function helperModels(context, engine, goldfishModel, opinion = false) {
   const t = tr();
   const models = [];
   const add = (id, label) => { if (id && !models.some((m) => m.id === id)) models.push({ id, label }); };
@@ -1431,11 +1432,11 @@ async function helperModels(context, engine, goldfishModel) {
       for (const m of await vscode.lm.selectChatModels({ vendor: 'copilot' })) add(m.id, m.name && m.name !== m.id ? `${m.name} (${m.id})` : m.id);
     } catch { /* no language model access: auto and the Goldfish's model remain */ }
   }
-  const last = context.globalState.get(`egmOffice.lastModel.${engine}.helper`);
+  const last = context.globalState.get(`egmOffice.lastModel.${engine}.${opinion ? 'opinion' : 'helper'}`);
   add(goldfishModel, goldfishModel);
   add(last, last);
   const selected = models.some((m) => m.id === last) ? last : goldfishModel || models[0].id;
-  return { models, selected, cost: t({ claude: 'help.costClaude', codex: 'help.costCodex' }[engine] ?? 'help.costCopilot') };
+  return { models, selected, cost: t(opinion ? 'opinion.cost' : { claude: 'help.costClaude', codex: 'help.costCodex' }[engine] ?? 'help.costCopilot') };
 }
 
 /**
@@ -1496,7 +1497,58 @@ async function onHelp(context, message) {
   reply(result.error ? { error: result.error, file } : { text: result.text, file });
 }
 
+/**
+ * A colleague's opinion on the question asked now (messages `opinion.*` of the panel): one agent
+ * call writes a document in the run's `opinions/` folder, which the person reads and sends.
+ */
+async function onOpinion(context, message) {
+  const live = current && !current.finished ? current : undefined;
+  const state = live?.opinion;
+  if (message.type === 'opinion.stop') return state?.controller?.abort();
+  if (message.type === 'opinion.copy') {
+    // Read again: the person may have changed the document in the editor.
+    const target = typeof message.path === 'string' ? allowedFile(message.path) : undefined;
+    if (!target) return undefined;
+    await vscode.env.clipboard.writeText(fs.readFileSync(target, 'utf8'));
+    return post({ type: 'opinion.copied' });
+  }
+  if (!live) return undefined;
+  const o = live.run.options;
+  const shownFile = (made) => ({ file: path.relative(o.project, made.file).split(path.sep).join('/'), checks: made.checks });
+  const mod = await engine(context).catch(() => undefined);
+  if (message.type === 'opinion.open') {
+    const last = mod?.lastOpinion?.(live.run.runDir, o.project);
+    return post({
+      type: 'opinion.state', ...await helperModels(context, o.engine ?? 'copilot', o.goldfishModel ?? o.model, true),
+      heading: mod?.answerHeading?.(o.language), ...(last ? shownFile(last) : {}),
+    });
+  }
+  if (message.type !== 'opinion.send') return undefined;
+  const t = tr();
+  const reply = (fields) => post({ type: 'opinion.reply', id: message.id, ...fields });
+  if (!live.pendingAnswer) return reply({ error: t('opinion.noQuestion') });
+  if (!mod?.askOpinion) return reply({ error: t('help.engineError') });
+  state.controller?.abort();
+  const controller = new AbortController();
+  state.controller = controller;
+  const engineName = o.engine ?? 'copilot';
+  const model = String(message.model || o.goldfishModel || o.model || 'auto');
+  await context.globalState.update(`egmOffice.lastModel.${engineName}.opinion`, model);
+  try {
+    const made = await mod.askOpinion({
+      engine: engineName, project: o.project, runDir: live.run.runDir, model, language: o.language, note: String(message.note ?? ''),
+      ...(model === (o.goldfishModel ?? o.model) && o.goldfishEffort ? { effort: o.goldfishEffort } : {}),
+      readDirs: [o.runtime], timeoutMs: 10 * 60_000, signal: controller.signal, bin: o.bin, binArgs: o.binArgs,
+    });
+    if (made.stopped || state.controller !== controller) return undefined;
+    return reply(made.error ? { error: made.error } : shownFile(made));
+  } catch (error) {
+    return state.controller === controller ? reply({ error: String(error?.message ?? error) }) : undefined;
+  }
+}
+
 async function onMessage(context, message) {
+  if (typeof message?.type === 'string' && message.type.startsWith('opinion.')) return onOpinion(context, message);
   if (typeof message?.type === 'string' && message.type.startsWith('help.')) return onHelp(context, message);
   if (message?.type === 'closePanel') return vscode.commands.executeCommand('workbench.action.closePanel');
   // « Don't offer again »: the setting egmOffice.panelHint, turned back on in the settings.
@@ -1707,6 +1759,7 @@ function stop() {
   if (!current) return;
   current.run.stop();
   current.helper?.controller?.abort();
+  current.opinion?.controller?.abort();
   current.pendingAnswer?.('');
 }
 
@@ -1798,7 +1851,7 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
   if (!bin) return undefined;
   openPanel(context);
   // helper: the dunce's conversations during this action's questions (see onHelp).
-  const state = { finished: false, pendingAnswer: undefined, helper: { last: undefined, all: [], controller: undefined } };
+  const state = { finished: false, pendingAnswer: undefined, helper: { last: undefined, all: [], controller: undefined }, opinion: { controller: undefined } };
   const run = new mod.OfficeRun({
     project: folder,
     runtime,
@@ -1850,6 +1903,7 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
   });
   run.on('activity', (item) => postActivity({ ...item, ts: Date.now() }));
   const endHelp = () => {
+    state.opinion.controller?.abort();
     state.helper.controller?.abort();
     for (const conversation of state.helper.all) mod.forgetHelper?.(conversation);
   };

@@ -128,6 +128,7 @@
             <div class="gate-form-buttons">
               <button id="gate-send" class="primary" type="submit" disabled data-i18n="html.answer"></button>
               <button id="gate-helper" type="button" hidden aria-controls="helper" data-i18n="html.askHelp" data-i18n-title="html.askHelpTitle"></button>
+              <button id="gate-opinion" type="button" hidden aria-controls="opinion" data-i18n="html.opinion" data-i18n-title="html.opinionTitle"></button>
               <button id="gate-comments" type="button" class="link-button" data-i18n="html.answerInComments" data-i18n-title="html.answerInCommentsTitle"></button>
             </div>
           </form>
@@ -152,6 +153,38 @@
               <button id="helper-close" type="button" data-i18n="html.helperClose"></button>
             </div>
           </form>
+          </div>
+        </div>
+        <div id="opinion" class="helper opinion" hidden aria-labelledby="opinion-title">
+          <p id="opinion-title" class="gate-label helper-label" data-i18n="html.opinion"></p>
+          <div class="opinion-body">
+            <p id="opinion-intro" class="muted" data-i18n="html.opinionIntro"></p>
+            <div class="helper-model">
+              <label for="opinion-model" data-i18n="html.helperModel"></label>
+              <select id="opinion-model"></select>
+              <span id="opinion-cost" class="muted"></span>
+            </div>
+            <textarea id="opinion-note" rows="2" data-vscode-context='{"egmPaths":true}' data-i18n-placeholder="html.opinionNote" data-i18n-aria-label="html.opinionNote"></textarea>
+            <div class="gate-form-buttons">
+              <button id="opinion-make" class="primary" type="button" data-i18n="html.opinionMake"></button>
+              <button id="opinion-stop" type="button" hidden data-i18n="html.stop"></button>
+              <button id="opinion-close" type="button" data-i18n="html.opinionBack"></button>
+            </div>
+            <div id="opinion-status" class="opinion-status" role="status"></div>
+            <div id="opinion-ready" class="opinion-ready" hidden>
+              <p id="opinion-file" class="opinion-file"></p>
+              <ul id="opinion-checks" class="opinion-checks"></ul>
+              <div class="gate-form-buttons">
+                <button id="opinion-read" type="button" data-i18n="html.opinionRead"></button>
+                <button id="opinion-copy" type="button" data-i18n="html.opinionCopy" data-i18n-title="html.opinionCopyTitle"></button>
+              </div>
+            </div>
+            <form id="opinion-form" class="opinion-reply" hidden>
+              <label for="opinion-name" data-i18n="html.opinionReply"></label>
+              <input id="opinion-name" type="text" autocomplete="off" data-i18n-placeholder="html.opinionName" data-i18n-aria-label="html.opinionName">
+              <textarea id="opinion-text" rows="3" data-i18n-placeholder="html.opinionPaste" data-i18n-aria-label="html.opinionPaste"></textarea>
+              <div class="gate-form-buttons"><button id="opinion-use" type="submit" disabled data-i18n="html.opinionUse" data-i18n-title="html.opinionUseTitle"></button></div>
+            </form>
           </div>
         </div>
       </section>

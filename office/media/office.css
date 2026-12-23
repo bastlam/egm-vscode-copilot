@@ -249,6 +249,20 @@ body.no-scene .gate.helping { height: auto; }
 .helper-log .who { display: block; font-size: 0.8rem; opacity: 0.75; }
 .helper-log .use { margin-top: 4px; }
 .helper-log .helper-md > :first-child { margin-top: 0; } .helper-log .helper-md p { margin: 4px 0; } .helper-log .helper-md ul, .helper-log .helper-md ol { margin: 4px 0; padding-left: 20px; }
+/* Its whole height: the question's frame scrolls, not a second area inside it. */
+.helper.opinion { flex: 0 0 auto; min-height: 0; }
+.opinion-body { display: flex; flex-direction: column; gap: 8px; }
+.opinion-body p { margin: 0; }
+.opinion-body textarea, .opinion-body input { box-sizing: border-box; width: 100%; font: inherit; padding: 6px; border-radius: 3px; border: 1px solid var(--vscode-input-border, var(--border)); background: var(--vscode-input-background, var(--bg)); color: var(--vscode-input-foreground, var(--fg)); }
+.opinion-body textarea { resize: vertical; }
+.opinion-status:empty, .opinion-checks:empty { display: none; }
+.opinion-status.bad { color: var(--bad); }
+.opinion-ready { display: flex; flex-direction: column; gap: 6px; padding: 6px 8px; border: 1px dashed var(--link); border-radius: 3px; }
+.opinion-ready[hidden] { display: none; }
+.opinion-file { overflow-wrap: anywhere; }
+.opinion-checks { margin: 0; padding-left: 20px; color: var(--wait); }
+.opinion-reply[hidden] { display: none; }
+.opinion-reply:not([hidden]) { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; border-top: 1px solid var(--border); }
 .helper-form textarea { resize: vertical; min-height: 3rem; }
 textarea { width: 100%; resize: vertical; font: inherit; color: var(--fg); background: var(--vscode-input-background, #2b2a33); border: 1px solid var(--vscode-input-border, var(--border)); border-radius: 3px; padding: 6px; }
 

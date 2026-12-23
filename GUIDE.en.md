@@ -392,8 +392,8 @@ Willy's help. Each answer to them shows the elephant at another task (reading, w
 command, the web, thinking): play the demo again with other answers to see them all. The brainstorm starts like a real one, with its idea already typed in the
 office: **Start** to go. No model is called and no tokens are consumed.
 
-**Ask Willy for help:** during an elephant question, **Ask for
-help** folds the question into one line and opens a conversation with Willy, the dunce-cap character, who stands
+**Ask Willy:** during an elephant question, **Ask
+Willy** folds the question into one line and opens a conversation with Willy, the dunce-cap character, who stands
 up by his chair with a "?". Pick the model and ask (Ctrl+Enter): "Thinking", with the time elapsed, shows under the
 question until his reply. Willy answers pragmatically:
 his recommendation first, his reasons in a few points, then, in a **Suggested reply to the
@@ -409,6 +409,21 @@ nothing and never answers the elephant for you. Each message costs one engine re
 under the model). Conversations are kept in `.egm-office/runs/<action>/help/`, linked from the
 journal. There is no button when the action is driven from the chat. In the demo the replies
 are written in advance and cost nothing.
+
+**Ask someone's opinion:** when the question is for someone else (a technology choice for the
+architect, for example), this button prepares a one to two page Markdown document to send them.
+Say who it is for and what to stress if needed, pick the model, then **Prepare the document**. A
+read-only agent writes the context, what each option means and what is not known; EGM Office puts
+in the question and its options word for word, removes excerpts that are not in their file, lists
+the sources it cannot find and names the documents missing from the shared repository. This check
+does not see everything: **read the document before sending it**, it may hold internal
+information. **Copy** puts it on the clipboard; the file is in
+`.egm-office/runs/<action>/opinions/`. EGM Office sends nothing itself.
+
+The reply may take days: stop the action, then **Resume** brings back the question, and the same
+button the document. Paste the reply with its author's name; **Use in my answer** puts both into
+the answer box, unsent, asking the elephant to record who gave this opinion and why. Each
+document costs one engine request; a more capable model gives a more useful document.
 
 **Initialize a project:** launch an action or the initialization command. If no folder is
 open, EGM Office asks to open one. It then offers to install EGM for the project or for

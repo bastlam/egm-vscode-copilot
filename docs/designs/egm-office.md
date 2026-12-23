@@ -466,7 +466,7 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   scène garde sa taille et la question à côté devient 10 % plus haute (`--question-h`), sans
   perdre de largeur.
 - **Aide de Willy** pendant une question (sauf action pilotée depuis le chat) :
-  « Demander de l'aide » replie la question et ouvre une conversation (messages `help.open`,
+  « Demander à Willy » replie la question et ouvre une conversation (messages `help.open`,
   `help.send`, `help.stop`, `help.close` ; réponses `help.models`, `help.reply`, et
   `help.previous` à la reprise d'une action, pour la conversation précédente relue de son
   fichier). Déplier la question replie l'aide, et inversement (une seule partie dépliée). L'extension
@@ -481,6 +481,17 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   que « Utiliser dans ma réponse » recopie seul ; il lit `EGM_ROOT/skills/<workflow>/SKILL.md`
   pour savoir où mène une option. Étude :
   [egm-office-aide-etude.md](egm-office-aide-etude.md).
+- **Avis d'un collègue** pendant une question : « Demander l'avis de quelqu'un » replie la question
+  et montre `#opinion` à sa place (messages `opinion.open`, `opinion.send`, `opinion.stop`,
+  `opinion.copy` ; réponses `opinion.state`, `opinion.reply`, `opinion.copied`). L'extension
+  (`onOpinion()`) appelle [`askOpinion()`](../../office/engine/opinion.ts) : un seul appel, avec
+  les droits d'un goldfish. L'agent répond par parties marquées (`[[PROJECT]]`, `[[FACTS]]`…) et
+  `opinionDocument()` écrit le document dans la langue de travail : la question et les options
+  viennent du journal de l'action, jamais de l'agent ; un extrait absent de son fichier est
+  retiré ; une source dont le fichier ou la section est introuvable est signalée. Une source
+  attribuée à la mauvaise section existante n'est pas détectée, d'où la relecture. `notShared()`
+  compare à la branche distante, telle que connue localement. Le document et son contrôle restent dans `opinions/` ;
+  `lastOpinion()` les retrouve pour la même question après une reprise.
 - **Thèmes** (`egmOffice.theme`, commande « Changer le thème du bureau ») : `classic`,
   `modern`, `dim` : un fichier par thème dans
   [`media/themes/`](../../office/media/themes/) (décor, costumes, objet de rapport), avec leurs

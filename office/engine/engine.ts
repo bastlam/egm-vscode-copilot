@@ -19,6 +19,7 @@ import type { Dispatch, Gate, ReportSummary } from './protocol.ts';
 export { summarizeReport };
 export { askHelper, forgetHelper, lastHelperConversation } from './helper.ts';
 export type { HelperConversation, HelperReply } from './helper.ts';
+export { askOpinion, lastOpinion, answerHeading } from './opinion.ts';
 
 export interface RunOptions {
   project: string;

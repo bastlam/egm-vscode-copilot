@@ -83,9 +83,10 @@ un brainstorm ou une revue joués dans le bureau, sans modèle ni jeton.
    - pour un **brainstorm**, tapez l'idée dans le bureau, sur autant de lignes que
      nécessaire (`Ctrl+Entrée` pour lancer).
 5. Suivez le travail dans le bureau. Quand l'éléphant pose une question, répondez avec les
-   boutons ou en texte libre ; **Demander de l'aide** ouvre une conversation avec Willy, le
+   boutons ou en texte libre ; **Demander à Willy** ouvre une conversation avec Willy, le
    personnage au bonnet d'âne, qui lit le projet et vous aide à répondre (chaque message
-   coûte une requête). Cliquez sur un goldfish ou son poste pour lire ses constats.
+   coûte une requête) ; **Demander l'avis de quelqu'un** prépare un document à envoyer à la
+   personne concernée. Cliquez sur un goldfish ou son poste pour lire ses constats.
 
 ### 5. Personnaliser
 
