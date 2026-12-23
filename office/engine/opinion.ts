@@ -241,7 +241,7 @@ export function opinionPrompt(ctx: HelperContext, o: { note?: string; language: 
     '[[POINT 2]]',
     '(and so on: one part for each point)',
     '[[OTHERS]]',
-    '(one line each: the points left to OTHERS, with their source; empty when there are none)',
+    '(one bullet each: the points left to OTHERS, with their source; empty when there are none)',
     '[[UNKNOWN]]',
     '(0 to 3 bullets: what is missing to settle a point; say which)',
     '',
@@ -307,7 +307,7 @@ export function opinionDocument(raw: string, ctx: HelperContext, o: { project: s
     if (text !== undefined) cited.add(relative(o.project, projectFile(o.project, path)!).replace(/\\/g, '/'));
     return label;
   };
-  const sourced = (text = ''): string => text.replace(SOURCE, (_, source) => { const s = shown(source); return s ? ` (${s})` : ''; }).replace(/(\S)[ \t]{2,}\(/g, '$1 (').replace(/[ \t]+([.,;)]|$)/gm, '$1');
+  const sourced = (text = ''): string => text.replace(SOURCE, (_, source) => { const s = shown(source); return s ? ` (${s})` : ''; }).replace(/(\S)[ \t]{2,}\(/g, '$1 (').replace(/[ \t]+([.,;)](?=\s|$)|$)/gm, '$1');
 
   // Quotes: each with the source under it; kept only when the file has it.
   let removed = 0;
@@ -343,7 +343,7 @@ export function opinionDocument(raw: string, ctx: HelperContext, o: { project: s
     ...part(w.project, sourced(parts.get('PROJECT'))),
     ...part(w.subject, sourced(parts.get('SUBJECT'))),
     ...part(w.points, stated.map((p) => `### ${p.title}\n\n${p.text}`.trim()).join('\n\n')),
-    ...part(w.others, sourced(parts.get('OTHERS'))),
+    ...part(w.others, sourced(parts.get('OTHERS')).split('\n').filter((line) => line.trim()).map((line) => (/^\s*[-*] /.test(line) ? line : `- ${line.trim()}`)).join('\n')),
     ...part(w.unknown, sourced(parts.get('UNKNOWN'))),
     `## ${w.origin}`, asked,
     `## ${w.answer}`, stated.map((p) => `### ${p.title}\n\n- **${w.decision}** : \n- **${w.fields[1]}** : `).join('\n\n'),
