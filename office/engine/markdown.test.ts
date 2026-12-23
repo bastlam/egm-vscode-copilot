@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { parse, inline, editComment } = require('../media/markdown.js');
+const { parse, inline, editComment, readAnswers, fillAnswers } = require('../media/markdown.js');
 
 test('inline spans: bold, italic, code and link text, never raw HTML', () => {
   assert.deepEqual(inline('**Bloquant** : `GET /api` et *note* [doc](http://x)'), [
@@ -73,4 +73,35 @@ test('a comment is added under a line, changed and removed, only where the file 
   assert.deepEqual(editComment(changed.text, { action: 'delete', start: 1, end: 1, expect: 'ligne 1' }), { error: 'changed' }, 'only comments are removed');
   const removed = editComment(changed.text, { action: 'delete', start: 2, end: 5, expect: '<!--\ndeux\nlignes\n-->' });
   assert.equal(removed.text, source);
+});
+
+const POINTS = [
+  '# Avis', '', '## Votre réponse', '', '### 1. Base de données', '', '- **Votre décision** : SQLite', '- **Pourquoi** : ', '',
+  '### 2. Droits', '', 'Une remarque libre.', '', '- **Votre décision** : oui,', '  avec deux rôles', '- **Pourquoi** : -', '', '- **Nom et date** : Léa', '',
+].join('\n');
+
+test('the answers of an opinion document are read by point, over several lines, other text apart', () => {
+  const form = readAnswers(POINTS);
+  assert.deepEqual(form.fields.map((f: any) => [f.point, f.kind, f.value]), [
+    ['1. Base de données', 'answer', 'SQLite'], ['1. Base de données', 'why', ''],
+    ['2. Droits', 'answer', 'oui,\navec deux rôles'], ['2. Droits', 'why', '-'], ['', 'name', 'Léa'],
+  ]);
+  assert.deepEqual(form.loose, [{ start: 11, end: 11 }]);
+  // As another editor may rewrite it: other bullets, bold closed after the colon or gone, capitals.
+  const other = readAnswers('# Your answer\r\n\r\n* **Your choice:** SQLite\r\nWhy: simple\r\n+ __name and date__ : Bob\r\n');
+  assert.deepEqual(other.fields.map((f: any) => [f.kind, f.value]), [['answer', 'SQLite'], ['why', 'simple'], ['name', 'Bob']]);
+  assert.equal(readAnswers('# Avis\n\n- **Pourquoi** : hors de la réponse'), null);
+  assert.equal(readAnswers('## Votre réponse\n\nJe prends SQLite.'), null);
+});
+
+test('answers are written in their fields only, and never over a change made elsewhere', () => {
+  const tricky = 'non\n\n- **Pourquoi** : piège\n## Votre réponse';
+  const done = fillAnswers(POINTS.replaceAll('\n', '\r\n'), [{ index: 1, was: '', value: 'simple' }, { index: 2, was: 'oui,\navec deux rôles', value: tricky }]);
+  assert.ok(!/[^\r]\n/.test(done.text), 'the line ends are kept');
+  assert.deepEqual(readAnswers(done.text).fields.map((f: any) => f.value), ['SQLite', 'simple', tricky, '-', 'Léa']);
+  assert.ok(done.text.includes('Une remarque libre.') && done.text.startsWith('# Avis'));
+  assert.equal(fillAnswers(done.text, [{ index: 1, was: 'simple', value: '' }, { index: 2, was: tricky, value: 'oui,\navec deux rôles' }]).text.replaceAll('\r\n', '\n'), POINTS);
+  assert.deepEqual(fillAnswers(POINTS, [{ index: 0, was: 'Postgres', value: 'x' }]), { error: 'changed' });
+  assert.deepEqual(fillAnswers(POINTS, [{ index: 9, was: '', value: 'x' }]), { error: 'changed' });
+  assert.deepEqual(fillAnswers('# Rien', [{ index: 0, was: '', value: 'x' }]), { error: 'changed' });
 });

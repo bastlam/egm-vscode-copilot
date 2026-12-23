@@ -3,13 +3,15 @@
 const vscode = require('vscode');
 const fs = require('node:fs');
 const os = require('node:os');
+const { execFile } = require('node:child_process');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { pathToFileURL } = require('node:url');
-const { readHistory, namedDocuments, opinionDocuments, relativize, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume, beforeResumeStamp, dropBeforeResume } = require('./restore.cjs');
+const { readHistory, namedDocuments, opinionDocuments, saveReceivedOpinion, relativize, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume, beforeResumeStamp, dropBeforeResume } = require('./restore.cjs');
 const { nextSteps, planState, wroteSinceGoldfish, rereadArgs } = require('./next.cjs');
 const { flowSteps } = require('./flow.cjs');
 const { transcriptMarkdown, helpFiles } = require('./transcript.cjs');
+const { zip, archiveEntries, runDocuments } = require('./archive.cjs');
 const i18n = require('./media/i18n.js');
 
 /** Interface language: egmOffice.uiLanguage, or VS Code's when it is "auto". */
@@ -1518,6 +1520,8 @@ async function onOpinion(context, message) {
     await vscode.env.clipboard.writeText(fs.readFileSync(target, 'utf8'));
     return post({ type: 'opinion.copied' });
   }
+  if (message.type === 'opinion.fill') return fillOpinion(context, message);
+  if (message.type === 'opinion.import') return importOpinion();
   if (!live) return undefined;
   const o = live.run.options;
   const shownFile = (made) => ({ file: path.relative(o.project, made.file).split(path.sep).join('/'), checks: made.checks });
@@ -1552,6 +1556,49 @@ async function onOpinion(context, message) {
   } catch (error) {
     return state.controller === controller ? reply({ error: String(error?.message ?? error) }) : undefined;
   }
+}
+
+/** Answers typed in the viewer, written in the document: one of the shown action's `opinions/` only. */
+async function fillOpinion(context, message) {
+  const target = typeof message.path === 'string' ? allowedFile(message.path) : undefined;
+  const own = target && shown?.runDir && path.relative(path.join(shown.runDir, 'opinions'), path.dirname(target)) === '' && /\.md$/i.test(target);
+  let notice;
+  // Unsaved changes in the editor would fight with what is written here: they are saved first.
+  if (own && vscode.workspace.textDocuments.some((doc) => doc.isDirty && path.relative(doc.uri.fsPath, target) === '')) notice = 'unsaved';
+  else {
+    try {
+      if (!own) throw new Error('not an opinion');
+      const done = EGMMarkdown.fillAnswers(fs.readFileSync(target, 'utf8'), message.changes);
+      if (done.error) notice = done.error;
+      else fs.writeFileSync(target, done.text, 'utf8');
+    } catch {
+      notice = 'missing';
+    }
+  }
+  await sendFile(context, message, notice, { filled: true });
+  if (!notice) postOpinions(shown.folder, shown.runDir);
+  return undefined;
+}
+
+/** « Open a reply received… »: a document sent back, picked anywhere, kept in the action and shown. */
+async function importOpinion() {
+  if (!shown?.runDir) return undefined;
+  const { folder, runDir } = shown;
+  const t = tr();
+  const picked = await vscode.window.showOpenDialog({ canSelectMany: false, openLabel: t('ext.opinionOpen'), title: t('html.opinionImport'), filters: { Markdown: ['md', 'markdown', 'txt'] } });
+  const file = picked?.[0]?.fsPath;
+  if (!file) return undefined;
+  let saved;
+  try {
+    if (fs.statSync(file).size > 1_000_000) throw new Error('too big');
+    saved = saveReceivedOpinion(runDir, folder, file);
+  } catch (error) {
+    return vscode.window.showErrorMessage(t('ext.opinionUnreadable', { file: path.basename(file), error: String(error?.message ?? error) }));
+  }
+  // Another action may be shown since: the reply stays in the one it was opened from.
+  if (shown.runDir !== runDir) return undefined;
+  postOpinions(folder, runDir);
+  return post({ type: 'opinions.show', path: path.relative(folder, saved).split(path.sep).join('/') });
 }
 
 async function onMessage(context, message) {
@@ -1667,7 +1714,7 @@ function isLeadDocument(file) {
 }
 
 /** The file asked by the viewer, read again (with `notice` when a comment could not be saved). */
-async function sendFile(context, message, notice) {
+async function sendFile(context, message, notice, extra = {}) {
   const target = allowedFile(message.path);
   let text = '';
   try {
@@ -1680,7 +1727,7 @@ async function sendFile(context, message, notice) {
     type: 'report', path: message.path, title: message.title, summary: mod && text ? mod.summarizeReport(text) : message.summary,
     text: text.length > 300_000 ? `${text.slice(0, 300_000)}
 
-${tr()('ext.truncated')}` : text, found: !!target, notice,
+${tr()('ext.truncated')}` : text, found: !!target, notice, ...extra,
   });
 }
 
@@ -1751,6 +1798,70 @@ async function exportJournal() {
   } catch (error) {
     vscode.window.showErrorMessage(t('ext.exportFailed', { error: error?.message ?? String(error) }));
   }
+}
+
+/** The engine's version as it says it itself, or why it could not be asked. */
+function engineVersion(engineName) {
+  const bin = detectEngine(engineName);
+  if (!bin) return Promise.resolve('not found');
+  const script = /\.(cmd|bat)$/i.test(bin);
+  return new Promise((resolve) => {
+    execFile(script ? `"${bin}"` : bin, ['--version'], { timeout: 10_000, windowsHide: true, shell: script }, (error, stdout) => {
+      resolve(String(stdout ?? '').trim().slice(0, 200) || `unknown (${error?.code ?? error?.message ?? 'no output'})`);
+    });
+  });
+}
+
+/**
+ * « Archive an action for analysis »: one action of the project (the one shown comes first) as a
+ * zip, with its documents if wanted. Nothing is sent: the person reads it over and sends it.
+ */
+async function exportArchive(context) {
+  const t = tr();
+  const folder = shown?.folder ?? vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+  const mod = folder && await loadEngine(context);
+  const own = (run) => !!shown?.runDir && path.relative(run.runDir, shown.runDir) === '';
+  const runs = mod ? mod.listRuns(folder).sort((a, b) => Number(own(b)) - Number(own(a))) : [];
+  if (!runs.length) return vscode.window.showInformationMessage(t('ext.exportNone'));
+  const items = runs.map((run) => ({
+    label: `${labelOf(run.workflow, t)} — ${new Date(run.updated).toLocaleString(t.locale, { dateStyle: 'short', timeStyle: 'short' })}`,
+    description: `${statusWord(run.status, t)} · ${ENGINE_LABELS[run.engine ?? 'copilot']}`, detail: run.args || undefined, run,
+  }));
+  const picked = items.length === 1 ? items[0] : await vscode.window.showQuickPick(items, { title: t('archive.title'), placeHolder: t('archive.which'), matchOnDetail: true });
+  if (!picked) return undefined;
+  const { run } = picked;
+  const events = readHistory(run.runDir);
+  const documents = runDocuments(events, folder);
+  // Asked every time: this is where the person learns what the archive holds.
+  const content = await vscode.window.showQuickPick([
+    ...(documents.length ? [{ label: t('archive.withDocuments'), detail: t('archive.withDocumentsDetail', { files: documents.join(', ') }), documents }] : []),
+    { label: t('archive.runOnly'), detail: t('archive.runOnlyDetail'), documents: [] },
+  ], { title: t('archive.title'), placeHolder: t('archive.warning'), ignoreFocusOut: true });
+  if (!content) return undefined;
+  const downloads = path.join(os.homedir(), 'Downloads');
+  const uri = await vscode.window.showSaveDialog({
+    defaultUri: vscode.Uri.file(path.join(fs.existsSync(downloads) ? downloads : path.join(folder, '.egm-office'), `egm-office-${path.basename(run.runDir)}.zip`)),
+    filters: { Zip: ['zip'] }, saveLabel: t('archive.save'), title: t('archive.title'),
+  });
+  if (!uri) return undefined;
+  try {
+    const config = vscode.workspace.getConfiguration('egmOffice');
+    // Named one by one: the notification settings hold keys and addresses.
+    const settings = Object.fromEntries(['engine', 'language', 'uiLanguage', 'maxParallel', 'goldfishTimeoutMinutes', 'elephantCommands', 'theme'].map((key) => [key, config.get(key)]));
+    const diagnostics = {
+      created: new Date().toISOString(), extension: context.extension.packageJSON.version, vscode: vscode.version,
+      system: `${process.platform} ${os.release()} ${process.arch}`, node: process.version, egm: installedVersion(findRuntime(folder)) ?? 'unknown',
+      engine: run.engine ?? 'copilot', engineVersion: await engineVersion(run.engine ?? 'copilot'), settings,
+    };
+    fs.writeFileSync(uri.fsPath, zip(archiveEntries({ runDir: run.runDir, folder, documents: content.documents, diagnostics, activity: own(run) ? activity : [] })));
+  } catch (error) {
+    return vscode.window.showErrorMessage(t('archive.failed', { error: error?.message ?? String(error) }));
+  }
+  const reveal = t('archive.reveal');
+  if (await vscode.window.showInformationMessage(t('archive.done', { file: path.basename(uri.fsPath) }), reveal) === reveal) {
+    await vscode.commands.executeCommand('revealFileInOS', uri);
+  }
+  return undefined;
 }
 
 /** A file the panel may show or open: inside the shown project or run folder only. */
@@ -2249,6 +2360,7 @@ function activate(context) {
     vscode.commands.registerCommand('egmOffice.resume', () => resumeRun(context)),
     vscode.commands.registerCommand('egmOffice.stop', () => stop()),
     vscode.commands.registerCommand('egmOffice.exportJournal', () => exportJournal()),
+    vscode.commands.registerCommand('egmOffice.exportArchive', () => exportArchive(context)),
     vscode.commands.registerCommand('egmOffice.addPath', (uri, uris) => addPaths(uri, uris)),
     vscode.commands.registerCommand('egmOffice.attachFiles', () => attachFiles()),
     vscode.commands.registerCommand('egmOffice.attachFolders', () => attachFiles(true)),

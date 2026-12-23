@@ -532,6 +532,15 @@ li > .md-comment { margin-left: 0; }
 .comment-editor-buttons, .gate-form-buttons { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .comment-add { position: fixed; z-index: 30; padding: 3px 10px; border-radius: 12px; background: var(--comment); color: #fff; font-weight: 600; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); }
 .comment-add::before { content: "💬 "; }
+.answers { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 16px; padding: 10px 12px; border: 1px solid var(--link); border-radius: 4px; }
+.answers > :first-child { margin-top: 0; }
+.answers label { display: flex; flex-direction: column; gap: 3px; }
+.answers label > span { font-weight: 600; }
+.answers textarea { box-sizing: border-box; width: 100%; resize: vertical; min-height: 2.2em; font: inherit; padding: 5px 6px; border-radius: 3px; border: 1px solid var(--vscode-input-border, var(--border)); background: var(--vscode-input-background, var(--bg)); color: var(--vscode-input-foreground, var(--fg)); }
+.answers-buttons { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+#answers-state { color: var(--ok); }
+#answers-todo { margin: 0; } #answers-todo:empty { display: none; }
+#opinions-import { margin-top: 6px; }
 .report-notice { margin: 0 0 8px; padding: 4px 8px; border-left: 3px solid var(--wait); color: var(--wait); }
 .link-button { background: none; color: var(--link); padding: 2px 4px; text-decoration: underline; }
 /* « Export » on the journal's title line, at its right. */

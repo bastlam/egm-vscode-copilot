@@ -464,6 +464,16 @@ même bouton le document. Si un document du projet a changé entre-temps, l'él�
 question : formulée autrement, elle ne retrouve pas le document préparé, qui reste dans
 `opinions/`. Le bloc **Avis demandés**, sous les goldfish, liste
 tous les documents préparés pendant l'action, même pour une question déjà passée.
+
+Ouvert dans EGM Office, un de ces documents se termine par un formulaire : décision, pourquoi, nom
+et date. Ce qui est tapé est enregistré dans le fichier quand on quitte la case ; un fichier rempli
+dans l'éditeur ou par quelqu'un d'autre s'y retrouve aussi. **Utiliser dans ma réponse** met les
+décisions dans la case de réponse à l'éléphant, sans l'envoyer. Quand un collègue renvoie le
+document rempli, **Ouvrir une réponse reçue…** le prend où qu'il soit et en garde une copie dans
+`opinions/`, à côté de l'original. S'il a supprimé les libellés (« Votre décision »…), son texte est
+seulement affiché.
+
+Une réponse reçue par message, sans le document, se colle sous **Quand la réponse arrive**.
 Collez la réponse avec le nom de son auteur ; **Utiliser dans ma
 réponse** met les deux dans la case de réponse, sans l'envoyer, en demandant à l'éléphant de noter
 qui a donné cet avis et pourquoi. Chaque document coûte une requête du moteur ; un modèle plus
@@ -625,6 +635,13 @@ questions et réponses, goldfish et leurs rapports, documents écrits et consomm
 liens vers les fichiers. Si VS Code a encore en mémoire l'activité des agents (« voir ce qu'il
 fait »), elle termine le fichier, par tour de l'éléphant et par goldfish ; elle manque dans un
 export fait après un redémarrage. Pour le garder dans git, enregistrez-le hors de `.egm-office/`.
+
+**Transmettre une action en cas de souci** : la commande **EGM Office : Créer l'archive (zip) d'une
+action, pour analyse** réunit dans un zip le dossier de l'action (journal, tours de l'éléphant,
+questions et réponses, rapports des goldfish, commandes demandées), les versions utiles et, au
+choix, les documents écrits. Les réglages de notification, qui contiennent des clés, n'y sont pas.
+Rien n'est envoyé : **relisez l'archive avant de la transmettre**, elle contient des extraits du
+projet et des chemins de votre machine.
 
 **L'éléphant au travail** : pendant son tour, sa bulle dans le bureau montre ce qu'il fait,
 d'après ce même suivi en direct : une loupe quand il lit ou cherche (il tient une feuille), un

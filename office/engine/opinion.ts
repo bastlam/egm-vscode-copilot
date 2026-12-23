@@ -77,6 +77,9 @@ const WORDS: Record<string, Words> = {
 };
 const wordsOf = (language: string): Words => WORDS[language] ?? WORDS.English;
 
+/** Every heading and field of the part to fill in, in every language (media/markdown.js reads them). */
+export const answerWords = Object.values(WORDS).map((w) => ({ heading: w.answer, labels: [...w.fields, w.decision] }));
+
 /** Heading of the part the colleague fills in: what comes after it is their answer. */
 export const answerHeading = (language: string): string => wordsOf(language).answer;
 
@@ -411,7 +414,7 @@ export async function askOpinion(o: OpinionAsk): Promise<OpinionReply> {
   if (!made) return { error: 'the answer has not the parts asked for' };
   const dir = join(o.runDir, 'opinions');
   mkdirSync(dir, { recursive: true });
-  const number = String(readdirSync(dir).filter((name) => name.endsWith('.json')).length + 1).padStart(2, '0');
+  const number = String(Math.max(0, ...readdirSync(dir).map((name) => (/^\d+\.json$/.test(name) ? parseInt(name, 10) : 0))) + 1).padStart(2, '0');
   const file = join(dir, `${number}-${slug(ctx.question)}.md`);
   writeFileSync(file, made.text);
   // Beside it, what the panel shows again after a resume: people answer days later.
@@ -428,7 +431,8 @@ export function lastOpinion(runDir: string, project: string): { file: string; ch
     try {
       const saved = JSON.parse(readFileSync(join(dir, name), 'utf8'));
       const file = join(dir, saved.file);
-      if (saved.question === question && existsSync(file)) return { file, checks: { removed: saved.checks?.removed ?? 0, missing: saved.checks?.missing ?? [] } };
+      // Not a reply received (restore.cjs, saveReceivedOpinion): it answers the document, it is not it.
+      if (!saved.received && saved.question === question && existsSync(file)) return { file, checks: { removed: saved.checks?.removed ?? 0, missing: saved.checks?.missing ?? [] } };
     } catch { /* unreadable: the one before */ }
   }
   return undefined;

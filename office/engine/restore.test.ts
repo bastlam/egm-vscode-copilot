@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { readHistory, namedDocuments, opinionDocuments, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume, beforeResumeStamp, dropBeforeResume } = require('../restore.cjs');
+const { readHistory, namedDocuments, opinionDocuments, saveReceivedOpinion, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume, beforeResumeStamp, dropBeforeResume } = require('../restore.cjs');
 
 const folder = join(tmpdir(), 'projet');
 
@@ -29,6 +29,32 @@ test('the documents prepared for an opinion are listed newest first, those remov
     { report: '.egm-office/runs/r/opinions/01-q.md', question: 'Quelle base ?', note: '', dated: true },
   ]);
 });
+test('a reply received is kept beside the document it answers, which stays as it was', () => {
+  const project = mkdtempSync(join(tmpdir(), 'egm-reply-'));
+  const runDir = join(project, 'runs', 'r');
+  const dir = join(runDir, 'opinions');
+  mkdirSync(dir, { recursive: true });
+  const text = (topic: string, name = '') => `# Votre avis\n\nLe sujet : ${topic}\nUne ligne sur ${topic}\n\n## Votre réponse\n\n- **Votre choix** : ${name && 'A'}\n- **Nom et date** : ${name}\n`;
+  for (const [n, topic] of [['01', 'la base'], ['02', 'les droits']]) {
+    writeFileSync(join(dir, `${n}-q.md`), text(topic));
+    writeFileSync(join(dir, `${n}.json`), JSON.stringify({ file: `${n}-q.md`, question: `${topic} ?`, note: 'n' }));
+  }
+  const received = join(project, 'réponse (1).md');
+  writeFileSync(received, `\uFEFF${text('la base', 'Léa')}`);
+  const first = saveReceivedOpinion(runDir, project, received);
+  assert.equal(first, join(dir, '03-reply-réponse-1-.md'));
+  assert.equal(readFileSync(join(dir, '01-q.md'), 'utf8'), text('la base'));
+  const listed = opinionDocuments(runDir, project).find((item: any) => item.received);
+  assert.deepEqual([listed.question, listed.name, listed.report], ['la base ?', 'Léa', 'runs/r/opinions/03-reply-réponse-1-.md']);
+  // A second person's reply never replaces the first; a file of the folder is not copied again.
+  assert.match(saveReceivedOpinion(runDir, project, received), /04-reply/);
+  assert.equal(saveReceivedOpinion(runDir, project, first), first);
+  // A file that comes from none of the documents: no question made up for it.
+  writeFileSync(received, 'Bonjour, je prends SQLite.');
+  saveReceivedOpinion(runDir, project, received);
+  assert.equal(opinionDocuments(runDir, project).find((item: any) => /05-reply/.test(item.report)).question, '');
+});
+
 const record = { workflow: 'egm-review', model: 'auto', language: 'French', turns: 12 };
 
 test('a paused run is shown as it was left: journal, reports and deliverables, nothing left open', () => {

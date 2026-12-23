@@ -1,5 +1,21 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Répondre à un avis demandé dans le visualiseur** : la partie « Votre réponse » du document
+  devient un formulaire (décision, pourquoi, nom et date). Ce qui est tapé est enregistré dans le
+  fichier `.md`, qu'on peut toujours remplir dans l'éditeur ou envoyer. **Utiliser dans ma
+  réponse** met les décisions dans la réponse à l'éléphant, point par point, sans l'envoyer, et
+  signale les points sans décision. Si l'avis concerne une question déjà passée, le texte le dit.
+- **Ouvrir une réponse reçue…**, dans le bloc « Avis demandés » : choisir le document renvoyé par
+  un collègue, où qu'il soit. Il est gardé à côté de l'original, sans le remplacer, et ses réponses
+  sont reprises de la même façon.
+- Commande **Créer l'archive (zip) d'une action, pour analyse** : le dossier de l'action, les
+  versions utiles et, au choix, les documents écrits, à transmettre en cas de souci. Rien n'est
+  envoyé.
+
 ## 0.56.1 — 2026-12-23
 
 ### EGM Office (extension 0.56.1)

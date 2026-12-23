@@ -499,6 +499,13 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   continuer après une étape) ; la question d'étape n'est alors citée qu'à la fin.
   `lastOpinion()` les retrouve pour la même question après une reprise, et le bloc « Avis demandés »
   (`#opinions-card`, message `opinions`, `opinionDocuments()` de `restore.cjs`) les liste tous.
+  Le fichier `.md` reste la seule référence des réponses : `readAnswers()` et `fillAnswers()` de
+  `markdown.js` lisent et écrivent ses champs par leurs libellés, dans les 6 langues (un test les
+  compare à `WORDS`), et refusent d'écrire si le champ a changé depuis l'affichage. Le visualiseur
+  en fait un formulaire (message `opinion.fill`, réponse `report` avec `filled`). « Ouvrir une
+  réponse reçue » (`opinion.import`, `saveReceivedOpinion()`) copie le fichier dans `opinions/` avec
+  `received: true`, et lui donne la question du document dont il partage le plus de lignes ;
+  `lastOpinion()` ignore ces copies.
 - **Thèmes** (`egmOffice.theme`, commande « Changer le thème du bureau ») : `classic`,
   `modern`, `dim` : un fichier par thème dans
   [`media/themes/`](../../office/media/themes/) (décor, costumes, objet de rapport), avec leurs
@@ -582,6 +589,11 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   fichier écrit. L'activité en direct gardée en mémoire par l'extension (`activity`, jamais
   écrite sur disque) est ajoutée à la fin si elle est là (`activityMarkdown()`), groupée par tour
   de l'éléphant et par essai de goldfish. Pas de bouton pour la démo ni pour les goldfish du chat (pas de run).
+- **Archive d'une action** : `egmOffice.exportArchive` écrit un zip
+  ([`archive.cjs`](../../office/archive.cjs), sans dépendance) : `run/` (le dossier de l'action),
+  `documents/` au choix, `diagnostics.json` (versions, quelques réglages nommés un par un, jamais ceux
+  d'Apprise) et `activity.json` si l'activité est encore en mémoire. La session de l'agent, gardée
+  par le CLI dans le dossier de l'utilisateur, n'y est pas.
 - **Journal et rapports** : texte de l'éléphant, constats par goldfish avec gravités
   ([`summarizeReport()`](../../office/engine/protocol.ts)), fichiers lus ou écrits. Les
   rapports s'affichent avec [`markdown.js`](../../office/media/markdown.js) (rendu sans

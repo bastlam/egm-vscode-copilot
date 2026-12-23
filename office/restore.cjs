@@ -4,6 +4,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
+const { readAnswers } = require('./media/markdown.js');
 
 /** The run's events, oldest first ([] when the file is missing or unreadable). */
 function readHistory(runDir) {
@@ -35,7 +36,10 @@ function opinionDocuments(runDir, folder) {
       // When it was prepared: the document itself may have been edited since.
       const { mtimeMs } = fs.statSync(path.join(dir, name));
       if (!fs.existsSync(file)) return [];
-      return [{ report: path.relative(folder, file).split(path.sep).join('/'), question: String(saved.question ?? ''), note: String(saved.note ?? ''), mtime: mtimeMs }];
+      const item = { report: path.relative(folder, file).split(path.sep).join('/'), question: String(saved.question ?? ''), note: String(saved.note ?? ''), mtime: mtimeMs };
+      if (!saved.received) return [item];
+      const author = readAnswers(fs.readFileSync(file, 'utf8'))?.fields.find((field) => field.kind === 'name')?.value.split('\n')[0] ?? '';
+      return [{ ...item, received: true, name: author }];
     } catch {
       return []; // unreadable, or removed by the person
     }
@@ -148,6 +152,34 @@ function undoResume(runDir) {
 }
 
 /**
+ * Keeps a reply received (`file`, anywhere on the disk) beside the documents prepared in the run,
+ * none of them replaced: several people can answer the same one. It takes over the question of the
+ * document it shares the most lines with, when it clearly comes from one. Returns its path; a file
+ * already in the run's `opinions/` is returned as it is.
+ */
+function saveReceivedOpinion(runDir, folder, file) {
+  const dir = path.join(runDir, 'opinions');
+  if (path.relative(dir, path.dirname(file)) === '') return file;
+  const text = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
+  const linesOf = (value) => new Set(value.split(/\r?\n/).map((line) => line.trim()).filter((line) => line.length > 3));
+  const own = linesOf(text);
+  let best = { share: 0 };
+  for (const item of opinionDocuments(runDir, folder).filter((doc) => !doc.received)) {
+    const theirs = [...linesOf(fs.readFileSync(path.resolve(folder, item.report), 'utf8'))];
+    const share = theirs.filter((line) => own.has(line)).length / (theirs.length || 1);
+    if (share > best.share) best = { share, item };
+  }
+  const from = best.share >= 0.3 ? best.item : undefined;
+  fs.mkdirSync(dir, { recursive: true });
+  const number = String(Math.max(0, ...fs.readdirSync(dir).map((name) => (/^\d+\.json$/.test(name) ? parseInt(name, 10) : 0))) + 1).padStart(2, '0');
+  const base = path.basename(file, path.extname(file)).replace(/^\d+-/, '').replace(/[^\p{L}\p{N}_.-]+/gu, '-').slice(0, 50) || 'reply';
+  const target = path.join(dir, `${number}-reply-${base}.md`);
+  fs.writeFileSync(target, text);
+  fs.writeFileSync(path.join(dir, `${number}.json`), `${JSON.stringify({ file: path.basename(target), question: from?.question ?? '', note: from?.note || undefined, received: true }, null, 2)}\n`);
+  return target;
+}
+
+/**
  * Where a document named without its folder (« findings in critic_report.md ») may be, best first:
  * the documents of that name the run wrote or received, the latest first, then that name beside
  * each document of the run, then in EGM's own folder. Paths to check, absolute.
@@ -161,4 +193,4 @@ function namedDocuments(name, events, folder) {
   return [...new Set([...same, ...beside, path.resolve(folder, 'docs', 'designs', wanted)])];
 }
 
-module.exports = { readHistory, namedDocuments, opinionDocuments, relativize, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume, beforeResumeStamp, dropBeforeResume };
+module.exports = { readHistory, namedDocuments, opinionDocuments, saveReceivedOpinion, relativize, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume, beforeResumeStamp, dropBeforeResume };

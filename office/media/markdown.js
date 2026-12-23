@@ -172,7 +172,101 @@
     return { text: lines.join(eol) };
   }
 
-  const api = { parse, inline, editComment, commentLines };
+  /**
+   * The answer part of a document prepared for someone's opinion (engine/opinion.ts, WORDS): its
+   * heading and its field labels, in every language a document is written in.
+   */
+  const ANSWER_HEADINGS = ['Your answer', 'Votre réponse', 'Su respuesta', 'Ihre Antwort', 'La sua risposta', 'A sua resposta'];
+  const ANSWER_LABELS = {
+    answer: ['Your choice', 'Your decision', 'Votre choix', 'Votre décision', 'Su elección', 'Su decisión', 'Ihre Wahl', 'Ihre Entscheidung', 'La sua scelta', 'La sua decisione', 'A sua escolha', 'A sua decisão'],
+    why: ['Why', 'Pourquoi', 'Por qué', 'Warum', 'Perché', 'Porquê'],
+    check: ['Conditions, or points to check', 'Conditions ou points à vérifier', 'Condiciones o puntos por comprobar', 'Bedingungen oder zu prüfende Punkte', 'Condizioni o punti da verificare', 'Condições ou pontos a verificar'],
+    name: ['Name and date', 'Nom et date', 'Nombre y fecha', 'Name und Datum', 'Nome e data'],
+  };
+  const labelKey = (text) => String(text).replace(/[*_#]/g, '').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
+  const HEADING_KEYS = new Set(ANSWER_HEADINGS.map(labelKey));
+  const LABEL_KINDS = new Map(Object.entries(ANSWER_LABELS).flatMap(([kind, labels]) => labels.map((label) => [labelKey(label), kind])));
+
+  /** `- **Label** : value`, also as other editors rewrite it: { prefix, label, kind, value }, or null. */
+  function answerField(line) {
+    const colon = line.indexOf(':');
+    if (colon < 0 || /^\s{2,}/.test(line)) return null;
+    const before = line.slice(0, colon).replace(/^\s*[-*+•]\s+/, '');
+    const kind = LABEL_KINDS.get(labelKey(before));
+    if (!kind) return null;
+    // « **Label :** value »: the bold closes after the colon.
+    const closing = (before.split('**').length % 2 === 0 && /^\s*\*\*/.exec(line.slice(colon + 1))?.[0]) || '';
+    const prefix = line.slice(0, colon + 1) + closing;
+    return { prefix, label: before.replace(/\*\*|__/g, '').trim(), kind, value: line.slice(prefix.length).trim() };
+  }
+
+  /**
+   * What someone answered in such a document: { heading, end, fields, loose }, or null when it has
+   * no field left to read. `heading` and `end`: the part's first and last source lines. Each
+   * field: { point, label, kind, value, start, end }, `point` being the title above it (« 1. … »,
+   * empty for the choice form and for the name). An answer may run over several lines, up to the
+   * next field or title. `loose`: lines of the part that belong to no field, [{ start, end }].
+   */
+  function readAnswers(markdown) {
+    const lines = String(markdown ?? '').replace(/\r\n?/g, '\n').split('\n');
+    const title = (line) => /^(#{1,6})\s+(.*?)\s*#*\s*$/.exec(line);
+    const heading = lines.findLastIndex((line) => { const h = title(line); return !!h && HEADING_KEYS.has(labelKey(h[2])); });
+    if (heading < 0) return null;
+    const level = title(lines[heading])[1].length;
+    const fields = [];
+    const loose = [];
+    let point = '';
+    let open = null;
+    let end = lines.length - 1;
+    for (let i = heading + 1; i < lines.length; i += 1) {
+      const h = title(lines[i]);
+      if (h && h[1].length <= level) { end = i - 1; break; }
+      if (h) {
+        point = h[2].replace(/\*\*/g, '').trim();
+        open = null;
+        continue;
+      }
+      const field = answerField(lines[i]);
+      if (field) {
+        open = { point: field.kind === 'name' ? '' : point, label: field.label, kind: field.kind, lines: [field.value], start: i, end: i };
+        fields.push(open);
+      } else if (open) {
+        open.lines.push(lines[i].replace(/^ {1,2}/, '').trimEnd());
+        if (lines[i].trim()) open.end = i;
+      } else if (lines[i].trim()) {
+        const last = loose.at(-1);
+        if (last && last.end === i - 1) last.end = i;
+        else loose.push({ start: i, end: i });
+      }
+    }
+    if (!fields.length) return null;
+    return { heading, end, loose, fields: fields.map(({ lines: value, ...field }) => ({ ...field, value: value.join('\n').trim() })) };
+  }
+
+  /**
+   * Writes answers into the document: `changes` is [{ index, was, value }], `index` in the fields
+   * of readAnswers and `was` the value the panel showed. Returns { text }, or { error: 'changed' }
+   * when one of these fields reads otherwise now. Nothing else in the file is touched.
+   */
+  function fillAnswers(markdown, changes) {
+    const source = String(markdown ?? '');
+    const eol = source.includes('\r\n') ? '\r\n' : '\n';
+    const lines = source.replace(/\r\n?/g, '\n').split('\n');
+    const form = readAnswers(source);
+    const list = [...(Array.isArray(changes) ? changes : [])].sort((a, b) => b.index - a.index);
+    if (!form || !list.length) return { error: 'changed' };
+    for (const change of list) {
+      const field = form.fields[change?.index];
+      if (!field || field.value !== change.was || typeof change.value !== 'string') return { error: 'changed' };
+      const { prefix } = answerField(lines[field.start]);
+      const [first, ...rest] = change.value.replace(/\r\n?/g, '\n').trim().split('\n').map((line) => line.trimEnd());
+      // The lines after the first are indented: they stay in the list item, and never read as a field.
+      lines.splice(field.start, field.end - field.start + 1, `${prefix} ${first}`, ...rest.map((line) => (line ? `  ${line}` : '')));
+    }
+    return { text: lines.join(eol) };
+  }
+
+  const api = { parse, inline, editComment, commentLines, readAnswers, fillAnswers };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.EGMMarkdown = api;
 }(typeof window !== 'undefined' ? window : globalThis));

@@ -87,6 +87,11 @@
         "category": "EGM Office"
       },
       {
+        "command": "egmOffice.exportArchive",
+        "title": "%command.exportArchive%",
+        "category": "EGM Office"
+      },
+      {
         "command": "egmOffice.attachFiles",
         "title": "%command.attachFiles%",
         "category": "EGM Office"
