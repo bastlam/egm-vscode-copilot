@@ -14,6 +14,8 @@
   l'éditeur, sans perdre sa place ; il signale les modifications pas encore enregistrées.
 - Une question longue agrandit son cadre : à côté du bureau, le journal lui laisse la place
   et les listes restent sous le bureau ; en colonne, elle va jusqu'à la hauteur du panneau. Une question courte ne change rien.
+- Les boutons secondaires ont une fine bordure : avec un thème VS Code qui ne leur donne pas de
+  fond, ils se confondaient avec du texte.
 - Correction : après une commande autorisée, un panneau rouvert pendant l'action restait sur
   « attend votre réponse » alors que les goldfish travaillaient.
 
