@@ -10,6 +10,7 @@ import { readEvents } from '../history.cjs';
 import markdown from '../media/markdown.js';
 import { runCopilot, goldfishFlagsFor, forgetCopilotSession, copilotSessionsDir, goldfishCopilotHome } from './copilot.ts';
 import type { Engine } from './copilot.ts';
+import { CODEX_SHELL } from './protocol.ts';
 import { helperContext } from './helper.ts';
 import type { HelperContext } from './helper.ts';
 
@@ -132,7 +133,7 @@ export function notShared(project: string, files: string[]): string[] {
 }
 
 /** The agent's instructions: what bears on the choice, sourced, with nothing decided for the reader. */
-export function opinionPrompt(ctx: HelperContext, o: { note?: string; language: string; decided?: string; local?: string[]; egmRoot?: string }): string {
+export function opinionPrompt(ctx: HelperContext, o: { note?: string; language: string; decided?: string; local?: string[]; egmRoot?: string; codexProject?: string }): string {
   const list = (items: string[]): string => (items.length ? items.map((item) => `- ${item}`).join('\n') : '- (none)');
   return [
     'You prepare a short document that lets someone outside this work settle what is asked of them.',
@@ -208,6 +209,7 @@ export function opinionPrompt(ctx: HelperContext, o: { note?: string; language: 
     '',
     '- Read-only: never create, edit or delete a file, never run tests, a build or git, never browse',
     '  the web, never start a subagent.',
+    ...(o.codexProject ? [`- ${CODEX_SHELL(o.codexProject)}`] : []),
     '- The reader is an expert of the subject: do not explain what a technology is, nor its well-known',
     '  strengths and limits. Say what it changes in this project.',
     '- The document must be understood without opening any file. Explain the study\'s own words and',
@@ -322,6 +324,18 @@ function opinionParts(raw: string): { parts: Map<string, string>; points: string
 }
 
 /**
+ * True when `text` (made plain) has the section a source names: its title, cut short with « … » or
+ * not, or several of them (« Goals / Corpus »), each found.
+ */
+function hasSection(text: string, section: string): boolean {
+  const has = (title: string): boolean => {
+    const wanted = plain(title.replace(/\s*(?:…|\.\.\.)\s*$/, '')).trim();
+    return !!wanted && text.includes(wanted);
+  };
+  return has(section) || section.split(/\s+\/\s+|\s*;\s+/).every(has);
+}
+
+/**
  * True when the viewer reads the document as it was meant: every point is a question with its
  * title, its text and its two fields, and the name comes last (media/markdown.js, the same code).
  */
@@ -358,13 +372,13 @@ export function opinionDocument(raw: string, ctx: HelperContext, o: { project: s
   };
   /** A source as shown, after a look at the file it names; a decision needs none. */
   const shown = (source: string): string => {
-    const [name, ...rest] = source.split('|').map((s) => s.trim().replace(/^`|`$/g, ''));
+    const [name, ...rest] = source.split('|').map((s) => s.trim().replace(/^`([^`]*)`$/, '$1'));
     if (/^decision$/i.test(name)) return '';
     const path = name.replace(/\\/g, '/');
     const section = rest.join(' | ').replace(/^#+\s*/, '');
     const text = read(path);
     const label = section ? `${path}, ${section}` : path;
-    if (text === undefined || (section && !text.includes(plain(section)))) missing.add(label);
+    if (text === undefined || (section && !hasSection(text, section))) missing.add(label);
     if (text !== undefined) cited.add(relative(o.project, projectFile(o.project, path)!).replace(/\\/g, '/'));
     return label;
   };
@@ -460,7 +474,7 @@ export async function askOpinion(o: OpinionAsk): Promise<OpinionReply> {
   // The target (a review's document, a draft's brief) is not one the action wrote.
   const target = ctx.args && ctx.args.length < 400 && projectFile(o.project, ctx.args) ? [ctx.args] : [];
   const local = notShared(o.project, [...new Set([...target, ...ctx.deliverables])].filter((f) => projectFile(o.project, f)));
-  const prompt = opinionPrompt(ctx, { note: o.note, language: o.language, decided: decisions(o.runDir), local, egmRoot: o.readDirs?.[0] });
+  const prompt = opinionPrompt(ctx, { note: o.note, language: o.language, decided: decisions(o.runDir), local, egmRoot: o.readDirs?.[0], ...(engine === 'codex' ? { codexProject: o.project } : {}) });
   const home = engine === 'copilot' ? goldfishCopilotHome() : undefined;
   const sessionId = engine === 'codex' ? undefined : randomUUID();
   const result = await runCopilot({

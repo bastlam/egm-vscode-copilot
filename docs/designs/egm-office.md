@@ -346,7 +346,8 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   (`showRun()`), et la compléter (reprise ordinaire). La compléter copie d'abord le dossier de
   l'action dans `.before-resume/` (`saveBeforeResume()`) : « Annuler la reprise », proposé dans la
   liste « Reprendre » et sur la notification de fin (arrêt compris), arrête l'éléphant s'il travaille
-  et remet ce dossier en place (`undoResume()`, puis `showRun()`). Les documents du projet et la
+  et remet ce dossier en place (`undoResume()`, puis `showRun()`), sauf `opinions/`, laissé tel quel :
+  la personne y écrit. Les documents du projet et la
   session du lead ne reviennent pas en arrière. Une reprise terminée d'elle-même (`done`) retire la
   copie une fois sa notification de fin fermée sans annuler (`dropBeforeResume()`, seulement la copie
   relevée à la fin, pas une plus récente) ; après un arrêt ou un échec, elle reste.
@@ -494,7 +495,8 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   l'agent deviennent des lignes en gras et ses blocs de code sont fermés (`tidy()`) ;
   `opinionReadable()` relit le document avec le code du visualiseur, et un document incomplet n'est
   pas écrit (erreur `parts`, réponse gardée dans `opinions/rejected-answer.txt`) ; un extrait absent de son fichier est
-  retiré ; une source dont le fichier ou la section est introuvable est signalée. Une source
+  retiré ; une source dont le fichier ou la section est introuvable est signalée (`hasSection()` admet
+  plusieurs sections, « A / B », et un titre abrégé par « … »). Une source
   attribuée à la mauvaise section existante n'est pas détectée, d'où la relecture. `notShared()`
   compare à la branche distante, telle que connue localement. Le document et son contrôle restent dans `opinions/` ;
   Deux formes, choisies par l'agent : le choix (la question porte sur le sujet) et les points

@@ -22,6 +22,9 @@ test('paths of another machine are moved to this one, the text around them left 
   const toWindows = mover('/home/lea/app', 'C:\\src\\app', '\\');
   assert.equal(toWindows({ report: '/home/lea/app/.egm-office/runs/r/results/01.md' }).report, 'C:\\src\\app\\.egm-office\\runs\\r\\results\\01.md');
   assert.equal(toWindows('/home/lea/apps et /home/Lea/app'), '/home/lea/apps et /home/Lea/app');
+  const short = mover('/app', 'D:\\wks\\p', '\\');
+  assert.equal(short('src/app/main.ts, https://h.io/app/login et ~/app'), 'src/app/main.ts, https://h.io/app/login et ~/app', 'the end of another path');
+  assert.equal(short('(/app/src/a.ts) "/app"'), '(D:\\wks\\p\\src\\a.ts) "D:\\wks\\p"');
   assert.equal(mover('d:\\wks\\app', 'D:\\wks\\app'), undefined, 'same folder, another case of the drive');
   assert.equal(projectOf('/home/lea/app/.egm-office/runs/r'), '/home/lea/app');
   assert.equal(projectOf('/home/lea/app'), undefined);
@@ -91,4 +94,15 @@ test('an action played elsewhere goes on here: its files found, a new session gi
     if (previous === undefined) delete process.env.EGM_FAKE_LOST; else process.env.EGM_FAKE_LOST = previous;
     rmSync(base, { recursive: true, force: true });
   }
+});
+
+test('a .gitignore in another encoding keeps its accents', () => {
+  const project = mkdtempSync(join(tmpdir(), 'egm-latin-'));
+  const file = join(project, '.gitignore');
+  const before = Buffer.from('donn\u00e9es/\n# >>> EGM (egm-copilot): installed files\n/.egm-office/\n# <<< EGM (egm-copilot)\n', 'latin1');
+  writeFileSync(file, before);
+  setShared(project, true);
+  assert.equal(readFileSync(file, 'latin1'), before.toString('latin1').replace('/.egm-office/\n', ''));
+  setShared(project, false);
+  assert.deepEqual(readFileSync(file), before);
 });

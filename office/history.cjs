@@ -23,8 +23,9 @@ function mover(from, to, sep = path.sep) {
   const key = (text) => (windows ? text.replace(/\//g, '\\').toLowerCase() : text);
   if (!from || !to || key(from) === key(to)) return undefined;
   const start = from.split(/[\\/]/).map((part) => part.replace(/[.*+?^${}()|[\]]/g, '\\$&')).join(windows ? '[\\\\/]' : '/');
-  // The project's folder itself, or a path in it up to a space or a quote; never « <folder>-2 ».
-  const inText = new RegExp(`${start}(?:([\\\\/][^\\s"'\`<>()|*]*)|(?![\\w.-]))`, windows ? 'gi' : 'g');
+  // The project's folder itself, or a path in it up to a space or a quote; never « <folder>-2 »,
+  // nor the end of another path or address (« src/app » for a project in /app).
+  const inText = new RegExp(`${windows ? '' : '(?<![\\p{L}\\p{N}_.~}])'}${start}(?:([\\\\/][^\\s"'\`<>()|*]*)|(?![\\w.-]))`, windows ? 'gi' : 'gu');
   const whole = new RegExp(`^${start}(?=[\\\\/]|$)`, windows ? 'i' : '');
   const seps = (text) => (windows || sep === '\\' ? text.replace(/[\\/]/g, sep) : text);
   const move = (value, name) => {

@@ -4,7 +4,7 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const { readAnswers } = require('./media/markdown.js');
+const { readAnswers, answerLine } = require('./media/markdown.js');
 const { readEvents } = require('./history.cjs');
 
 /** The run's events, oldest first ([] when the file is missing or unreadable). */
@@ -131,16 +131,20 @@ function dropBeforeResume(runDir, stamp) {
 
 /**
  * Brings the run's folder back to what it was before « Complete it »: what the resume added is
- * removed, the copy put back. The copy is only removed once every file is back, so a failure
+ * removed, the copy put back. The opinion documents stay as they are now: the person writes in them,
+ * whatever the Elephant did meanwhile. The copy is only removed once every file is back, so a failure
  * part way can be tried again. False when there is no copy.
  */
 function undoResume(runDir) {
   if (!canUndoResume(runDir)) return false;
   const saved = path.join(runDir, BEFORE_RESUME);
   for (const name of fs.readdirSync(runDir)) {
-    if (name !== BEFORE_RESUME) fs.rmSync(path.join(runDir, name), { recursive: true, force: true });
+    if (name !== BEFORE_RESUME && name !== 'opinions') fs.rmSync(path.join(runDir, name), { recursive: true, force: true });
   }
-  for (const name of fs.readdirSync(saved)) fs.renameSync(path.join(saved, name), path.join(runDir, name));
+  for (const name of fs.readdirSync(saved)) {
+    if (name === 'opinions' && fs.existsSync(path.join(runDir, name))) continue;
+    fs.renameSync(path.join(saved, name), path.join(runDir, name));
+  }
   fs.rmSync(saved, { recursive: true, force: true });
   return true;
 }
@@ -156,7 +160,7 @@ function saveReceivedOpinion(runDir, folder, file) {
   const dir = path.join(runDir, 'opinions');
   if (path.relative(dir, path.dirname(file)) === '') return file;
   const text = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
-  const linesOf = (value) => new Set(value.split(/\r?\n/).map((line) => line.trim()).filter((line) => line.length > 3));
+  const linesOf = (value) => new Set(value.split(/\r?\n/).map((line) => line.trim()).filter((line) => line.length > 3 && !answerLine(line)));
   const own = linesOf(text);
   let best = { share: 0 };
   for (const item of opinionDocuments(runDir, folder).filter((doc) => !doc.received)) {

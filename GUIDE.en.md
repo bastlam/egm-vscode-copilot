@@ -700,7 +700,8 @@ whether to **only look at it** (journal, goldfish and documents shown again, off
 nothing runs, no request) or to **complete it** (the elephant picks up its session with your
 message, as an ordinary resume). After **complete it**, **Undo the resume** brings back the
 finished action as it was (journal, state, goldfish reports): on the notification at the end of
-the resume, a stop included, or in the **Resume** list. The elephant is stopped if still at work;
+the resume, a stop included, or in the **Resume** list. Opinions asked for stay as
+they are, with what you wrote in them since. The elephant is stopped if still at work;
 documents it changed meanwhile stay as they are (git can restore them), and its session remembers
 the resume. When the resume ends on its own, only its end notification offers the undo.
 If the action stopped on an elephant question (VS Code reloaded, or **Stop** during the

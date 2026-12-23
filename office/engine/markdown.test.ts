@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { parse, inline, editComment, readAnswers, fillAnswers, readQuestions, readContext, readNote, editQuestion, newQuestions } = require('../media/markdown.js');
+const { parse, inline, editComment, readAnswers, fillAnswers, answerText, readQuestions, readContext, readNote, editQuestion, newQuestions } = require('../media/markdown.js');
 
 test('inline spans: bold, italic, code and link text, never raw HTML', () => {
   assert.deepEqual(inline('**Bloquant** : `GET /api` et *note* [doc](http://x)'), [
@@ -177,4 +177,43 @@ test('information added to a prepared document has a section of its own, and lea
   assert.equal(readNote(changed).text, 'Autre.');
   assert.equal(editQuestion(changed, { action: 'note', source: 'Autre.', detail: ' ' }).text, STATED, 'emptied: back to what it was');
   assert.deepEqual(editQuestion(changed, { action: 'note', source: '', detail: 'x' }), { error: 'changed' });
+});
+
+test('code blocks in questions and answers never hide the rest of the document', () => {
+  const F = '```';
+  const add = (text: string, title: string, detail = ''): string => editQuestion(text, { action: 'add', title, detail }).text;
+  const names = (text: string): string[] => readQuestions(text).questions.map((q: { title: string }) => q.title);
+  const two = add(add(newQuestions('Q', 'French'), 'Un'), 'Deux');
+  // An answer that is a code block, closed or not.
+  for (const value of [`${F}\nnpm i\n${F}`, `${F}bash\n# install\nnpm i`, `Voici :\n${F}\nnpm i`]) {
+    const filled = fillAnswers(two, [{ index: 0, was: '', value }]).text;
+    assert.deepEqual(names(filled), ['1. Un', '2. Deux'], value);
+    assert.equal(readAnswers(filled).fields.length, 5, value);
+    assert.equal(readAnswers(filled).fields[0].value, answerText(value), value);
+    assert.deepEqual(names(add(filled, 'Trois')), ['1. Un', '2. Deux', '3. Trois'], value);
+    assert.equal(fillAnswers(filled, [{ index: 0, was: answerText(value), value: 'ok' }]).text, fillAnswers(two, [{ index: 0, was: '', value: 'ok' }]).text, value);
+  }
+  // As 0.57.0 wrote it: the opening line beside the label.
+  const old = two.replace('- **Votre décision** : ', `- **Votre décision** : ${F}\n  npm i\n  ${F}`);
+  assert.deepEqual(names(old), ['1. Un', '2. Deux']);
+  // The text of a question: its block is closed, and « # » in it stays a comment.
+  const code = add(add(newQuestions('Q', 'French'), 'Un', `# Titre\n${F}bash\n# install\n- **Pourquoi** : x`), 'Deux');
+  assert.deepEqual(names(code), ['1. Un', '2. Deux']);
+  assert.match(code, /\*\*Titre\*\*\n```bash\n# install\n {2}- \*\*Pourquoi\*\* : x\n```\n/);
+  assert.equal(readAnswers(code).fields.length, 5);
+  // A prepared document: the text is higher up, the answer part is still found.
+  const prepared = '# D\n\n## Points\n\n### 1. Un\n\ntexte\n\n## Votre réponse\n\n### 1. Un\n\n- **Votre décision** : oui\n- **Pourquoi** : \n\n- **Nom et date** : \n';
+  const [q] = readQuestions(prepared).questions;
+  const edited = editQuestion(prepared, { action: 'edit', index: 0, source: q.source, title: 'Un', detail: `${F}\ncode` }).text;
+  assert.deepEqual(names(add(edited, 'Deux')), ['1. Un', '2. Deux']);
+  assert.equal(readAnswers(add(edited, 'Deux')).fields[0].value, 'oui');
+});
+
+test('an answer is given as the file gives it back, so the next save is not refused', () => {
+  const doc = editQuestion(newQuestions('Q', 'French'), { action: 'add', title: 'Un', detail: '' }).text;
+  for (const typed of ['ligne un \nligne deux', '  a\n\n    b  \n', 'a\r\nb']) {
+    const saved = fillAnswers(doc, [{ index: 0, was: '', value: typed }]).text;
+    assert.equal(readAnswers(saved).fields[0].value, answerText(typed));
+    assert.ok(fillAnswers(saved, [{ index: 0, was: answerText(typed), value: 'x' }]).text);
+  }
 });

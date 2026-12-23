@@ -799,7 +799,8 @@ réaffichés, bureau endormi, rien ne se lance, aucune requête) ou **la complé
 reprend sa session avec votre message, comme une reprise ordinaire). Après « la compléter »,
 **Annuler la reprise** ramène l'action terminée telle qu'elle était (journal, état, rapports
 des goldfish) : sur la notification de fin de la reprise, arrêt compris (**Arrêter** puis
-**Annuler la reprise** pour annuler tout de suite), ou dans la liste **Reprendre**. L'éléphant
+**Annuler la reprise** pour annuler tout de suite), ou dans la liste **Reprendre**. Les avis demandés
+restent tels qu'ils sont, avec ce que vous y avez écrit depuis. L'éléphant
 est arrêté s'il travaille encore ; les documents qu'il a modifiés entre-temps restent tels
 quels (git pour les rétablir), et sa session garde le souvenir de la reprise. Quand la reprise
 se termine d'elle-même, l'annulation n'est proposée que sur sa notification de fin.

@@ -343,7 +343,8 @@ def update_gitignore(project, add=True):
     if not any((folder / ".git").exists() for folder in (project, *project.parents)):
         return None
     path = project / ".gitignore"
-    before = path.read_bytes().decode("utf-8") if path.exists() else ""
+    # surrogateescape: a file in another encoding is read, and written back, byte for byte.
+    before = path.read_bytes().decode("utf-8", "surrogateescape") if path.exists() else ""
     newline = "\r\n" if "\r\n" in before else "\n"
     lines = before.splitlines()
     if GITIGNORE_START in lines:
@@ -364,7 +365,7 @@ def update_gitignore(project, add=True):
     if after == before:
         return None
     if after:
-        office.write_atomic(path, after.encode("utf-8"))
+        office.write_atomic(path, after.encode("utf-8", "surrogateescape"))
     else:
         path.unlink(missing_ok=True)
     return path

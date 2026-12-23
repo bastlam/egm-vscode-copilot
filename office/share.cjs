@@ -20,7 +20,8 @@ const BLOCK_START = '# >>> EGM (egm-copilot)';
 const BLOCK_END = '# <<< EGM (egm-copilot)';
 const FOLDER_LINE = '/.egm-office/';
 
-const read = (file) => { try { return fs.readFileSync(file, 'utf8'); } catch { return ''; } };
+// Read and written byte for byte (latin1): a .gitignore in another encoding keeps its accents.
+const read = (file) => { try { return fs.readFileSync(file, 'latin1'); } catch { return ''; } };
 
 /** The lines of the project's .gitignore, and where the installer's block starts and ends (-1: none). */
 function block(folder) {
@@ -52,7 +53,7 @@ function setShared(folder, shared) {
   lines.splice(start + 1, end - start - 1, ...(shared ? [] : [FOLDER_LINE]), ...inside);
   const file = path.join(folder, '.gitignore');
   const after = lines.join(eol);
-  if (after !== read(file)) fs.writeFileSync(file, after);
+  if (after !== read(file)) fs.writeFileSync(file, after, 'latin1');
 }
 
 /** What git answers in the project (its output), or undefined when it fails or is not there. */

@@ -9,6 +9,8 @@ import { OfficeRun, listRuns } from './engine.ts';
 import type { OfficeEvent, RunOptions } from './engine.ts';
 import { codexArgs, codexOutput, codexEnv, codexLeadFlags, codexGoldfishFlags, engineArgs, leadFlagsFor, goldfishFlagsFor } from './copilot.ts';
 import { officeGuide, goldfishPrompt, LOST_SESSION, storePowerShell } from './protocol.ts';
+import { helperPrompt } from './helper.ts';
+import { opinionPrompt } from './opinion.ts';
 
 const fake = resolve(import.meta.dirname, 'fake-codex.mjs');
 
@@ -159,7 +161,12 @@ test('a Codex Goldfish may run read commands in the project folder, the others n
 test('on Windows, the Codex notes say how to read files without breaking accents', () => {
   const guide = officeGuide('/egm', '/projet/.egm-office/runs/r1', 'French', 'codex');
   const goldfish = goldfishPrompt('Relire.', 'French', '/projet');
-  for (const text of [guide, goldfish]) {
+  const ctx = { workflow: 'egm-review', args: '', question: 'Q ?', leadText: '', reports: [], deliverables: [] };
+  const willy = helperPrompt(ctx, 'Que choisir ?', 'French', undefined, 'codex', '/projet');
+  const opinion = opinionPrompt(ctx, { language: 'French', codexProject: '/projet' });
+  assert.doesNotMatch(opinionPrompt(ctx, { language: 'French' }), /never pass a working directory/, 'the other engines have no shell');
+  for (const text of [guide, goldfish, willy, opinion]) {
+    assert.match(text, /never pass a working directory/);
     assert.equal(text.includes('cmd /c type'), process.platform === 'win32');
     assert.equal(text.includes('never with Get-Content or cat'), process.platform === 'win32');
     assert.equal(text.includes('shell parameter set to cmd.exe'), storePowerShell(), 'only where the Store PowerShell would be used');
