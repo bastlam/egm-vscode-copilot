@@ -7,7 +7,7 @@ const { execFile } = require('node:child_process');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { pathToFileURL } = require('node:url');
-const { readHistory, namedDocuments, opinionDocuments, saveReceivedOpinion, relativize, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume, beforeResumeStamp, dropBeforeResume } = require('./restore.cjs');
+const { readHistory, namedDocuments, opinionDocuments, saveReceivedOpinion, addOpinion, relativize, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume, beforeResumeStamp, dropBeforeResume } = require('./restore.cjs');
 const { nextSteps, planState, wroteSinceGoldfish, rereadArgs } = require('./next.cjs');
 const { flowSteps } = require('./flow.cjs');
 const { transcriptMarkdown, helpFiles } = require('./transcript.cjs');
@@ -1558,7 +1558,12 @@ async function onOpinion(context, message) {
     await vscode.env.clipboard.writeText(fs.readFileSync(target, 'utf8'));
     return post({ type: 'opinion.copied' });
   }
-  if (message.type === 'opinion.fill') return fillOpinion(context, message);
+  if (message.type === 'opinion.fill') return writeOpinion(context, message, (text) => EGMMarkdown.fillAnswers(text, message.changes), { filled: true });
+  if (message.type === 'opinion.question') {
+    return writeOpinion(context, message, (text) => EGMMarkdown.editQuestion(text, { ...message.op, language: shownLanguage() }));
+  }
+  if (message.type === 'opinion.delete') return deleteOpinion(message);
+  if (message.type === 'opinion.new') return newOpinion();
   if (message.type === 'opinion.import') return importOpinion();
   if (!live) return undefined;
   const o = live.run.options;
@@ -1596,24 +1601,69 @@ async function onOpinion(context, message) {
   }
 }
 
-/** Answers typed in the viewer, written in the document: one of the shown action's `opinions/` only. */
-async function fillOpinion(context, message) {
-  const target = typeof message.path === 'string' ? allowedFile(message.path) : undefined;
-  const own = target && shown?.runDir && path.relative(path.join(shown.runDir, 'opinions'), path.dirname(target)) === '' && /\.md$/i.test(target);
+/** The file of an opinion document of the action shown (its `opinions/` only), or undefined. */
+function opinionFile(file) {
+  const target = typeof file === 'string' ? allowedFile(file) : undefined;
+  return target && shown?.runDir && path.relative(path.join(shown.runDir, 'opinions'), path.dirname(target)) === '' && /\.md$/i.test(target) ? target : undefined;
+}
+
+/** The working language of the action shown: the one its documents are written in. */
+function shownLanguage() {
+  try { return JSON.parse(fs.readFileSync(path.join(shown.runDir, 'run.json'), 'utf8')).language; } catch { return undefined; }
+}
+
+/** Removes a document from the list: to the system's trash, after a confirmation. */
+async function deleteOpinion(message) {
+  const t = tr();
+  const target = opinionFile(message.path);
+  const { folder, runDir } = shown ?? {};
+  if (!target) return postOpinions(folder, runDir);
+  const yes = t('opinion.deleteYes');
+  if (await vscode.window.showWarningMessage(t('opinion.deleteAsk', { file: path.basename(target) }), { modal: true, detail: t('opinion.deleteDetail') }, yes) !== yes) return undefined;
+  try {
+    await vscode.workspace.fs.delete(vscode.Uri.file(target), { useTrash: true });
+  } catch (error) {
+    return vscode.window.showErrorMessage(t('opinion.deleteFailed', { error: error?.message ?? String(error) }));
+  }
+  // What is kept beside it stays: the document comes back in the list if it is taken out of the trash.
+  if (shown.runDir === runDir) postOpinions(folder, runDir);
+  return undefined;
+}
+
+/** « New questionnaire… »: an empty document in the action, whose questions are written in the viewer. */
+async function newOpinion() {
+  if (!shown?.runDir) return undefined;
+  const { folder, runDir } = shown;
+  const t = tr();
+  const title = await vscode.window.showInputBox({ title: t('html.opinionNew'), prompt: t('opinion.newPrompt'), value: t('opinion.newDefault') });
+  if (!title?.trim() || shown.runDir !== runDir) return undefined;
+  let file;
+  try {
+    file = addOpinion(runDir, title.trim(), EGMMarkdown.newQuestions(title, shownLanguage()));
+  } catch (error) {
+    return vscode.window.showErrorMessage(t('ext.opinionUnreadable', { file: title, error: error?.message ?? String(error) }));
+  }
+  postOpinions(folder, runDir);
+  return post({ type: 'opinions.show', path: path.relative(folder, file).split(path.sep).join('/'), created: true });
+}
+
+/** Changes a document from the viewer: `change` gives its new text, or why it cannot. */
+async function writeOpinion(context, message, change, extra) {
+  const target = opinionFile(message.path);
   let notice;
   // Unsaved changes in the editor would fight with what is written here: they are saved first.
-  if (own && vscode.workspace.textDocuments.some((doc) => doc.isDirty && path.relative(doc.uri.fsPath, target) === '')) notice = 'unsaved';
+  if (target && vscode.workspace.textDocuments.some((doc) => doc.isDirty && path.relative(doc.uri.fsPath, target) === '')) notice = 'unsaved';
   else {
     try {
-      if (!own) throw new Error('not an opinion');
-      const done = EGMMarkdown.fillAnswers(fs.readFileSync(target, 'utf8'), message.changes);
+      if (!target) throw new Error('not an opinion');
+      const done = change(fs.readFileSync(target, 'utf8'));
       if (done.error) notice = done.error;
       else fs.writeFileSync(target, done.text, 'utf8');
     } catch {
       notice = 'missing';
     }
   }
-  await sendFile(context, message, notice, { filled: true });
+  await sendFile(context, message, notice, extra);
   if (!notice) postOpinions(shown.folder, shown.runDir);
   return undefined;
 }

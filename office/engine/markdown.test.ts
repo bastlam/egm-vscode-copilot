@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { parse, inline, editComment, readAnswers, fillAnswers } = require('../media/markdown.js');
+const { parse, inline, editComment, readAnswers, fillAnswers, readQuestions, editQuestion, newQuestions } = require('../media/markdown.js');
 
 test('inline spans: bold, italic, code and link text, never raw HTML', () => {
   assert.deepEqual(inline('**Bloquant** : `GET /api` et *note* [doc](http://x)'), [
@@ -104,4 +104,44 @@ test('answers are written in their fields only, and never over a change made els
   assert.deepEqual(fillAnswers(POINTS, [{ index: 0, was: 'Postgres', value: 'x' }]), { error: 'changed' });
   assert.deepEqual(fillAnswers(POINTS, [{ index: 9, was: '', value: 'x' }]), { error: 'changed' });
   assert.deepEqual(fillAnswers('# Rien', [{ index: 0, was: '', value: 'x' }]), { error: 'changed' });
+});
+
+const STATED = [
+  '# Avis', '', '## Les points', '', '### 1. Base', '', 'Contexte de la base.', '', '#### Détail', '', 'Suite.', '',
+  '### 2. Droits', '', 'Contexte des droits.', '', '## Autres', '', 'Rien.', '', '## Votre réponse', '',
+  '### 1. Base', '', '- **Votre décision** : SQLite', '- **Pourquoi** : ', '', '### 2. Droits', '', '- **Votre décision** : oui', '- **Pourquoi** : ', '',
+  '- **Nom et date** : Léa', '',
+].join('\n');
+
+test('a question is added, changed and removed with its text above, and nothing else moves', () => {
+  const { questions } = readQuestions(STATED);
+  assert.deepEqual(questions.map((q: any) => [q.number, q.name, q.detail]), [[1, 'Base', 'Contexte de la base.\n\n#### Détail\n\nSuite.'], [2, 'Droits', 'Contexte des droits.']]);
+  const added = editQuestion(STATED.replaceAll('\n', '\r\n'), { action: 'add', title: ' ## 7. Export ? ', detail: 'CSV\n## ou\n- **Pourquoi** : JSON' }).text;
+  assert.ok(!/[^\r]\n/.test(added));
+  const text = added.replaceAll('\r\n', '\n');
+  assert.ok(text.includes('Contexte des droits.\n\n### 3. Export ?\n\nCSV\n**ou**\n  - **Pourquoi** : JSON\n\n## Autres'));
+  assert.ok(text.endsWith('### 3. Export ?\n\n- **Votre décision** : \n- **Pourquoi** : \n\n- **Nom et date** : Léa\n'));
+  const third = readQuestions(text).questions[2];
+  assert.equal(editQuestion(text, { action: 'delete', index: 2, source: third.source }).text, STATED, 'removed: back to what it was');
+  // An edit keeps the number and the answer; a removal leaves the other numbers alone.
+  const edited = editQuestion(STATED, { action: 'edit', index: 0, source: questions[0].source, title: 'Quelle base ?', detail: '' }).text;
+  assert.equal(edited, STATED.replaceAll('### 1. Base', '### 1. Quelle base ?').replace('Contexte de la base.\n\n#### Détail\n\nSuite.\n\n', ''));
+  assert.deepEqual(readAnswers(edited).fields.map((f: any) => f.value), ['SQLite', '', 'oui', '', 'Léa']);
+  const less = editQuestion(STATED, { action: 'delete', index: 0, source: questions[0].source }).text;
+  assert.ok(!/Base|SQLite/.test(less) && less.includes('### 2. Droits'));
+  assert.deepEqual(editQuestion(STATED, { action: 'delete', index: 0, source: questions[1].source }), { error: 'changed' });
+  assert.deepEqual(editQuestion(STATED, { action: 'add', title: ' # ' }), { error: 'changed' });
+});
+
+test('questions are written in a new questionnaire, or in a document that had none', () => {
+  let text = newQuestions('Choix techniques', 'German');
+  text = editQuestion(text, { action: 'add', title: 'Welche Datenbank?', detail: 'SQLite oder Postgres' }).text;
+  text = editQuestion(text, { action: 'add', title: 'Export?' }).text;
+  assert.deepEqual(readQuestions(text).questions.map((q: any) => [q.title, q.detail]), [['1. Welche Datenbank?', 'SQLite oder Postgres'], ['2. Export?', '']]);
+  assert.deepEqual(readAnswers(text).fields.map((f: any) => f.kind), ['answer', 'why', 'answer', 'why', 'name']);
+  const plain = editQuestion('# Notes\n\n```\n## Your answer\n```\n', { action: 'add', title: 'Q', language: 'Italian' }).text;
+  assert.ok(plain.startsWith('# Notes\n\n```\n## Your answer\n```\n\n## La sua risposta\n\n### 1. Q\n\n- **La sua decisione** : '));
+  // The single question of the choice form is the Elephant's: a new one goes after it.
+  const choice = editQuestion('## Your answer\n\n- **Your choice** : A\n- **Why** : \n- **Name and date** : Bob\n', { action: 'add', title: 'And?' }).text;
+  assert.deepEqual(readAnswers(choice).fields.map((f: any) => [f.point, f.value]), [['', 'A'], ['', ''], ['1. And?', ''], ['1. And?', ''], ['', 'Bob']]);
 });

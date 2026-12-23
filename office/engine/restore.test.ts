@@ -42,17 +42,22 @@ test('a reply received is kept beside the document it answers, which stays as it
   const received = join(project, 'réponse (1).md');
   writeFileSync(received, `\uFEFF${text('la base', 'Léa')}`);
   const first = saveReceivedOpinion(runDir, project, received);
-  assert.equal(first, join(dir, '03-reply-réponse-1-.md'));
+  assert.equal(first, join(dir, '03-reply-réponse-1.md'));
   assert.equal(readFileSync(join(dir, '01-q.md'), 'utf8'), text('la base'));
   const listed = opinionDocuments(runDir, project).find((item: any) => item.received);
-  assert.deepEqual([listed.question, listed.name, listed.report], ['la base ?', 'Léa', 'runs/r/opinions/03-reply-réponse-1-.md']);
+  assert.deepEqual([listed.question, listed.name, listed.report], ['la base ?', 'Léa', 'runs/r/opinions/03-reply-réponse-1.md']);
   // A second person's reply never replaces the first; a file of the folder is not copied again.
   assert.match(saveReceivedOpinion(runDir, project, received), /04-reply/);
   assert.equal(saveReceivedOpinion(runDir, project, first), first);
-  // A file that comes from none of the documents: no question made up for it.
-  writeFileSync(received, 'Bonjour, je prends SQLite.');
-  saveReceivedOpinion(runDir, project, received);
-  assert.equal(opinionDocuments(runDir, project).find((item: any) => /05-reply/.test(item.report)).question, '');
+  // A questionnaire written beforehand: no reply, no question made up for it, named by its title.
+  writeFileSync(received, '# Choix techniques\n\nBonjour.');
+  assert.equal(saveReceivedOpinion(runDir, project, received), join(dir, '05-réponse-1.md'));
+  const added = opinionDocuments(runDir, project)[0];
+  assert.deepEqual([added.title, added.question, added.received], ['Choix techniques', '', undefined]);
+  // The same, filled in by someone, is a reply.
+  writeFileSync(received, '# Autre sujet\n\n## Your answer\n\n- **Your choice** : B\n');
+  assert.match(saveReceivedOpinion(runDir, project, received), /06-reply/);
+  assert.equal(opinionDocuments(runDir, project)[0].received, true);
 });
 
 const record = { workflow: 'egm-review', model: 'auto', language: 'French', turns: 12 };

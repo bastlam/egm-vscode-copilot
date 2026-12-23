@@ -468,10 +468,18 @@ tous les documents préparés pendant l'action, même pour une question déjà p
 Ouvert dans EGM Office, un de ces documents se termine par un formulaire : décision, pourquoi, nom
 et date. Ce qui est tapé est enregistré dans le fichier quand on quitte la case ; un fichier rempli
 dans l'éditeur ou par quelqu'un d'autre s'y retrouve aussi. **Utiliser dans ma réponse** met les
-décisions dans la case de réponse à l'éléphant, sans l'envoyer. Quand un collègue renvoie le
-document rempli, **Ouvrir une réponse reçue…** le prend où qu'il soit et en garde une copie dans
-`opinions/`, à côté de l'original. S'il a supprimé les libellés (« Votre décision »…), son texte est
-seulement affiché.
+décisions dans la case de réponse à l'éléphant, sans l'envoyer.
+
+Dans ce formulaire, **Modifier** et **Supprimer** agissent sur une question et sur le texte qui
+l'explique plus haut dans le document ; **Ajouter une question** en écrit une nouvelle. Les autres
+questions gardent leur numéro. La réponse déjà donnée est conservée quand on modifie sa question,
+et part avec elle quand on la supprime.
+
+Le bloc est là dès qu'une action est affichée, même terminée. **Ajouter un document…** prend un
+fichier Markdown où qu'il soit (la réponse renvoyée par un collègue, ou un questionnaire préparé à
+l'avance) et en garde une copie dans `opinions/`, à côté des autres. S'il n'a pas de question à
+remplir (libellés « Votre décision »… absents), son texte est affiché et on peut lui en ajouter.
+**Nouveau questionnaire…** en crée un vide. **✕** met un document à la corbeille du système.
 
 Une réponse reçue par message, sans le document, se colle sous **Quand la réponse arrive**.
 Collez la réponse avec le nom de son auteur ; **Utiliser dans ma

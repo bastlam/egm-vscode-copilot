@@ -28,6 +28,9 @@ function opinionDocuments(runDir, folder) {
       const { mtimeMs } = fs.statSync(path.join(dir, name));
       if (!fs.existsSync(file)) return [];
       const item = { report: path.relative(folder, file).split(path.sep).join('/'), question: String(saved.question ?? ''), note: String(saved.note ?? ''), mtime: mtimeMs };
+      // Added by the person, about no question of the Elephant: named by its own title.
+      const title = item.question || item.note ? '' : /^#\s+(.+?)\s*#*\s*$/m.exec(fs.readFileSync(file, 'utf8'))?.[1] ?? '';
+      if (title) item.title = title;
       if (!saved.received) return [item];
       const author = readAnswers(fs.readFileSync(file, 'utf8'))?.fields.find((field) => field.kind === 'name')?.value.split('\n')[0] ?? '';
       return [{ ...item, received: true, name: author }];
@@ -143,9 +146,10 @@ function undoResume(runDir) {
 }
 
 /**
- * Keeps a reply received (`file`, anywhere on the disk) beside the documents prepared in the run,
- * none of them replaced: several people can answer the same one. It takes over the question of the
- * document it shares the most lines with, when it clearly comes from one. Returns its path; a file
+ * Keeps a document added by the person (`file`, anywhere on the disk) beside those prepared in the
+ * run, none of them replaced: several people can answer the same one. When it clearly comes from
+ * one of them (the one it shares the most lines with), it is a reply to it and takes over its
+ * question; filled in, it is a reply too; otherwise it is a questionnaire to answer or to send. Returns its path; a file
  * already in the run's `opinions/` is returned as it is.
  */
 function saveReceivedOpinion(runDir, folder, file) {
@@ -161,12 +165,21 @@ function saveReceivedOpinion(runDir, folder, file) {
     if (share > best.share) best = { share, item };
   }
   const from = best.share >= 0.3 ? best.item : undefined;
+  const filled = readAnswers(text)?.fields.some((field) => field.value);
+  const base = path.basename(file, path.extname(file)).replace(/^\d+-/, '');
+  if (!from && !filled) return addOpinion(runDir, base, text);
+  return addOpinion(runDir, `reply-${base}`, text, { question: from?.question ?? '', note: from?.note || undefined, received: true });
+}
+
+/** Writes a new document in the run's `opinions/`, with what is kept beside it. Returns its path. */
+function addOpinion(runDir, name, text, saved = { question: '' }) {
+  const dir = path.join(runDir, 'opinions');
   fs.mkdirSync(dir, { recursive: true });
   const number = String(Math.max(0, ...fs.readdirSync(dir).map((name) => (/^\d+\.json$/.test(name) ? parseInt(name, 10) : 0))) + 1).padStart(2, '0');
-  const base = path.basename(file, path.extname(file)).replace(/^\d+-/, '').replace(/[^\p{L}\p{N}_.-]+/gu, '-').slice(0, 50) || 'reply';
-  const target = path.join(dir, `${number}-reply-${base}.md`);
+  const base = name.replace(/[^\p{L}\p{N}_.-]+/gu, '-').slice(0, 56).replace(/^[-.]+|[-.]+$/g, '') || 'document';
+  const target = path.join(dir, `${number}-${base}.md`);
   fs.writeFileSync(target, text);
-  fs.writeFileSync(path.join(dir, `${number}.json`), `${JSON.stringify({ file: path.basename(target), question: from?.question ?? '', note: from?.note || undefined, received: true }, null, 2)}\n`);
+  fs.writeFileSync(path.join(dir, `${number}.json`), `${JSON.stringify({ file: path.basename(target), ...saved }, null, 2)}\n`);
   return target;
 }
 
@@ -184,4 +197,4 @@ function namedDocuments(name, events, folder) {
   return [...new Set([...same, ...beside, path.resolve(folder, 'docs', 'designs', wanted)])];
 }
 
-module.exports = { readHistory, namedDocuments, opinionDocuments, saveReceivedOpinion, relativize, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume, beforeResumeStamp, dropBeforeResume };
+module.exports = { readHistory, namedDocuments, opinionDocuments, saveReceivedOpinion, addOpinion, relativize, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume, beforeResumeStamp, dropBeforeResume };

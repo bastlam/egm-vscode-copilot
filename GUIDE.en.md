@@ -430,9 +430,17 @@ block, under the goldfish, lists every document prepared in the action, even for
 Opened in EGM Office, one of these documents ends with a form: decision, why, name and date. What
 you type is saved in the file when you leave the box; a file filled in the editor, or by someone
 else, shows there too. **Use in my answer** puts the decisions into the answer box for the elephant,
-unsent. When a colleague sends the document back filled in, **Open a reply received…** takes it from
-wherever it is and keeps a copy in `opinions/`, beside the original. If they removed the labels
-("Your decision"…), their text is only shown.
+unsent.
+
+In this form, **Edit** and **Delete** act on a question and on the text that explains it higher in
+the document; **Add a question** writes a new one. The other questions keep their numbers. An answer
+already given stays when its question is edited, and goes with it when it is deleted.
+
+The block is there as soon as an action is shown, even a finished one. **Add a document…** takes a
+Markdown file from wherever it is (the reply a colleague sent back, or a questionnaire written
+beforehand) and keeps a copy in `opinions/`, beside the others. If it has no question to fill in (no
+"Your decision"… label), its text is shown and questions can be added to it. **New questionnaire…**
+creates an empty one. **✕** puts a document in the system's trash.
 
 A reply that came as a message, without the document, is pasted under **When the reply arrives**.
 Paste the reply with its author's name; **Use in my answer** puts both into

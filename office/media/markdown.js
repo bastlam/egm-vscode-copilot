@@ -181,8 +181,10 @@
     answer: ['Your choice', 'Your decision', 'Votre choix', 'Votre décision', 'Su elección', 'Su decisión', 'Ihre Wahl', 'Ihre Entscheidung', 'La sua scelta', 'La sua decisione', 'A sua escolha', 'A sua decisão'],
     why: ['Why', 'Pourquoi', 'Por qué', 'Warum', 'Perché', 'Porquê'],
     check: ['Conditions, or points to check', 'Conditions ou points à vérifier', 'Condiciones o puntos por comprobar', 'Bedingungen oder zu prüfende Punkte', 'Condizioni o punti da verificare', 'Condições ou pontos a verificar'],
-    name: ['Name and date', 'Nom et date', 'Nombre y fecha', 'Name und Datum', 'Nome e data'],
+    name: ['Name and date', 'Nom et date', 'Nombre y fecha', 'Name und Datum', 'Nome e data', 'Nome e data'],
   };
+  /** The languages of the lists above, in their order (`answer` has two labels for each). */
+  const ANSWER_LANGUAGES = ['English', 'French', 'Spanish', 'German', 'Italian', 'Portuguese'];
   const labelKey = (text) => String(text).replace(/[*_#]/g, '').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
   const HEADING_KEYS = new Set(ANSWER_HEADINGS.map(labelKey));
   const LABEL_KINDS = new Map(Object.entries(ANSWER_LABELS).flatMap(([kind, labels]) => labels.map((label) => [labelKey(label), kind])));
@@ -266,7 +268,138 @@
     return { text: lines.join(eol) };
   }
 
-  const api = { parse, inline, editComment, commentLines, readAnswers, fillAnswers };
+  /** The titles of a text, those shown in code blocks left out: [{ line, level, text }]. */
+  function titles(lines) {
+    const found = [];
+    let code = false;
+    lines.forEach((line, i) => {
+      if (/^\s*```/.test(line)) code = !code;
+      const h = !code && /^(#{1,6})\s+(.*?)\s*#*\s*$/.exec(line);
+      if (h) found.push({ line: i, level: h[1].length, text: h[2] });
+    });
+    return found;
+  }
+  const lastFull = (lines, from, to) => { let end = to; while (end > from && !lines[end].trim()) end -= 1; return end; };
+
+  /**
+   * The questions of an opinion document: the titles of its answer part, each with its text. The
+   * text is under the same title higher in the document when there is one (« The points, one by
+   * one »), else under the title itself, before its fields. Returns { heading, level, language,
+   * end, tail, questions }, `heading` -1 without an answer part; `tail`: the line the name field
+   * starts at, or one past the part's last line, where a new question goes. Each question:
+   * { title, number, name, detail, source, start, end, text: [from, to], twin }, lines 0-based;
+   * `source` is what it reads now, for editQuestion to compare.
+   */
+  function readQuestions(markdown) {
+    const lines = String(markdown ?? '').replace(/\r\n?/g, '\n').split('\n');
+    const all = titles(lines);
+    const at = all.findLastIndex((h) => HEADING_KEYS.has(labelKey(h.text)));
+    if (at < 0) return { heading: -1, level: 2, language: undefined, end: lines.length - 1, tail: lines.length, questions: [] };
+    const { line: heading, level, text: headingText } = all[at];
+    const after = all.slice(at + 1).find((h) => h.level <= level);
+    const end = lastFull(lines, heading, after ? after.line - 1 : lines.length - 1);
+    let tail = end + 1;
+    for (let i = heading + 1; i <= end; i += 1) if (answerField(lines[i])?.kind === 'name') { tail = i; break; }
+    const inside = all.filter((h) => h.line > heading && h.line <= end);
+    const questions = inside.map((h, i) => {
+      let last = (inside[i + 1]?.line ?? end + 1) - 1;
+      if (tail > h.line && tail <= last) last = tail - 1;
+      last = lastFull(lines, h.line, last);
+      const [, number, name] = /^(?:(\d+)[.)]\s+)?(.*)$/.exec(h.text);
+      let above = null;
+      const j = all.findIndex((other) => other.line < heading && labelKey(other.text) === labelKey(h.text));
+      if (j >= 0) {
+        const next = all.slice(j + 1).find((other) => other.level <= all[j].level);
+        above = { start: all[j].line, end: lastFull(lines, all[j].line, next.line - 1), level: all[j].level };
+      }
+      let first = h.line + 1;
+      while (first <= last && !answerField(lines[first])) first += 1;
+      const text = above ? [above.start + 1, above.end] : [h.line + 1, first - 1];
+      const detail = lines.slice(text[0], text[1] + 1).join('\n').trim();
+      return { title: h.text, number: Number(number) || 0, name, detail, source: `${h.text}\n${detail}`, start: h.line, end: last, text, twin: above };
+    });
+    const language = ANSWER_LANGUAGES[ANSWER_HEADINGS.findIndex((text) => labelKey(text) === labelKey(headingText))];
+    return { heading, level, language, end, tail, questions };
+  }
+
+  /** Puts `block` in place of `count` lines at `at`, with one blank line on each side of it. */
+  function place(lines, at, count, block) {
+    lines.splice(at, count);
+    let from = at;
+    while (from > 0 && !(lines[from - 1] ?? '').trim()) from -= 1;
+    let to = at;
+    while (to < lines.length && !lines[to].trim()) to += 1;
+    const more = to < lines.length;
+    lines.splice(from, to - from, ...(from ? [''] : []), ...block, ...(block.length && more ? [''] : []), ...(more ? [] : block.length ? [''] : []));
+  }
+
+  /** The text of a question as typed: a title in it would cut the document, so it becomes bold. */
+  function detailLines(detail, level) {
+    return String(detail ?? '').replace(/\r\n?/g, '\n').trim().split('\n').map((line) => {
+      const h = /^(#{1,6})\s+(.*?)\s*#*\s*$/.exec(line);
+      const safe = h && h[1].length <= level ? `**${h[2]}**` : line.trimEnd();
+      return answerField(safe) ? `  ${safe}` : safe;
+    });
+  }
+  const titleText = (title) => String(title ?? '').replace(/\s+/g, ' ').replace(/^[#\s]+/, '').replace(/^\d+[.)]\s+/, '').trim();
+
+  /**
+   * Adds, changes or removes a question of an opinion document. op: { action: 'add', title,
+   * detail, language } (language: of the answer part to create, when there is none);
+   * { action: 'edit', index, source, title, detail }; { action: 'delete', index, source }.
+   * `source`: the question as readQuestions gave it. Its answer is kept by an edit, and goes with a
+   * deletion. The other questions keep their numbers: the text may refer to them. Returns { text },
+   * or { error: 'changed' } when the file no longer has that question as it was shown.
+   */
+  function editQuestion(markdown, op) {
+    const original = String(markdown ?? '');
+    const eol = original.includes('\r\n') ? '\r\n' : '\n';
+    const lines = original.replace(/\r\n?/g, '\n').split('\n');
+    const form = readQuestions(original);
+    const name = titleText(op?.title);
+    if (op?.action === 'add') {
+      if (!name) return { error: 'changed' };
+      const lang = Math.max(0, ANSWER_LANGUAGES.indexOf(form.language ?? op.language));
+      const level = Math.min(6, form.level + 1);
+      const title = `${Math.max(0, ...form.questions.map((q) => q.number)) + 1}. ${name}`;
+      const fields = [`- **${ANSWER_LABELS.answer[lang * 2 + 1]}** : `, `- **${ANSWER_LABELS.why[lang]}** : `];
+      const above = form.questions.findLast((q) => q.twin)?.twin;
+      const detail = String(op.detail ?? '').trim() ? detailLines(op.detail, above ? above.level : 6) : [];
+      const block = [`${'#'.repeat(level)} ${title}`, '', ...(detail.length && !above ? [...detail, ''] : []), ...fields];
+      if (form.heading < 0) {
+        place(lines, lines.length, 0, [`## ${ANSWER_HEADINGS[lang]}`, '', ...block, '', `- **${ANSWER_LABELS.name[lang]}** : `]);
+      } else {
+        place(lines, form.tail, 0, block);
+        if (above) place(lines, above.end + 1, 0, [`${'#'.repeat(above.level)} ${title}`, ...(detail.length ? ['', ...detail] : [])]);
+      }
+      return { text: lines.join(eol) };
+    }
+    const q = form.questions[op?.index];
+    if (!q || q.source !== op.source) return { error: 'changed' };
+    if (op.action === 'delete') {
+      place(lines, q.start, q.end - q.start + 1, []);
+      if (q.twin) place(lines, q.twin.start, q.twin.end - q.twin.start + 1, []);
+      return { text: lines.join(eol) };
+    }
+    if (op.action !== 'edit' || !name) return { error: 'changed' };
+    const title = q.number ? `${q.number}. ${name}` : name;
+    const retitle = (line) => { lines[line] = `${/^#+/.exec(lines[line])[0]} ${title}`; };
+    retitle(q.start);
+    if (q.twin) retitle(q.twin.start);
+    if (String(op.detail ?? '').trim() !== q.detail) {
+      const detail = String(op.detail ?? '').trim() ? detailLines(op.detail, q.twin ? q.twin.level : 6) : [];
+      place(lines, q.text[0], Math.max(0, q.text[1] - q.text[0] + 1), detail);
+    }
+    return { text: lines.join(eol) };
+  }
+
+  /** A new document of questions, still without any: its title, and the name to fill in. */
+  function newQuestions(title, language) {
+    const lang = Math.max(0, ANSWER_LANGUAGES.indexOf(language));
+    return `# ${titleText(title)}\n\n## ${ANSWER_HEADINGS[lang]}\n\n- **${ANSWER_LABELS.name[lang]}** : \n`;
+  }
+
+  const api = { parse, inline, editComment, commentLines, readAnswers, fillAnswers, readQuestions, editQuestion, newQuestions };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.EGMMarkdown = api;
 }(typeof window !== 'undefined' ? window : globalThis));

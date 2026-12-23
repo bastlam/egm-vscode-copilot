@@ -502,10 +502,15 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   Le fichier `.md` reste la seule référence des réponses : `readAnswers()` et `fillAnswers()` de
   `markdown.js` lisent et écrivent ses champs par leurs libellés, dans les 6 langues (un test les
   compare à `WORDS`), et refusent d'écrire si le champ a changé depuis l'affichage. Le visualiseur
-  en fait un formulaire (message `opinion.fill`, réponse `report` avec `filled`). « Ouvrir une
-  réponse reçue » (`opinion.import`, `saveReceivedOpinion()`) copie le fichier dans `opinions/` avec
-  `received: true`, et lui donne la question du document dont il partage le plus de lignes ;
-  `lastOpinion()` ignore ces copies.
+  en fait un formulaire (message `opinion.fill`, réponse `report` avec `filled`). « Ajouter un
+  document » (`opinion.import`, `saveReceivedOpinion()`) copie le fichier dans `opinions/`. Il est une
+  réponse (`received: true`) s'il est rempli, ou s'il vient d'un document de l'action, celui dont il
+  partage le plus de lignes et dont il prend la question ; sinon c'est un questionnaire.
+  `lastOpinion()` ignore les réponses. « Nouveau questionnaire » (`opinion.new`) en crée un vide ;
+  `opinion.delete` met le `.md` à la corbeille et laisse son `.json`, pour qu'il revienne s'il est
+  restauré. `editQuestion()` (message `opinion.question`) ajoute, modifie ou retire une question :
+  son titre dans la partie réponse et, sous le même titre plus haut, son texte ; les numéros des
+  autres ne changent pas, car le texte peut s'y référer.
 - **Thèmes** (`egmOffice.theme`, commande « Changer le thème du bureau ») : `classic`,
   `modern`, `dim` : un fichier par thème dans
   [`media/themes/`](../../office/media/themes/) (décor, costumes, objet de rapport), avec leurs
