@@ -2780,6 +2780,7 @@
       if (!started) {
         receive(demo.reset);
         receive({ ...demo.flow, demo: true });
+        receive({ type: 'opinions', items: [] }); // as for a real action: a questionnaire can be written at once
       }
       // The demo's turns are short: the dunce brings the Elephant its coffee sooner.
       if (!started) scene.demo = true;
@@ -2873,7 +2874,9 @@
       receive({ type: 'opinions', items: opinionDocs.filter((item) => item.report !== message.path) });
       return true;
     }
-    if (message.type === 'opinion.new' && demoFiles) {
+    // Nothing to answer yet in the demo: « Add a document » brings a questionnaire too.
+    const toAnswer = opinionDocs.some((item) => !item.received && !item.title);
+    if (demoFiles && (message.type === 'opinion.new' || (message.type === 'opinion.import' && !toAnswer))) {
       const n = opinionDocs.filter((item) => item.title).length + 1;
       const file = `.egm-office/runs/demo/opinions/1${n}-questionnaire.md`;
       const title = `${t('opinion.newDefault')} ${n}`;
@@ -2882,9 +2885,9 @@
       receive({ type: 'opinions.show', path: file, created: true });
       return true;
     }
-    if (message.type === 'opinion.import' && demoFiles && opinionDocs.some((item) => Object.hasOwn(demoFiles, item.report))) {
+    if (message.type === 'opinion.import' && demoFiles) {
       // No file to pick in the demo: a colleague's made-up reply arrives.
-      const asked = opinionDocs.find((item) => !item.received);
+      const asked = opinionDocs.find((item) => !item.received && !item.title);
       const made = window.EGMDemo.opinionReply(t.lang, demoFiles[asked.report], window.EGMMarkdown.fillAnswers, window.EGMMarkdown.readAnswers);
       demoFiles[made.file] = made.text;
       receive({ type: 'opinions', items: [{ ...asked, report: made.file, received: true, name: made.name, mtime: Date.now() }, ...opinionDocs.filter((item) => item.report !== made.file)] });
@@ -3130,7 +3133,7 @@
       renderLeadFiles();
     } else if (data.type === 'opinions' && Array.isArray(data.items)) {
       opinionDocs = data.items.filter((item) => item && typeof item.report === 'string');
-      opinionsOpen = !demoFiles;
+      opinionsOpen = true;
       // Deleted: the question's own panel no longer offers it.
       if (opinion.file && !opinionDocs.some((item) => item.report === opinion.file)) {
         Object.assign(opinion, { file: '', checks: undefined });
