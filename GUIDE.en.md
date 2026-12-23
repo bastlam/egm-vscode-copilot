@@ -426,6 +426,29 @@ The reply may take days: stop the action, then **Resume** brings back the questi
 button the document. If a project document changed meanwhile, the elephant asks again: worded
 differently, its question does not find the prepared document, which stays in `opinions/`. The **Opinions asked**
 block, under the goldfish, lists every document prepared in the action, even for a past question.
+
+Opened in EGM Office, one of these documents ends with a form: decision, why, name and date. What
+you type is saved in the file when you leave the box; a file filled in the editor, or by someone
+else, shows there too. **Use in my answer** puts the decisions into the answer box for the elephant,
+unsent.
+
+In this form, **Edit** and **Delete** act on a question and on the text that explains it higher in
+the document; **Add a question** writes a new one. The other questions keep their numbers. An answer
+already given stays when its question is edited, and goes with it when it is deleted.
+
+On a document prepared by Willy, **Add information** writes an "Added information" section just
+before "Your answer", for what the document does not say. It stays apart from Willy's text, whose excerpts are
+checked word for word. Empty it to remove it.
+
+The block is there as soon as an action is shown, even a finished one. **Add a document…** takes a
+Markdown file from wherever it is (the reply a colleague sent back, or a questionnaire written
+beforehand) and keeps a copy in `opinions/`, beside the others. If it has no question to fill in (no
+"Your decision"… label), its text is shown and questions can be added to it. **New questionnaire…**
+creates an empty one: you first write its context (in Markdown, left empty if not needed), then its
+questions. **Edit the context**, under the title, brings you back to it. **✕** puts a document in
+the system's trash.
+
+A reply that came as a message, without the document, is pasted under **When the reply arrives**.
 Paste the reply with its author's name; **Use in my answer** puts both into
 the answer box, unsent, asking the elephant to record who gave this opinion and why. Each
 document costs one engine request; a more capable model gives a more useful document.
@@ -521,7 +544,7 @@ The theme applies immediately to an open office. Character clothing, desk report
 stage movements follow the selected theme.
 
 Working files—prompts, goldfish responses, and logs—go into `.egm-office/` at the project
-root, which keeps itself out of git (it holds its own `.gitignore`). EGM deliverables are written to the project
+root, which keeps itself out of git (it holds its own `.gitignore`) unless you share it (below). EGM deliverables are written to the project
 as in chat mode.
 
 A line at the bottom of the panel totals what the action consumed, as the engine's
@@ -548,6 +571,12 @@ their reports, documents written and consumption, with links to the files. If VS
 holds the agents' live activity ("see what it is doing"), it closes the file, by elephant turn
 and by goldfish; it is missing from an export made after a restart. To keep it in git,
 save it outside `.egm-office/`.
+
+**Passing on an action when something went wrong:** the command **EGM Office: Archive an action
+(zip) for analysis** gathers in a zip the action's folder (journal, elephant turns, questions and
+answers, goldfish reports, commands asked), the useful versions and, if you choose so, the documents
+written. The notification settings, which hold keys, are left out. Nothing is sent: **read the
+archive before passing it on**, it holds excerpts of the project and paths of your machine.
 
 **The elephant at work**: in its turn, its bubble in the office shows what it is doing, from
 that same live activity: a magnifying glass when it reads or searches (it holds a sheet up), a
@@ -594,6 +623,21 @@ all your projects, or in the workspace when it already sets that setting. The wo
 applies to the next actions: the one in progress, or a resumed one, keeps its own; keep the same
 from the brainstorm to the resolution of a study. **All EGM Office settings…** opens the others. The **gear**, to the right of **Help**, opens the same block at any
 time; a click elsewhere or <kbd>Esc</kbd> closes it.
+
+**Sharing actions in Git:** in a git project, the box **Share this project's EGM actions in Git**
+(gear, off by default) lets `.egm-office/` be committed, to resume an action on another machine or
+hand it to a colleague. EGM Office only changes the `.gitignore` files: you commit, preferably an
+action that is paused or finished. The choice is kept in `.egm-office/.gitignore`, so it goes with
+the repository, and an EGM update respects it.
+
+- Anyone with access to the repository can read the questions, answers, exchanges with Willy,
+  opinions received and reports, and paths of your machine.
+- Elsewhere, **Resume** finds the project's documents and reports. The agent's conversation, kept by
+  its CLI, stays on the first machine: the elephant starts again from the history and reads the
+  documents, with a less complete context. The same engine is needed, installed and signed in.
+- Commands allowed "for this action" are not shared: each person gives their own.
+- Do not resume the same action from two machines at once: its files would conflict.
+- Unticking the box does not take out of git what is already there; EGM Office gives the command.
 
 Rarer settings, in VS Code's settings: `egmOffice.fontSize` (the same text size, 9 to 24 px),
 `egmOffice.maxParallel` (goldfish working at the same time, 8 by default), and

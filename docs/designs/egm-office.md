@@ -19,7 +19,7 @@ validations EGM par des boutons.
   capturée sur la sortie standard. Le lead n'a aucun outil de sous-agent.
 - **Mêmes livrables que le mode classique**, aux mêmes endroits du projet ; les fichiers de
   travail vont dans `.egm-office/`, que le moteur crée avec un `.gitignore` qui l'exclut de
-  git (`ignoreWorkFolder()`).
+  git (`ignoreWorkFolder()`), sauf choix contraire (« Partage dans Git », plus bas).
 - **Pas de modèle embarqué, pas de dépendance npm, pas de compilation** : le moteur est en
   TypeScript chargé directement par le Node de VS Code ; l'extension est en CommonJS ; le
   VSIX est construit en Python.
@@ -499,6 +499,21 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   continuer après une étape) ; la question d'étape n'est alors citée qu'à la fin.
   `lastOpinion()` les retrouve pour la même question après une reprise, et le bloc « Avis demandés »
   (`#opinions-card`, message `opinions`, `opinionDocuments()` de `restore.cjs`) les liste tous.
+  Le fichier `.md` reste la seule référence des réponses : `readAnswers()` et `fillAnswers()` de
+  `markdown.js` lisent et écrivent ses champs par leurs libellés, dans les 6 langues (un test les
+  compare à `WORDS`), et refusent d'écrire si le champ a changé depuis l'affichage. Le visualiseur
+  en fait un formulaire (message `opinion.fill`, réponse `report` avec `filled`). « Ajouter un
+  document » (`opinion.import`, `saveReceivedOpinion()`) copie le fichier dans `opinions/`. Il est une
+  réponse (`received: true`) s'il est rempli, ou s'il vient d'un document de l'action, celui dont il
+  partage le plus de lignes et dont il prend la question ; sinon c'est un questionnaire.
+  `lastOpinion()` ignore les réponses. « Nouveau questionnaire » (`opinion.new`) en crée un vide, dont
+  le contexte (`readContext()` : tout ce qui sépare le titre de la partie réponse) se modifie dans le
+  visualiseur, mais pas celui d'un document préparé par Willy, vérifié mot pour mot : les
+  informations ajoutées y ont leur propre section, juste avant la partie réponse (`readNote()`) ;
+  `opinion.delete` met le `.md` à la corbeille et laisse son `.json`, pour qu'il revienne s'il est
+  restauré. `editQuestion()` (message `opinion.question`) ajoute, modifie ou retire une question :
+  son titre dans la partie réponse et, sous le même titre plus haut, son texte ; les numéros des
+  autres ne changent pas, car le texte peut s'y référer.
 - **Thèmes** (`egmOffice.theme`, commande « Changer le thème du bureau ») : `classic`,
   `modern`, `dim` : un fichier par thème dans
   [`media/themes/`](../../office/media/themes/) (décor, costumes, objet de rapport), avec leurs
@@ -582,6 +597,20 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   fichier écrit. L'activité en direct gardée en mémoire par l'extension (`activity`, jamais
   écrite sur disque) est ajoutée à la fin si elle est là (`activityMarkdown()`), groupée par tour
   de l'éléphant et par essai de goldfish. Pas de bouton pour la démo ni pour les goldfish du chat (pas de run).
+- **Partage dans Git** : la case `#set-share` (message `settings.share`, `shareActions()`) n'est
+  proposée que dans un projet sous git. [`share.cjs`](../../office/share.cjs) écrit le choix dans
+  `.egm-office/.gitignore` (première ligne `# egm-office: shared`) et ôte ou remet
+  `/.egm-office/` dans le bloc de l'installateur, qui lit cette même ligne. Restent exclus
+  `approvals/` (une autorisation donnée sur une machine ne vaut pas ailleurs), le fichier de
+  lancement et les copies d'avant reprise. Le journal garde les chemins absolus de la machine où
+  chaque partie a été jouée ; [`history.cjs`](../../office/history.cjs) les ramène au projet local
+  à la lecture, d'après le `runDir` de chaque `run.start`. La session absente suit le chemin
+  existant d'une session perdue (`recover()`).
+- **Archive d'une action** : `egmOffice.exportArchive` écrit un zip
+  ([`archive.cjs`](../../office/archive.cjs), sans dépendance) : `run/` (le dossier de l'action),
+  `documents/` au choix, `diagnostics.json` (versions, quelques réglages nommés un par un, jamais ceux
+  d'Apprise) et `activity.json` si l'activité est encore en mémoire. La session de l'agent, gardée
+  par le CLI dans le dossier de l'utilisateur, n'y est pas.
 - **Journal et rapports** : texte de l'éléphant, constats par goldfish avec gravités
   ([`summarizeReport()`](../../office/engine/protocol.ts)), fichiers lus ou écrits. Les
   rapports s'affichent avec [`markdown.js`](../../office/media/markdown.js) (rendu sans

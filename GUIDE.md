@@ -195,7 +195,7 @@ En portée projet, si le projet est sous git, l'installation ajoute à son `.git
 bloc balisé `# >>> EGM (egm-copilot)` qui garde hors de git les fichiers installés
 (`.github/egm-copilot/`, `.github/agents/egm*.agent.md`, `.github/skills/egm-*/`) et le
 dossier de travail d'EGM Office (`.egm-office/`). Le reste du fichier, dont
-`.github/copilot-instructions.md`, n'est pas touché ; `uninstall` retire ce bloc. `EGM_PYTHON` permet de choisir l'exécutable Python des installateurs.
+`.github/copilot-instructions.md`, n'est pas touché (`.egm-office/` n'y est pas si le projet partage ses actions) ; `uninstall` retire ce bloc. `EGM_PYTHON` permet de choisir l'exécutable Python des installateurs.
 Si cette variable est définie, un exécutable absent ou incompatible provoque
 une erreur, sans téléchargement de secours.
 
@@ -464,6 +464,30 @@ même bouton le document. Si un document du projet a changé entre-temps, l'él�
 question : formulée autrement, elle ne retrouve pas le document préparé, qui reste dans
 `opinions/`. Le bloc **Avis demandés**, sous les goldfish, liste
 tous les documents préparés pendant l'action, même pour une question déjà passée.
+
+Ouvert dans EGM Office, un de ces documents se termine par un formulaire : décision, pourquoi, nom
+et date. Ce qui est tapé est enregistré dans le fichier quand on quitte la case ; un fichier rempli
+dans l'éditeur ou par quelqu'un d'autre s'y retrouve aussi. **Utiliser dans ma réponse** met les
+décisions dans la case de réponse à l'éléphant, sans l'envoyer.
+
+Dans ce formulaire, **Modifier** et **Supprimer** agissent sur une question et sur le texte qui
+l'explique plus haut dans le document ; **Ajouter une question** en écrit une nouvelle. Les autres
+questions gardent leur numéro. La réponse déjà donnée est conservée quand on modifie sa question,
+et part avec elle quand on la supprime.
+
+Sur un document préparé par Willy, **Ajouter des informations** écrit une section « Informations
+ajoutées » juste avant « Votre réponse », pour ce que le document ne dit pas. Elle reste distincte du texte de
+Willy, dont les extraits sont vérifiés mot pour mot. Videz-la pour la retirer.
+
+Le bloc est là dès qu'une action est affichée, même terminée. **Ajouter un document…** prend un
+fichier Markdown où qu'il soit (la réponse renvoyée par un collègue, ou un questionnaire préparé à
+l'avance) et en garde une copie dans `opinions/`, à côté des autres. S'il n'a pas de question à
+remplir (libellés « Votre décision »… absents), son texte est affiché et on peut lui en ajouter.
+**Nouveau questionnaire…** en crée un vide : vous écrivez d'abord son contexte (en Markdown, laissé
+vide si inutile), puis ses questions. **Modifier le contexte**, sous le titre, permet d'y revenir.
+**✕** met un document à la corbeille du système.
+
+Une réponse reçue par message, sans le document, se colle sous **Quand la réponse arrive**.
 Collez la réponse avec le nom de son auteur ; **Utiliser dans ma
 réponse** met les deux dans la case de réponse, sans l'envoyer, en demandant à l'éléphant de noter
 qui a donné cet avis et pourquoi. Chaque document coûte une requête du moteur ; un modèle plus
@@ -626,6 +650,13 @@ liens vers les fichiers. Si VS Code a encore en mémoire l'activité des agents 
 fait »), elle termine le fichier, par tour de l'éléphant et par goldfish ; elle manque dans un
 export fait après un redémarrage. Pour le garder dans git, enregistrez-le hors de `.egm-office/`.
 
+**Transmettre une action en cas de souci** : la commande **EGM Office : Créer l'archive (zip) d'une
+action, pour analyse** réunit dans un zip le dossier de l'action (journal, tours de l'éléphant,
+questions et réponses, rapports des goldfish, commandes demandées), les versions utiles et, au
+choix, les documents écrits. Les réglages de notification, qui contiennent des clés, n'y sont pas.
+Rien n'est envoyé : **relisez l'archive avant de la transmettre**, elle contient des extraits du
+projet et des chemins de votre machine.
+
 **L'éléphant au travail** : pendant son tour, sa bulle dans le bureau montre ce qu'il fait,
 d'après ce même suivi en direct : une loupe quand il lit ou cherche (il tient une feuille), un
 crayon quand il écrit (une feuille de plus sur la pile de son bureau), un petit écran pour une
@@ -647,7 +678,7 @@ est ouvert, et n'existe pas pour les tours d'une partie de l'action jouée avant
 
 Les fichiers de travail (requêtes, réponses des goldfish, journal) vont dans
 `.egm-office/` à la racine du projet, qui s'exclut lui-même de git (il contient son propre
-`.gitignore`). Les livrables EGM
+`.gitignore`), sauf si vous choisissez de le partager (ci-dessous). Les livrables EGM
 sont écrits dans le projet comme en mode classique. Chaque goldfish consomme des
 requêtes Copilot : un brainstorm en lance 7, une revue complète une dizaine.
 
@@ -691,6 +722,22 @@ réglage. La langue de travail vaut pour les prochaines actions : celle en cours
 reprise, garde la sienne ; gardez la même du brainstorm à la résolution d'une étude. **Tous les
 réglages d'EGM Office…** ouvre les autres. La **roue dentée**, à droite
 d'**Aide**, ouvre ce même cadre à tout moment ; un clic ailleurs ou <kbd>Échap</kbd> le referme.
+
+**Partager les actions dans Git** : dans un projet sous git, la case **Partager les actions EGM de
+ce projet dans Git** (roue dentée, désactivée par défaut) permet de commiter `.egm-office/`, pour
+reprendre une action sur une autre machine ou la confier à un collègue. EGM Office ne change que
+les `.gitignore` : c'est vous qui committez, de préférence une action en pause ou terminée. Le
+choix est enregistré dans `.egm-office/.gitignore`, donc partagé avec le dépôt, et une mise à jour
+d'EGM le respecte.
+
+- Toute personne ayant accès au dépôt peut lire les questions, réponses, échanges avec Willy, avis
+  reçus et rapports, ainsi que des chemins de votre machine.
+- Ailleurs, **Reprendre** retrouve les documents et les rapports du projet. La conversation de
+  l'agent, gardée par son CLI, reste sur la première machine : l'éléphant repart de l'historique et
+  relit les documents, avec un contexte moins complet. Il faut le même moteur, installé et connecté.
+- Les commandes autorisées « pour cette action » ne sont pas partagées : chacun donne les siennes.
+- Ne reprenez pas la même action à deux en même temps : ses fichiers entreraient en conflit.
+- Décocher la case ne retire pas de git ce qui y est déjà ; EGM Office donne la commande.
 
 **Sortir des relectures d'EGM Lite** : EGM Lite ne valide la checklist (avant
 l'implémentation) ou le code (après) que sur une relecture sans aucun constat. Or un goldfish

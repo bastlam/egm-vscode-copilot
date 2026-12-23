@@ -10,6 +10,7 @@
   "command.resume": "EGM-Aktion fortsetzen",
   "command.stop": "Laufende Aktion stoppen",
   "command.exportJournal": "Journal der angezeigten Aktion exportieren",
+  "command.exportArchive": "Aktion als Zip-Archiv speichern, zur Analyse",
   "command.addPath": "Pfad zu EGM Office hinzufügen",
   "command.attachFiles": "Dateien anhängen…",
   "command.attachFolders": "Ordner anhängen…",

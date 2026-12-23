@@ -198,6 +198,21 @@ class InstallationTests(unittest.TestCase):
         update_gitignore(project, add=False)
         self.assertFalse((project / ".gitignore").exists(), "a .gitignore holding only the block goes with it")
 
+    def test_gitignore_block_leaves_out_the_work_folder_of_a_project_that_shares_it(self):
+        project = (self.base / "shared").resolve()
+        (project / ".git").mkdir(parents=True)
+        update_gitignore(project)
+        own = project / ".egm-office" / ".gitignore"
+        own.parent.mkdir()
+        own.write_text("*\n", encoding="utf-8")
+        self.assertIsNone(update_gitignore(project), "not shared: nothing changes")
+        own.write_text("# egm-office: shared\n/runs/*/approvals/\n", encoding="utf-8")
+        self.assertEqual(update_gitignore(project), project / ".gitignore")
+        lines = (project / ".gitignore").read_text(encoding="utf-8").splitlines()
+        self.assertNotIn("/.egm-office/", lines)
+        self.assertIn("/.github/egm-copilot/", lines)
+        self.assertIsNone(update_gitignore(project), "an update keeps the choice")
+
     def test_incomplete_source_is_rejected(self):
         (self.source / "agents/design_critic.md").unlink()
         with self.assertRaisesRegex(ValueError, "Incomplete"):

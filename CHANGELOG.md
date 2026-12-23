@@ -1,5 +1,30 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Répondre à un avis demandé dans le visualiseur** : la partie « Votre réponse » du document
+  devient un formulaire (décision, pourquoi, nom et date). Ce qui est tapé est enregistré dans le
+  fichier `.md`, qu'on peut toujours remplir dans l'éditeur ou envoyer. **Utiliser dans ma
+  réponse** met les décisions dans la réponse à l'éléphant, point par point, sans l'envoyer, et
+  signale les points sans décision. Si l'avis concerne une question déjà passée, le texte le dit.
+- **Ajouter un document…**, dans le bloc « Avis demandés », à tout moment pendant ou après une
+  action : la réponse renvoyée par un collègue, ou un questionnaire préparé à l'avance, où qu'il
+  soit. Une copie est gardée avec l'action, sans remplacer l'original. **Nouveau questionnaire…** en
+  crée un vide, avec un contexte puis des questions, et ✕ met un document à la corbeille.
+- **Questions d'un avis modifiables dans le visualiseur** : ajouter, modifier ou supprimer une
+  question, avec le texte qui l'explique. **Ajouter des informations** complète un document préparé
+  par Willy, dans une section à part.
+- Commande **Créer l'archive (zip) d'une action, pour analyse** : le dossier de l'action, les
+  versions utiles et, au choix, les documents écrits, à transmettre en cas de souci. Rien n'est
+  envoyé.
+- **Partager les actions EGM de ce projet dans Git** : case de la roue dentée, désactivée par
+  défaut, qui permet de commiter `.egm-office/` pour reprendre une action sur une autre machine ou
+  par un collègue. Les autorisations de commandes ne sont pas partagées. L'installateur respecte ce
+  choix.
+- Une action reprise dans un projet déplacé ou cloné ailleurs retrouve ses documents et rapports.
+
 ## 0.56.1 — 2026-12-23
 
 ### EGM Office (extension 0.56.1)

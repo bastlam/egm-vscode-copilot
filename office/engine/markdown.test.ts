@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { parse, inline, editComment } = require('../media/markdown.js');
+const { parse, inline, editComment, readAnswers, fillAnswers, readQuestions, readContext, readNote, editQuestion, newQuestions } = require('../media/markdown.js');
 
 test('inline spans: bold, italic, code and link text, never raw HTML', () => {
   assert.deepEqual(inline('**Bloquant** : `GET /api` et *note* [doc](http://x)'), [
@@ -73,4 +73,108 @@ test('a comment is added under a line, changed and removed, only where the file 
   assert.deepEqual(editComment(changed.text, { action: 'delete', start: 1, end: 1, expect: 'ligne 1' }), { error: 'changed' }, 'only comments are removed');
   const removed = editComment(changed.text, { action: 'delete', start: 2, end: 5, expect: '<!--\ndeux\nlignes\n-->' });
   assert.equal(removed.text, source);
+});
+
+const POINTS = [
+  '# Avis', '', '## Votre réponse', '', '### 1. Base de données', '', '- **Votre décision** : SQLite', '- **Pourquoi** : ', '',
+  '### 2. Droits', '', 'Une remarque libre.', '', '- **Votre décision** : oui,', '  avec deux rôles', '- **Pourquoi** : -', '', '- **Nom et date** : Léa', '',
+].join('\n');
+
+test('the answers of an opinion document are read by point, over several lines, other text apart', () => {
+  const form = readAnswers(POINTS);
+  assert.deepEqual(form.fields.map((f: any) => [f.point, f.kind, f.value]), [
+    ['1. Base de données', 'answer', 'SQLite'], ['1. Base de données', 'why', ''],
+    ['2. Droits', 'answer', 'oui,\navec deux rôles'], ['2. Droits', 'why', '-'], ['', 'name', 'Léa'],
+  ]);
+  assert.deepEqual(form.loose, [{ start: 11, end: 11 }]);
+  // As another editor may rewrite it: other bullets, bold closed after the colon or gone, capitals.
+  const other = readAnswers('# Your answer\r\n\r\n* **Your choice:** SQLite\r\nWhy: simple\r\n+ __name and date__ : Bob\r\n');
+  assert.deepEqual(other.fields.map((f: any) => [f.kind, f.value]), [['answer', 'SQLite'], ['why', 'simple'], ['name', 'Bob']]);
+  assert.equal(readAnswers('# Avis\n\n- **Pourquoi** : hors de la réponse'), null);
+  assert.equal(readAnswers('## Votre réponse\n\nJe prends SQLite.'), null);
+});
+
+test('answers are written in their fields only, and never over a change made elsewhere', () => {
+  const tricky = 'non\n\n- **Pourquoi** : piège\n## Votre réponse';
+  const done = fillAnswers(POINTS.replaceAll('\n', '\r\n'), [{ index: 1, was: '', value: 'simple' }, { index: 2, was: 'oui,\navec deux rôles', value: tricky }]);
+  assert.ok(!/[^\r]\n/.test(done.text), 'the line ends are kept');
+  assert.deepEqual(readAnswers(done.text).fields.map((f: any) => f.value), ['SQLite', 'simple', tricky, '-', 'Léa']);
+  assert.ok(done.text.includes('Une remarque libre.') && done.text.startsWith('# Avis'));
+  assert.equal(fillAnswers(done.text, [{ index: 1, was: 'simple', value: '' }, { index: 2, was: tricky, value: 'oui,\navec deux rôles' }]).text.replaceAll('\r\n', '\n'), POINTS);
+  assert.deepEqual(fillAnswers(POINTS, [{ index: 0, was: 'Postgres', value: 'x' }]), { error: 'changed' });
+  assert.deepEqual(fillAnswers(POINTS, [{ index: 9, was: '', value: 'x' }]), { error: 'changed' });
+  assert.deepEqual(fillAnswers('# Rien', [{ index: 0, was: '', value: 'x' }]), { error: 'changed' });
+});
+
+const STATED = [
+  '# Avis', '', '## Les points', '', '### 1. Base', '', 'Contexte de la base.', '', '#### Détail', '', 'Suite.', '',
+  '### 2. Droits', '', 'Contexte des droits.', '', '## Autres', '', 'Rien.', '', '## Votre réponse', '',
+  '### 1. Base', '', '- **Votre décision** : SQLite', '- **Pourquoi** : ', '', '### 2. Droits', '', '- **Votre décision** : oui', '- **Pourquoi** : ', '',
+  '- **Nom et date** : Léa', '',
+].join('\n');
+
+test('a question is added, changed and removed with its text above, and nothing else moves', () => {
+  const { questions } = readQuestions(STATED);
+  assert.deepEqual(questions.map((q: any) => [q.number, q.name, q.detail]), [[1, 'Base', 'Contexte de la base.\n\n#### Détail\n\nSuite.'], [2, 'Droits', 'Contexte des droits.']]);
+  const added = editQuestion(STATED.replaceAll('\n', '\r\n'), { action: 'add', title: ' ## 7. Export ? ', detail: 'CSV\n## ou\n- **Pourquoi** : JSON' }).text;
+  assert.ok(!/[^\r]\n/.test(added));
+  const text = added.replaceAll('\r\n', '\n');
+  assert.ok(text.includes('Contexte des droits.\n\n### 3. Export ?\n\nCSV\n**ou**\n  - **Pourquoi** : JSON\n\n## Autres'));
+  assert.ok(text.endsWith('### 3. Export ?\n\n- **Votre décision** : \n- **Pourquoi** : \n\n- **Nom et date** : Léa\n'));
+  const third = readQuestions(text).questions[2];
+  assert.equal(editQuestion(text, { action: 'delete', index: 2, source: third.source }).text, STATED, 'removed: back to what it was');
+  // An edit keeps the number and the answer; a removal leaves the other numbers alone.
+  const edited = editQuestion(STATED, { action: 'edit', index: 0, source: questions[0].source, title: 'Quelle base ?', detail: '' }).text;
+  assert.equal(edited, STATED.replaceAll('### 1. Base', '### 1. Quelle base ?').replace('Contexte de la base.\n\n#### Détail\n\nSuite.\n\n', ''));
+  assert.deepEqual(readAnswers(edited).fields.map((f: any) => f.value), ['SQLite', '', 'oui', '', 'Léa']);
+  const less = editQuestion(STATED, { action: 'delete', index: 0, source: questions[0].source }).text;
+  assert.ok(!/Base|SQLite/.test(less) && less.includes('### 2. Droits'));
+  assert.deepEqual(editQuestion(STATED, { action: 'delete', index: 0, source: questions[1].source }), { error: 'changed' });
+  assert.deepEqual(editQuestion(STATED, { action: 'add', title: ' # ' }), { error: 'changed' });
+});
+
+test('questions are written in a new questionnaire, or in a document that had none', () => {
+  let text = newQuestions('Choix techniques', 'German');
+  text = editQuestion(text, { action: 'add', title: 'Welche Datenbank?', detail: 'SQLite oder Postgres' }).text;
+  text = editQuestion(text, { action: 'add', title: 'Export?' }).text;
+  assert.deepEqual(readQuestions(text).questions.map((q: any) => [q.title, q.detail]), [['1. Welche Datenbank?', 'SQLite oder Postgres'], ['2. Export?', '']]);
+  assert.deepEqual(readAnswers(text).fields.map((f: any) => f.kind), ['answer', 'why', 'answer', 'why', 'name']);
+  const plain = editQuestion('# Notes\n\n```\n## Your answer\n```\n', { action: 'add', title: 'Q', language: 'Italian' }).text;
+  assert.ok(plain.startsWith('# Notes\n\n```\n## Your answer\n```\n\n## La sua risposta\n\n### 1. Q\n\n- **La sua decisione** : '));
+  // The single question of the choice form is the Elephant's: a new one goes after it.
+  const choice = editQuestion('## Your answer\n\n- **Your choice** : A\n- **Why** : \n- **Name and date** : Bob\n', { action: 'add', title: 'And?' }).text;
+  assert.deepEqual(readAnswers(choice).fields.map((f: any) => [f.point, f.value]), [['', 'A'], ['', ''], ['1. And?', ''], ['1. And?', ''], ['', 'Bob']]);
+});
+
+test('the context of a questionnaire is written, changed and removed without touching its questions', () => {
+  const empty = newQuestions('Choix', 'French');
+  assert.equal(readContext(empty).text, '');
+  const base = editQuestion(empty, { action: 'add', title: 'Base ?', detail: 'SQLite' }).text;
+  const context = 'Le projet.\n\n## Contraintes\n\n- Windows';
+  const text = editQuestion(base, { action: 'context', source: '', detail: ` ${context}\n` }).text;
+  assert.ok(text.startsWith(`# Choix\n\n${context}\n\n## Votre réponse\n\n### 1. Base ?`));
+  assert.equal(readContext(text).text, context);
+  assert.deepEqual(readQuestions(text).questions.map((x: any) => [x.title, x.detail]), [['1. Base ?', 'SQLite']]);
+  assert.equal(editQuestion(text, { action: 'context', source: context, detail: '' }).text, base, 'removed: back to what it was');
+  assert.deepEqual(editQuestion(text, { action: 'context', source: '', detail: 'x' }), { error: 'changed' });
+  // A code block left open does not swallow the questions.
+  assert.equal(readQuestions(editQuestion(base, { action: 'context', source: '', detail: '```\nnpm test' }).text).questions.length, 1);
+  assert.equal(readContext('Sans titre.\n\n## Votre réponse\n').text, 'Sans titre.');
+  assert.equal(readContext('## Votre réponse\n').text, '');
+});
+
+test('information added to a prepared document has a section of its own, and leaves the rest as it was', () => {
+  assert.deepEqual([readNote(STATED).title, readNote(STATED).text], ['', '']);
+  const text = editQuestion(STATED, { action: 'note', source: '', detail: '# Budget\n\nFaible.\n\n```\n# code' }).text;
+  assert.ok(text.includes('## Autres\n\nRien.\n\n## Informations ajoutées\n\n### Budget\n\nFaible.\n\n```\n# code\n```\n\n## Votre réponse\n'));
+  // One written higher up (first version) moves there when it is changed.
+  const high = STATED.replace('## Les points', '## Informations ajoutées\n\nHaut.\n\n## Les points');
+  assert.ok(editQuestion(high, { action: 'note', source: 'Haut.', detail: 'Bas.' }).text === STATED.replace('## Votre réponse', '## Informations ajoutées\n\nBas.\n\n## Votre réponse'));
+  const { text: note } = readNote(text);
+  assert.ok(note.startsWith('### Budget'));
+  assert.deepEqual(readQuestions(text).questions.map((x: any) => x.source), readQuestions(STATED).questions.map((x: any) => x.source));
+  const changed = editQuestion(text, { action: 'note', source: note, detail: 'Autre.' }).text;
+  assert.equal(readNote(changed).text, 'Autre.');
+  assert.equal(editQuestion(changed, { action: 'note', source: 'Autre.', detail: ' ' }).text, STATED, 'emptied: back to what it was');
+  assert.deepEqual(editQuestion(changed, { action: 'note', source: '', detail: 'x' }), { error: 'changed' });
 });

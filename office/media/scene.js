@@ -116,6 +116,7 @@
       this.pondering = false;
       this.sleepAt = 0;
       this.night = 1; // 0 = day, 1 = night: follows asleep over about two seconds
+      this.dark = 1; // the room itself: as the night, but lit while the dunce woken by a click walks
       this.fit();
       window.addEventListener('resize', () => this.fit());
       this.offset = 0; // added by advance(): the scene clock may run ahead of the page clock
@@ -197,7 +198,8 @@
     /**
      * A click on the dunce. Seated, it gets up and walks to a free chair (perhaps the same one);
      * walking, it trips and falls. Three falls within 15 s and it grumbles before walking on.
-     * Asleep (no action running), it wakes up for a while and reacts the same way. Returns false
+     * Asleep (no action running), it wakes up and reacts the same way, the room lit (`lit`) until it
+     * sits down and dozes off again; the Elephant sleeps on. Returns false
      * while it is on the floor or grumbling (clicks are ignored then).
      */
     pokeDunce(t = this.now()) {
@@ -205,6 +207,7 @@
       if (d.state === 'fall' || d.state === 'grumble' || d.state === 'helping') return false;
       d.awakeUntil = t + 25_000;
       d.sleeping = false;
+      d.lit = this.asleep;
       if (d.state === 'sit') {
         Object.assign(d, { bubble: pick(DUNCE_POKED, d.lastTalk), bubbleUntil: t + 1500, nextBubble: t + 6000 });
         d.lastTalk = d.bubble;
@@ -450,7 +453,12 @@
         if (t > d.bubbleUntil) Object.assign(d, { bubble: d.help === 'thinking' ? 'thinking' : 'question', bubbleUntil: Infinity });
         return;
       }
-      // A click wakes it for a while, even when the office sleeps.
+      if (d.lit && (!this.asleep || d.state === 'sit' || d.state === 'helping')) {
+        // Seated again (or an action started): lights out, and it dozes off.
+        d.lit = false;
+        if (this.asleep) d.awakeUntil = t + 1500;
+      }
+      // A click wakes it, even when the office sleeps.
       d.sleeping = this.asleep && d.state === 'sit' && t >= d.awakeUntil;
       if (d.sleeping) {
         // Fast asleep on its chair: no wandering, a slow "zzz" coming and going.
@@ -836,6 +844,10 @@
       const dusk = this.asleep ? 1 : 0;
       if (this.fade?.to !== dusk) this.fade = { to: dusk, from: this.night, at: t };
       this.night = this.fade.from + (dusk - this.fade.from) * Math.min(1, Math.max(0, t - this.fade.at) / 2000);
+      // The room: lights on at once for the dunce, out again slowly.
+      if (this.asleep && this.dunce.lit) this.dark = Math.max(0, this.dark - dt / 0.4);
+      else if (this.dark < this.night) this.dark = Math.min(this.night, this.dark + dt / 1.5);
+      else this.dark = this.night;
       if (this.lead.until && t > this.lead.until) Object.assign(this.lead, { bubble: null, until: 0 });
       if (this.party && t >= this.party.until) this.endParty(t);
       if (this.party && !this.lead.bubble && t > this.lead.nextTalk) {
@@ -958,12 +970,12 @@
         ctx.fillRect(Math.round(c.x), Math.round(c.y), flat ? 2 : 1, flat ? 1 : 2);
       }
       // Night: the room darkens (bubbles drawn after it stay readable).
-      if (this.night > 0) {
+      if (this.dark > 0) {
         ctx.save();
-        ctx.globalAlpha = 0.5 * this.night;
+        ctx.globalAlpha = 0.5 * this.dark;
         ctx.fillStyle = D.night;
         ctx.fillRect(0, WALL, W, H - WALL);
-        ctx.globalAlpha = 0.35 * this.night;
+        ctx.globalAlpha = 0.35 * this.dark;
         ctx.fillRect(0, 0, W, WALL);
         ctx.restore();
       }

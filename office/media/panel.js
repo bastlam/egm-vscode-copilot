@@ -33,6 +33,10 @@
   let earlierDocs = [];
   /** The documents prepared to ask someone's opinion in this action, newest first (extension: opinionDocuments). */
   let opinionDocs = [];
+  /** The action shown has a folder: a document can be added even before the first one. */
+  let opinionsOpen = false;
+  /** The questionnaire just created, whose context is asked for once it is shown. */
+  let firstQuestion = '';
   let running = false;
   /** The last answer given to the Elephant: a run that ends right after a « pause » answer is paused. */
   let lastAnswer = '';
@@ -675,6 +679,7 @@
    * the viewer and goes to the question.
    */
   function renderReportQuestion() {
+    fitAnswers();
     const box = $('report-question');
     const pending = shownReport?.deliverable ? pendingQuestion() : null;
     box.hidden = !pending;
@@ -1069,7 +1074,8 @@
       const name = document.createElement('a');
       name.className = 'name';
       // What the person asked for first: several documents can be about the same question.
-      name.textContent = [item.note, item.question].filter(Boolean).join(' — ') || fileName(item.report);
+      name.textContent = [item.note, item.question].filter(Boolean).join(' — ') || item.title || fileName(item.report);
+      if (item.received) name.textContent = `${item.name ? t('p.opinionFrom', { name: item.name }) : t('p.opinionReceived')} — ${name.textContent}`;
       name.title = [item.question, item.note, item.report].filter(Boolean).join('\n');
       name.addEventListener('click', () => showReport({ report: item.report, title: fileName(item.report), earlier: true }));
       const state = document.createElement('span');
@@ -1081,11 +1087,20 @@
       a.textContent = t('p.file');
       a.title = t('p.openInEditorFile', { path: item.report });
       a.addEventListener('click', () => send({ type: 'open', path: item.report }));
-      open.append(a);
+      const remove = document.createElement('a');
+      remove.textContent = '✕';
+      remove.title = t('p.opinionDelete');
+      remove.setAttribute('role', 'button');
+      remove.setAttribute('aria-label', `${t('p.opinionDelete')} — ${name.textContent}`);
+      remove.addEventListener('click', () => {
+        if (shownReport?.report === item.report) closeReport();
+        send({ type: 'opinion.delete', path: item.report });
+      });
+      open.append(a, ' ', remove);
       li.append(swatch, name, state, open);
       return li;
     }));
-    $('opinions-card').hidden = opinionDocs.length === 0;
+    $('opinions-card').hidden = !opinionsOpen && opinionDocs.length === 0;
   }
 
   /** A document the Elephant wrote: listed, logged with a link to read it here, envelope on its desk. */
@@ -1349,8 +1364,322 @@
     }
   }
 
+  /**
+   * The answer part of an opinion document, as a form: { path, fields } or null. Each field is one
+   * of EGMMarkdown.readAnswers with its `area`, `was` (what the file holds, as far as known) and
+   * `touched` (typed here, not known to be in the file yet).
+   */
+  let answers = null;
+  /** The form last closed: shown again, as typed, when its save turns out to have failed. */
+  let closedAnswers = null;
+
+  /** An opinion document: its text, with the lines to fill in as text boxes. False without any. */
+  function renderOpinionFile(container, text, drafts) {
+    const form = window.EGMMarkdown.readAnswers(text);
+    if (!form) {
+      answers = null;
+      renderMarkdown(container, text);
+      addContextButton(container, text);
+      container.append(questionAdd());
+      return false;
+    }
+    const lines = String(text).replace(/\r\n?/g, '\n').split('\n');
+    const part = (from, to) => {
+      const box = document.createElement('div');
+      renderMarkdown(box, lines.slice(from, to + 1).join('\n'));
+      return [...box.childNodes];
+    };
+    const box = document.createElement('div');
+    box.className = 'answers';
+    // In the order of the file: the points' titles, what is no field, the fields.
+    let at = form.heading + 1;
+    const fields = form.fields.map((field, index) => {
+      box.append(...part(at, field.start - 1));
+      at = field.end + 1;
+      const label = document.createElement('label');
+      const name = document.createElement('span');
+      name.textContent = field.label;
+      const area = document.createElement('textarea');
+      area.rows = 1;
+      area.value = field.value;
+      if (field.point) area.setAttribute('aria-label', `${field.label} — ${field.point}`);
+      label.append(name, area);
+      box.append(label);
+      const own = { ...field, index, area, was: field.value, touched: false };
+      const draft = drafts?.find((d) => d.touched && (d.index === index || drafts.length !== form.fields.length) && d.kind === field.kind && d.point === field.point);
+      if (draft) Object.assign(own, { touched: true }), area.value = draft.area.value;
+      area.addEventListener('input', () => {
+        own.touched = true;
+        $('answers-state').textContent = '';
+        growAnswer(area);
+        fitAnswers();
+      });
+      area.addEventListener('change', saveAnswers);
+      return own;
+    });
+    box.append(...part(at, form.end));
+    // Every title of the answer part is a question: changed or removed from there.
+    const { questions } = window.EGMMarkdown.readQuestions(text);
+    [...box.querySelectorAll(':scope > h3, :scope > h4, :scope > h5')].forEach((heading, i) => {
+      if (questions[i]) heading.append(questionTools(heading, { ...questions[i], index: i }));
+    });
+    box.append(questionAdd());
+    const row = document.createElement('div');
+    row.className = 'answers-buttons';
+    const use = document.createElement('button');
+    use.type = 'button';
+    use.id = 'answers-use';
+    use.className = 'primary';
+    use.textContent = t('html.opinionUse');
+    use.addEventListener('click', useAnswers);
+    const state = document.createElement('span');
+    state.id = 'answers-state';
+    state.setAttribute('role', 'status');
+    const todo = document.createElement('p');
+    todo.id = 'answers-todo';
+    todo.className = 'muted';
+    row.append(use, state);
+    box.append(row, todo);
+    container.replaceChildren(...part(0, form.heading), box, ...part(form.end + 1, lines.length - 1));
+    addContextButton(container, text);
+    answers = { path: shownReport.report, fields };
+    fields.forEach((field) => growAnswer(field.area));
+    fitAnswers();
+    return true;
+  }
+  /** What was last typed about a question and sent, typed again when the file could not take it. */
+  let questionSent = null;
+  function sendQuestion(op) {
+    if (!shownReport) return;
+    saveAnswers(); // what is typed in the fields first: the file is read again after this
+    questionSent = { path: shownReport.report, op };
+    send({ type: 'opinion.question', path: shownReport.report, op });
+  }
+  /** Change and Delete beside a question's title (Delete asks once more before acting). */
+  function questionTools(heading, question) {
+    const tools = document.createElement('span');
+    tools.className = 'md-comment-tools question-tools';
+    const edit = document.createElement('button');
+    edit.type = 'button';
+    edit.textContent = t('p.commentEdit');
+    edit.title = t('p.questionEditTitle');
+    edit.addEventListener('click', () => openQuestionEditor(heading, question));
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = t('p.commentDelete');
+    remove.title = t('p.questionDeleteTitle');
+    remove.addEventListener('click', () => {
+      if (remove.dataset.confirm === '1') {
+        sendQuestion({ action: 'delete', index: question.index, source: question.source });
+        return;
+      }
+      remove.dataset.confirm = '1';
+      remove.textContent = t('p.commentDeleteConfirm');
+      remove.classList.add('danger');
+      setTimeout(() => { remove.dataset.confirm = ''; remove.textContent = t('p.commentDelete'); remove.classList.remove('danger'); }, 4000);
+    });
+    tools.append(edit, remove);
+    return tools;
+  }
+  /**
+   * « Add a context » or « Edit the context » under the title of a questionnaire. A document
+   * prepared for a question of the Elephant was checked word for word: what the person adds to it
+   * goes in a section of its own, just before the answers (« Add information »).
+   */
+  function addContextButton(container, text) {
+    const doc = opinionDocs.find((item) => item.report === shownReport.report);
+    if (!doc) return;
+    if (!doc.title) {
+      if (!doc.received) addNoteButton(container, text);
+      return;
+    }
+    const context = window.EGMMarkdown.readContext(text).text;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.id = 'context-edit';
+    button.textContent = t(context ? 'p.contextEdit' : 'p.contextAdd');
+    button.addEventListener('click', () => openQuestionEditor(button, { context: true, detail: context, source: context }));
+    const title = container.firstElementChild;
+    if (window.EGMMarkdown.readContext(text).from && title) title.after(button);
+    else container.prepend(button);
+  }
+  function addNoteButton(container, text) {
+    const note = window.EGMMarkdown.readNote(text);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.id = 'context-edit';
+    button.textContent = t(note.title ? 'p.noteEdit' : 'p.noteAdd');
+    button.title = t('p.noteTitle');
+    button.addEventListener('click', () => openQuestionEditor(button, { note: true, detail: note.text, source: note.text }));
+    const sections = [...container.children].filter((el) => /^H\d$/.test(el.tagName)).slice(1);
+    const own = note.title && sections.find((el) => el.textContent.trim() === note.title);
+    if (own) own.after(button);
+    else {
+      // Just before the answers' heading; at the end when the file has none.
+      const form = container.querySelector(':scope > .answers');
+      if (form?.previousElementSibling) form.previousElementSibling.before(button);
+      else container.append(button);
+    }
+  }
+  function questionAdd() {
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.id = 'question-add';
+    add.textContent = t('p.questionAdd');
+    add.addEventListener('click', () => openQuestionEditor(add));
+    return add;
+  }
+  /**
+   * The form of a question under its title (`question`), or a new one's under « Add a question »:
+   * its title, and the text that helps to answer it. `question.context`: the text before all the
+   * questions, and `question.note`: what is added to a prepared document, both without a title. Ctrl+Enter saves, Esc cancels.
+   */
+  function openQuestionEditor(anchor, question, typed) {
+    closeCommentEditor();
+    const free = question?.context ? 'context' : question?.note ? 'note' : '';
+    const form = document.createElement('form');
+    form.className = 'comment-editor question-editor';
+    const title = document.createElement('input');
+    title.type = 'text';
+    title.placeholder = t('p.questionTitle');
+    title.setAttribute('aria-label', t('p.questionTitle'));
+    title.value = typed?.title ?? question?.name ?? '';
+    const area = document.createElement('textarea');
+    const hint = t(free ? `p.${free}Text` : 'p.questionDetail');
+    area.placeholder = hint;
+    area.setAttribute('aria-label', hint);
+    area.value = typed?.detail ?? question?.detail ?? '';
+    area.rows = Math.min(free ? 20 : 12, Math.max(free ? 6 : 3, area.value.split('\n').length + 1));
+    const row = document.createElement('div');
+    row.className = 'comment-editor-buttons';
+    const ok = document.createElement('button');
+    ok.type = 'submit';
+    ok.className = 'primary';
+    ok.textContent = t(question ? 'p.commentSave' : 'p.questionAdd');
+    const cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.textContent = t('p.commentCancel');
+    cancel.addEventListener('click', closeCommentEditor);
+    row.append(ok, cancel);
+    form.append(...(free ? [] : [title]), area, row);
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!free && !title.value.trim()) return title.focus();
+      ok.disabled = true;
+      ok.textContent = t('p.commentSaving');
+      if (free) return sendQuestion({ action: free, source: question.source, detail: area.value });
+      sendQuestion({ ...(question ? { action: 'edit', index: question.index, source: question.source } : { action: 'add' }), title: title.value, detail: area.value });
+    });
+    form.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { e.stopPropagation(); closeCommentEditor(); }
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) form.requestSubmit();
+    });
+    anchor.after(form);
+    (free ? area : title).focus();
+    form.scrollIntoView({ block: 'nearest' });
+  }
+  /** After the file was read again: a question refused (`notice`) opens again as it was typed. */
+  function questionAnswered(data) {
+    const sent = questionSent?.path === data.path ? questionSent.op : null;
+    // The answer to the fields' own save comes before, and says nothing of the question.
+    if (!sent || data.filled) return;
+    questionSent = null;
+    const add = $('question-add');
+    if (sent.action === 'context') {
+      const { text } = window.EGMMarkdown.readContext(data.text);
+      if (data.notice) return $('context-edit') && openQuestionEditor($('context-edit'), { context: true, detail: text, source: text }, sent);
+      // The context of a new questionnaire is written: on to its first question.
+      if (add && !window.EGMMarkdown.readQuestions(data.text).questions.length) openQuestionEditor(add);
+      return;
+    }
+    if (sent.action === 'note') {
+      const { text } = window.EGMMarkdown.readNote(data.text);
+      if (data.notice && $('context-edit')) openQuestionEditor($('context-edit'), { note: true, detail: text, source: text }, sent);
+      return;
+    }
+    if (!data.notice || sent.action === 'delete') return;
+    if (sent.action === 'add') return add && openQuestionEditor(add, undefined, sent);
+    const { questions } = window.EGMMarkdown.readQuestions(data.text);
+    const index = questions.findIndex((q, i) => q.source === sent.source || i === sent.index);
+    const heading = $('report-body').querySelectorAll('.question-tools')[index]?.parentElement;
+    if (heading) openQuestionEditor(heading, { ...questions[index], index }, sent);
+  }
+  function growAnswer(area) {
+    area.style.height = 'auto';
+    area.style.height = `${area.scrollHeight + 2}px`;
+  }
+  /** What the person wrote in a field, « - » standing for nothing. */
+  const answered = (field) => (/^[-–—.\s]*$/.test(field.area.value) ? '' : field.area.value.trim());
+  const openPoints = () => answers.fields.filter((field) => field.kind === 'answer' && !answered(field));
+
+  /** « Use in my answer » needs a question waiting and something decided; the points left open are said. */
+  function fitAnswers() {
+    if (!answers || !$('answers-use')) return;
+    const some = answers.fields.some((field) => field.kind !== 'name' && answered(field));
+    const pending = !!pendingQuestion();
+    $('answers-use').disabled = !some || !pending;
+    $('answers-use').title = pending ? t('html.opinionUseTitle') : t('p.answersNoQuestion');
+    const open = openPoints().length;
+    const points = answers.fields.some((field) => field.kind === 'answer' && field.point);
+    $('answers-todo').textContent = [
+      points && open ? t.n('p.answersOpen', open) : '',
+      pending ? '' : t('p.answersNoQuestion'),
+    ].filter(Boolean).join(' ');
+  }
+
+  /** Writes what was typed in the file; the extension answers with the file (`filled`). */
+  function saveAnswers() {
+    if (!answers) return;
+    const changed = answers.fields.filter((field) => field.touched && field.area.value.trim() !== field.was);
+    if (!changed.length) return;
+    const changes = changed.map((field) => ({ index: field.index, was: field.was, value: field.area.value }));
+    for (const field of changed) field.was = field.area.value.replace(/\r\n?/g, '\n').trim();
+    send({ type: 'opinion.fill', path: answers.path, changes });
+  }
+
+  /** The file after a save. True when the form shown is still right, so nothing is drawn again. */
+  function answersSaved(data) {
+    if (!answers || answers.path !== data.path) return false;
+    const form = data.found && data.text ? window.EGMMarkdown.readAnswers(data.text) : null;
+    if (data.notice === 'missing') {
+      // Nothing was written: what was typed stays in the boxes.
+      for (const field of answers.fields) if (field.touched) field.was = form?.fields[field.index]?.value ?? '';
+      return true;
+    }
+    if (data.notice || form?.fields.length !== answers.fields.length) return false;
+    for (const field of answers.fields) if (field.area.value.trim() === form.fields[field.index].value) field.touched = false;
+    $('answers-state').textContent = t('p.answersSaved');
+    return true;
+  }
+
+  /** The answers go into the answer box, under their points, with their author; unsent. */
+  function useAnswers() {
+    saveAnswers();
+    const name = answers.fields.filter((field) => field.kind === 'name').map(answered).filter(Boolean).join(', ').replace(/\s*\n\s*/g, ', ');
+    const lines = [];
+    let point = '';
+    for (const field of answers.fields) {
+      const value = field.kind === 'name' ? '' : answered(field);
+      if (!value) continue;
+      if (field.point && field.point !== point) lines.push(field.point);
+      point = field.point;
+      lines.push(`${field.label.replace(/\s*$/, '')} : ${value}`);
+    }
+    const open = openPoints().filter((field) => field.point).map((field) => field.point);
+    if (open.length) lines.push(t('p.answersOpenList', { points: open.join(' ; ') }));
+    const doc = opinionDocs.find((item) => item.report === answers.path);
+    const asked = doc?.question?.trim() ?? '';
+    // An opinion can arrive after its question: the Elephant is told which one it answers.
+    const key = !asked ? 'p.opinionAnswerFile' : asked === String(pendingQuestion()?.question ?? '').trim() ? 'p.opinionAnswer' : 'p.opinionAnswerPast';
+    const text = t(key, { name: name || t('p.opinionNoName'), text: lines.join('\n'), question: asked, file: answers.path });
+    closeReport();
+    addToAnswer(text);
+  }
+
   function showReport(item) {
     if (!item || !item.report) return;
+    saveAnswers();
+    answers = null;
     shownReport = item;
     if (item.deliverable) scene.markLeadRead();
     else if (!item.source && !item.earlier) scene.markRead(item.key);
@@ -1471,6 +1800,9 @@
   let reportReturn = null;
 
   function closeReport() {
+    saveAnswers();
+    if (answers) closedAnswers = answers;
+    answers = null;
     hideCommentBubble();
     closeToc();
     const open = !$('report').hidden;
@@ -1490,14 +1822,15 @@
   let refreshing = '';
   $('report-refresh').addEventListener('click', () => {
     if (!shownReport) return;
-    const draft = $('report-body').querySelector('.comment-editor textarea');
-    if (draft?.value.trim()) {
+    const draft = [...$('report-body').querySelectorAll('.comment-editor textarea, .comment-editor input')].find((box) => box.value.trim());
+    if (draft) {
       // A comment being written would be lost: said, and left to the person.
       $('report-notice').textContent = t('p.comment.writing');
       $('report-notice').hidden = false;
       draft.focus();
       return;
     }
+    saveAnswers();
     refreshing = shownReport.report;
     send({ type: 'read', path: shownReport.report, title: $('report-title').textContent, summary: shownReport.summary });
   });
@@ -1928,6 +2261,8 @@
       return;
     }
     settingsOpen = open;
+    // The project's git rules may have changed since, or another project be shown.
+    if (open) send({ type: 'settings.read' });
     placeHelp();
     placeSettings();
     $(open ? 'set-uiLanguage' : 'settings-open').focus();
@@ -1980,6 +2315,8 @@
     fill($('set-theme'), settings.theme, ...settings.themes.map((id) => option({ id, label: t(`theme.${id}`) })), ...(settings.extensionThemes.length ? [brought] : []));
     $('settings-themes').hidden = !settings.moreThemes;
     $('set-notifications').checked = !!settings.notifications;
+    $('settings-share').hidden = typeof settings.share !== 'boolean';
+    $('set-share').checked = !!settings.share;
     // Not under the person's fingers: the answer to an earlier step would undo the next one.
     if (force || document.activeElement !== $('set-fontSize')) $('set-fontSize').value = settings.fontSize;
   }
@@ -1993,6 +2330,7 @@
     send({ type: 'setting', key: 'fontSize', value });
   });
   $('set-notifications').addEventListener('change', (e) => send({ type: 'setting', key: 'notifications.system', value: e.target.checked }));
+  $('set-share').addEventListener('change', (e) => send({ type: 'settings.share', value: e.target.checked }));
   $('settings-themes').addEventListener('click', () => send({ type: 'settings.themes' }));
   $('settings-all').addEventListener('click', () => send({ type: 'settings.all' }));
 
@@ -2379,8 +2717,11 @@
     const at = lines.findLastIndex((line) => opinion.heading && line.replace(/^[#\s]+/, '').trim() === opinion.heading);
     if (at >= 0) text = lines.slice(at + 1).join('\n').trim() || text;
     if (!name || !text) return;
+    addToAnswer(t('p.opinionAnswer', { name, text }));
+  }
+  /** Adds a text to the answer box, unsent, and shows it. */
+  function addToAnswer(add) {
     const area = $('gate-text');
-    const add = t('p.opinionAnswer', { name, text });
     area.value = area.value.trim() ? `${area.value.trim()}\n${add}` : add;
     fitSend();
     foldQuestion(false);
@@ -2397,6 +2738,8 @@
   $('opinion-read').addEventListener('click', () => showReport({ report: opinion.file, title: opinion.file.split('/').pop(), earlier: true }));
   $('opinion-copy').addEventListener('click', () => send({ type: 'opinion.copy', path: opinion.file }));
   for (const id of ['opinion-name', 'opinion-text']) $(id).addEventListener('input', fitOpinion);
+  $('opinions-new').addEventListener('click', () => send({ type: 'opinion.new' }));
+  $('opinions-import').addEventListener('click', () => send({ type: 'opinion.import' }));
   $('opinion-form').addEventListener('submit', (e) => { e.preventDefault(); useOpinion(); });
 
   $('gate-helper').addEventListener('click', openHelper);
@@ -2437,6 +2780,7 @@
       if (!started) {
         receive(demo.reset);
         receive({ ...demo.flow, demo: true });
+        receive({ type: 'opinions', items: [] }); // as for a real action: a questionnaire can be written at once
       }
       // The demo's turns are short: the dunce brings the Elephant its coffee sooner.
       if (!started) scene.demo = true;
@@ -2513,6 +2857,43 @@
       setTimeout(() => receive({ type: 'report', path: message.path, found: true, text: demoFiles[message.path], summary: message.summary, notice: done.error }), 50);
       return true;
     }
+    if (message.type === 'opinion.fill' && own) {
+      const done = window.EGMMarkdown.fillAnswers(demoFiles[message.path], message.changes);
+      if (done.text !== undefined) demoFiles[message.path] = done.text;
+      setTimeout(() => receive({ type: 'report', path: message.path, found: true, text: demoFiles[message.path], notice: done.error, filled: true }), 50);
+      return true;
+    }
+    if (message.type === 'opinion.question' && own) {
+      const done = window.EGMMarkdown.editQuestion(demoFiles[message.path], message.op);
+      if (done.text !== undefined) demoFiles[message.path] = done.text;
+      setTimeout(() => receive({ type: 'report', path: message.path, found: true, text: demoFiles[message.path], notice: done.error }), 50);
+      return true;
+    }
+    if (message.type === 'opinion.delete' && own) {
+      delete demoFiles[message.path];
+      receive({ type: 'opinions', items: opinionDocs.filter((item) => item.report !== message.path) });
+      return true;
+    }
+    // Nothing to answer yet in the demo: « Add a document » brings a questionnaire too.
+    const toAnswer = opinionDocs.some((item) => !item.received && !item.title);
+    if (demoFiles && (message.type === 'opinion.new' || (message.type === 'opinion.import' && !toAnswer))) {
+      const n = opinionDocs.filter((item) => item.title).length + 1;
+      const file = `.egm-office/runs/demo/opinions/1${n}-questionnaire.md`;
+      const title = `${t('opinion.newDefault')} ${n}`;
+      demoFiles[file] = window.EGMMarkdown.newQuestions(title, { fr: 'French', es: 'Spanish', de: 'German' }[t.lang] ?? 'English');
+      receive({ type: 'opinions', items: [{ report: file, question: '', note: '', title, mtime: Date.now() }, ...opinionDocs] });
+      receive({ type: 'opinions.show', path: file, created: true });
+      return true;
+    }
+    if (message.type === 'opinion.import' && demoFiles) {
+      // No file to pick in the demo: a colleague's made-up reply arrives.
+      const asked = opinionDocs.find((item) => !item.received && !item.title);
+      const made = window.EGMDemo.opinionReply(t.lang, demoFiles[asked.report], window.EGMMarkdown.fillAnswers, window.EGMMarkdown.readAnswers);
+      demoFiles[made.file] = made.text;
+      receive({ type: 'opinions', items: [{ ...asked, report: made.file, received: true, name: made.name, mtime: Date.now() }, ...opinionDocs.filter((item) => item.report !== made.file)] });
+      receive({ type: 'opinions.show', path: made.file });
+      return true;
+    }
     if (!demoRun) return false;
     if (message.type === 'asked' && message.id === DEMO_ASK) {
       if (message.cancel) stopDemo();
@@ -2527,7 +2908,7 @@
       if (message.type === 'opinion.send') {
         run.opinionTimer = setTimeout(() => {
           demoFiles[made.file] = made.text;
-          receive({ type: 'opinions', items: [{ report: made.file, question: help.question, note: message.note, mtime: Date.now() }] });
+          receive({ type: 'opinions', items: [{ report: made.file, question: help.question, note: message.note, mtime: Date.now() }, ...opinionDocs.filter((item) => item.report !== made.file)] });
           receive({ type: 'opinion.reply', id: message.id, file: made.file, checks: { removed: 0, missing: [] } });
         }, 1800);
       }
@@ -2619,6 +3000,7 @@
       targetDoc = null;
       earlierDocs = [];
       opinionDocs = [];
+      opinionsOpen = false;
       renderOpinionDocs();
       Object.assign(usage, { lead: null, goldfish: null, limit: null });
       renderUsage();
@@ -2650,6 +3032,10 @@
       for (const event of data.events) onEvent(event, true);
       log('lead', t('p.resumeSeparator'));
     } else if (data.type === 'report') {
+      if (data.filled && data.notice && !shownReport && closedAnswers?.path === data.path) {
+        showReport({ report: data.path, title: fileName(data.path), earlier: true });
+        answers = closedAnswers;
+      }
       if (shownReport && shownReport.report === data.path) {
         // Counted again from the file: a report from an older version may have been miscounted.
         if (data.summary && countable(shownReport)) countChips($('report-counts'), data.summary);
@@ -2657,7 +3043,10 @@
         const again = $('report-body').dataset.path === data.path;
         const scroll = $('report').scrollTop;
         // Comments for the Elephant go in its own documents only, not in the Goldfish's reports.
-        if (data.found && data.text) renderMarkdown($('report-body'), data.text, !!shownReport.deliverable);
+        const keep = data.filled && answersSaved(data);
+        const form = !keep && isOpinion(shownReport) && data.found && data.text ? renderOpinionFile($('report-body'), data.text, answers?.fields) : false;
+        if (keep || form || (isOpinion(shownReport) && data.found && data.text)) { /* shown by renderOpinionFile */ }
+        else if (data.found && data.text) renderMarkdown($('report-body'), data.text, !!shownReport.deliverable);
         else $('report-body').textContent = t('p.notFound');
         buildToc();
         $('report-body').dataset.path = data.path;
@@ -2670,6 +3059,17 @@
         refreshing = '';
         $('report-notice').hidden = !data.notice;
         $('report-notice').textContent = data.notice ? t(`p.comment.${data.notice}`) : '';
+        if (!data.notice && !keep && !form && isOpinion(shownReport) && data.found && data.text) {
+          answers = null;
+          $('report-notice').textContent = t('p.answersNone');
+          $('report-notice').hidden = false;
+        }
+        if (isOpinion(shownReport)) questionAnswered(data);
+        // A questionnaire just created: straight to its context, then its first question.
+        if (firstQuestion === data.path && $('context-edit')) {
+          firstQuestion = '';
+          $('context-edit').click();
+        }
       }
     } else if (data.type === 'seen' && typeof data.path === 'string') {
       // A report read before the panel was closed: its envelope is open again. Order matters:
@@ -2733,7 +3133,16 @@
       renderLeadFiles();
     } else if (data.type === 'opinions' && Array.isArray(data.items)) {
       opinionDocs = data.items.filter((item) => item && typeof item.report === 'string');
+      opinionsOpen = true;
+      // Deleted: the question's own panel no longer offers it.
+      if (opinion.file && !opinionDocs.some((item) => item.report === opinion.file)) {
+        Object.assign(opinion, { file: '', checks: undefined });
+        renderOpinion();
+      }
       renderOpinionDocs();
+    } else if (data.type === 'opinions.show' && typeof data.path === 'string') {
+      if (data.created) firstQuestion = data.path;
+      showReport({ report: data.path, title: fileName(data.path), earlier: true });
     } else if (data.type === 'activity' && Array.isArray(data.items)) {
       addActivity(data.items);
     } else if (data.type === 'restore' && Array.isArray(data.messages)) {

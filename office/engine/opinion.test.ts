@@ -1,11 +1,12 @@
 // A colleague's opinion (opinion.ts): the question word for word, excerpts and sources checked.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, appendFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join, resolve } from 'node:path';
-import { opinionPrompt, opinionDocument, notShared, askOpinion, lastOpinion, answerHeading } from './opinion.ts';
+import { opinionPrompt, opinionDocument, notShared, askOpinion, lastOpinion, answerHeading, answerWords } from './opinion.ts';
 import type { HelperContext } from './helper.ts';
 
 const OPTIONS = ['SQLite : simple', 'PostgreSQL : un service de plus', 'Autre solution'];
@@ -133,4 +134,21 @@ test('the document is written in the run, and found again for the same question'
   assert.match((await ask('NOTHING')).error!, /parts asked for/);
   appendFileSync(join(runDir, 'events.jsonl'), `${JSON.stringify({ type: 'gate', gate: { question: 'Une autre ?', options: ['a'] } })}\n`);
   assert.equal(lastOpinion(runDir, dir), undefined, 'another question');
+});
+
+test('the viewer reads the answer part of a document, in every language', () => {
+  const { readAnswers, newQuestions, editQuestion } = createRequire(import.meta.url)('../media/markdown.js');
+  assert.equal(answerWords.length, 6);
+  // What the viewer writes is in the same words, language by language.
+  for (const [i, language] of ['English', 'French', 'Spanish', 'German', 'Italian', 'Portuguese'].entries()) {
+    const { text } = editQuestion(newQuestions('T', language), { action: 'add', title: 'Q' });
+    const { heading, labels } = answerWords[i];
+    assert.equal(heading, answerHeading(language));
+    assert.deepEqual([...text.matchAll(/\*\*(.+?)\*\*/g)].map((m) => m[1]), [labels[4], labels[1], labels[3]]);
+    assert.ok(text.includes(`## ${heading}`));
+  }
+  for (const { heading, labels } of answerWords) {
+    const form = readAnswers(`## ${heading}\n\n${labels.map((label) => `- **${label}** : x`).join('\n')}\n`);
+    assert.deepEqual(form?.fields.map((f: any) => f.kind), ['answer', 'why', 'check', 'name', 'answer'], heading);
+  }
 });

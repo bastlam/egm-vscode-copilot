@@ -184,7 +184,8 @@ test('the dunce: a click seated sends it to a chair, walking makes it fall, thre
   assert.equal(scene.pokeDunce(200), true);
   assert.equal(d.state, 'walk', 'woken up, it walks to a chair');
   assert.equal(scene.asleep, true, 'the office itself stays asleep');
-  run(scene, 250, 600);
+  run(scene, 250, 640);
+  assert.deepEqual([scene.dark, scene.night], [0, 1], 'the room is lit, the sky stays dark');
   assert.equal(scene.pokeDunce(650), true);
   assert.equal(d.state, 'fall');
   assert.equal(scene.pokeDunce(700), false, 'no click while on the floor');
@@ -196,9 +197,13 @@ test('the dunce: a click seated sends it to a chair, walking makes it fall, thre
   assert.equal(d.bubble, 'grumble');
   run(scene, 5450, 8000);
   assert.equal(d.state, 'walk', 'then it walks on');
-  // Awake for 25 s after the last click (it may still change chairs), then it sits and sleeps.
-  run(scene, 8050, 90000);
+  // Lit until it sits, then it dozes off at once and the room darkens again.
+  let t = 8050;
+  for (; t < 90000 && d.state !== 'sit'; t += 50) { scene.update(t); if (d.state === 'walk') assert.equal(scene.dark, 0); }
   assert.equal(d.state, 'sit', 'it ends up on a chair');
+  assert.equal(scene.asleep, true, 'the Elephant slept on');
+  run(scene, t, t + 2000);
+  assert.equal(scene.dark, 1, 'lights out');
   assert.equal(d.sleeping, true, 'and dozes off again while the office sleeps');
 });
 

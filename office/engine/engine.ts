@@ -4,6 +4,7 @@ import { mkdirSync, writeFileSync, appendFileSync, existsSync, readdirSync, read
 import { basename, join, resolve } from 'node:path';
 import { randomUUID, createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+import { readEvents, localRecord } from '../history.cjs';
 import { runCopilot, leadFlagsFor, goldfishFlagsFor, forgetCopilotSession, copilotSessionsDir, goldfishCopilotHome, copilotAcpLeadFlags } from './copilot.ts';
 import { runCopilotAcp } from './acp.ts';
 import { codexServerProbe, codexServerSupported, runCodexServer } from './codex-server.ts';
@@ -114,15 +115,6 @@ export function writeAtomic(file: string, content: string): void {
       return;
     }
   }
-}
-
-/** The events of a run (`events.jsonl`), unreadable lines skipped. */
-function readEvents(runDir: string): any[] {
-  const file = join(runDir, 'events.jsonl');
-  if (!existsSync(file)) return [];
-  return readFileSync(file, 'utf8').split('\n').filter(Boolean).flatMap((line) => {
-    try { return [JSON.parse(line)]; } catch { return []; }
-  });
 }
 
 /** A path as a key: Windows paths compare without case (VS Code may give `d:` or `D:`). */
@@ -271,7 +263,7 @@ export function listRuns(project: string): RunRecord[] {
   for (const name of readdirSync(root)) {
     try {
       const record = JSON.parse(readFileSync(join(root, name, 'run.json'), 'utf8')) as RunRecord;
-      if (record.sessionId && record.workflow) records.push({ ...record, engine: record.engine ?? 'copilot', runDir: join(root, name) });
+      if (record.sessionId && record.workflow) records.push({ ...localRecord(record, join(root, name)), engine: record.engine ?? 'copilot' });
     } catch { /* runs from older versions have no run.json */ }
   }
   return records.sort((a, b) => b.updated.localeCompare(a.updated));
@@ -722,10 +714,7 @@ export class OfficeRun extends EventEmitter {
    */
   private async recover(turn: number, next: string): Promise<CopilotResult> {
     const o = this.options;
-    const eventsFile = join(this.runDir, 'events.jsonl');
-    const events = existsSync(eventsFile)
-      ? readFileSync(eventsFile, 'utf8').split('\n').filter(Boolean).flatMap((line) => { try { return [JSON.parse(line)]; } catch { return []; } })
-      : [];
+    const events = readEvents(this.runDir);
     const lost = this.sessionId;
     this.sessionId = randomUUID();
     this.emitEvent({ type: 'lead.session.new', turn, lost, sessionId: this.sessionId });

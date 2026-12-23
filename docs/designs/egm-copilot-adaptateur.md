@@ -92,7 +92,8 @@ Entrée : [`main()`](../../egm_copilot/__main__.py), commandes `install`, `unins
   portée projet et dans un dépôt git, `install` ajoute (ou rafraîchit) un bloc balisé
   `# >>> EGM (egm-copilot)` … `# <<< EGM (egm-copilot)` excluant `.egm-office/`,
   `.github/egm-copilot/`, `.github/agents/egm*.agent.md` et `.github/skills/egm-*/` ;
-  `uninstall` le retire. Le reste du fichier et ses fins de ligne sont conservés ;
+  `uninstall` le retire. `.egm-office/` n'y est pas mis quand `.egm-office/.gitignore` commence par
+  `# egm-office: shared` (partage choisi dans EGM Office). Le reste du fichier et ses fins de ligne sont conservés ;
   `copilot-instructions.md`, propre au projet, n'est jamais exclu.
 - **État** : `status` affiche le manifeste et vérifie que chaque fichier géré est présent et
   intact ; avec `--with-office`, compare la version installée de l'extension à celle du dépôt.

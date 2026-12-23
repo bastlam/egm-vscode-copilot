@@ -48,6 +48,7 @@
       },
       opinion: {
         heading: 'Votre réponse',
+        reply: ['Première option', 'Le besoin est mensuel et ne concerne que deux personnes : inutile d’en faire plus.', 'Demander au comptable si une colonne de plus passe.', 'Nadia, 23 décembre'],
         text: (question, options) => `# Votre avis sur une question\n\n_Exemple de la démo, écrit d’avance : aucun modèle n’a été appelé._\n\n## Le projet et l’étude\n\nUne boutique en ligne. La comptabilité ressaisit chaque mois les commandes à la main ; l’étude porte sur un export CSV.\n\n## La question, mot pour mot\n\n> ${question}\n\n${options}\n\n## Ce qu’il faut savoir pour répondre\n\n- **Usage** : l’export sert une fois par mois, à deux personnes. (docs/design-export.md, Objectif)\n- **Remboursements** : leur volume n’est chiffré nulle part.\n\n## Ce qu’on ne sait pas\n\n- Le logiciel comptable accepte-t-il une colonne de plus ?\n\n## Votre réponse\n\n- **Votre choix** : \n- **Pourquoi** : \n- **Conditions ou points à vérifier** : \n- **Nom et date** : \n`,
       },
       helpCost: 'aucune requête en démo',
@@ -137,6 +138,7 @@
       },
       opinion: {
         heading: 'Your answer',
+        reply: ['First option', 'It is needed once a month, by two people: no need for more.', 'Ask accounting whether one more column is accepted.', 'Nadia, 23 December'],
         text: (question, options) => `# Your opinion on a question\n\n_Example from the demo, written in advance: no model was called._\n\n## The project and the study\n\nAn online shop. Accounting types the orders again by hand every month; the study is about a CSV export.\n\n## The question, word for word\n\n> ${question}\n\n${options}\n\n## What to know before answering\n\n- **Use**: the export serves two people, once a month. (docs/design-export.md, Goal)\n- **Refunds**: their volume is not given anywhere.\n\n## What we do not know\n\n- Does the accounting software accept one more column?\n\n## Your answer\n\n- **Your choice** : \n- **Why** : \n- **Conditions, or points to check** : \n- **Name and date** : \n`,
       },
       helpCost: 'no request in the demo',
@@ -390,5 +392,12 @@ ${items.join('\n')}
     return Math.max(...['', 'option 0', 'option 1', 'option 2'].map(length)) + 1500;
   }
 
-  window.EGMDemo = { demo, activity, helpReply, helpModels, opinion, names: ['brainstorm', 'review'] };
+  /** « Open a reply received » in the demo: the same document, filled in by a colleague. */
+  function opinionReply(lang, text, fill, read) {
+    const { reply } = (TEXT[String(lang || '').slice(0, 2)] || TEXT.en).opinion;
+    const changes = read(text).fields.map((field, index) => ({ index, was: field.value, value: reply[index] ?? '' }));
+    return { file: '.egm-office/runs/demo/opinions/02-reply-01.md', text: fill(text, changes).text, name: reply[3] };
+  }
+
+  window.EGMDemo = { demo, activity, helpReply, helpModels, opinion, opinionReply, names: ['brainstorm', 'review'] };
 }());

@@ -324,6 +324,8 @@ def uninstall(root):
 
 GITIGNORE_START = "# >>> EGM (egm-copilot): installed files and EGM Office work files, added by the installer"
 GITIGNORE_END = "# <<< EGM (egm-copilot)"
+# First line of .egm-office/.gitignore when the project shares its actions in git (office/share.cjs).
+OFFICE_SHARED = "# egm-office: shared"
 GITIGNORE_LINES = (
     "/.egm-office/",
     "/.github/egm-copilot/",
@@ -334,6 +336,7 @@ GITIGNORE_LINES = (
 
 def update_gitignore(project, add=True):
     """Adds (or, add=False, removes) the EGM block of the project's .gitignore; the rest stays as it is.
+    The work folder of EGM Office is left out of the block when the project shares it.
 
     Only in a git working tree. Returns the .gitignore path when it changed, else None."""
     project = Path(project).expanduser().resolve()
@@ -353,7 +356,10 @@ def update_gitignore(project, add=True):
     if add:
         if lines and lines[-1] != "":
             lines.append("")
-        lines += [GITIGNORE_START, *GITIGNORE_LINES, GITIGNORE_END]
+        own = project / ".egm-office" / ".gitignore"
+        shared = own.is_file() and own.read_text(encoding="utf-8", errors="replace").startswith(OFFICE_SHARED)
+        rules = [line for line in GITIGNORE_LINES if not (shared and line == "/.egm-office/")]
+        lines += [GITIGNORE_START, *rules, GITIGNORE_END]
     after = newline.join(lines) + newline if lines else ""
     if after == before:
         return None

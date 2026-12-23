@@ -406,6 +406,16 @@
       'settings.fontSizeNote': 'In pixels, from 9 to 24',
       'settings.notifications': 'Notify me when the elephant asks a question',
       'settings.notificationsNote': 'System notification while VS Code is in the background; also for a command to approve and the end of an action',
+      'settings.share': 'Share this project’s EGM actions in Git',
+      'settings.shareNote': 'Lets the .egm-office/ folder be committed, to resume an action on another machine. Off by default',
+      'share.warning': 'Share the EGM actions of “{project}” in Git?',
+      'share.warningDetail': 'Anyone with access to the repository will be able to read them: questions, answers and their authors, exchanges with Willy, opinions received, goldfish reports, commands asked, paths of your machine.\n\nEGM Office commits nothing itself. Commands allowed “for this action” are not shared.',
+      'share.confirm': 'Share',
+      'share.on': 'EGM Office: the .egm-office/ folder can now be committed, with the .gitignore if it changed. Commit an action once it is paused or finished.',
+      'share.off': 'EGM Office: the .egm-office/ folder is kept out of Git again.',
+      'share.stillIgnored': 'EGM Office: another Git rule still leaves the .egm-office/ folder out ({rule}). Remove it to share the actions.',
+      'share.tracked': 'EGM Office: new actions will stay out of Git, but some are already committed and still followed. To stop following them, keeping your files: {command}. They stay in the history.',
+      'share.copy': 'Copy the command',
       'settings.all': 'All EGM Office settings…',
       'settings.failed': 'The setting could not be saved: {error}',
       'next.title': 'What next?',
@@ -483,6 +493,17 @@
       'ext.exportNone': 'EGM Office: no action to export. Start or resume one first.',
       'ext.exportSave': 'Export the journal',
       'ext.exportFailed': 'EGM Office: the journal could not be written ({error}).',
+      'archive.title': 'Archive an action',
+      'archive.which': 'Which action?',
+      'archive.warning': 'The archive holds excerpts of the project and your answers: read it over before sending it.',
+      'archive.withDocuments': 'The action and its documents',
+      'archive.withDocumentsDetail': 'Journal, questions and answers, goldfish reports, commands asked, versions; and: {files}',
+      'archive.runOnly': 'The action only',
+      'archive.runOnlyDetail': 'Without the documents it wrote; the reports and answers can still quote them',
+      'archive.save': 'Create the archive',
+      'archive.failed': 'EGM Office: the archive could not be created ({error}).',
+      'archive.done': 'EGM Office: archive created, {file}. Nothing was sent: read it over, then send it yourself.',
+      'archive.reveal': 'Show in its folder',
       'p.language': 'language {language}',
 
       // Panel page
@@ -633,6 +654,42 @@
       'html.closeHelp': 'Close the help',
       'html.elephant': 'Elephant',
       'html.opinions': 'Opinions asked',
+      'ext.opinionOpen': 'Add',
+      'ext.opinionUnreadable': '{file} could not be opened: {error}',
+      'p.opinionAnswerPast': 'Opinion of {name}, asked about an earlier question (“{question}”):\n{text}\nRecord in the document who gave this opinion, and why.',
+      'p.opinionAnswerFile': 'Opinion of {name}, received in {file}:\n{text}\nRecord in the document who gave this opinion, and why.',
+      'p.opinionNoName': 'someone not named',
+      'p.opinionFrom': 'Reply from {name}',
+      'p.opinionReceived': 'Reply received',
+      'p.answersSaved': 'Saved in the file',
+      'p.answersNoQuestion': 'The elephant is not waiting for an answer: these can be used at its next question.',
+      'p.answersOpen_one': '{n} point without a decision.',
+      'p.answersOpen_other': '{n} points without a decision.',
+      'p.answersOpenList': 'Points left without a decision: {points}',
+      'p.answersNone': 'No question to answer was found in this file: its text is shown as it is. Copy the reply from it, or add questions below.',
+      'p.contextAdd': 'Add a context',
+      'p.contextEdit': 'Edit the context',
+      'p.contextText': 'What the person must know before the questions: the project, why you ask them… (Markdown)',
+      'p.noteAdd': 'Add information',
+      'p.noteEdit': 'Edit the added information',
+      'p.noteTitle': 'A section of yours, kept apart from the text prepared and checked by Willy',
+      'p.noteText': 'What the document does not say and the person should know (Markdown). Empty: the section is removed',
+      'p.questionAdd': 'Add a question',
+      'p.questionTitle': 'The question',
+      'p.questionDetail': 'What helps to answer it: context, possible answers… (optional)',
+      'p.questionEditTitle': 'Change the question and its text; the answer stays',
+      'p.questionDeleteTitle': 'Remove the question, its text and its answer',
+      'p.opinionDelete': 'Delete this document',
+      'opinion.deleteAsk': 'Delete {file}?',
+      'opinion.deleteDetail': 'The document goes to the system’s trash, with the answers it holds.',
+      'opinion.deleteYes': 'Delete',
+      'opinion.deleteFailed': 'EGM Office: the document could not be deleted ({error}).',
+      'opinion.newPrompt': 'Its title, seen by the person who answers',
+      'opinion.newDefault': 'Questionnaire',
+      'html.opinionNew': 'New questionnaire…',
+      'html.opinionNewTitle': 'Write your own questions, to answer here or to send to someone',
+      'html.opinionImport': 'Add a document…',
+      'html.opinionImportTitle': 'Pick a reply received, or a questionnaire written beforehand: a copy is kept with this action',
       'html.noElephantFile': 'No file from the elephant.',
       'html.noGoldfish': 'No goldfish at work.',
       'html.earlier': 'Earlier reports',
@@ -664,7 +721,7 @@
         <li><strong>The elephant</strong> (top desk): the lead. It follows the official EGM workflow, writes the deliverables, sums up the reports and asks you the questions (“?” bubble). While the goldfish work, it gets up after a few seconds and strolls through the office, stopping behind a goldfish to look over its shoulder; it hurries back to its desk as soon as it has something to do (its turn, a question, the end of the action). In its turn, its bubble shows what it is doing: a magnifying glass when it reads or searches (a sheet held up at its desk), a pencil when it writes (a sheet more on its pile), a small screen for a command, a globe on the web, dots when it thinks; hover over it to see the file or the command.</li>
         <li><strong>The goldfish</strong>: the reviewers, one desk and one colour per lens. Each arrives with a fresh context, read-only, reviews, shows its findings in a bubble then leaves an envelope on its desk (closed until the report is read). Only the latest wave’s envelopes stay on the desks. Click a goldfish or its desk, its bubble or its name in the list to read its findings full-panel (“Close” or <kbd>Esc</kbd> to go back); “file” in the list, or “Open in the editor”, opens the report. Reports of earlier waves are under “Earlier reports”, with their wave number. After VS Code is reopened, the last action is shown as it was left (paused, stopped…). The files the elephant wrote are in the “Elephant” card above.</li>
         <li><strong>Earlier documents</strong>: under the elephant’s documents, what the last 10 actions wrote and the project’s design documents (<code>docs/designs/</code>), unfolded when an action starts; they open read-only.</li>
-        <li><strong>Opinions asked</strong>: under the goldfish, the documents prepared in this action to ask someone’s opinion, newest first; the list appears with the first one.</li>
+        <li><strong>Opinions asked</strong>: under the goldfish, the documents prepared in this action to ask someone’s opinion, newest first. Opened here, their answer part is a form: what you type is saved in the file, and “Use in my answer” puts it into your answer to the elephant, unsent. There you can also add, change or remove a question, and add your own information to a document prepared by Willy. “Add a document…” takes a colleague’s reply, or a questionnaire written beforehand, from anywhere; “New questionnaire…” starts an empty one, with its context then its questions; ✕ deletes a document.</li>
         <li><strong>The elephant’s deliverables</strong>: when the elephant writes a document (summary, report, brief…), an envelope appears on its desk. Click its desk, or “read” in the journal, to read it here; with several, the list at the top of the viewer switches between them. While the elephant waits for your answer, its question stays at the top of the document, even when you scroll, so you can read it with the question in mind (and answer with comments); “Answer” closes the document and goes to the question. Ctrl+F searches the document being read, and the contents lists its titles (#) and subtitles (##) to jump to one: open on the right on a wide panel, folded into “Contents” on a narrow one. “Refresh” reads the file again after a change saved in the editor.</li>
         <li><strong>Comments</strong>: in one of the elephant’s documents (not in the goldfish’s reports), select lines then “Comment” to leave the elephant a note under them (a <code>&lt;!-- --&gt;</code> comment written in the file). Comments in the file show in green, with “Edit” and “Delete”.</li>
         <li><strong>Live activity</strong>: the line “The elephant is thinking (turn N)…” in the journal unfolds (like a turn’s summary), and so does “see” beside a goldfish in its list, to show what it is actually doing: its thoughts when the model shows them, the files read or written, the searches, the results and its messages. Nothing is saved: it is kept in memory while VS Code stays open.</li>
@@ -693,7 +750,7 @@
 
       <h3>Settings and files</h3>
       <ul>
-        <li>The gear to the right of “Help” opens the most useful settings: interface and working languages, office theme, text size, notifications. They all are in VS Code’s settings:</li>
+        <li>The gear to the right of “Help” opens the most useful settings: interface and working languages, office theme, text size, notifications, sharing the project’s actions in Git. The others are in VS Code’s settings:</li>
         <li><code>egmOffice.uiLanguage</code>: language of this interface (English, French, Spanish, German, or VS Code’s).</li>
         <li><code>egmOffice.language</code>: language of the exchanges and deliverables, or “Ask for each action” (the default).</li>
         <li><code>egmOffice.engine</code>: engine of the elephant and the goldfish: GitHub Copilot CLI (default), Claude Code or Codex CLI (OpenAI, or a local model set in <code>~/.codex/config.toml</code>). A resumed action keeps its engine.</li>
@@ -1108,6 +1165,16 @@
       'settings.fontSizeNote': 'En pixels, de 9 à 24',
       'settings.notifications': 'Me notifier quand l’éléphant pose une question',
       'settings.notificationsNote': 'Notification du système quand VS Code est en arrière-plan ; aussi pour une commande à autoriser et la fin d’une action',
+      'settings.share': 'Partager les actions EGM de ce projet dans Git',
+      'settings.shareNote': 'Le dossier .egm-office/ peut être commité, pour reprendre une action sur une autre machine. Désactivé par défaut',
+      'share.warning': 'Partager les actions EGM de « {project} » dans Git ?',
+      'share.warningDetail': 'Toute personne ayant accès au dépôt pourra les lire : questions, réponses et leurs auteurs, échanges avec Willy, avis reçus, rapports des goldfish, commandes demandées, chemins de votre machine.\n\nEGM Office ne committe rien lui-même. Les commandes autorisées « pour cette action » ne sont pas partagées.',
+      'share.confirm': 'Partager',
+      'share.on': 'EGM Office : le dossier .egm-office/ peut maintenant être commité, avec le .gitignore s’il a changé. Commitez une action une fois en pause ou terminée.',
+      'share.off': 'EGM Office : le dossier .egm-office/ est de nouveau tenu hors de Git.',
+      'share.stillIgnored': 'EGM Office : une autre règle Git exclut encore le dossier .egm-office/ ({rule}). Retirez-la pour partager les actions.',
+      'share.tracked': 'EGM Office : les nouvelles actions resteront hors de Git, mais certaines sont déjà commitées et toujours suivies. Pour ne plus les suivre en gardant vos fichiers : {command}. Elles restent dans l’historique.',
+      'share.copy': 'Copier la commande',
       'settings.all': 'Tous les réglages d’EGM Office…',
       'settings.failed': 'Le réglage n’a pas pu être enregistré : {error}',
       'next.title': 'Et ensuite ?',
@@ -1185,6 +1252,17 @@
       'ext.exportNone': 'EGM Office : aucune action à exporter. Lancez ou reprenez-en une d’abord.',
       'ext.exportSave': 'Exporter le journal',
       'ext.exportFailed': 'EGM Office : le journal n’a pas pu être écrit ({error}).',
+      'archive.title': 'Créer l’archive d’une action',
+      'archive.which': 'Quelle action ?',
+      'archive.warning': 'L’archive contient des extraits du projet et vos réponses : relisez-la avant de l’envoyer.',
+      'archive.withDocuments': 'L’action et ses documents',
+      'archive.withDocumentsDetail': 'Journal, questions et réponses, rapports des goldfish, commandes demandées, versions ; et : {files}',
+      'archive.runOnly': 'L’action seule',
+      'archive.runOnlyDetail': 'Sans les documents écrits ; les rapports et les réponses peuvent quand même les citer',
+      'archive.save': 'Créer l’archive',
+      'archive.failed': 'EGM Office : l’archive n’a pas pu être créée ({error}).',
+      'archive.done': 'EGM Office : archive créée, {file}. Rien n’a été envoyé : relisez-la, puis envoyez-la vous-même.',
+      'archive.reveal': 'Afficher dans son dossier',
       'p.language': 'langue {language}',
 
       'html.noAction': 'Aucune action en cours : cliquez sur « Lancer une action ».',
@@ -1334,6 +1412,42 @@
       'html.closeHelp': 'Fermer l’aide',
       'html.elephant': 'Éléphant',
       'html.opinions': 'Avis demandés',
+      'ext.opinionOpen': 'Ajouter',
+      'ext.opinionUnreadable': '{file} n’a pas pu être ouvert : {error}',
+      'p.opinionAnswerPast': 'Avis reçu ({name}) sur une question précédente (« {question} ») :\n{text}\nNotez dans le document qui a donné cet avis, et pourquoi.',
+      'p.opinionAnswerFile': 'Avis reçu ({name}), dans {file} :\n{text}\nNotez dans le document qui a donné cet avis, et pourquoi.',
+      'p.opinionNoName': 'nom non indiqué',
+      'p.opinionFrom': 'Réponse de {name}',
+      'p.opinionReceived': 'Réponse reçue',
+      'p.answersSaved': 'Enregistré dans le fichier',
+      'p.answersNoQuestion': 'L’éléphant n’attend pas de réponse : vous pourrez les utiliser à sa prochaine question.',
+      'p.answersOpen_one': '{n} point sans décision.',
+      'p.answersOpen_other': '{n} points sans décision.',
+      'p.answersOpenList': 'Points laissés sans décision : {points}',
+      'p.answersNone': 'Aucune question à remplir n’a été trouvée dans ce fichier : son texte est affiché tel quel. Copiez-y la réponse, ou ajoutez des questions en bas.',
+      'p.contextAdd': 'Ajouter un contexte',
+      'p.contextEdit': 'Modifier le contexte',
+      'p.contextText': 'Ce qu’il faut savoir avant de répondre : le projet, pourquoi vous posez ces questions… (Markdown)',
+      'p.noteAdd': 'Ajouter des informations',
+      'p.noteEdit': 'Modifier les informations ajoutées',
+      'p.noteTitle': 'Une section à vous, distincte du texte préparé et vérifié par Willy',
+      'p.noteText': 'Ce que le document ne dit pas et que la personne doit savoir (Markdown). Vide : la section est retirée',
+      'p.questionAdd': 'Ajouter une question',
+      'p.questionTitle': 'La question',
+      'p.questionDetail': 'Ce qui aide à répondre : contexte, réponses possibles… (facultatif)',
+      'p.questionEditTitle': 'Modifier la question et son texte ; la réponse reste',
+      'p.questionDeleteTitle': 'Retirer la question, son texte et sa réponse',
+      'p.opinionDelete': 'Supprimer ce document',
+      'opinion.deleteAsk': 'Supprimer {file} ?',
+      'opinion.deleteDetail': 'Le document va dans la corbeille du système, avec les réponses qu’il contient.',
+      'opinion.deleteYes': 'Supprimer',
+      'opinion.deleteFailed': 'EGM Office : le document n’a pas pu être supprimé ({error}).',
+      'opinion.newPrompt': 'Son titre, vu par la personne qui répond',
+      'opinion.newDefault': 'Questionnaire',
+      'html.opinionNew': 'Nouveau questionnaire…',
+      'html.opinionNewTitle': 'Écrire vos propres questions, pour y répondre ici ou les envoyer à quelqu’un',
+      'html.opinionImport': 'Ajouter un document…',
+      'html.opinionImportTitle': 'Choisir une réponse reçue, ou un questionnaire préparé à l’avance : une copie est gardée avec cette action',
       'html.noElephantFile': 'Aucun fichier de l’éléphant.',
       'html.noGoldfish': 'Aucun goldfish au travail.',
       'html.earlier': 'Rapports précédents',
@@ -1365,7 +1479,7 @@
         <li><strong>L’éléphant</strong> (bureau du haut) : le lead. Il suit le workflow EGM officiel, écrit les livrables, synthétise les rapports et vous pose les questions (bulle « ? »). Pendant que les goldfish travaillent, il se lève au bout de quelques secondes et se promène dans le bureau, s’arrête derrière un goldfish pour regarder par-dessus son épaule, puis regagne vite son bureau dès qu’il a quelque chose à faire (son tour, une question, la fin de l’action). Pendant son tour, sa bulle montre ce qu’il fait : une loupe quand il lit ou cherche (une feuille tenue à son bureau), un crayon quand il écrit (une feuille de plus sur sa pile), un petit écran pour une commande, un globe sur le web, des points quand il réfléchit ; survolez-le pour voir le fichier ou la commande.</li>
         <li><strong>Les goldfish</strong> : les relecteurs, un poste et une couleur par lentille. Chacun arrive avec un contexte neuf, en lecture seule, relit, affiche ses constats en bulle puis repart en laissant une enveloppe sur son bureau (fermée tant que le rapport n’est pas lu). Seules les enveloppes de la dernière vague restent sur les bureaux. Cliquez sur un goldfish ou son poste, sa bulle ou son nom dans la liste pour lire ses constats sur tout le bureau (« Fermer » ou <kbd>Échap</kbd> pour revenir) ; « fichier » dans la liste, ou « Ouvrir dans l’éditeur », ouvre le rapport. Les rapports des vagues précédentes sont dans « Rapports précédents », avec leur numéro de vague. Après la réouverture de VS Code, la dernière action est réaffichée telle qu’elle a été laissée (en pause, arrêtée…). Les fichiers écrits par l’éléphant sont dans l’encart « Éléphant », au-dessus.</li>
         <li><strong>Documents précédents</strong> : sous les documents de l’éléphant, ce qu’ont écrit les 10 dernières actions et les documents de conception du projet (<code>docs/designs/</code>), dépliés au lancement d’une action ; ils se lisent en lecture seule.</li>
-        <li><strong>Avis demandés</strong> : sous les goldfish, les documents préparés pendant cette action pour demander l’avis de quelqu’un, du plus récent au plus ancien ; la liste apparaît avec le premier.</li>
+        <li><strong>Avis demandés</strong> : sous les goldfish, les documents préparés pendant cette action pour demander l’avis de quelqu’un, du plus récent au plus ancien. Ouverts ici, leur partie réponse est un formulaire : ce que vous tapez est enregistré dans le fichier, et « Utiliser dans ma réponse » le met dans votre réponse à l’éléphant, sans l’envoyer. On peut aussi y ajouter, modifier ou retirer une question, et ajouter ses propres informations à un document préparé par Willy. « Ajouter un document… » prend la réponse d’un collègue, ou un questionnaire préparé à l’avance, où qu’il soit ; « Nouveau questionnaire… » en commence un vide, avec son contexte puis ses questions ; ✕ supprime un document.</li>
         <li><strong>Les livrables de l’éléphant</strong> : quand l’éléphant écrit un document (synthèse, rapport, brief…), une enveloppe apparaît sur son bureau. Cliquez sur son bureau, ou sur « lire » dans le journal, pour le lire ici ; s’il y en a plusieurs, la liste en haut du lecteur permet de passer de l’un à l’autre. Quand l’éléphant attend votre réponse, sa question reste en haut du document, même en le faisant défiler, pour le lire en l’ayant en tête (et y répondre par des commentaires) ; « Répondre » ferme le document et va à la question. Ctrl+F cherche dans le document affiché, et le sommaire liste ses titres (#) et sous-titres (##) pour y aller : ouvert à droite sur un panneau large, replié dans « Sommaire » sur un panneau étroit. « Rafraîchir » relit le fichier après une modification enregistrée dans l’éditeur.</li>
         <li><strong>Commentaires</strong> : dans un document de l’éléphant (pas dans les rapports des goldfish), sélectionnez des lignes puis « Commenter » pour laisser une note à l’éléphant en dessous (un commentaire <code>&lt;!-- --&gt;</code> écrit dans le fichier). Les commentaires du fichier s’affichent en vert, avec « Modifier » et « Supprimer ».</li>
         <li><strong>Suivi en direct</strong> : la ligne « L’éléphant réfléchit (tour N)… » du journal se déplie (comme le récapitulatif d’un tour), et « voir » à côté d’un goldfish dans sa liste aussi, pour montrer ce qu’il fait concrètement : sa réflexion quand le modèle la montre, les fichiers lus ou écrits, les recherches, les résultats et ses messages. Rien n’est enregistré : c’est gardé en mémoire tant que VS Code reste ouvert.</li>
@@ -1394,7 +1508,7 @@
 
       <h3>Réglages et fichiers</h3>
       <ul>
-        <li>La roue dentée à droite d’« Aide » ouvre les réglages les plus utiles : langues de l’interface et de travail, thème du bureau, taille du texte, notifications. Tous sont dans les réglages de VS Code :</li>
+        <li>La roue dentée à droite d’« Aide » ouvre les réglages les plus utiles : langues de l’interface et de travail, thème du bureau, taille du texte, notifications, partage des actions du projet dans Git. Les autres sont dans les réglages de VS Code :</li>
         <li><code>egmOffice.uiLanguage</code> : langue de cette interface (anglais, français, espagnol, allemand, ou celle de VS Code).</li>
         <li><code>egmOffice.language</code> : langue des échanges et des livrables, ou « Demander à chaque action » (par défaut).</li>
         <li><code>egmOffice.engine</code> : moteur de l’éléphant et des goldfish : GitHub Copilot CLI (par défaut), Claude Code ou Codex CLI (OpenAI, ou un modèle local réglé dans <code>~/.codex/config.toml</code>). Une action reprise garde son moteur.</li>
@@ -1809,6 +1923,16 @@
       'settings.fontSizeNote': 'En píxeles, de 9 a 24',
       'settings.notifications': 'Avisarme cuando el elefante hace una pregunta',
       'settings.notificationsNote': 'Notificación del sistema cuando VS Code está en segundo plano; también para un comando por autorizar y el final de una acción',
+      'settings.share': 'Compartir en Git las acciones EGM de este proyecto',
+      'settings.shareNote': 'La carpeta .egm-office/ se puede confirmar en Git, para reanudar una acción en otro equipo. Desactivado de forma predeterminada',
+      'share.warning': '¿Compartir en Git las acciones EGM de «{project}»?',
+      'share.warningDetail': 'Cualquier persona con acceso al repositorio podrá leerlas: preguntas, respuestas y sus autores, conversaciones con Willy, opiniones recibidas, informes de los goldfish, comandos pedidos, rutas de su equipo.\n\nEGM Office no confirma nada por sí mismo. Los comandos autorizados «para esta acción» no se comparten.',
+      'share.confirm': 'Compartir',
+      'share.on': 'EGM Office: la carpeta .egm-office/ ya se puede confirmar en Git, con el .gitignore si ha cambiado. Confirme una acción cuando esté en pausa o terminada.',
+      'share.off': 'EGM Office: la carpeta .egm-office/ vuelve a quedar fuera de Git.',
+      'share.stillIgnored': 'EGM Office: otra regla de Git sigue excluyendo la carpeta .egm-office/ ({rule}). Quítela para compartir las acciones.',
+      'share.tracked': 'EGM Office: las acciones nuevas quedarán fuera de Git, pero algunas ya están confirmadas y se siguen todavía. Para dejar de seguirlas conservando sus archivos: {command}. Permanecen en el historial.',
+      'share.copy': 'Copiar el comando',
       'settings.all': 'Todos los ajustes de EGM Office…',
       'settings.failed': 'No se pudo guardar el ajuste: {error}',
       'next.title': '¿Y ahora?',
@@ -1886,6 +2010,17 @@
       'ext.exportNone': 'EGM Office: ninguna acción que exportar. Inicia o reanuda una primero.',
       'ext.exportSave': 'Exportar el diario',
       'ext.exportFailed': 'EGM Office: no se pudo escribir el diario ({error}).',
+      'archive.title': 'Archivar una acción',
+      'archive.which': '¿Qué acción?',
+      'archive.warning': 'El archivo contiene extractos del proyecto y sus respuestas: revíselo antes de enviarlo.',
+      'archive.withDocuments': 'La acción y sus documentos',
+      'archive.withDocumentsDetail': 'Diario, preguntas y respuestas, informes de los goldfish, comandos pedidos, versiones; y: {files}',
+      'archive.runOnly': 'Solo la acción',
+      'archive.runOnlyDetail': 'Sin los documentos escritos; los informes y las respuestas pueden citarlos igualmente',
+      'archive.save': 'Crear el archivo',
+      'archive.failed': 'EGM Office: no se pudo crear el archivo ({error}).',
+      'archive.done': 'EGM Office: archivo creado, {file}. No se ha enviado nada: revíselo y envíelo usted.',
+      'archive.reveal': 'Mostrar en su carpeta',
       'p.language': 'idioma {language}',
 
       'html.noAction': 'Ninguna acción en curso: haga clic en «Iniciar una acción».',
@@ -2035,6 +2170,42 @@
       'html.closeHelp': 'Cerrar la ayuda',
       'html.elephant': 'Elefante',
       'html.opinions': 'Opiniones pedidas',
+      'ext.opinionOpen': 'Añadir',
+      'ext.opinionUnreadable': 'No se pudo abrir {file}: {error}',
+      'p.opinionAnswerPast': 'Opinión de {name}, sobre una pregunta anterior («{question}»):\n{text}\nAnote en el documento quién dio esta opinión y por qué.',
+      'p.opinionAnswerFile': 'Opinión de {name}, recibida en {file}:\n{text}\nAnote en el documento quién dio esta opinión y por qué.',
+      'p.opinionNoName': 'alguien sin nombre indicado',
+      'p.opinionFrom': 'Respuesta de {name}',
+      'p.opinionReceived': 'Respuesta recibida',
+      'p.answersSaved': 'Guardado en el archivo',
+      'p.answersNoQuestion': 'El elefante no espera respuesta: podrá usarlas en su próxima pregunta.',
+      'p.answersOpen_one': '{n} punto sin decisión.',
+      'p.answersOpen_other': '{n} puntos sin decisión.',
+      'p.answersOpenList': 'Puntos sin decisión: {points}',
+      'p.answersNone': 'No se encontró ninguna pregunta por responder en este archivo: se muestra su texto tal cual. Copie de él la respuesta, o añada preguntas abajo.',
+      'p.contextAdd': 'Añadir un contexto',
+      'p.contextEdit': 'Modificar el contexto',
+      'p.contextText': 'Lo que hay que saber antes de responder: el proyecto, por qué hace estas preguntas… (Markdown)',
+      'p.noteAdd': 'Añadir información',
+      'p.noteEdit': 'Modificar la información añadida',
+      'p.noteTitle': 'Una sección suya, separada del texto preparado y comprobado por Willy',
+      'p.noteText': 'Lo que el documento no dice y la persona debe saber (Markdown). Vacío: se quita la sección',
+      'p.questionAdd': 'Añadir una pregunta',
+      'p.questionTitle': 'La pregunta',
+      'p.questionDetail': 'Lo que ayuda a responder: contexto, respuestas posibles… (opcional)',
+      'p.questionEditTitle': 'Modificar la pregunta y su texto; la respuesta se conserva',
+      'p.questionDeleteTitle': 'Quitar la pregunta, su texto y su respuesta',
+      'p.opinionDelete': 'Eliminar este documento',
+      'opinion.deleteAsk': '¿Eliminar {file}?',
+      'opinion.deleteDetail': 'El documento va a la papelera del sistema, con las respuestas que contiene.',
+      'opinion.deleteYes': 'Eliminar',
+      'opinion.deleteFailed': 'EGM Office: no se pudo eliminar el documento ({error}).',
+      'opinion.newPrompt': 'Su título, visto por la persona que responde',
+      'opinion.newDefault': 'Cuestionario',
+      'html.opinionNew': 'Nuevo cuestionario…',
+      'html.opinionNewTitle': 'Escribir sus propias preguntas, para responderlas aquí o enviarlas a alguien',
+      'html.opinionImport': 'Añadir un documento…',
+      'html.opinionImportTitle': 'Elegir una respuesta recibida, o un cuestionario preparado de antemano: se guarda una copia con esta acción',
       'html.noElephantFile': 'Ningún archivo del elefante.',
       'html.noGoldfish': 'Ningún goldfish trabajando.',
       'html.earlier': 'Informes anteriores',
@@ -2066,7 +2237,7 @@
         <li><strong>El elefante</strong> (escritorio de arriba): el lead. Sigue el workflow EGM oficial, escribe los entregables, sintetiza los informes y le hace las preguntas (burbuja «?»). Mientras los goldfish trabajan, se levanta al cabo de unos segundos y pasea por la oficina, se detiene detrás de un goldfish para mirar por encima de su hombro y vuelve deprisa a su escritorio en cuanto tiene algo que hacer (su turno, una pregunta, el fin de la acción). Durante su turno, su burbuja muestra lo que hace: una lupa cuando lee o busca (una hoja en la mano en su escritorio), un lápiz cuando escribe (una hoja más en su pila), una pantallita para un comando, un globo en la web, puntos cuando piensa; páselo el ratón por encima para ver el archivo o el comando.</li>
         <li><strong>Los goldfish</strong>: los revisores, un puesto y un color por lente. Cada uno llega con un contexto nuevo, de solo lectura, revisa, muestra sus hallazgos en una burbuja y se va dejando un sobre en su escritorio (cerrado mientras no se lea el informe). Solo los sobres de la última oleada quedan en los escritorios. Haga clic en un goldfish o su puesto, su burbuja o su nombre en la lista para leer sus hallazgos en toda la oficina («Cerrar» o <kbd>Esc</kbd> para volver); «archivo» en la lista, o «Abrir en el editor», abre el informe. Los informes de oleadas anteriores están en «Informes anteriores», con su número de oleada. Al reabrir VS Code, la última acción se muestra tal como quedó (en pausa, detenida…). Los archivos escritos por el elefante están en el recuadro «Elefante», arriba.</li>
         <li><strong>Documentos anteriores</strong>: bajo los documentos del elefante, lo que escribieron las 10 últimas acciones y los documentos de diseño del proyecto (<code>docs/designs/</code>), desplegados al lanzar una acción; se leen en solo lectura.</li>
-        <li><strong>Opiniones pedidas</strong>: bajo los goldfish, los documentos preparados en esta acción para pedir la opinión de alguien, del más reciente al más antiguo; la lista aparece con el primero.</li>
+        <li><strong>Opiniones pedidas</strong>: bajo los goldfish, los documentos preparados en esta acción para pedir la opinión de alguien, del más reciente al más antiguo. Abiertos aquí, su parte de respuesta es un formulario: lo que escribe se guarda en el archivo, y «Usar en mi respuesta» lo pone en su respuesta al elefante, sin enviarla. También puede añadir, modificar o quitar una pregunta, y añadir su propia información a un documento preparado por Willy. «Añadir un documento…» toma la respuesta de un colega, o un cuestionario preparado de antemano, esté donde esté; «Nuevo cuestionario…» empieza uno vacío, con su contexto y luego sus preguntas; ✕ elimina un documento.</li>
         <li><strong>Los entregables del elefante</strong>: cuando el elefante escribe un documento (síntesis, informe, brief…), aparece un sobre en su escritorio. Haga clic en su escritorio, o en «leer» en el registro, para leerlo aquí; si hay varios, la lista de arriba del lector permite pasar de uno a otro. Cuando el elefante espera tu respuesta, su pregunta queda arriba del documento, aunque te desplaces, para leerlo con ella en mente (y responder con comentarios); «Responder» cierra el documento y va a la pregunta. Ctrl+F busca en el documento mostrado, y el índice lista sus títulos (#) y subtítulos (##) para ir a uno: abierto a la derecha en un panel ancho, plegado en «Índice» en uno estrecho. «Actualizar» vuelve a leer el archivo tras un cambio guardado en el editor.</li>
         <li><strong>Comentarios</strong>: en un documento del elefante (no en los informes de los goldfish), seleccione líneas y luego «Comentar» para dejarle una nota al elefante debajo (un comentario <code>&lt;!-- --&gt;</code> escrito en el archivo). Los comentarios del archivo se muestran en verde, con «Editar» y «Eliminar».</li>
         <li><strong>Seguimiento en directo</strong>: la línea «El elefante piensa (turno N)…» del registro se despliega (como el resumen de un turno), igual que «ver» junto a un goldfish en su lista, para mostrar lo que hace realmente: su razonamiento cuando el modelo lo muestra, los archivos leídos o escritos, las búsquedas, los resultados y sus mensajes. No se guarda nada: se mantiene en memoria mientras VS Code sigue abierto.</li>
@@ -2095,7 +2266,7 @@
 
       <h3>Ajustes y archivos</h3>
       <ul>
-        <li>La rueda dentada a la derecha de «Ayuda» abre los ajustes más útiles: idiomas de la interfaz y de trabajo, tema de la oficina, tamaño del texto, notificaciones. Todos están en los ajustes de VS Code:</li>
+        <li>La rueda dentada a la derecha de «Ayuda» abre los ajustes más útiles: idiomas de la interfaz y de trabajo, tema de la oficina, tamaño del texto, notificaciones, compartir en Git las acciones del proyecto. Los demás están en los ajustes de VS Code:</li>
         <li><code>egmOffice.uiLanguage</code>: idioma de esta interfaz (inglés, francés, español, alemán, o el de VS Code).</li>
         <li><code>egmOffice.language</code>: idioma de los intercambios y entregables, o «Preguntar en cada acción» (por defecto).</li>
         <li><code>egmOffice.engine</code>: motor del elefante y de los goldfish: GitHub Copilot CLI (por defecto), Claude Code o Codex CLI (OpenAI, o un modelo local configurado en <code>~/.codex/config.toml</code>). Una acción reanudada conserva su motor.</li>
@@ -2510,6 +2681,16 @@
       'settings.fontSizeNote': 'In Pixeln, von 9 bis 24',
       'settings.notifications': 'Benachrichtigen, wenn der Elefant eine Frage stellt',
       'settings.notificationsNote': 'Systembenachrichtigung, wenn VS Code im Hintergrund ist; auch für einen zu genehmigenden Befehl und das Ende einer Aktion',
+      'settings.share': 'EGM-Aktionen dieses Projekts in Git teilen',
+      'settings.shareNote': 'Der Ordner .egm-office/ kann committet werden, um eine Aktion auf einem anderen Rechner fortzusetzen. Standardmäßig aus',
+      'share.warning': 'Die EGM-Aktionen von „{project}“ in Git teilen?',
+      'share.warningDetail': 'Jeder mit Zugriff auf das Repository kann sie dann lesen: Fragen, Antworten und deren Verfasser, Gespräche mit Willy, erhaltene Meinungen, Goldfish-Berichte, angefragte Befehle, Pfade Ihres Rechners.\n\nEGM Office committet selbst nichts. „Für diese Aktion“ erlaubte Befehle werden nicht geteilt.',
+      'share.confirm': 'Teilen',
+      'share.on': 'EGM Office: Der Ordner .egm-office/ kann jetzt committet werden, mit der .gitignore, falls sie sich geändert hat. Committen Sie eine Aktion, sobald sie pausiert oder beendet ist.',
+      'share.off': 'EGM Office: Der Ordner .egm-office/ bleibt wieder außerhalb von Git.',
+      'share.stillIgnored': 'EGM Office: Eine andere Git-Regel schließt den Ordner .egm-office/ weiterhin aus ({rule}). Entfernen Sie sie, um die Aktionen zu teilen.',
+      'share.tracked': 'EGM Office: Neue Aktionen bleiben außerhalb von Git, einige sind aber bereits committet und werden weiter verfolgt. Um sie nicht mehr zu verfolgen und Ihre Dateien zu behalten: {command}. Im Verlauf bleiben sie erhalten.',
+      'share.copy': 'Befehl kopieren',
       'settings.all': 'Alle Einstellungen von EGM Office…',
       'settings.failed': 'Die Einstellung konnte nicht gespeichert werden: {error}',
       'next.title': 'Und jetzt?',
@@ -2587,6 +2768,17 @@
       'ext.exportNone': 'EGM Office: keine Aktion zum Exportieren. Starten oder setzen Sie zuerst eine fort.',
       'ext.exportSave': 'Journal exportieren',
       'ext.exportFailed': 'EGM Office: Das Journal konnte nicht geschrieben werden ({error}).',
+      'archive.title': 'Aktion archivieren',
+      'archive.which': 'Welche Aktion?',
+      'archive.warning': 'Das Archiv enthält Auszüge aus dem Projekt und Ihre Antworten: Lesen Sie es vor dem Senden durch.',
+      'archive.withDocuments': 'Die Aktion und ihre Dokumente',
+      'archive.withDocumentsDetail': 'Journal, Fragen und Antworten, Goldfish-Berichte, angefragte Befehle, Versionen; und: {files}',
+      'archive.runOnly': 'Nur die Aktion',
+      'archive.runOnlyDetail': 'Ohne die geschriebenen Dokumente; Berichte und Antworten können sie trotzdem zitieren',
+      'archive.save': 'Archiv erstellen',
+      'archive.failed': 'EGM Office: Das Archiv konnte nicht erstellt werden ({error}).',
+      'archive.done': 'EGM Office: Archiv erstellt, {file}. Es wurde nichts gesendet: Lesen Sie es durch und senden Sie es selbst.',
+      'archive.reveal': 'Im Ordner anzeigen',
       'p.language': 'Sprache {language}',
 
       'html.noAction': 'Keine Aktion läuft: Klicken Sie auf „Aktion starten“.',
@@ -2736,6 +2928,42 @@
       'html.closeHelp': 'Hilfe schließen',
       'html.elephant': 'Elefant',
       'html.opinions': 'Angefragte Meinungen',
+      'ext.opinionOpen': 'Hinzufügen',
+      'ext.opinionUnreadable': '{file} konnte nicht geöffnet werden: {error}',
+      'p.opinionAnswerPast': 'Meinung von {name}, zu einer früheren Frage („{question}“):\n{text}\nHalten Sie im Dokument fest, wer diese Meinung abgegeben hat und warum.',
+      'p.opinionAnswerFile': 'Meinung von {name}, erhalten in {file}:\n{text}\nHalten Sie im Dokument fest, wer diese Meinung abgegeben hat und warum.',
+      'p.opinionNoName': 'jemandem ohne Namensangabe',
+      'p.opinionFrom': 'Antwort von {name}',
+      'p.opinionReceived': 'Antwort erhalten',
+      'p.answersSaved': 'In der Datei gespeichert',
+      'p.answersNoQuestion': 'Der Elefant wartet auf keine Antwort: Sie können sie bei seiner nächsten Frage verwenden.',
+      'p.answersOpen_one': '{n} Punkt ohne Entscheidung.',
+      'p.answersOpen_other': '{n} Punkte ohne Entscheidung.',
+      'p.answersOpenList': 'Punkte ohne Entscheidung: {points}',
+      'p.answersNone': 'In dieser Datei wurde keine auszufüllende Frage gefunden: Ihr Text wird unverändert gezeigt. Kopieren Sie die Antwort daraus oder fügen Sie unten Fragen hinzu.',
+      'p.contextAdd': 'Kontext hinzufügen',
+      'p.contextEdit': 'Kontext ändern',
+      'p.contextText': 'Was man vor dem Antworten wissen muss: das Projekt, warum Sie fragen… (Markdown)',
+      'p.noteAdd': 'Informationen ergänzen',
+      'p.noteEdit': 'Ergänzte Informationen ändern',
+      'p.noteTitle': 'Ihr eigener Abschnitt, getrennt vom Text, den Willy vorbereitet und geprüft hat',
+      'p.noteText': 'Was im Dokument fehlt und die Person wissen sollte (Markdown). Leer: Der Abschnitt wird entfernt',
+      'p.questionAdd': 'Frage hinzufügen',
+      'p.questionTitle': 'Die Frage',
+      'p.questionDetail': 'Was bei der Antwort hilft: Kontext, mögliche Antworten… (optional)',
+      'p.questionEditTitle': 'Frage und Text ändern; die Antwort bleibt',
+      'p.questionDeleteTitle': 'Frage, Text und Antwort entfernen',
+      'p.opinionDelete': 'Dieses Dokument löschen',
+      'opinion.deleteAsk': '{file} löschen?',
+      'opinion.deleteDetail': 'Das Dokument kommt mit seinen Antworten in den Papierkorb des Systems.',
+      'opinion.deleteYes': 'Löschen',
+      'opinion.deleteFailed': 'EGM Office: Das Dokument konnte nicht gelöscht werden ({error}).',
+      'opinion.newPrompt': 'Sein Titel, sichtbar für die antwortende Person',
+      'opinion.newDefault': 'Fragebogen',
+      'html.opinionNew': 'Neuer Fragebogen…',
+      'html.opinionNewTitle': 'Eigene Fragen schreiben, um sie hier zu beantworten oder jemandem zu senden',
+      'html.opinionImport': 'Dokument hinzufügen…',
+      'html.opinionImportTitle': 'Eine erhaltene Antwort oder einen vorbereiteten Fragebogen wählen: Eine Kopie wird bei dieser Aktion aufbewahrt',
       'html.noElephantFile': 'Keine Datei vom Elefanten.',
       'html.noGoldfish': 'Kein Goldfisch bei der Arbeit.',
       'html.earlier': 'Frühere Berichte',
@@ -2767,7 +2995,7 @@
         <li><strong>Der Elefant</strong> (oberer Schreibtisch): der Lead. Er folgt dem offiziellen EGM-Workflow, schreibt die Ergebnisse, fasst die Berichte zusammen und stellt Ihnen die Fragen (Blase „?“). Während die Goldfische arbeiten, steht er nach ein paar Sekunden auf, spaziert durch das Büro und bleibt hinter einem Goldfisch stehen, um ihm über die Schulter zu schauen; sobald er etwas zu tun hat (sein Zug, eine Frage, das Ende der Aktion), eilt er an seinen Schreibtisch zurück. In seinem Zug zeigt seine Blase, was er tut: eine Lupe, wenn er liest oder sucht (ein Blatt in der Hand am Schreibtisch), einen Stift, wenn er schreibt (ein Blatt mehr auf seinem Stapel), einen kleinen Bildschirm für einen Befehl, einen Globus im Web, Punkte, wenn er nachdenkt; fahren Sie mit der Maus darüber, um Datei oder Befehl zu sehen.</li>
         <li><strong>Die Goldfische</strong>: die Prüfer, ein Platz und eine Farbe pro Linse. Jeder kommt mit frischem Kontext, schreibgeschützt, prüft, zeigt seine Befunde in einer Blase und geht wieder, wobei er einen Umschlag auf seinem Schreibtisch lässt (geschlossen, solange der Bericht nicht gelesen ist). Nur die Umschläge der letzten Welle bleiben auf den Schreibtischen. Klicken Sie auf einen Goldfisch oder seinen Platz, seine Blase oder seinen Namen in der Liste, um seine Befunde im ganzen Büro zu lesen („Schließen“ oder <kbd>Esc</kbd> zum Zurückkehren); „Datei“ in der Liste oder „Im Editor öffnen“ öffnet den Bericht. Berichte früherer Wellen stehen unter „Frühere Berichte“, mit ihrer Wellennummer. Nach dem erneuten Öffnen von VS Code wird die letzte Aktion so angezeigt, wie sie verlassen wurde (pausiert, gestoppt…). Die vom Elefanten geschriebenen Dateien stehen oben im Kasten „Elefant“.</li>
         <li><strong>Frühere Dokumente</strong>: unter den Dokumenten des Elefanten, was die letzten 10 Aktionen geschrieben haben, und die Entwurfsdokumente des Projekts (<code>docs/designs/</code>), beim Start einer Aktion aufgeklappt; sie öffnen sich schreibgeschützt.</li>
-        <li><strong>Angefragte Meinungen</strong>: unter den Goldfish die in dieser Aktion vorbereiteten Dokumente, um jemanden um seine Meinung zu bitten, das neueste zuerst; die Liste erscheint mit dem ersten.</li>
+        <li><strong>Angefragte Meinungen</strong>: unter den Goldfish die in dieser Aktion vorbereiteten Dokumente, um jemanden um seine Meinung zu bitten, das neueste zuerst. Hier geöffnet, ist ihr Antwortteil ein Formular: Was Sie eingeben, wird in der Datei gespeichert, und „In meine Antwort übernehmen“ setzt es in Ihre Antwort an den Elefanten, ohne sie zu senden. Dort lassen sich auch Fragen hinzufügen, ändern oder entfernen und eigene Informationen in einem von Willy vorbereiteten Dokument ergänzen. „Dokument hinzufügen…“ übernimmt eine erhaltene Antwort oder einen vorbereiteten Fragebogen von überall; „Neuer Fragebogen…“ beginnt einen leeren, erst der Kontext, dann die Fragen; ✕ löscht ein Dokument.</li>
         <li><strong>Die Ergebnisse des Elefanten</strong>: Wenn der Elefant ein Dokument schreibt (Zusammenfassung, Bericht, Briefing…), erscheint ein Umschlag auf seinem Schreibtisch. Klicken Sie auf seinen Schreibtisch oder auf „lesen“ im Protokoll, um es hier zu lesen; bei mehreren wechselt die Liste oben im Leser zwischen ihnen. Wartet der Elefant auf Ihre Antwort, bleibt seine Frage oben über dem Dokument, auch beim Scrollen, damit Sie es mit der Frage im Kopf lesen (und mit Kommentaren antworten); „Antworten“ schließt das Dokument und geht zur Frage. Strg+F sucht im angezeigten Dokument, und das Inhaltsverzeichnis listet seine Überschriften (#) und Unterüberschriften (##), um zu einer zu springen: rechts geöffnet in einem breiten Panel, in „Inhalt“ eingeklappt in einem schmalen. „Aktualisieren“ liest die Datei nach einer im Editor gespeicherten Änderung neu.</li>
         <li><strong>Kommentare</strong>: In einem Dokument des Elefanten (nicht in den Berichten der Goldfische) Zeilen markieren, dann „Kommentieren“, um dem Elefanten darunter eine Notiz zu hinterlassen (ein <code>&lt;!-- --&gt;</code>-Kommentar, in die Datei geschrieben). Kommentare der Datei erscheinen grün, mit „Bearbeiten“ und „Löschen“.</li>
         <li><strong>Live-Verfolgung</strong>: Die Zeile „Der Elefant denkt nach (Runde N)…“ im Protokoll klappt auf (wie die Zusammenfassung einer Runde), ebenso „ansehen“ neben einem Goldfisch in seiner Liste, und zeigt, was er tatsächlich tut: seine Überlegungen, wenn das Modell sie zeigt, gelesene oder geschriebene Dateien, Suchen, Ergebnisse und seine Nachrichten. Nichts wird gespeichert: Es bleibt im Speicher, solange VS Code geöffnet ist.</li>
@@ -2796,7 +3024,7 @@
 
       <h3>Einstellungen und Dateien</h3>
       <ul>
-        <li>Das Zahnrad rechts neben „Hilfe“ öffnet die nützlichsten Einstellungen: Sprache der Oberfläche und Arbeitssprache, Bürothema, Textgröße, Benachrichtigungen. Alle stehen in den Einstellungen von VS Code:</li>
+        <li>Das Zahnrad rechts neben „Hilfe“ öffnet die nützlichsten Einstellungen: Sprache der Oberfläche und Arbeitssprache, Bürothema, Textgröße, Benachrichtigungen, Teilen der Aktionen des Projekts in Git. Die übrigen stehen in den Einstellungen von VS Code:</li>
         <li><code>egmOffice.uiLanguage</code>: Sprache dieser Oberfläche (Englisch, Französisch, Spanisch, Deutsch oder die von VS Code).</li>
         <li><code>egmOffice.language</code>: Sprache des Austauschs und der Ergebnisse, oder „Bei jeder Aktion fragen“ (Standard).</li>
         <li><code>egmOffice.engine</code>: Engine des Elefanten und der Goldfische: GitHub Copilot CLI (Standard), Claude Code oder Codex CLI (OpenAI, oder ein lokales Modell, eingestellt in <code>~/.codex/config.toml</code>). Eine fortgesetzte Aktion behält ihre Engine.</li>
