@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- Correction : « Reprendre cette action », dans « Et ensuite ? », reprend directement l'action
+  affichée pour la compléter, au lieu d'ouvrir la liste des actions passées.
+
 ## 0.56.0 — 2026-12-23
 
 ### EGM Office (extension 0.56.0)

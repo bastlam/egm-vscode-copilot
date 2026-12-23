@@ -1591,7 +1591,8 @@ async function onMessage(context, message) {
   if (message?.type === 'start') return start(context);
   if (message?.type === 'next.start' && typeof message.workflow === 'string') return start(context, message);
   if (message?.type === 'copy' && typeof message.text === 'string') return vscode.env.clipboard.writeText(message.text);
-  if (message?.type === 'resume') return resumeRun(context);
+  // « Resume this action » (What next?): the action shown, completed, without the list.
+  if (message?.type === 'resume') return resumeRun(context, message.shown === true ? shown : undefined);
   if (message?.type === 'stop') return stop();
   if (message?.type === 'export') return exportJournal();
   // The demo's questions and end: notified like a real action's, to try the notifications.
@@ -2033,8 +2034,12 @@ function showRun(context, run, folder) {
   if (ready) postEarlier(folder, run.runDir);
 }
 
-/** Lists the project's earlier runs and continues the chosen one on its own lead session. */
-async function resumeRun(context) {
+/**
+ * Lists the project's earlier runs and continues the chosen one on its own lead session. `own`
+ * ({ folder, runDir }): that run, to be completed (« Resume this action »), nothing listed; the
+ * list all the same when it is gone.
+ */
+async function resumeRun(context, own) {
   const t = tr();
   if (current && !current.finished) {
     vscode.window.showWarningMessage(t('ext.busyResume'));
@@ -2043,7 +2048,8 @@ async function resumeRun(context) {
   }
   // A launch being prepared in the panel (a brainstorm's idea asked) gives way to the resume.
   cancelAsk();
-  const project = await projectWithEgm(context);
+  const ownRuntime = own?.folder && own.runDir ? findRuntime(own.folder) : undefined;
+  const project = ownRuntime ? { folder: own.folder, runtime: ownRuntime } : await projectWithEgm(context);
   if (!project) return;
   const { folder, runtime } = project;
   const mod = await loadEngine(context);
@@ -2054,13 +2060,15 @@ async function resumeRun(context) {
     return;
   }
   const date = (iso) => new Date(iso).toLocaleString(t.locale, { dateStyle: 'short', timeStyle: 'short' });
-  const picked = await vscode.window.showQuickPick(runs.map((run) => ({
+  const items = runs.map((run) => ({
     label: `${labelOf(run.workflow, t)} — ${date(run.updated)}`,
     iconPath: actionIcon(context, run.workflow),
     description: `${statusWord(run.status, t)} · ${t.n('turns', run.turns)} · ${ENGINE_LABELS[run.engine ?? 'copilot']} · ${models(run.model, run.goldfishModel ?? run.model, t)}${efforts(run, t)} · ${run.language}`,
     detail: run.args || undefined,
     run,
-  })), { title: t('resume.title'), placeHolder: t('resume.placeholder'), matchOnDetail: true });
+  }));
+  const direct = ownRuntime ? items.find((item) => path.relative(item.run.runDir, own.runDir) === '') : undefined;
+  const picked = direct ?? await vscode.window.showQuickPick(items, { title: t('resume.title'), placeHolder: t('resume.placeholder'), matchOnDetail: true });
   if (!picked) return;
   // A finished action (not paused): complete it with the Elephant, or only look at it, asleep,
   // its journal and files in reach, as after VS Code is reopened (no request). Asked from the chat
@@ -2069,7 +2077,9 @@ async function resumeRun(context) {
   const undoable = canUndoResume(picked.run.runDir);
   const undoItem = { label: t('resume.undo'), detail: t('resume.undoDetail'), undo: true };
   const finished = isFinished(picked.run, readHistory(picked.run.runDir));
-  if (finished) {
+  if (direct) {
+    // Asked for by name: completed. « Undo the resume » stays in « Resume » and at its end.
+  } else if (finished) {
     const choice = await vscode.window.showQuickPick([
       { label: t('resume.consult'), detail: t('resume.consultDetail'), complete: false },
       { label: t('resume.complete'), detail: t('resume.completeDetail'), complete: true },

@@ -1825,7 +1825,7 @@
       } else if (step.kind === 'resume') {
         button.textContent = t('next.resume');
         if (nextCard.demo) nextChoice(button, t('next.demoTitle'));
-        else nextChoice(button, '', () => send({ type: 'resume' }));
+        else nextChoice(button, '', () => send({ type: 'resume', shown: true }));
       } else if (step.kind === 'prompt') {
         // The prompt for the coding agent that implements the design: copied (by the extension),
         // then pasted in the agent's chat. Copying is harmless: the demo copies too.

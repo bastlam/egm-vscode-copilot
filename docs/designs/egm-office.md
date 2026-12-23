@@ -382,7 +382,8 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   [`next.cjs`](../../office/next.cjs) d'après le tableau « What to Run Next » d'EGM
   (`getting_started.md`), à partir du workflow, de ses arguments et des livrables de l'action,
   sans requête. Chaque étape lit un document (`read`), prépare une action (`action`, avec
-  `target`, `report`, `document` ou `source`), reprend l'action (`resume`) ou donne un conseil
+  `target`, `report`, `document` ou `source`), reprend l'action affichée pour la compléter,
+  sans passer par la liste (`resume`), ou donne un conseil
   (`note`, dont l'approbation humaine après un resolve : un rapport résolu n'est pas une
   approbation), ou copie un prompt (`prompt`, après un resolve : le panneau envoie `copy` avec
   le texte `next.implementPrompt`, que l'extension met dans le presse-papiers, pour l'agent de
