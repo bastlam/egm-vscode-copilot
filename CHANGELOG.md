@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.55.0 — 2026-12-23
 
-### EGM Office
+### EGM Office (extension 0.55.0)
 
 - **Demander l'avis de quelqu'un** : quand une question de l'éléphant s'adresse à une autre
   personne (un architecte, par exemple), un agent prépare un document d'une à deux pages à lui
