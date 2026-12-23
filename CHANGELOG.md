@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.57.1 — 2026-12-23
 
-### EGM Office
+### EGM Office (extension 0.57.1)
 
 - **Avis demandés, document toujours lisible par le visualiseur** : la réponse du modèle est acceptée
   sous plus de formes (titre à côté de son marqueur, réponse dans un bloc de code…), et le document
