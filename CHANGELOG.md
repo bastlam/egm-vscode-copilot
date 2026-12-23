@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.57.0 — 2026-12-23
 
-### EGM Office
+### EGM Office (extension 0.57.0)
 
 - **Répondre à un avis demandé dans le visualiseur** : la partie « Votre réponse » du document
   devient un formulaire (décision, pourquoi, nom et date). Ce qui est tapé est enregistré dans le
