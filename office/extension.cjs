@@ -11,6 +11,7 @@ const { readHistory, namedDocuments, opinionDocuments, saveReceivedOpinion, rela
 const { nextSteps, planState, wroteSinceGoldfish, rereadArgs } = require('./next.cjs');
 const { flowSteps } = require('./flow.cjs');
 const { transcriptMarkdown, helpFiles } = require('./transcript.cjs');
+const { sharedState, setShared, stillIgnored, alreadyTracked } = require('./share.cjs');
 const { zip, archiveEntries, runDocuments } = require('./archive.cjs');
 const i18n = require('./media/i18n.js');
 
@@ -1380,7 +1381,44 @@ function settingsMessage(context) {
     moreThemes: !vscode.extensions.getExtension(THEME_PACK),
     fontSize: fontSize(config.get('fontSize', 13)),
     notifications: config.get('notifications.system', true),
+    // Of the project, not of VS Code; undefined (not offered) outside git.
+    share: sharedState(projectShown()),
   };
+}
+
+/** The project the office is about: the action's, else the first open one. */
+const projectShown = () => shown?.folder ?? vscode.workspace.workspaceFolders?.[0]?.uri.fsPath;
+
+/**
+ * « Share EGM actions in Git »: changes the ignore rules only (share.cjs), after a confirmation;
+ * committing, or taking out of git what is already followed, stays with the person.
+ */
+async function shareActions(context, on) {
+  const t = tr();
+  const folder = projectShown();
+  const back = () => panel?.webview.postMessage(settingsMessage(context));
+  if (typeof on !== 'boolean' || sharedState(folder) === undefined) return back();
+  if (on) {
+    const yes = t('share.confirm');
+    if (await vscode.window.showWarningMessage(t('share.warning', { project: path.basename(folder) }), { modal: true, detail: t('share.warningDetail') }, yes) !== yes) return back();
+  }
+  try {
+    setShared(folder, on);
+  } catch (error) {
+    vscode.window.showErrorMessage(t('settings.failed', { error: error.message }));
+    return back();
+  }
+  back();
+  if (on) {
+    const rule = await stillIgnored(folder);
+    if (rule) return vscode.window.showWarningMessage(t('share.stillIgnored', { rule }));
+    return vscode.window.showInformationMessage(t('share.on'));
+  }
+  if (!await alreadyTracked(folder)) return vscode.window.showInformationMessage(t('share.off'));
+  const command = 'git rm -r --cached .egm-office';
+  const copy = t('share.copy');
+  if (await vscode.window.showWarningMessage(t('share.tracked', { command }), copy) === copy) await vscode.env.clipboard.writeText(command);
+  return undefined;
 }
 
 /** A setting changed on the welcome screen: saved where it already applies (workspace), else for the user. */
@@ -1633,6 +1671,8 @@ async function onMessage(context, message) {
   if (message?.type === 'pathsNoBox') return vscode.window.showWarningMessage(tr()('ext.addPathNoBox'));
   if (message?.type === 'update') return updateFromPanel(context);
   if (message?.type === 'setting') return saveSetting(context, message.key, message.value);
+  if (message?.type === 'settings.share') return shareActions(context, message.value);
+  if (message?.type === 'settings.read') return panel?.webview.postMessage(settingsMessage(context));
   if (message?.type === 'settings.themes') return installThemePack();
   if (message?.type === 'settings.all') return vscode.commands.executeCommand('workbench.action.openSettings', `@ext:${context.extension.id}`);
   if (message?.type === 'start') return start(context);

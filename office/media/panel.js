@@ -2078,6 +2078,8 @@
       return;
     }
     settingsOpen = open;
+    // The project's git rules may have changed since, or another project be shown.
+    if (open) send({ type: 'settings.read' });
     placeHelp();
     placeSettings();
     $(open ? 'set-uiLanguage' : 'settings-open').focus();
@@ -2130,6 +2132,8 @@
     fill($('set-theme'), settings.theme, ...settings.themes.map((id) => option({ id, label: t(`theme.${id}`) })), ...(settings.extensionThemes.length ? [brought] : []));
     $('settings-themes').hidden = !settings.moreThemes;
     $('set-notifications').checked = !!settings.notifications;
+    $('settings-share').hidden = typeof settings.share !== 'boolean';
+    $('set-share').checked = !!settings.share;
     // Not under the person's fingers: the answer to an earlier step would undo the next one.
     if (force || document.activeElement !== $('set-fontSize')) $('set-fontSize').value = settings.fontSize;
   }
@@ -2143,6 +2147,7 @@
     send({ type: 'setting', key: 'fontSize', value });
   });
   $('set-notifications').addEventListener('change', (e) => send({ type: 'setting', key: 'notifications.system', value: e.target.checked }));
+  $('set-share').addEventListener('change', (e) => send({ type: 'settings.share', value: e.target.checked }));
   $('settings-themes').addEventListener('click', () => send({ type: 'settings.themes' }));
   $('settings-all').addEventListener('click', () => send({ type: 'settings.all' }));
 

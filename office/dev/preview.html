@@ -253,6 +253,10 @@
         <label><input id="set-notifications" type="checkbox" aria-describedby="set-notifications-note"><span data-i18n="settings.notifications"></span></label>
         <span id="set-notifications-note" class="muted" data-i18n="settings.notificationsNote"></span>
       </div>
+      <div id="settings-share" class="settings-check" hidden>
+        <label><input id="set-share" type="checkbox" aria-describedby="set-share-note"><span data-i18n="settings.share"></span></label>
+        <span id="set-share-note" class="muted" data-i18n="settings.shareNote"></span>
+      </div>
       <button id="settings-all" class="link-button settings-all" type="button" data-i18n="settings.all"></button>
     </section>
 
@@ -348,7 +352,7 @@
     // ?welcome: the first start, with the settings the extension would send and save.
     if (new URLSearchParams(location.search).has('welcome')) {
       const settings = {
-        type: 'settings', uiLanguage: 'auto', language: 'ask', theme: theme.value, fontSize: 13, notifications: true, moreThemes: true,
+        type: 'settings', uiLanguage: 'auto', language: 'ask', theme: theme.value, fontSize: 13, notifications: true, share: false, moreThemes: true,
         languages: [['French', 'Français'], ['English', 'English'], ['Spanish', 'Español'], ['German', 'Deutsch'], ['Italian', 'Italiano'], ['Portuguese', 'Português']].map(([id, label]) => ({ id, label })),
         themes: ['none', 'random', 'classic', 'modern', 'dim'],
         extensionThemes: [],

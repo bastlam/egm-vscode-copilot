@@ -15,6 +15,11 @@
 - Commande **Créer l'archive (zip) d'une action, pour analyse** : le dossier de l'action, les
   versions utiles et, au choix, les documents écrits, à transmettre en cas de souci. Rien n'est
   envoyé.
+- **Partager les actions EGM de ce projet dans Git** : case de la roue dentée, désactivée par
+  défaut, qui permet de commiter `.egm-office/` pour reprendre une action sur une autre machine ou
+  par un collègue. Les autorisations de commandes ne sont pas partagées. L'installateur respecte ce
+  choix.
+- Une action reprise dans un projet déplacé ou cloné ailleurs retrouve ses documents et rapports.
 
 ## 0.56.1 — 2026-12-23
 

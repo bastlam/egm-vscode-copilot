@@ -406,6 +406,16 @@
       'settings.fontSizeNote': 'In pixels, from 9 to 24',
       'settings.notifications': 'Notify me when the elephant asks a question',
       'settings.notificationsNote': 'System notification while VS Code is in the background; also for a command to approve and the end of an action',
+      'settings.share': 'Share this project’s EGM actions in Git',
+      'settings.shareNote': 'Lets the .egm-office/ folder be committed, to resume an action on another machine. Off by default',
+      'share.warning': 'Share the EGM actions of “{project}” in Git?',
+      'share.warningDetail': 'Anyone with access to the repository will be able to read them: questions, answers and their authors, exchanges with Willy, opinions received, goldfish reports, commands asked, paths of your machine.\n\nEGM Office commits nothing itself. Commands allowed “for this action” are not shared.',
+      'share.confirm': 'Share',
+      'share.on': 'EGM Office: the .egm-office/ folder can now be committed, with the .gitignore if it changed. Commit an action once it is paused or finished.',
+      'share.off': 'EGM Office: the .egm-office/ folder is kept out of Git again.',
+      'share.stillIgnored': 'EGM Office: another Git rule still leaves the .egm-office/ folder out ({rule}). Remove it to share the actions.',
+      'share.tracked': 'EGM Office: new actions will stay out of Git, but some are already committed and still followed. To stop following them, keeping your files: {command}. They stay in the history.',
+      'share.copy': 'Copy the command',
       'settings.all': 'All EGM Office settings…',
       'settings.failed': 'The setting could not be saved: {error}',
       'next.title': 'What next?',
@@ -719,7 +729,7 @@
 
       <h3>Settings and files</h3>
       <ul>
-        <li>The gear to the right of “Help” opens the most useful settings: interface and working languages, office theme, text size, notifications. They all are in VS Code’s settings:</li>
+        <li>The gear to the right of “Help” opens the most useful settings: interface and working languages, office theme, text size, notifications, sharing the project’s actions in Git. The others are in VS Code’s settings:</li>
         <li><code>egmOffice.uiLanguage</code>: language of this interface (English, French, Spanish, German, or VS Code’s).</li>
         <li><code>egmOffice.language</code>: language of the exchanges and deliverables, or “Ask for each action” (the default).</li>
         <li><code>egmOffice.engine</code>: engine of the elephant and the goldfish: GitHub Copilot CLI (default), Claude Code or Codex CLI (OpenAI, or a local model set in <code>~/.codex/config.toml</code>). A resumed action keeps its engine.</li>
@@ -1134,6 +1144,16 @@
       'settings.fontSizeNote': 'En pixels, de 9 à 24',
       'settings.notifications': 'Me notifier quand l’éléphant pose une question',
       'settings.notificationsNote': 'Notification du système quand VS Code est en arrière-plan ; aussi pour une commande à autoriser et la fin d’une action',
+      'settings.share': 'Partager les actions EGM de ce projet dans Git',
+      'settings.shareNote': 'Le dossier .egm-office/ peut être commité, pour reprendre une action sur une autre machine. Désactivé par défaut',
+      'share.warning': 'Partager les actions EGM de « {project} » dans Git ?',
+      'share.warningDetail': 'Toute personne ayant accès au dépôt pourra les lire : questions, réponses et leurs auteurs, échanges avec Willy, avis reçus, rapports des goldfish, commandes demandées, chemins de votre machine.\n\nEGM Office ne committe rien lui-même. Les commandes autorisées « pour cette action » ne sont pas partagées.',
+      'share.confirm': 'Partager',
+      'share.on': 'EGM Office : le dossier .egm-office/ peut maintenant être commité, avec le .gitignore s’il a changé. Commitez une action une fois en pause ou terminée.',
+      'share.off': 'EGM Office : le dossier .egm-office/ est de nouveau tenu hors de Git.',
+      'share.stillIgnored': 'EGM Office : une autre règle Git exclut encore le dossier .egm-office/ ({rule}). Retirez-la pour partager les actions.',
+      'share.tracked': 'EGM Office : les nouvelles actions resteront hors de Git, mais certaines sont déjà commitées et toujours suivies. Pour ne plus les suivre en gardant vos fichiers : {command}. Elles restent dans l’historique.',
+      'share.copy': 'Copier la commande',
       'settings.all': 'Tous les réglages d’EGM Office…',
       'settings.failed': 'Le réglage n’a pas pu être enregistré : {error}',
       'next.title': 'Et ensuite ?',
@@ -1446,7 +1466,7 @@
 
       <h3>Réglages et fichiers</h3>
       <ul>
-        <li>La roue dentée à droite d’« Aide » ouvre les réglages les plus utiles : langues de l’interface et de travail, thème du bureau, taille du texte, notifications. Tous sont dans les réglages de VS Code :</li>
+        <li>La roue dentée à droite d’« Aide » ouvre les réglages les plus utiles : langues de l’interface et de travail, thème du bureau, taille du texte, notifications, partage des actions du projet dans Git. Les autres sont dans les réglages de VS Code :</li>
         <li><code>egmOffice.uiLanguage</code> : langue de cette interface (anglais, français, espagnol, allemand, ou celle de VS Code).</li>
         <li><code>egmOffice.language</code> : langue des échanges et des livrables, ou « Demander à chaque action » (par défaut).</li>
         <li><code>egmOffice.engine</code> : moteur de l’éléphant et des goldfish : GitHub Copilot CLI (par défaut), Claude Code ou Codex CLI (OpenAI, ou un modèle local réglé dans <code>~/.codex/config.toml</code>). Une action reprise garde son moteur.</li>
@@ -1861,6 +1881,16 @@
       'settings.fontSizeNote': 'En píxeles, de 9 a 24',
       'settings.notifications': 'Avisarme cuando el elefante hace una pregunta',
       'settings.notificationsNote': 'Notificación del sistema cuando VS Code está en segundo plano; también para un comando por autorizar y el final de una acción',
+      'settings.share': 'Compartir en Git las acciones EGM de este proyecto',
+      'settings.shareNote': 'La carpeta .egm-office/ se puede confirmar en Git, para reanudar una acción en otro equipo. Desactivado de forma predeterminada',
+      'share.warning': '¿Compartir en Git las acciones EGM de «{project}»?',
+      'share.warningDetail': 'Cualquier persona con acceso al repositorio podrá leerlas: preguntas, respuestas y sus autores, conversaciones con Willy, opiniones recibidas, informes de los goldfish, comandos pedidos, rutas de su equipo.\n\nEGM Office no confirma nada por sí mismo. Los comandos autorizados «para esta acción» no se comparten.',
+      'share.confirm': 'Compartir',
+      'share.on': 'EGM Office: la carpeta .egm-office/ ya se puede confirmar en Git, con el .gitignore si ha cambiado. Confirme una acción cuando esté en pausa o terminada.',
+      'share.off': 'EGM Office: la carpeta .egm-office/ vuelve a quedar fuera de Git.',
+      'share.stillIgnored': 'EGM Office: otra regla de Git sigue excluyendo la carpeta .egm-office/ ({rule}). Quítela para compartir las acciones.',
+      'share.tracked': 'EGM Office: las acciones nuevas quedarán fuera de Git, pero algunas ya están confirmadas y se siguen todavía. Para dejar de seguirlas conservando sus archivos: {command}. Permanecen en el historial.',
+      'share.copy': 'Copiar el comando',
       'settings.all': 'Todos los ajustes de EGM Office…',
       'settings.failed': 'No se pudo guardar el ajuste: {error}',
       'next.title': '¿Y ahora?',
@@ -2173,7 +2203,7 @@
 
       <h3>Ajustes y archivos</h3>
       <ul>
-        <li>La rueda dentada a la derecha de «Ayuda» abre los ajustes más útiles: idiomas de la interfaz y de trabajo, tema de la oficina, tamaño del texto, notificaciones. Todos están en los ajustes de VS Code:</li>
+        <li>La rueda dentada a la derecha de «Ayuda» abre los ajustes más útiles: idiomas de la interfaz y de trabajo, tema de la oficina, tamaño del texto, notificaciones, compartir en Git las acciones del proyecto. Los demás están en los ajustes de VS Code:</li>
         <li><code>egmOffice.uiLanguage</code>: idioma de esta interfaz (inglés, francés, español, alemán, o el de VS Code).</li>
         <li><code>egmOffice.language</code>: idioma de los intercambios y entregables, o «Preguntar en cada acción» (por defecto).</li>
         <li><code>egmOffice.engine</code>: motor del elefante y de los goldfish: GitHub Copilot CLI (por defecto), Claude Code o Codex CLI (OpenAI, o un modelo local configurado en <code>~/.codex/config.toml</code>). Una acción reanudada conserva su motor.</li>
@@ -2588,6 +2618,16 @@
       'settings.fontSizeNote': 'In Pixeln, von 9 bis 24',
       'settings.notifications': 'Benachrichtigen, wenn der Elefant eine Frage stellt',
       'settings.notificationsNote': 'Systembenachrichtigung, wenn VS Code im Hintergrund ist; auch für einen zu genehmigenden Befehl und das Ende einer Aktion',
+      'settings.share': 'EGM-Aktionen dieses Projekts in Git teilen',
+      'settings.shareNote': 'Der Ordner .egm-office/ kann committet werden, um eine Aktion auf einem anderen Rechner fortzusetzen. Standardmäßig aus',
+      'share.warning': 'Die EGM-Aktionen von „{project}“ in Git teilen?',
+      'share.warningDetail': 'Jeder mit Zugriff auf das Repository kann sie dann lesen: Fragen, Antworten und deren Verfasser, Gespräche mit Willy, erhaltene Meinungen, Goldfish-Berichte, angefragte Befehle, Pfade Ihres Rechners.\n\nEGM Office committet selbst nichts. „Für diese Aktion“ erlaubte Befehle werden nicht geteilt.',
+      'share.confirm': 'Teilen',
+      'share.on': 'EGM Office: Der Ordner .egm-office/ kann jetzt committet werden, mit der .gitignore, falls sie sich geändert hat. Committen Sie eine Aktion, sobald sie pausiert oder beendet ist.',
+      'share.off': 'EGM Office: Der Ordner .egm-office/ bleibt wieder außerhalb von Git.',
+      'share.stillIgnored': 'EGM Office: Eine andere Git-Regel schließt den Ordner .egm-office/ weiterhin aus ({rule}). Entfernen Sie sie, um die Aktionen zu teilen.',
+      'share.tracked': 'EGM Office: Neue Aktionen bleiben außerhalb von Git, einige sind aber bereits committet und werden weiter verfolgt. Um sie nicht mehr zu verfolgen und Ihre Dateien zu behalten: {command}. Im Verlauf bleiben sie erhalten.',
+      'share.copy': 'Befehl kopieren',
       'settings.all': 'Alle Einstellungen von EGM Office…',
       'settings.failed': 'Die Einstellung konnte nicht gespeichert werden: {error}',
       'next.title': 'Und jetzt?',
@@ -2900,7 +2940,7 @@
 
       <h3>Einstellungen und Dateien</h3>
       <ul>
-        <li>Das Zahnrad rechts neben „Hilfe“ öffnet die nützlichsten Einstellungen: Sprache der Oberfläche und Arbeitssprache, Bürothema, Textgröße, Benachrichtigungen. Alle stehen in den Einstellungen von VS Code:</li>
+        <li>Das Zahnrad rechts neben „Hilfe“ öffnet die nützlichsten Einstellungen: Sprache der Oberfläche und Arbeitssprache, Bürothema, Textgröße, Benachrichtigungen, Teilen der Aktionen des Projekts in Git. Die übrigen stehen in den Einstellungen von VS Code:</li>
         <li><code>egmOffice.uiLanguage</code>: Sprache dieser Oberfläche (Englisch, Französisch, Spanisch, Deutsch oder die von VS Code).</li>
         <li><code>egmOffice.language</code>: Sprache des Austauschs und der Ergebnisse, oder „Bei jeder Aktion fragen“ (Standard).</li>
         <li><code>egmOffice.engine</code>: Engine des Elefanten und der Goldfische: GitHub Copilot CLI (Standard), Claude Code oder Codex CLI (OpenAI, oder ein lokales Modell, eingestellt in <code>~/.codex/config.toml</code>). Eine fortgesetzte Aktion behält ihre Engine.</li>

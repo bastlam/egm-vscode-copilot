@@ -530,7 +530,7 @@ The theme applies immediately to an open office. Character clothing, desk report
 stage movements follow the selected theme.
 
 Working files—prompts, goldfish responses, and logs—go into `.egm-office/` at the project
-root, which keeps itself out of git (it holds its own `.gitignore`). EGM deliverables are written to the project
+root, which keeps itself out of git (it holds its own `.gitignore`) unless you share it (below). EGM deliverables are written to the project
 as in chat mode.
 
 A line at the bottom of the panel totals what the action consumed, as the engine's
@@ -609,6 +609,21 @@ all your projects, or in the workspace when it already sets that setting. The wo
 applies to the next actions: the one in progress, or a resumed one, keeps its own; keep the same
 from the brainstorm to the resolution of a study. **All EGM Office settings…** opens the others. The **gear**, to the right of **Help**, opens the same block at any
 time; a click elsewhere or <kbd>Esc</kbd> closes it.
+
+**Sharing actions in Git:** in a git project, the box **Share this project's EGM actions in Git**
+(gear, off by default) lets `.egm-office/` be committed, to resume an action on another machine or
+hand it to a colleague. EGM Office only changes the `.gitignore` files: you commit, preferably an
+action that is paused or finished. The choice is kept in `.egm-office/.gitignore`, so it goes with
+the repository, and an EGM update respects it.
+
+- Anyone with access to the repository can read the questions, answers, exchanges with Willy,
+  opinions received and reports, and paths of your machine.
+- Elsewhere, **Resume** finds the project's documents and reports. The agent's conversation, kept by
+  its CLI, stays on the first machine: the elephant starts again from the history and reads the
+  documents, with a less complete context. The same engine is needed, installed and signed in.
+- Commands allowed "for this action" are not shared: each person gives their own.
+- Do not resume the same action from two machines at once: its files would conflict.
+- Unticking the box does not take out of git what is already there; EGM Office gives the command.
 
 Rarer settings, in VS Code's settings: `egmOffice.fontSize` (the same text size, 9 to 24 px),
 `egmOffice.maxParallel` (goldfish working at the same time, 8 by default), and

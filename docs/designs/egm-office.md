@@ -19,7 +19,7 @@ validations EGM par des boutons.
   capturée sur la sortie standard. Le lead n'a aucun outil de sous-agent.
 - **Mêmes livrables que le mode classique**, aux mêmes endroits du projet ; les fichiers de
   travail vont dans `.egm-office/`, que le moteur crée avec un `.gitignore` qui l'exclut de
-  git (`ignoreWorkFolder()`).
+  git (`ignoreWorkFolder()`), sauf choix contraire (« Partage dans Git », plus bas).
 - **Pas de modèle embarqué, pas de dépendance npm, pas de compilation** : le moteur est en
   TypeScript chargé directement par le Node de VS Code ; l'extension est en CommonJS ; le
   VSIX est construit en Python.
@@ -589,6 +589,15 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   fichier écrit. L'activité en direct gardée en mémoire par l'extension (`activity`, jamais
   écrite sur disque) est ajoutée à la fin si elle est là (`activityMarkdown()`), groupée par tour
   de l'éléphant et par essai de goldfish. Pas de bouton pour la démo ni pour les goldfish du chat (pas de run).
+- **Partage dans Git** : la case `#set-share` (message `settings.share`, `shareActions()`) n'est
+  proposée que dans un projet sous git. [`share.cjs`](../../office/share.cjs) écrit le choix dans
+  `.egm-office/.gitignore` (première ligne `# egm-office: shared`) et ôte ou remet
+  `/.egm-office/` dans le bloc de l'installateur, qui lit cette même ligne. Restent exclus
+  `approvals/` (une autorisation donnée sur une machine ne vaut pas ailleurs), le fichier de
+  lancement et les copies d'avant reprise. Le journal garde les chemins absolus de la machine où
+  chaque partie a été jouée ; [`history.cjs`](../../office/history.cjs) les ramène au projet local
+  à la lecture, d'après le `runDir` de chaque `run.start`. La session absente suit le chemin
+  existant d'une session perdue (`recover()`).
 - **Archive d'une action** : `egmOffice.exportArchive` écrit un zip
   ([`archive.cjs`](../../office/archive.cjs), sans dépendance) : `run/` (le dossier de l'action),
   `documents/` au choix, `diagnostics.json` (versions, quelques réglages nommés un par un, jamais ceux

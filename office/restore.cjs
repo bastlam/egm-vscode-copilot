@@ -5,20 +5,11 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { readAnswers } = require('./media/markdown.js');
+const { readEvents } = require('./history.cjs');
 
 /** The run's events, oldest first ([] when the file is missing or unreadable). */
 function readHistory(runDir) {
-  try {
-    return fs.readFileSync(path.join(runDir, 'events.jsonl'), 'utf8').split('\n').filter(Boolean).flatMap((line) => {
-      try {
-        return [JSON.parse(line)];
-      } catch {
-        return []; // a line cut short when VS Code closed
-      }
-    });
-  } catch {
-    return [];
-  }
+  return readEvents(runDir);
 }
 
 /**

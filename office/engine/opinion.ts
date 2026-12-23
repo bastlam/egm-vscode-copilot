@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { isAbsolute, join, relative, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
+import { readEvents } from '../history.cjs';
 import { runCopilot, goldfishFlagsFor, forgetCopilotSession, copilotSessionsDir, goldfishCopilotHome } from './copilot.ts';
 import type { Engine } from './copilot.ts';
 import { helperContext } from './helper.ts';
@@ -93,11 +94,7 @@ export interface OpinionChecks {
 
 /** The questions already answered in this action, latest last (within a size). */
 function decisions(runDir: string): string {
-  let events: Record<string, any>[] = [];
-  try {
-    events = readFileSync(join(runDir, 'events.jsonl'), 'utf8').split('\n').filter(Boolean)
-      .flatMap((line) => { try { return [JSON.parse(line)]; } catch { return []; } });
-  } catch { /* no journal */ }
+  const events: Record<string, any>[] = readEvents(runDir);
   const lines: string[] = [];
   let asked = '';
   for (const e of events) {

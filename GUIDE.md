@@ -195,7 +195,7 @@ En portée projet, si le projet est sous git, l'installation ajoute à son `.git
 bloc balisé `# >>> EGM (egm-copilot)` qui garde hors de git les fichiers installés
 (`.github/egm-copilot/`, `.github/agents/egm*.agent.md`, `.github/skills/egm-*/`) et le
 dossier de travail d'EGM Office (`.egm-office/`). Le reste du fichier, dont
-`.github/copilot-instructions.md`, n'est pas touché ; `uninstall` retire ce bloc. `EGM_PYTHON` permet de choisir l'exécutable Python des installateurs.
+`.github/copilot-instructions.md`, n'est pas touché (`.egm-office/` n'y est pas si le projet partage ses actions) ; `uninstall` retire ce bloc. `EGM_PYTHON` permet de choisir l'exécutable Python des installateurs.
 Si cette variable est définie, un exécutable absent ou incompatible provoque
 une erreur, sans téléchargement de secours.
 
@@ -664,7 +664,7 @@ est ouvert, et n'existe pas pour les tours d'une partie de l'action jouée avant
 
 Les fichiers de travail (requêtes, réponses des goldfish, journal) vont dans
 `.egm-office/` à la racine du projet, qui s'exclut lui-même de git (il contient son propre
-`.gitignore`). Les livrables EGM
+`.gitignore`), sauf si vous choisissez de le partager (ci-dessous). Les livrables EGM
 sont écrits dans le projet comme en mode classique. Chaque goldfish consomme des
 requêtes Copilot : un brainstorm en lance 7, une revue complète une dizaine.
 
@@ -708,6 +708,22 @@ réglage. La langue de travail vaut pour les prochaines actions : celle en cours
 reprise, garde la sienne ; gardez la même du brainstorm à la résolution d'une étude. **Tous les
 réglages d'EGM Office…** ouvre les autres. La **roue dentée**, à droite
 d'**Aide**, ouvre ce même cadre à tout moment ; un clic ailleurs ou <kbd>Échap</kbd> le referme.
+
+**Partager les actions dans Git** : dans un projet sous git, la case **Partager les actions EGM de
+ce projet dans Git** (roue dentée, désactivée par défaut) permet de commiter `.egm-office/`, pour
+reprendre une action sur une autre machine ou la confier à un collègue. EGM Office ne change que
+les `.gitignore` : c'est vous qui committez, de préférence une action en pause ou terminée. Le
+choix est enregistré dans `.egm-office/.gitignore`, donc partagé avec le dépôt, et une mise à jour
+d'EGM le respecte.
+
+- Toute personne ayant accès au dépôt peut lire les questions, réponses, échanges avec Willy, avis
+  reçus et rapports, ainsi que des chemins de votre machine.
+- Ailleurs, **Reprendre** retrouve les documents et les rapports du projet. La conversation de
+  l'agent, gardée par son CLI, reste sur la première machine : l'éléphant repart de l'historique et
+  relit les documents, avec un contexte moins complet. Il faut le même moteur, installé et connecté.
+- Les commandes autorisées « pour cette action » ne sont pas partagées : chacun donne les siennes.
+- Ne reprenez pas la même action à deux en même temps : ses fichiers entreraient en conflit.
+- Décocher la case ne retire pas de git ce qui y est déjà ; EGM Office donne la commande.
 
 **Sortir des relectures d'EGM Lite** : EGM Lite ne valide la checklist (avant
 l'implémentation) ou le code (après) que sur une relecture sans aucun constat. Or un goldfish

@@ -19,6 +19,8 @@ Guide utilisateur : [GUIDE.md](../GUIDE.md#egm-office-facultatif-expérimental).
 | [`settings.cjs`](settings.cjs) | Contrôle des réglages proposés dans le bureau (accueil et roue dentée) avant leur enregistrement. |
 | [`themes.cjs`](themes.cjs) | Thèmes apportés par d'autres extensions, trouvés parmi celles installées. |
 | [`transcript.cjs`](transcript.cjs) | Journal d'une action en Markdown (« Exporter »), à partir de `.egm-office/runs/<id>/`. |
+| [`history.cjs`](history.cjs) | Lecture de `events.jsonl`, chemins ramenés au projet de cette machine ; utilisé aussi par le moteur. |
+| [`share.cjs`](share.cjs) | « Partager les actions EGM dans Git » : règles `.gitignore` de `.egm-office/`. |
 | [`archive.cjs`](archive.cjs) | Archive zip d'une action, à transmettre pour analyse. |
 | [`notify.cjs`](notify.cjs) | Notifications d'une question ou de la fin d'une action : système (toast Windows, macOS, Linux) et serveur Apprise API. |
 | [`engine/`](engine/README.md) | Moteur TypeScript : tours du lead, vagues de goldfish, aide de Willy, avis d'un collègue, contrat avec le lead ; et les tests. |
@@ -27,7 +29,7 @@ Guide utilisateur : [GUIDE.md](../GUIDE.md#egm-office-facultatif-expérimental).
 
 Invariants :
 
-- `engines.cjs`, `project.cjs`, `update.cjs`, `restore.cjs`, `transcript.cjs`, `archive.cjs`, `notify.cjs`, `next.cjs`,
+- `engines.cjs`, `project.cjs`, `update.cjs`, `restore.cjs`, `transcript.cjs`, `archive.cjs`, `history.cjs`, `share.cjs`, `notify.cjs`, `next.cjs`,
   `flow.cjs`, `settings.cjs` et `themes.cjs` n'utilisent pas l'API VS Code,
   pour être testés seuls.
 - Toute chaîne affichée passe par `i18n.js`, avec les mêmes clés dans les quatre langues.

@@ -5,6 +5,7 @@
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, isAbsolute } from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { readEvents } from '../history.cjs';
 import {
   runCopilot, goldfishFlags, claudeGoldfishFlags, codexGoldfishFlags, forgetCopilotSession, copilotSessionsDir, goldfishCopilotHome, forgetClaudeSession, claudeConfigDir,
 } from './copilot.ts';
@@ -30,14 +31,6 @@ export interface HelperContext {
 /** The Elephant's message given whole up to this size (a long synthesis included); its end beyond. */
 const LEAD_TEXT_MAX = 30_000;
 
-function readEvents(runDir: string): Record<string, any>[] {
-  const file = join(runDir, 'events.jsonl');
-  if (!existsSync(file)) return [];
-  return readFileSync(file, 'utf8').split('\n').filter(Boolean).flatMap((line) => {
-    try { return [JSON.parse(line)]; } catch { return []; }
-  });
-}
-
 function shown(project: string, path: string): string {
   const rel = relative(project, path);
   return rel && !rel.startsWith('..') && !isAbsolute(rel) ? rel.replace(/\\/g, '/') : path;
@@ -45,7 +38,7 @@ function shown(project: string, path: string): string {
 
 /** The context of the current question, from `events.jsonl` and `run.json` of the run. */
 export function helperContext(runDir: string, project: string): HelperContext {
-  const events = readEvents(runDir);
+  const events: Record<string, any>[] = readEvents(runDir);
   let record: { workflow?: string; args?: string } = {};
   try { record = JSON.parse(readFileSync(join(runDir, 'run.json'), 'utf8')); } catch { /* fresh run: events only */ }
   const start = events.find((e) => e.type === 'run.start');
