@@ -2787,6 +2787,9 @@
   // The journal goes down to the bottom of the panel (or of the column beside it, when that one
   // is taller) instead of a fixed height: it scrolls only once it has filled the room it has.
   function fitLog() {
+    keepLogEnd(measureLog);
+  }
+  function measureLog() {
     const list = $('log');
     // Panel hidden (another tab in front, session locked): nothing is laid out, every size reads
     // 0, and the journal and the Goldfish column beside it would keep a height taller than the
@@ -2795,6 +2798,7 @@
     if (document.hidden || !list?.getClientRects().length) return;
     fitGate();
     fitRoom();
+    liftStack();
     const card = list?.closest('.card');
     if (!card) return;
     const top = list.getBoundingClientRect().top + window.scrollY;
@@ -2852,6 +2856,29 @@
     const gap = Number.parseFloat(getComputedStyle(document.querySelector('.columns')).marginTop) || 0;
     const most = window.innerHeight - padding - (under ? 24 : box.top + window.scrollY + gap + LISTS_MIN);
     root.setProperty('--gate-max', `${Math.max(0, Math.floor(most))}px`);
+  }
+
+  /**
+   * A frame beside the office taller than it (a long question) pushes the journal down, not the
+   * files' column: it stays right under the office, no wider than what the frame leaves.
+   */
+  function liftStack() {
+    const stack = document.querySelector('.columns .stack');
+    const stage = document.querySelector('.stage');
+    if (!stack) return;
+    stack.style.marginTop = '';
+    stack.style.maxWidth = '';
+    if (document.body.classList.contains('no-scene') || !stage.getClientRects().length) return;
+    const office = stage.getBoundingClientRect();
+    const beside = [...document.querySelectorAll('.top > .gate')].filter((frame) => frame.getClientRects().length).map((frame) => frame.getBoundingClientRect());
+    if (!beside.length || beside.some((frame) => frame.top >= office.bottom - 1)) return;
+    const column = stack.getBoundingClientRect();
+    if ($('log-card').getBoundingClientRect().left <= column.left) return; // one column
+    const lift = Math.floor(document.querySelector('.top').getBoundingClientRect().bottom - office.bottom);
+    const width = Math.floor(Math.min(...beside.map((frame) => frame.left)) - 12 - column.left);
+    if (lift <= 0 || width < 260) return;
+    stack.style.marginTop = `${-lift}px`;
+    if (column.width > width) stack.style.maxWidth = `${width}px`;
   }
 
   /**
@@ -3015,7 +3042,7 @@
   setInterval(drawNow, 150);
 
   // What sits above or beside the journal can change size (gate shown, wider panel, font size).
-  const fitObserver = new ResizeObserver(() => keepLogEnd(fitLog));
+  const fitObserver = new ResizeObserver(() => fitLog());
   // The journal's own card too: it gets its size back when the panel shows again.
   for (const node of [document.querySelector('header.bar'), document.querySelector('main .top'), document.querySelector('.columns .stack'), $('log')?.closest('.card')]) {
     if (node) fitObserver.observe(node);
