@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.57.2 — 2026-12-23
 
-### EGM Office
+### EGM Office (extension 0.57.2)
 
 - Correction : « Annuler la reprise » effaçait les avis demandés, remplis ou importés depuis la
   reprise. Ils restent maintenant tels quels.
