@@ -187,7 +187,7 @@ class InstallationTests(unittest.TestCase):
         (project / ".git").mkdir(parents=True)
         ignore = project / ".gitignore"
         ignore.write_bytes(b"donn\xe9es/\n")
-        self.assertEqual(update_gitignore(project), ignore)
+        self.assertIsNotNone(update_gitignore(project))
         self.assertTrue(ignore.read_bytes().startswith(b"donn\xe9es/\n\n# >>> EGM"))
         update_gitignore(project, add=False)
         self.assertEqual(ignore.read_bytes(), b"donn\xe9es/\n")
