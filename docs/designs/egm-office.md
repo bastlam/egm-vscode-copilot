@@ -340,7 +340,8 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
 - **Reprise** : une action arrêtée ou interrompue reprend sur la même session du lead avec
   un message facultatif ([`resumeRun()`](../../office/extension.cjs)) ; à la réouverture de
   VS Code, le panneau réaffiche la dernière action ([`restore.cjs`](../../office/restore.cjs)).
-  Une action terminée et non mise en pause ([`isFinished()`](../../office/restore.cjs)) fait
+  Une action terminée et non mise en pause ([`isFinished()`](../../office/restore.cjs) : ni la
+  dernière réponse, ni la première phrase du dernier message de l'éléphant ne parle de pause) fait
   d'abord choisir entre la consulter, réaffichée sans rien lancer comme à la réouverture
   (`showRun()`), et la compléter (reprise ordinaire). La compléter copie d'abord le dossier de
   l'action dans `.before-resume/` (`saveBeforeResume()`) : « Annuler la reprise », proposé dans la
@@ -382,7 +383,8 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   [`next.cjs`](../../office/next.cjs) d'après le tableau « What to Run Next » d'EGM
   (`getting_started.md`), à partir du workflow, de ses arguments et des livrables de l'action,
   sans requête. Chaque étape lit un document (`read`), prépare une action (`action`, avec
-  `target`, `report`, `document` ou `source`), reprend l'action (`resume`) ou donne un conseil
+  `target`, `report`, `document` ou `source`), reprend l'action affichée pour la compléter,
+  sans passer par la liste (`resume`), ou donne un conseil
   (`note`, dont l'approbation humaine après un resolve : un rapport résolu n'est pas une
   approbation), ou copie un prompt (`prompt`, après un resolve : le panneau envoie `copy` avec
   le texte `next.implementPrompt`, que l'extension met dans le presse-papiers, pour l'agent de

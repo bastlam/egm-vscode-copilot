@@ -1,5 +1,19 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- Correction : « Reprendre cette action », dans « Et ensuite ? », reprend directement l'action
+  affichée pour la compléter, au lieu d'ouvrir la liste des actions passées.
+- Correction : dans le journal et les questions, un document cité sans son dossier
+  (« critic_report.md ») s'ouvre au clic ; un fichier introuvable est signalé.
+- Correction : une revue que l'éléphant met en pause pour vous laisser modifier le document
+  s'affiche « en pause », et non plus « terminée » ; la liste des actions à reprendre aussi.
+- Correction : à côté d'une question longue, les blocs et le journal pouvaient s'agrandir et se
+  réduire sans fin, ou remonter sous le bureau.
+- Correction : une question longue affichée en grand passait sous les blocs repliés.
+
 ## 0.56.0 — 2026-12-23
 
 ### EGM Office (extension 0.56.0)

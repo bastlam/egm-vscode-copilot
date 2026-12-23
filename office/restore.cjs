@@ -70,14 +70,19 @@ function restoreMessages(record, events, folder, { label, engine }) {
 }
 
 /**
- * True when the run ended on its own (`done`) and was not paused by the person (their last answer
- * asks for a pause, as the panel reads it): resuming it means adding to finished work, so the
- * person is asked whether to complete it or only look at it.
+ * True when the run ended on its own (`done`) and was not paused: neither the person's last answer
+ * asks for a pause, nor does the Elephant's last message open on one (« The review is paused… »,
+ * after « I update the document first »; its first sentence only, since a design may speak of a
+ * pause of its own). The panel reads both the same way (panel.js, run.end). Resuming a finished
+ * run means adding to it, so the person is asked whether to complete it or only look at it.
  */
+const PAUSE_ANSWER = /\b(pause|pausa)\b/i;
+const PAUSE_SAID = /^[^.!?\n]*\b(?:en pause|paused|on hold|en pausa|pausad[oa]|pausiert)\b/i;
 function isFinished(record, events) {
   if (record?.status !== 'done') return false;
   const last = events.filter((e) => e.type === 'answer').at(-1);
-  return !/\b(pause|pausa)\b/i.test(String(last?.answer ?? ''));
+  const said = events.filter((e) => e.type === 'lead.turn.end').at(-1);
+  return !PAUSE_ANSWER.test(String(last?.answer ?? '')) && !PAUSE_SAID.test(String(said?.output ?? '').trim());
 }
 
 /**
@@ -142,4 +147,18 @@ function undoResume(runDir) {
   return true;
 }
 
-module.exports = { readHistory, opinionDocuments, relativize, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume, beforeResumeStamp, dropBeforeResume };
+/**
+ * Where a document named without its folder (« findings in critic_report.md ») may be, best first:
+ * the documents of that name the run wrote or received, the latest first, then that name beside
+ * each document of the run, then in EGM's own folder. Paths to check, absolute.
+ */
+function namedDocuments(name, events, folder) {
+  const wanted = String(name).replace(/\\/g, '/').replace(/^\.\//, '');
+  const known = events.map((e) => (e?.type === 'goldfish.end' ? e.report : e?.type === 'deliverable' || e?.type === 'source' ? e.path : undefined))
+    .filter((file) => typeof file === 'string' && file).map((file) => path.resolve(folder, file)).reverse();
+  const same = known.filter((file) => file.split(path.sep).join('/').toLowerCase().endsWith(`/${wanted.toLowerCase()}`));
+  const beside = known.map((file) => path.resolve(path.dirname(file), wanted));
+  return [...new Set([...same, ...beside, path.resolve(folder, 'docs', 'designs', wanted)])];
+}
+
+module.exports = { readHistory, namedDocuments, opinionDocuments, relativize, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume, beforeResumeStamp, dropBeforeResume };

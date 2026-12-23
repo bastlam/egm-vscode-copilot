@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { readHistory, opinionDocuments, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume, beforeResumeStamp, dropBeforeResume } = require('../restore.cjs');
+const { readHistory, namedDocuments, opinionDocuments, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume, beforeResumeStamp, dropBeforeResume } = require('../restore.cjs');
 
 const folder = join(tmpdir(), 'projet');
 
@@ -75,6 +75,15 @@ test('a finished run is told apart from a paused, stopped or interrupted one', (
   assert.equal(isFinished({ status: 'done' }, answered('option 2: Mettre la revue en pause')), false, 'paused: resumed as before');
   assert.equal(isFinished({ status: 'done' }, answered('Pausa, por favor')), false);
   for (const status of ['stopped', 'failed', 'max-turns', 'running']) assert.equal(isFinished({ status }, []), false, status);
+  // « I update the document first »: the pause is only in what the Elephant says, first thing.
+  const said = (output: string) => [...answered('Je mets à jour le document d’abord'), { type: 'lead.turn.end', output }];
+  for (const output of ['La revue est en pause pour que vous mettiez à jour `docs/x.md`.', 'The review is paused.', 'La revisión está en pausa.', 'Das Review ist pausiert.']) {
+    assert.equal(isFinished({ status: 'done' }, said(output)), false, output);
+  }
+  assert.equal(isFinished({ status: 'done' }, said('La conception est enregistrée.\nLa diffusion en pause a sa propre icône.')), true, 'a pause of the design itself');
+  const panel = readFileSync(join(import.meta.dirname, '..', 'media', 'panel.js'), 'utf8');
+  const rule = /PAUSE_SAID = (\/.*\/i);/;
+  assert.equal(rule.exec(panel)?.[1], rule.exec(readFileSync(join(import.meta.dirname, '..', 'restore.cjs'), 'utf8'))?.[1], 'the panel and the resume read a pause the same way');
 });
 
 test('« Undo the resume » brings back the run folder as it was before « Complete it »', () => {
@@ -131,4 +140,20 @@ test('a resume that ended on its own drops its copy, but not a newer one', async
   dropBeforeResume(runDir, beforeResumeStamp(runDir));
   assert.equal(canUndoResume(runDir), false);
   assert.equal(existsSync(join(runDir, '.before-resume')), false);
+});
+
+test('a document named without its folder: the run\'s own first, the latest one, then beside its documents', () => {
+  const folder = join(tmpdir(), 'named-project');
+  const at = (...parts: string[]) => join(folder, ...parts);
+  const events = [
+    { type: 'deliverable', path: at('old', 'critic_report.md') },
+    { type: 'gate' },
+    { type: 'deliverable', path: at('docs', 'designs', 'critic_report.md') },
+    { type: 'goldfish.end', report: at('.egm-office', 'runs', 'r', 'reports', 'style.md') },
+  ];
+  assert.deepEqual(namedDocuments('critic_report.md', events, folder).slice(0, 2), [at('docs', 'designs', 'critic_report.md'), at('old', 'critic_report.md')]);
+  assert.equal(namedDocuments('designs/critic_report.md', events, folder)[0], at('docs', 'designs', 'critic_report.md'));
+  assert.equal(namedDocuments('report.md', events, folder).includes(at('docs', 'designs', 'critic_report.md')), false, 'the whole name only');
+  assert.ok(namedDocuments('smiley.md', events, folder).includes(at('docs', 'designs', 'smiley.md')), 'beside its documents');
+  assert.deepEqual(namedDocuments('smiley.md', [], folder), [at('docs', 'designs', 'smiley.md')]);
 });
