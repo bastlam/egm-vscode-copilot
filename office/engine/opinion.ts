@@ -7,6 +7,7 @@ import { isAbsolute, join, relative, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { readEvents } from '../history.cjs';
+import markdown from '../media/markdown.js';
 import { runCopilot, goldfishFlagsFor, forgetCopilotSession, copilotSessionsDir, goldfishCopilotHome } from './copilot.ts';
 import type { Engine } from './copilot.ts';
 import { helperContext } from './helper.ts';
@@ -270,19 +271,79 @@ export function opinionPrompt(ctx: HelperContext, o: { note?: string; language: 
 /** The text compared with a file's: spaces, Markdown marks and the shape of quotes do not count. */
 const plain = (text: string): string => text.replace(/[*`_]/g, '').replace(/[’‘]/g, "'").replace(/[“”«»]/g, '"').replace(/\s+/g, ' ').trim().toLowerCase();
 
-const SOURCE = /\[source\s*:\s*([^\]\n]+)\]/gi;
+// The name of a section may have brackets of its own (« [R1] Errors »).
+const SOURCE = /\[source\s*:\s*((?:[^\[\]\n]|\[[^\[\]\n]*\])+)\]/gi;
+
+const FENCE = /^\s*```/;
+
+/**
+ * A part as the document can take it: its own titles become bold lines (a title would cut the
+ * document, or pass for the answer part), and a code block left open is closed.
+ */
+function tidy(text: string): string {
+  let code = false;
+  const lines = text.trim().split('\n').map((line) => {
+    if (FENCE.test(line)) code = !code;
+    const h = !code && /^\s{0,3}#{1,6}\s+(.*?)(?:\s+#+)?\s*$/.exec(line);
+    return h ? `**${h[1].replace(/\*\*/g, '')}**` : line;
+  });
+  if (code) lines.push('```');
+  return lines.join('\n');
+}
+
+/**
+ * The agent's parts, by marker. Accepted beside the form asked for: a marker in another case, in
+ * bold or as a title, with its text on the same line, and the whole answer in a code block.
+ * `points` in their order; undefined when a number is missing, so that no point is lost unseen.
+ */
+function opinionParts(raw: string): { parts: Map<string, string>; points: string[] } | undefined {
+  let text = raw.replace(/\r\n?/g, '\n');
+  const MARK = /^[ \t#*]*\[\[[ \t]*(PROJECT|SUBJECT|POINT[ \t]*\d+|OTHERS|FACTS|OPTION[ \t]*\d+|CHANGE|EXCERPTS|UNKNOWN)[ \t]*\]\][ \t*:]*(.*)$/gim;
+  const wrapped = /^[\s\S]*?\[\[/.exec(text)?.[0].split('\n').filter((line) => FENCE.test(line)).length ?? 0;
+  if (wrapped % 2) text = text.replace(/\n\s*```\s*$/, '');
+  const marks: { name: string; from: number; at: number }[] = [];
+  for (const m of text.matchAll(MARK)) {
+    const name = m[1].toUpperCase().replace(/[ \t]*(\d+)$/, (_, n) => ` ${Number(n)}`);
+    // « [[POINT 1]] depends on... » in a later part speaks of the point: it does not start it.
+    if (m[2].trim() && marks.some((mark) => mark.name === name)) continue;
+    marks.push({ name, at: m.index, from: m.index + m[0].length - m[2].length });
+  }
+  // Written twice (a draft, then the answer): the last one.
+  const start = marks.findLastIndex((mark) => mark.name === 'PROJECT');
+  const kept = marks.slice(Math.max(0, start));
+  const parts = new Map<string, string>();
+  kept.forEach((mark, i) => {
+    const part = tidy(text.slice(mark.from, kept[i + 1]?.at ?? text.length));
+    parts.set(mark.name, [parts.get(mark.name), part].filter(Boolean).join('\n\n'));
+  });
+  const numbers = [...parts.keys()].filter((name) => name.startsWith('POINT ')).map((name) => Number(name.slice(6))).sort((a, b) => a - b);
+  if (numbers.some((n, i) => n !== i + 1)) return undefined;
+  return { parts, points: numbers.map((n) => parts.get(`POINT ${n}`)!) };
+}
+
+/**
+ * True when the viewer reads the document as it was meant: every point is a question with its
+ * title, its text and its two fields, and the name comes last (media/markdown.js, the same code).
+ */
+export function opinionReadable(text: string, points: number): boolean {
+  const kinds = markdown.readAnswers(text)?.fields.map((field: { kind: string }) => field.kind).join(' ');
+  const wanted = points ? `${'answer why '.repeat(points)}name` : 'answer why check name';
+  const { questions } = markdown.readQuestions(text);
+  return kinds === wanted && questions.length === points && questions.every((q: any) => q.twin && q.name && q.detail);
+}
 
 /**
  * The document to send, from the agent's parts: the question and the options as the Elephant asked
  * them, excerpts and sources checked against the project's files. Undefined when the agent's
- * answer has not the parts asked for.
+ * answer has not the parts asked for, or when the viewer would not read every question back.
  */
 export function opinionDocument(raw: string, ctx: HelperContext, o: { project: string; language: string; date?: string }): { text: string; checks: OpinionChecks } | undefined {
   const w = wordsOf(o.language);
-  const parts = new Map<string, string>();
-  const marks = [...raw.matchAll(/^[ \t#*]*\[\[(PROJECT|SUBJECT|POINT \d+|OTHERS|FACTS|OPTION \d+|CHANGE|EXCERPTS|UNKNOWN)\]\][ \t*]*$/gm)];
-  marks.forEach((m, i) => parts.set(m[1], raw.slice(m.index + m[0].length, marks[i + 1]?.index ?? raw.length).trim()));
-  const points = [...parts].filter(([name, text]) => name.startsWith('POINT ') && text).map(([, text]) => text);
+  const found = opinionParts(raw);
+  if (!found) return undefined;
+  const { parts, points } = found;
+  const titleOf = (text: string): string => text.split('\n')[0].replace(/^[#>*\-\s]+|[*\s]+$/g, '').replace(SOURCE, '').replace(/^\d+[.)]\s*/, '').trim();
+  if (points.some((text) => !titleOf(text))) return undefined;
   if (!parts.get('PROJECT') || !(points.length || parts.get('FACTS'))) return undefined;
 
   const cited = new Set<string>();
@@ -311,7 +372,7 @@ export function opinionDocument(raw: string, ctx: HelperContext, o: { project: s
 
   // Quotes: each with the source under it; kept only when the file has it.
   let removed = 0;
-  const QUOTE = /((?:^>.*(?:\n|$))+)\s*(?:\[source\s*:\s*([^\]\n]+)\])?/gim;
+  const QUOTE = /((?:^>.*(?:\n|$))+)\s*(?:\[source\s*:\s*((?:[^\[\]\n]|\[[^\[\]\n]*\])+)\])?/gim;
   const checked = (block: string, source = ''): string => {
     const quote = block.trimEnd();
     const body = plain(quote.split('\n').map((line) => line.replace(/^>[ \t]?/, '')).join('\n'));
@@ -324,8 +385,8 @@ export function opinionDocument(raw: string, ctx: HelperContext, o: { project: s
 
   // A point: its title on the first line, then its text, whose quotes are checked too.
   const stated = points.map((text, i) => {
-    const [first, ...rest] = text.split('\n');
-    const title = first.replace(/^[#>*\-\s]+|[*\s]+$/g, '').replace(SOURCE, '').replace(/^\d+[.)]\s*/, '').trim();
+    const [, ...rest] = text.split('\n');
+    const title = titleOf(text);
     const body = rest.join('\n').replace(QUOTE, (_, block, source) => { const q = checked(block, source); return q ? `\n${q}\n` : ''; });
     return { title: `${i + 1}. ${title}`, text: sourced(body).replace(/\n{3,}/g, '\n\n').trim() };
   });
@@ -361,7 +422,8 @@ export function opinionDocument(raw: string, ctx: HelperContext, o: { project: s
   ];
   const local = notShared(o.project, [...cited]);
   const head = [`# ${w.title}`, `_${[o.date, w.intro].filter(Boolean).join(' · ')}_`, ...(local.length ? [`_${w.notShared} : ${local.map((f) => `\`${f}\``).join(', ')}_`] : [])];
-  return { text: `${[...head, ...body].join('\n\n').trim()}\n`, checks: { removed, missing: [...missing] } };
+  const text = `${[...head, ...body].join('\n\n').trim()}\n`;
+  return opinionReadable(text, stated.length) ? { text, checks: { removed, missing: [...missing] } } : undefined;
 }
 
 export interface OpinionAsk {
@@ -383,7 +445,9 @@ export interface OpinionAsk {
 export interface OpinionReply {
   file?: string;
   checks?: OpinionChecks;
+  /** `parts`: the answer cannot make a complete document; `raw` is the file it is kept in. */
   error?: string;
+  raw?: string;
   stopped?: boolean;
 }
 
@@ -408,9 +472,14 @@ export async function askOpinion(o: OpinionAsk): Promise<OpinionReply> {
   if (result.timedOut) return { error: 'timeout' };
   if (result.code !== 0) return { error: result.stderr.trim().split('\n').filter(Boolean).pop()?.slice(0, 200) || `exit code ${result.code}` };
   const made = opinionDocument(result.stdout, ctx, { project: o.project, language: o.language, date: new Date().toISOString().slice(0, 10) });
-  if (!made) return { error: 'the answer has not the parts asked for' };
   const dir = join(o.runDir, 'opinions');
   mkdirSync(dir, { recursive: true });
+  if (!made) {
+    // Kept for a look at what the agent wrote (it is in the action's archive); not a document.
+    const kept = join(dir, 'rejected-answer.txt');
+    writeFileSync(kept, result.stdout);
+    return { error: 'parts', raw: kept };
+  }
   const number = String(Math.max(0, ...readdirSync(dir).map((name) => (/^\d+\.json$/.test(name) ? parseInt(name, 10) : 0))) + 1).padStart(2, '0');
   const file = join(dir, `${number}-${slug(ctx.question)}.md`);
   writeFileSync(file, made.text);

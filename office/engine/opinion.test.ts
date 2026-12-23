@@ -131,7 +131,10 @@ test('the document is written in the run, and found again for the same question'
   assert.match(readFileSync(made.file!, 'utf8'), /Note : Pour l’architecte/);
   assert.equal(lastOpinion(runDir, dir)?.file, made.file);
   assert.match((await ask('FAIL')).error!, /opinion crashed/);
-  assert.match((await ask('NOTHING')).error!, /parts asked for/);
+  const refused = await ask('NOTHING');
+  assert.equal(refused.error, 'parts');
+  assert.ok(readFileSync(refused.raw!, 'utf8').length > 0, 'its answer is kept');
+  assert.equal(lastOpinion(runDir, dir)?.file, made.file, 'and is no document');
   appendFileSync(join(runDir, 'events.jsonl'), `${JSON.stringify({ type: 'gate', gate: { question: 'Une autre ?', options: ['a'] } })}\n`);
   assert.equal(lastOpinion(runDir, dir), undefined, 'another question');
 });
@@ -151,4 +154,57 @@ test('the viewer reads the answer part of a document, in every language', () => 
     const form = readAnswers(`## ${heading}\n\n${labels.map((label) => `- **${label}** : x`).join('\n')}\n`);
     assert.deepEqual(form?.fields.map((f: any) => f.kind), ['answer', 'why', 'check', 'name', 'answer'], heading);
   }
+});
+
+test('whatever the shape of the agent\'s answer, every question reads back in the viewer, or no document is written', () => {
+  const { readAnswers, readQuestions } = createRequire(import.meta.url)('../media/markdown.js');
+  const raw = '[[PROJECT]]\nProjet.\n[[SUBJECT]]\nDeux points.\n[[POINT 1]]\nPasser à C#\nTexte A.\n[[POINT 2]]\nTitre B\nTexte B.\n[[OTHERS]]\n[[UNKNOWN]]\n- rien';
+  const dir = project();
+  const make = (text: string) => opinionDocument(text, CTX, { project: dir, language: 'French' })?.text;
+  const fence = '```';
+  const accepted: Record<string, string> = {
+    'as asked': raw,
+    'markers as bold titles': raw.replace(/\[\[.+?\]\]/g, '## **$&**'),
+    'markers in another case': raw.replace(/POINT/g, 'Point'),
+    'the title beside its marker': raw.replace(/(\[\[POINT \d\]\])\n/g, '$1 '),
+    'a colon after the marker': raw.replace(/(\[\[POINT \d\]\])/g, '$1 :'),
+    'the whole answer in a code block': `Voici :\n${fence}markdown\n${raw}\n${fence}`,
+    'CRLF': raw.replace(/\n/g, '\r\n'),
+    'its own titles in the text': raw.replace('Texte A.', '## Problème\nx\n### 2. Titre B\ny\n# Votre réponse\n- **Votre décision** : z'),
+    'a code block left open in a point': raw.replace('Texte A.', `${fence}js\n# const a = 1;`),
+    'a code block left open before the points': raw.replace('Projet.', `${fence}\nProjet.`),
+    'the answer part\'s heading before the points': raw.replace('Deux points.', '## Votre réponse'),
+    'the same title twice': raw.replace('Titre B', 'Passer à C#'),
+    'a later mention of a point': raw.replace('- rien', '[[POINT 1]] dépend du point 2.'),
+    'a draft, then the answer': `${raw.replace('Texte A.', 'Brouillon.')}\n${raw}`,
+  };
+  for (const [name, text] of Object.entries(accepted)) {
+    const made = make(text);
+    assert.ok(made, name);
+    assert.deepEqual(readAnswers(made).fields.map((f: { kind: string }) => f.kind), ['answer', 'why', 'answer', 'why', 'name'], name);
+    const { questions } = readQuestions(made);
+    assert.equal(questions[0].title, '1. Passer à C#', name);
+    assert.equal(questions.length, 2, name);
+    assert.ok(questions.every((x: { twin: unknown; detail: string }) => x.twin && x.detail), name);
+    assert.doesNotMatch(made, /Brouillon/, name);
+  }
+  const refusedOnes: Record<string, string> = {
+    'no marker': 'Voici deux points.',
+    'a point missing': raw.replace('[[POINT 1]]', 'Point 1'),
+    'a point without a title': raw.replace('Passer à C#', '**'),
+    'a point without text': raw.replace('Titre B\nTexte B.', 'Titre B'),
+    'cut before the end of a point': raw.slice(0, raw.indexOf('Texte B.')),
+  };
+  for (const [name, text] of Object.entries(refusedOnes)) assert.equal(make(text), undefined, name);
+  // The choice form has its four fields, even with an answer that has titles of its own.
+  const choice = make('[[project]] A\n[[facts]]\n## Votre réponse\n- **Votre choix** : x');
+  assert.deepEqual(readAnswers(choice).fields.map((f: { kind: string }) => f.kind), ['answer', 'why', 'check', 'name']);
+});
+
+test('a source whose section has brackets in its name is read whole', () => {
+  const dir = project();
+  writeFileSync(join(dir, 'report.md'), '## [R1] Gestion des erreurs\n\nUn constat.\n');
+  const made = opinionDocument('[[PROJECT]]\nA [source: report.md | [R1] Gestion des erreurs]\n[[FACTS]]\n- b', CTX, { project: dir, language: 'French' })!;
+  assert.match(made.text, /A \(report\.md, \[R1\] Gestion des erreurs\)\n/);
+  assert.deepEqual(made.checks.missing, []);
 });

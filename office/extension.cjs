@@ -1595,6 +1595,7 @@ async function onOpinion(context, message) {
     });
     if (made.stopped || state.controller !== controller) return undefined;
     if (!made.error) postOpinions(o.project, live.run.runDir);
+    if (made.error === 'parts') return reply({ error: t('opinion.badParts', { file: path.relative(o.project, made.raw).split(path.sep).join('/') }) });
     return reply(made.error ? { error: made.error } : shownFile(made));
   } catch (error) {
     return state.controller === controller ? reply({ error: String(error?.message ?? error) }) : undefined;
