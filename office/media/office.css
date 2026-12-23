@@ -544,6 +544,7 @@ li > .md-comment { margin-left: 0; }
 .answers h3, .answers h4, .answers h5 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .question-tools { font-weight: normal; }
 #question-add { align-self: flex-start; }
+#context-edit { margin: 4px 0 8px; }
 .question-editor input { box-sizing: border-box; width: 100%; font: inherit; padding: 6px; border-radius: 3px; border: 1px solid var(--vscode-input-border, var(--border)); background: var(--vscode-input-background, var(--bg)); color: var(--vscode-input-foreground, var(--fg)); }
 .report-notice { margin: 0 0 8px; padding: 4px 8px; border-left: 3px solid var(--wait); color: var(--wait); }
 .link-button { background: none; color: var(--link); padding: 2px 4px; text-decoration: underline; }

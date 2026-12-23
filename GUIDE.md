@@ -479,7 +479,9 @@ Le bloc est là dès qu'une action est affichée, même terminée. **Ajouter un 
 fichier Markdown où qu'il soit (la réponse renvoyée par un collègue, ou un questionnaire préparé à
 l'avance) et en garde une copie dans `opinions/`, à côté des autres. S'il n'a pas de question à
 remplir (libellés « Votre décision »… absents), son texte est affiché et on peut lui en ajouter.
-**Nouveau questionnaire…** en crée un vide. **✕** met un document à la corbeille du système.
+**Nouveau questionnaire…** en crée un vide : vous écrivez d'abord son contexte (en Markdown, laissé
+vide si inutile), puis ses questions. **Modifier le contexte**, sous le titre, permet d'y revenir.
+**✕** met un document à la corbeille du système.
 
 Une réponse reçue par message, sans le document, se colle sous **Quand la réponse arrive**.
 Collez la réponse avec le nom de son auteur ; **Utiliser dans ma

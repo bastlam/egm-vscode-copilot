@@ -35,7 +35,7 @@
   let opinionDocs = [];
   /** The action shown has a folder: a document can be added even before the first one. */
   let opinionsOpen = false;
-  /** The questionnaire just created, whose first question is asked for once it is shown. */
+  /** The questionnaire just created, whose context is asked for once it is shown. */
   let firstQuestion = '';
   let running = false;
   /** The last answer given to the Elephant: a run that ends right after a « pause » answer is paused. */
@@ -1379,6 +1379,7 @@
     if (!form) {
       answers = null;
       renderMarkdown(container, text);
+      addContextButton(container, text);
       container.append(questionAdd());
       return false;
     }
@@ -1440,6 +1441,7 @@
     row.append(use, state);
     box.append(row, todo);
     container.replaceChildren(...part(0, form.heading), box, ...part(form.end + 1, lines.length - 1));
+    addContextButton(container, text);
     answers = { path: shownReport.report, fields };
     fields.forEach((field) => growAnswer(field.area));
     fitAnswers();
@@ -1479,6 +1481,22 @@
     tools.append(edit, remove);
     return tools;
   }
+  /**
+   * « Add a context » or « Edit the context » under the title of a questionnaire. Not on a document
+   * prepared for a question of the Elephant: its text was checked word for word.
+   */
+  function addContextButton(container, text) {
+    if (!opinionDocs.some((item) => item.title && item.report === shownReport.report)) return;
+    const context = window.EGMMarkdown.readContext(text).text;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.id = 'context-edit';
+    button.textContent = t(context ? 'p.contextEdit' : 'p.contextAdd');
+    button.addEventListener('click', () => openQuestionEditor(button, { context: true, detail: context, source: context }));
+    const title = container.firstElementChild;
+    if (window.EGMMarkdown.readContext(text).from && title) title.after(button);
+    else container.prepend(button);
+  }
   function questionAdd() {
     const add = document.createElement('button');
     add.type = 'button';
@@ -1489,7 +1507,8 @@
   }
   /**
    * The form of a question under its title (`question`), or a new one's under « Add a question »:
-   * its title, and the text that helps to answer it. Ctrl+Enter saves, Esc cancels.
+   * its title, and the text that helps to answer it. `question.context`: the text before all the
+   * questions, without a title. Ctrl+Enter saves, Esc cancels.
    */
   function openQuestionEditor(anchor, question, typed) {
     closeCommentEditor();
@@ -1501,10 +1520,11 @@
     title.setAttribute('aria-label', t('p.questionTitle'));
     title.value = typed?.title ?? question?.name ?? '';
     const area = document.createElement('textarea');
-    area.placeholder = t('p.questionDetail');
-    area.setAttribute('aria-label', t('p.questionDetail'));
+    const hint = t(question?.context ? 'p.contextText' : 'p.questionDetail');
+    area.placeholder = hint;
+    area.setAttribute('aria-label', hint);
     area.value = typed?.detail ?? question?.detail ?? '';
-    area.rows = Math.min(12, Math.max(3, area.value.split('\n').length + 1));
+    area.rows = Math.min(question?.context ? 20 : 12, Math.max(question?.context ? 6 : 3, area.value.split('\n').length + 1));
     const row = document.createElement('div');
     row.className = 'comment-editor-buttons';
     const ok = document.createElement('button');
@@ -1516,12 +1536,13 @@
     cancel.textContent = t('p.commentCancel');
     cancel.addEventListener('click', closeCommentEditor);
     row.append(ok, cancel);
-    form.append(title, area, row);
+    form.append(...(question?.context ? [] : [title]), area, row);
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (!title.value.trim()) return title.focus();
+      if (!question?.context && !title.value.trim()) return title.focus();
       ok.disabled = true;
       ok.textContent = t('p.commentSaving');
+      if (question?.context) return sendQuestion({ action: 'context', source: question.source, detail: area.value });
       sendQuestion({ ...(question ? { action: 'edit', index: question.index, source: question.source } : { action: 'add' }), title: title.value, detail: area.value });
     });
     form.addEventListener('keydown', (e) => {
@@ -1529,7 +1550,7 @@
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) form.requestSubmit();
     });
     anchor.after(form);
-    title.focus();
+    (question?.context ? area : title).focus();
     form.scrollIntoView({ block: 'nearest' });
   }
   /** After the file was read again: a question refused (`notice`) opens again as it was typed. */
@@ -1538,8 +1559,15 @@
     // The answer to the fields' own save comes before, and says nothing of the question.
     if (!sent || data.filled) return;
     questionSent = null;
-    if (!data.notice || sent.action === 'delete') return;
     const add = $('question-add');
+    if (sent.action === 'context') {
+      const { text } = window.EGMMarkdown.readContext(data.text);
+      if (data.notice) return $('context-edit') && openQuestionEditor($('context-edit'), { context: true, detail: text, source: text }, sent);
+      // The context of a new questionnaire is written: on to its first question.
+      if (add && !window.EGMMarkdown.readQuestions(data.text).questions.length) openQuestionEditor(add);
+      return;
+    }
+    if (!data.notice || sent.action === 'delete') return;
     if (sent.action === 'add') return add && openQuestionEditor(add, undefined, sent);
     const { questions } = window.EGMMarkdown.readQuestions(data.text);
     const index = questions.findIndex((q, i) => q.source === sent.source || i === sent.index);
@@ -3004,10 +3032,10 @@
           $('report-notice').hidden = false;
         }
         if (isOpinion(shownReport)) questionAnswered(data);
-        // A questionnaire just created: straight to its first question.
-        if (firstQuestion === data.path && $('question-add')) {
+        // A questionnaire just created: straight to its context, then its first question.
+        if (firstQuestion === data.path && $('context-edit')) {
           firstQuestion = '';
-          openQuestionEditor($('question-add'));
+          $('context-edit').click();
         }
       }
     } else if (data.type === 'seen' && typeof data.path === 'string') {

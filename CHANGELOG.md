@@ -12,7 +12,7 @@
 - **Ajouter un document…**, dans le bloc « Avis demandés », à tout moment pendant ou après une
   action : la réponse renvoyée par un collègue, ou un questionnaire préparé à l'avance, où qu'il
   soit. Une copie est gardée avec l'action, sans remplacer l'original. **Nouveau questionnaire…** en
-  crée un vide, et ✕ met un document à la corbeille.
+  crée un vide, avec un contexte puis des questions, et ✕ met un document à la corbeille.
 - **Questions d'un avis modifiables dans le visualiseur** : ajouter, modifier ou supprimer une
   question, avec le texte qui l'explique.
 - Commande **Créer l'archive (zip) d'une action, pour analyse** : le dossier de l'action, les

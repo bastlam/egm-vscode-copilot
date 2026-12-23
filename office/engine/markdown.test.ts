@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { parse, inline, editComment, readAnswers, fillAnswers, readQuestions, editQuestion, newQuestions } = require('../media/markdown.js');
+const { parse, inline, editComment, readAnswers, fillAnswers, readQuestions, readContext, editQuestion, newQuestions } = require('../media/markdown.js');
 
 test('inline spans: bold, italic, code and link text, never raw HTML', () => {
   assert.deepEqual(inline('**Bloquant** : `GET /api` et *note* [doc](http://x)'), [
@@ -144,4 +144,21 @@ test('questions are written in a new questionnaire, or in a document that had no
   // The single question of the choice form is the Elephant's: a new one goes after it.
   const choice = editQuestion('## Your answer\n\n- **Your choice** : A\n- **Why** : \n- **Name and date** : Bob\n', { action: 'add', title: 'And?' }).text;
   assert.deepEqual(readAnswers(choice).fields.map((f: any) => [f.point, f.value]), [['', 'A'], ['', ''], ['1. And?', ''], ['1. And?', ''], ['', 'Bob']]);
+});
+
+test('the context of a questionnaire is written, changed and removed without touching its questions', () => {
+  const empty = newQuestions('Choix', 'French');
+  assert.equal(readContext(empty).text, '');
+  const base = editQuestion(empty, { action: 'add', title: 'Base ?', detail: 'SQLite' }).text;
+  const context = 'Le projet.\n\n## Contraintes\n\n- Windows';
+  const text = editQuestion(base, { action: 'context', source: '', detail: ` ${context}\n` }).text;
+  assert.ok(text.startsWith(`# Choix\n\n${context}\n\n## Votre réponse\n\n### 1. Base ?`));
+  assert.equal(readContext(text).text, context);
+  assert.deepEqual(readQuestions(text).questions.map((x: any) => [x.title, x.detail]), [['1. Base ?', 'SQLite']]);
+  assert.equal(editQuestion(text, { action: 'context', source: context, detail: '' }).text, base, 'removed: back to what it was');
+  assert.deepEqual(editQuestion(text, { action: 'context', source: '', detail: 'x' }), { error: 'changed' });
+  // A code block left open does not swallow the questions.
+  assert.equal(readQuestions(editQuestion(base, { action: 'context', source: '', detail: '```\nnpm test' }).text).questions.length, 1);
+  assert.equal(readContext('Sans titre.\n\n## Votre réponse\n').text, 'Sans titre.');
+  assert.equal(readContext('## Votre réponse\n').text, '');
 });

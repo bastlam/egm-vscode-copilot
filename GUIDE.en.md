@@ -440,7 +440,9 @@ The block is there as soon as an action is shown, even a finished one. **Add a d
 Markdown file from wherever it is (the reply a colleague sent back, or a questionnaire written
 beforehand) and keeps a copy in `opinions/`, beside the others. If it has no question to fill in (no
 "Your decision"… label), its text is shown and questions can be added to it. **New questionnaire…**
-creates an empty one. **✕** puts a document in the system's trash.
+creates an empty one: you first write its context (in Markdown, left empty if not needed), then its
+questions. **Edit the context**, under the title, brings you back to it. **✕** puts a document in
+the system's trash.
 
 A reply that came as a message, without the document, is pasted under **When the reply arrives**.
 Paste the reply with its author's name; **Use in my answer** puts both into

@@ -322,6 +322,20 @@
     return { heading, level, language, end, tail, questions };
   }
 
+  /**
+   * The context of a questionnaire: all that is written between its title and its answer part.
+   * Returns { from, to, text }, the lines 0-based (`to` < `from` when nothing is written).
+   */
+  function readContext(markdown) {
+    const lines = String(markdown ?? '').replace(/\r\n?/g, '\n').split('\n');
+    const { heading } = readQuestions(markdown);
+    const first = titles(lines)[0];
+    const named = first && first.level === 1 && first.line !== heading && !lines.slice(0, first.line).some((line) => line.trim());
+    const from = named ? first.line + 1 : 0;
+    const to = (heading < 0 ? lines.length : heading) - 1;
+    return { from, to, text: lines.slice(from, to + 1).join('\n').trim() };
+  }
+
   /** Puts `block` in place of `count` lines at `at`, with one blank line on each side of it. */
   function place(lines, at, count, block) {
     lines.splice(at, count);
@@ -346,7 +360,8 @@
   /**
    * Adds, changes or removes a question of an opinion document. op: { action: 'add', title,
    * detail, language } (language: of the answer part to create, when there is none);
-   * { action: 'edit', index, source, title, detail }; { action: 'delete', index, source }.
+   * { action: 'edit', index, source, title, detail }; { action: 'delete', index, source };
+   * { action: 'context', source, detail } for the text before the questions (readContext).
    * `source`: the question as readQuestions gave it. Its answer is kept by an edit, and goes with a
    * deletion. The other questions keep their numbers: the text may refer to them. Returns { text },
    * or { error: 'changed' } when the file no longer has that question as it was shown.
@@ -357,6 +372,16 @@
     const lines = original.replace(/\r\n?/g, '\n').split('\n');
     const form = readQuestions(original);
     const name = titleText(op?.title);
+    if (op?.action === 'context') {
+      const now = readContext(original);
+      if (now.text !== op.source) return { error: 'changed' };
+      const detail = String(op.detail ?? '').replace(/\r\n?/g, '\n').trim();
+      const block = detail ? detail.split('\n') : [];
+      // A code block left open would swallow the questions.
+      if (block.filter((line) => /^\s*```/.test(line)).length % 2) block.push('```');
+      place(lines, now.from, Math.max(0, now.to - now.from + 1), block);
+      return { text: lines.join(eol) };
+    }
     if (op?.action === 'add') {
       if (!name) return { error: 'changed' };
       const lang = Math.max(0, ANSWER_LANGUAGES.indexOf(form.language ?? op.language));
@@ -399,7 +424,7 @@
     return `# ${titleText(title)}\n\n## ${ANSWER_HEADINGS[lang]}\n\n- **${ANSWER_LABELS.name[lang]}** : \n`;
   }
 
-  const api = { parse, inline, editComment, commentLines, readAnswers, fillAnswers, readQuestions, editQuestion, newQuestions };
+  const api = { parse, inline, editComment, commentLines, readAnswers, fillAnswers, readQuestions, readContext, editQuestion, newQuestions };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.EGMMarkdown = api;
 }(typeof window !== 'undefined' ? window : globalThis));
