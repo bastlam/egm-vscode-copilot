@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.53.0 — 2026-12-23
 
-### EGM Office
+### EGM Office (extension 0.53.0)
 
 - **Prompt d'implémentation plus strict** : l'agent de codage ne rend la main qu'à la fin d'une
   étape (critère de sortie atteint, tests réussis) ou pour une question qui le bloque, plus au
