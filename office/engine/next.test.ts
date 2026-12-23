@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { nextSteps, argsTarget, resolveArgs } = require('../next.cjs');
+const { nextSteps, planState, wroteSinceGoldfish, rereadArgs, argsTarget, resolveArgs } = require('../next.cjs');
 
 const kinds = (result: { steps: { kind: string }[] }) => result.steps.map((s) => s.kind);
 
@@ -75,6 +75,63 @@ test('a resolved report: read the document, a person approves it, an implementat
   ]);
 });
 
+const DOC = 'docs/designs/cache.md';
+const corrected = () => ({ changed: true, reread: false });
+
+test('a plan corrected since its last reading: read it again before implementing it, then only as a possibility', () => {
+  const run = { workflow: 'egm-resolve', args: `Report: r.md — Document: ${DOC}`, read: () => 'Status: resolved' };
+  assert.deepEqual(nextSteps({ ...run, plan: corrected }).steps.slice(1), [
+    { kind: 'note', key: 'next.note.approve' },
+    { kind: 'note', key: 'next.note.planChanged' },
+    { kind: 'action', workflow: 'egm-review', target: DOC, reread: true },
+    { kind: 'prompt', document: DOC },
+    { kind: 'action', workflow: 'egm-drift-report', target: DOC },
+  ]);
+  const again = nextSteps({ ...run, plan: () => ({ changed: true, reread: true }) });
+  assert.deepEqual(kinds(again), ['read', 'note', 'note', 'action', 'prompt', 'action']);
+  assert.equal(again.steps[2].key, 'next.note.planChangedAgain');
+  assert.deepEqual(again.steps[3], { kind: 'action', workflow: 'egm-review', target: DOC, reread: true, again: true });
+});
+
+test('a review whose findings were resolved on the way: no resolve, on to the implementation', () => {
+  const run = { workflow: 'egm-review', args: DOC, wrote: ['goldfish_review_report.md', DOC] };
+  for (const status of ['Status: resolved', '**Statut :** résolu', '* **Estado:** resuelto', '**Status:** gelöst']) {
+    const { steps } = nextSteps({ ...run, read: () => `# Report\n\n${status}\n`, plan: corrected });
+    assert.deepEqual(steps.map((s: { workflow?: string; kind: string }) => s.workflow ?? s.kind), ['read', 'note', 'note', 'egm-review', 'prompt', 'egm-drift-report'], status);
+  }
+  for (const status of ['Status: open', '**Statut :** à traiter', '']) {
+    assert.deepEqual(nextSteps({ ...run, read: () => status, plan: corrected }).steps[1].workflow, 'egm-resolve', status);
+  }
+});
+
+test('planState: what was written after the last Goldfish, back to the latest review', () => {
+  const goldfish = { type: 'goldfish.end', status: 'completed' };
+  const wrote = (path: string) => ({ type: 'deliverable', path });
+  assert.deepEqual(wroteSinceGoldfish([wrote('a.md'), goldfish, wrote('b.md')]), ['b.md']);
+  assert.deepEqual(wroteSinceGoldfish([wrote('a.md')]), ['a.md']);
+  const run = (workflow: string, args: string, since: string[], read = workflow === 'egm-review') => ({ workflow, args, goldfish: read, sinceGoldfish: new Set(since) });
+  const draft = run('egm-draft', '', [DOC]);
+  const resolve = run('egm-resolve', '', [DOC]);
+  // Reviewed without a change since; corrected in the review, or in a resolve after it.
+  assert.deepEqual(planState(DOC, [run('egm-review', DOC, []), draft]), { changed: false, reread: false });
+  assert.deepEqual(planState(DOC, [run('egm-review', DOC, [DOC]), draft]), { changed: true, reread: false });
+  assert.deepEqual(planState(DOC, [resolve, run('egm-review', DOC, []), draft]), { changed: true, reread: false });
+  // A second reading, then a correction; another document's review does not count.
+  assert.deepEqual(planState(DOC, [resolve, run('egm-review', rereadArgs(DOC), []), draft]), { changed: true, reread: true });
+  assert.deepEqual(planState(DOC, [run('egm-review', 'other.md', []), draft]), { changed: false, reread: false });
+  // A review whose Goldfish never ran read nothing.
+  assert.deepEqual(planState(DOC, [run('egm-review', rereadArgs(DOC), [], false), resolve, run('egm-review', DOC, [])]), { changed: true, reread: false });
+  assert.equal(argsTarget(rereadArgs(DOC)), DOC);
+});
+
+test('the implementation prompt has the same seven rules in every language', () => {
+  const i18n = require('../media/i18n.js');
+  for (const lang of i18n.LANGUAGES) {
+    const rules = i18n.STRINGS[lang]['next.implementPrompt'].split('\n').map((line: string) => /^(\d)\. /.exec(line)?.[1]).filter(Boolean);
+    assert.deepEqual(rules, ['1', '2', '3', '4', '5', '6', '7'], lang);
+  }
+});
+
 test('a report still marked open: resume the resolution, no approval suggested', () => {
   const result = nextSteps({
     workflow: 'egm-resolve', args: 'Report: goldfish_review_report.md',
@@ -119,7 +176,8 @@ test('every step the card can show has its text in every language', () => {
     { workflow: 'egm-lite', wrote: ['docs/designs/a.md'] },
     { workflow: 'egm-drift-report', wrote: ['drift_report.md'] },
   ];
-  const keys = new Set(['next.title', 'next.intro', 'next.later', 'next.read', 'next.resume', 'next.prepareTitle', 'next.theDocument', 'next.liteText']);
+  const keys = new Set(['next.title', 'next.intro', 'next.later', 'next.read', 'next.resume', 'next.prepareTitle', 'next.theDocument', 'next.liteText',
+    'next.do.reread', 'next.select', 'next.confirm', 'next.note.planChanged', 'next.note.planChangedAgain']);
   for (const run of runs) {
     for (const step of nextSteps(run).steps) {
       if (step.kind === 'note') keys.add(step.key);

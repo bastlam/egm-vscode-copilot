@@ -1706,12 +1706,36 @@
     $('next').hidden = true;
     $('next-steps').replaceChildren();
   }
+  /**
+   * The card's buttons, as the Elephant's options: a click on another one selects it (blue), a
+   * click on the selected one does what it says, so that nothing is prepared by mistake.
+   * Each is { button, title, act }; the links (read, see the prompt) act at once.
+   */
+  let nextChoices = [];
+  let nextChosen = null;
+  function selectNext(button) {
+    nextChosen = button;
+    for (const choice of nextChoices) {
+      const chosen = choice.button === button;
+      choice.button.classList.toggle('primary', chosen);
+      choice.button.title = [choice.title, t(chosen ? 'next.confirm' : 'next.select')].filter(Boolean).join('\n');
+    }
+  }
+  function pressNext(button) {
+    if (button === nextChosen) nextChoices.find((choice) => choice.button === button)?.act?.();
+    else selectNext(button);
+  }
+  function nextChoice(button, title, act) {
+    nextChoices.push({ button, title, act });
+    pressable(button, () => pressNext(button));
+  }
   function renderNext() {
     if (!nextCard) return;
+    nextChoices = [];
     const box = $('next-steps');
     box.replaceChildren();
     const name = (rel) => String(rel).split('/').pop();
-    let primary = true;
+    let suggested = null;
     for (const step of nextCard.steps) {
       if (step.kind === 'note') {
         const p = document.createElement('p');
@@ -1732,16 +1756,15 @@
         });
       } else if (step.kind === 'resume') {
         button.textContent = t('next.resume');
-        if (nextCard.demo) button.title = t('next.demoTitle');
-        else button.addEventListener('click', () => send({ type: 'resume' }));
+        if (nextCard.demo) nextChoice(button, t('next.demoTitle'));
+        else nextChoice(button, '', () => send({ type: 'resume' }));
       } else if (step.kind === 'prompt') {
         // The prompt for the coding agent that implements the design: copied (by the extension),
         // then pasted in the agent's chat. Copying is harmless: the demo copies too.
         const label = t('next.copyPrompt', { file: name(step.document) });
         button.textContent = label;
-        button.title = t('next.copyPromptTitle');
         const prompt = t('next.implementPrompt', { file: step.document });
-        button.addEventListener('click', () => {
+        nextChoice(button, t('next.copyPromptTitle'), () => {
           send({ type: 'copy', text: prompt });
           button.textContent = t('next.promptCopied');
           setTimeout(() => { button.textContent = label; }, 4000);
@@ -1767,23 +1790,28 @@
         box.append(row, text);
         continue;
       } else if (step.kind === 'action') {
-        if (primary) button.className = 'primary';
-        primary = false;
+        // `again`: a reading already done once, possible but not put forward.
+        if (!step.again) suggested ??= button;
         const file = step.target ?? step.report ?? step.source ?? step.document;
-        button.textContent = t(step.exec ? 'next.do.liteExec' : `next.do.${step.workflow}`, { file: file ? name(file) : t('next.theDocument') });
+        button.textContent = t(step.exec ? 'next.do.liteExec' : step.reread ? 'next.do.reread' : `next.do.${step.workflow}`, { file: file ? name(file) : t('next.theDocument') });
         // The action it prepares (« Draft — egm-draft »), then what the button does; in the demo,
         // nothing: it shows the step without starting a real action in the project.
-        button.title = `${t(`action.${step.workflow}.label`)} — ${step.workflow}\n${t(nextCard.demo ? 'next.demoTitle' : 'next.prepareTitle')}`;
-        if (!nextCard.demo) button.addEventListener('click', () => send({
+        const title = `${t(`action.${step.workflow}.label`)} — ${step.workflow}\n${t(nextCard.demo ? 'next.demoTitle' : 'next.prepareTitle')}`;
+        nextChoice(button, title, nextCard.demo ? undefined : () => send({
           type: 'next.start', workflow: step.workflow, target: step.target, report: step.report, document: step.document, source: step.source,
           ...(step.exec ? { exec: true } : {}),
+          ...(step.reread ? { reread: true } : {}),
         }));
       } else continue;
       box.append(button);
     }
+    // The step suggested is selected at first; « Later » is a choice like the others.
+    const first = suggested ?? nextChoices[0]?.button ?? null;
+    nextChoices.push({ button: $('next-later'), title: '', act: hideNext });
+    selectNext(first);
     $('next').hidden = askId !== null;
   }
-  $('next-later').addEventListener('click', hideNext);
+  pressable($('next-later'), () => pressNext($('next-later')));
 
   /**
    * The welcome of a project where no action has run yet (sent by the extension): EGM's usual

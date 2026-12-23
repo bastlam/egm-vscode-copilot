@@ -378,9 +378,16 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   (`note`, dont l'approbation humaine après un resolve : un rapport résolu n'est pas une
   approbation), ou copie un prompt (`prompt`, après un resolve : le panneau envoie `copy` avec
   le texte `next.implementPrompt`, que l'extension met dans le presse-papiers, pour l'agent de
-  codage qui implémentera le document ; « Voir le prompt » l'affiche dans la carte, en `pre.next-prompt`). Le statut d'un rapport est lu dans sa ligne `Status:`. Le panneau l'affiche
+  codage qui implémentera le document ; « Voir le prompt » l'affiche dans la carte, en `pre.next-prompt`). Le statut d'un rapport est lu dans sa ligne `Status:`
+  (`Statut`, `Estado` ; `reportStatus()`). Une revue dont le rapport final est déjà résolu donne la
+  même suite qu'un resolve. `planState()` remonte les actions, de la plus récente à la dernière
+  revue du document où un goldfish a lu : si l'une a écrit le document après son dernier
+  `goldfish.end`, la carte ajoute une note et une action egm-review `reread: true`, dont les
+  arguments (`rereadArgs()`) demandent la dernière étape seule et la vérification que tout
+  appartient à une étape du plan ; si cette revue était déjà une relecture, l'action porte `again: true` et n'est pas le bouton principal. Le panneau l'affiche
   dans la carte `#next` (`showNext()`), sauf après une pause ; l'infobulle d'un bouton d'action
-  nomme l'action qu'il prépare (« Rédaction — egm-draft »). Il envoie
+  nomme l'action qu'il prépare (« Rédaction — egm-draft »). Un clic sélectionne un bouton
+  (`selectNext()`), un clic sur le bouton sélectionné agit (`pressNext()`). Il envoie
   `next.start` : `start(context, preset)` saute le choix de l'action et des documents encore
   présents (`existing()`), mais demande moteur, modèles et langue comme toute action ; après
   un rapport d'écarts, EGM Lite reçoit un texte prérempli dans le panneau. Après EGM Lite, une

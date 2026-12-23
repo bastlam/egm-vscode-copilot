@@ -56,6 +56,15 @@ test('a review done with its final report: resolve comes next', () => {
   assert.equal(flow.steps[2].doc, 'implementation_readiness_report.md');
 });
 
+test('a review whose findings were resolved on the way: the path is over', () => {
+  const flow = flowSteps({
+    workflow: 'egm-review', args: 'docs/designs/smiley-flottant.md', status: 'done', runs: RUNS.slice(1),
+    wrote: ['goldfish_review_report.md', 'docs/designs/smiley-flottant.md'], read: () => '**Statut :** résolu',
+  });
+  assert.deepEqual(states(flow), ['brainstorm:done', 'draft:done', 'review:done', 'resolve:done']);
+  assert.equal(flow.steps[3].doc, 'docs/designs/smiley-flottant.md');
+});
+
 test('a review stopped half-way, or done without a final report, is still the current step', () => {
   for (const status of ['stopped', 'done']) {
     const flow = flowSteps({ workflow: 'egm-review', args: 'docs/designs/smiley-flottant.md', status, runs: RUNS.slice(1), wrote: ['critic_report.md'] });

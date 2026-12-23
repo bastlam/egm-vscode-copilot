@@ -1,5 +1,25 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Prompt d'implémentation plus strict** : l'agent de codage ne rend la main qu'à la fin d'une
+  étape (critère de sortie atteint, tests réussis) ou pour une question qui le bloque, plus au
+  milieu d'une étape pour dire où il en est. Avant de coder, il rattache chaque objectif,
+  parcours et fichier du document à une étape du plan, et demande où placer ceux qui n'en ont pas.
+  Il demande aussi si vous avez des choses à ajouter, comme la langue du code et des commentaires.
+- **Relecture du plan corrigé** : quand la conception a été corrigée après le dernier passage des
+  goldfish, « Et ensuite ? » propose de faire relire le plan avant de l'implémenter : une revue
+  du plan d'implémentation seul, qui vérifie aussi que rien n'est resté hors des étapes. Après
+  cette seconde relecture, elle reste possible mais n'est plus mise en avant.
+- **« Et ensuite ? » en deux clics**, comme les questions de l'éléphant : un clic sélectionne un
+  bouton (en bleu), un clic sur le bouton sélectionné le valide. L'étape conseillée est
+  sélectionnée au départ ; les liens « Lire » et « Voir le prompt » s'ouvrent toujours en un clic.
+- **Revue déjà résolue** : après une revue dont les constats ont été résolus en route, « Et
+  ensuite ? » ne propose plus de les résoudre une seconde fois, mais passe à la suite. Le statut
+  d'un rapport écrit en français, en espagnol ou en allemand est reconnu.
+
 ## 0.52.0 — 2026-12-22
 
 ### EGM Office (extension 0.52.0)

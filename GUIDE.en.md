@@ -583,16 +583,25 @@ appears next to the office. It follows EGM's « What to Run Next » table: first
 action wrote, then the usual next step. After a brainstorm, draft the design from the brief.
 After a draft saved in `docs/designs/`, have the goldfish review it. After a review, resolve its
 findings (or resume it if it stopped before its last stage). After a resolve, the card reminds
-you that a person must approve the design before it is implemented. **Copy a prompt to
+you that a person must approve the design before it is implemented; after a review whose findings
+were resolved on the way, it goes straight to this. If the design was corrected after the goldfish
+last read it, it first offers to **have the corrected plan read again**: a review of the
+implementation plan alone, where the goldfish also check that every goal, journey and file belongs
+to a step. After this second reading, a new correction gives a reminder, with
+a secondary button to have it read once more. **Copy a prompt to
 implement…** puts on the clipboard a prompt to paste in your coding agent's chat: check the
-environment before coding, depart from the document (library, technique, feature) only with your
-agreement, follow the plan's order and finish with a compliance table; **See the prompt** shows
+environment before coding, point out what the plan forgot to put in a step, ask
+whether you have anything to add (language of the code, of the comments…), depart from the
+document (library, technique, feature) only with your agreement, follow the plan's order without
+stopping in the middle of a step, except for a question, and finish with a compliance table; **See the prompt** shows
 it in the card before you copy it. The card then offers to
 compare the document with the code once implemented. After EGM Lite, when its checklist still has tasks to
 do, the card offers to read it, then to implement it: a new EGM Lite action with « exec »
 already written. An action button starts nothing: it prepares the
 action with its documents already chosen, and you still pick the models and the language as
-usual. **Later** closes the card; it comes back when the office shows a finished action again.
+usual. As with the elephant's questions, a click selects a button (in blue; the
+suggested step at first) and a click on the selected button confirms it.
+**Later** closes the card; it comes back when the office shows a finished action again.
 
 **File and folder paths in the text:** to point a brainstorm (an answer to the elephant, or a
 question to Willy) to reference files or folders, right-click in the text box › **Attach

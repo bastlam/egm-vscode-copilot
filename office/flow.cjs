@@ -71,16 +71,20 @@ function flowSteps({ workflow, args, status, wrote = [], runs = [], read = () =>
   // step is the one « What next? » prepares. Otherwise still the current step.
   let state = 'current';
   let next = false;
+  let resolvedInReview = false;
   if (status === 'done') {
     const { steps } = nextSteps({ workflow, args, wrote: files, read });
     if (!steps.some((step) => step.kind === 'resume')) {
       state = 'done';
       // The last step (resolve) has none: what « What next? » offers after it is outside the path.
       next = !!STEPS[index + 1] && steps.some((step) => step.kind === 'action' && STEP_OF[step.workflow] === STEPS[index + 1]);
+      // A review whose findings were resolved on the way goes straight to the implementation.
+      resolvedInReview = at === 'review' && steps.some((step) => step.kind === 'prompt');
     }
   }
+  if (resolvedInReview) docs.resolve = docs.draft;
   const steps = STEPS.map((key, i) => {
-    const step = { key, state: i < index ? (made[key] ? 'done' : 'skipped') : i === index ? state : next && i === index + 1 ? 'next' : 'todo' };
+    const step = { key, state: i < index ? (made[key] ? 'done' : 'skipped') : i === index ? state : next && i === index + 1 ? 'next' : resolvedInReview ? 'done' : 'todo' };
     if (docs[key]) step.doc = docs[key];
     return step;
   });
