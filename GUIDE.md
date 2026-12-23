@@ -475,6 +475,10 @@ l'explique plus haut dans le document ; **Ajouter une question** en écrit une n
 questions gardent leur numéro. La réponse déjà donnée est conservée quand on modifie sa question,
 et part avec elle quand on la supprime.
 
+Sur un document préparé par Willy, **Ajouter des informations** écrit une section « Informations
+ajoutées » avant les autres, pour ce que le document ne dit pas. Elle reste distincte du texte de
+Willy, dont les extraits sont vérifiés mot pour mot. Videz-la pour la retirer.
+
 Le bloc est là dès qu'une action est affichée, même terminée. **Ajouter un document…** prend un
 fichier Markdown où qu'il soit (la réponse renvoyée par un collègue, ou un questionnaire préparé à
 l'avance) et en garde une copie dans `opinions/`, à côté des autres. S'il n'a pas de question à

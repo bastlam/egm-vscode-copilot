@@ -336,6 +336,29 @@
     return { from, to, text: lines.slice(from, to + 1).join('\n').trim() };
   }
 
+  /** Heading of what the person adds to a document prepared by the dunce, in the languages above. */
+  const NOTE_HEADINGS = ['Added information', 'Informations ajoutées', 'Información añadida', 'Ergänzende Informationen', 'Informazioni aggiunte', 'Informações adicionadas'];
+  const NOTE_KEYS = new Set(NOTE_HEADINGS.map(labelKey));
+
+  /**
+   * What the person added to a prepared document: a section of its own, before all the others, so
+   * that it is never taken for the text checked against the files. Returns { from, to, title, text },
+   * the lines 0-based, heading included; without one, `from` is where it goes and `to` < `from`.
+   */
+  function readNote(markdown) {
+    const lines = String(markdown ?? '').replace(/\r\n?/g, '\n').split('\n');
+    const { heading } = readQuestions(markdown);
+    const all = titles(lines).filter((h) => h.level <= 2);
+    const at = all.findIndex((h) => h.level === 2 && NOTE_KEYS.has(labelKey(h.text)) && (heading < 0 || h.line < heading));
+    if (at < 0) {
+      const from = all.find((h) => h.level === 2)?.line ?? lines.length;
+      return { from, to: from - 1, title: '', text: '' };
+    }
+    const { line: from, text: title } = all[at];
+    const to = (all[at + 1]?.line ?? lines.length) - 1;
+    return { from, to, title, text: lines.slice(from + 1, to + 1).join('\n').trim() };
+  }
+
   /** Puts `block` in place of `count` lines at `at`, with one blank line on each side of it. */
   function place(lines, at, count, block) {
     lines.splice(at, count);
@@ -355,13 +378,21 @@
       return answerField(safe) ? `  ${safe}` : safe;
     });
   }
+  /** A text typed freely; a code block left open is closed: it would swallow what follows. */
+  function freeLines(detail) {
+    const text = String(detail ?? '').replace(/\r\n?/g, '\n').trim();
+    const block = text ? text.split('\n') : [];
+    if (block.filter((line) => /^\s*```/.test(line)).length % 2) block.push('```');
+    return block;
+  }
   const titleText = (title) => String(title ?? '').replace(/\s+/g, ' ').replace(/^[#\s]+/, '').replace(/^\d+[.)]\s+/, '').trim();
 
   /**
    * Adds, changes or removes a question of an opinion document. op: { action: 'add', title,
    * detail, language } (language: of the answer part to create, when there is none);
    * { action: 'edit', index, source, title, detail }; { action: 'delete', index, source };
-   * { action: 'context', source, detail } for the text before the questions (readContext).
+   * { action: 'context', source, detail } for the text before the questions (readContext), and
+   * { action: 'note', source, detail, language } for the section added to a prepared one (readNote).
    * `source`: the question as readQuestions gave it. Its answer is kept by an edit, and goes with a
    * deletion. The other questions keep their numbers: the text may refer to them. Returns { text },
    * or { error: 'changed' } when the file no longer has that question as it was shown.
@@ -375,11 +406,18 @@
     if (op?.action === 'context') {
       const now = readContext(original);
       if (now.text !== op.source) return { error: 'changed' };
-      const detail = String(op.detail ?? '').replace(/\r\n?/g, '\n').trim();
-      const block = detail ? detail.split('\n') : [];
-      // A code block left open would swallow the questions.
-      if (block.filter((line) => /^\s*```/.test(line)).length % 2) block.push('```');
+      const block = freeLines(op.detail);
       place(lines, now.from, Math.max(0, now.to - now.from + 1), block);
+      return { text: lines.join(eol) };
+    }
+    if (op?.action === 'note') {
+      const now = readNote(original);
+      if (now.text !== op.source) return { error: 'changed' };
+      const block = freeLines(op.detail);
+      // Its own titles stay under the section's.
+      for (const h of titles(block)) if (h.level <= 2) block[h.line] = `### ${h.text}`;
+      const title = now.title || NOTE_HEADINGS[Math.max(0, ANSWER_LANGUAGES.indexOf(form.language ?? op.language))];
+      place(lines, now.from, now.to - now.from + 1, block.length ? [`## ${title}`, '', ...block] : []);
       return { text: lines.join(eol) };
     }
     if (op?.action === 'add') {
@@ -424,7 +462,7 @@
     return `# ${titleText(title)}\n\n## ${ANSWER_HEADINGS[lang]}\n\n- **${ANSWER_LABELS.name[lang]}** : \n`;
   }
 
-  const api = { parse, inline, editComment, commentLines, readAnswers, fillAnswers, readQuestions, readContext, editQuestion, newQuestions };
+  const api = { parse, inline, editComment, commentLines, readAnswers, fillAnswers, readQuestions, readContext, readNote, editQuestion, newQuestions };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.EGMMarkdown = api;
 }(typeof window !== 'undefined' ? window : globalThis));

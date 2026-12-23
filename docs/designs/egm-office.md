@@ -508,7 +508,8 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   partage le plus de lignes et dont il prend la question ; sinon c'est un questionnaire.
   `lastOpinion()` ignore les réponses. « Nouveau questionnaire » (`opinion.new`) en crée un vide, dont
   le contexte (`readContext()` : tout ce qui sépare le titre de la partie réponse) se modifie dans le
-  visualiseur, mais pas celui d'un document préparé par Willy, vérifié mot pour mot ;
+  visualiseur, mais pas celui d'un document préparé par Willy, vérifié mot pour mot : les
+  informations ajoutées y ont leur propre section, avant les autres (`readNote()`) ;
   `opinion.delete` met le `.md` à la corbeille et laisse son `.json`, pour qu'il revienne s'il est
   restauré. `editQuestion()` (message `opinion.question`) ajoute, modifie ou retire une question :
   son titre dans la partie réponse et, sous le même titre plus haut, son texte ; les numéros des

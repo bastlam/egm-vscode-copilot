@@ -436,6 +436,10 @@ In this form, **Edit** and **Delete** act on a question and on the text that exp
 the document; **Add a question** writes a new one. The other questions keep their numbers. An answer
 already given stays when its question is edited, and goes with it when it is deleted.
 
+On a document prepared by Willy, **Add information** writes an "Added information" section before
+the others, for what the document does not say. It stays apart from Willy's text, whose excerpts are
+checked word for word. Empty it to remove it.
+
 The block is there as soon as an action is shown, even a finished one. **Add a document…** takes a
 Markdown file from wherever it is (the reply a colleague sent back, or a questionnaire written
 beforehand) and keeps a copy in `opinions/`, beside the others. If it has no question to fill in (no

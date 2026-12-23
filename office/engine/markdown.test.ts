@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { parse, inline, editComment, readAnswers, fillAnswers, readQuestions, readContext, editQuestion, newQuestions } = require('../media/markdown.js');
+const { parse, inline, editComment, readAnswers, fillAnswers, readQuestions, readContext, readNote, editQuestion, newQuestions } = require('../media/markdown.js');
 
 test('inline spans: bold, italic, code and link text, never raw HTML', () => {
   assert.deepEqual(inline('**Bloquant** : `GET /api` et *note* [doc](http://x)'), [
@@ -161,4 +161,17 @@ test('the context of a questionnaire is written, changed and removed without tou
   assert.equal(readQuestions(editQuestion(base, { action: 'context', source: '', detail: '```\nnpm test' }).text).questions.length, 1);
   assert.equal(readContext('Sans titre.\n\n## Votre réponse\n').text, 'Sans titre.');
   assert.equal(readContext('## Votre réponse\n').text, '');
+});
+
+test('information added to a prepared document has a section of its own, and leaves the rest as it was', () => {
+  assert.deepEqual([readNote(STATED).title, readNote(STATED).text], ['', '']);
+  const text = editQuestion(STATED, { action: 'note', source: '', detail: '# Budget\n\nFaible.\n\n```\n# code' }).text;
+  assert.ok(text.startsWith('# Avis\n\n## Informations ajoutées\n\n### Budget\n\nFaible.\n\n```\n# code\n```\n\n## Les points\n'));
+  const { text: note } = readNote(text);
+  assert.ok(note.startsWith('### Budget'));
+  assert.deepEqual(readQuestions(text).questions.map((x: any) => x.source), readQuestions(STATED).questions.map((x: any) => x.source));
+  const changed = editQuestion(text, { action: 'note', source: note, detail: 'Autre.' }).text;
+  assert.equal(readNote(changed).text, 'Autre.');
+  assert.equal(editQuestion(changed, { action: 'note', source: 'Autre.', detail: ' ' }).text, STATED, 'emptied: back to what it was');
+  assert.deepEqual(editQuestion(changed, { action: 'note', source: '', detail: 'x' }), { error: 'changed' });
 });

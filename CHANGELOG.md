@@ -14,7 +14,8 @@
   soit. Une copie est gardée avec l'action, sans remplacer l'original. **Nouveau questionnaire…** en
   crée un vide, avec un contexte puis des questions, et ✕ met un document à la corbeille.
 - **Questions d'un avis modifiables dans le visualiseur** : ajouter, modifier ou supprimer une
-  question, avec le texte qui l'explique.
+  question, avec le texte qui l'explique. **Ajouter des informations** complète un document préparé
+  par Willy, dans une section à part.
 - Commande **Créer l'archive (zip) d'une action, pour analyse** : le dossier de l'action, les
   versions utiles et, au choix, les documents écrits, à transmettre en cas de souci. Rien n'est
   envoyé.
