@@ -1484,7 +1484,7 @@
   /**
    * « Add a context » or « Edit the context » under the title of a questionnaire. A document
    * prepared for a question of the Elephant was checked word for word: what the person adds to it
-   * goes in a section of its own, before the others (« Add information »).
+   * goes in a section of its own, just before the answers (« Add information »).
    */
   function addContextButton(container, text) {
     const doc = opinionDocs.find((item) => item.report === shownReport.report);
@@ -1514,8 +1514,12 @@
     const sections = [...container.children].filter((el) => /^H\d$/.test(el.tagName)).slice(1);
     const own = note.title && sections.find((el) => el.textContent.trim() === note.title);
     if (own) own.after(button);
-    else if (sections[0]) sections[0].before(button);
-    else container.prepend(button);
+    else {
+      // Just before the answers' heading; at the end when the file has none.
+      const form = container.querySelector(':scope > .answers');
+      if (form?.previousElementSibling) form.previousElementSibling.before(button);
+      else container.append(button);
+    }
   }
   function questionAdd() {
     const add = document.createElement('button');

@@ -341,8 +341,8 @@
   const NOTE_KEYS = new Set(NOTE_HEADINGS.map(labelKey));
 
   /**
-   * What the person added to a prepared document: a section of its own, before all the others, so
-   * that it is never taken for the text checked against the files. Returns { from, to, title, text },
+   * What the person added to a prepared document: a section of its own, just before the answer
+   * part, so that it is never taken for the text checked against the files. Returns { from, to, title, text },
    * the lines 0-based, heading included; without one, `from` is where it goes and `to` < `from`.
    */
   function readNote(markdown) {
@@ -351,7 +351,7 @@
     const all = titles(lines).filter((h) => h.level <= 2);
     const at = all.findIndex((h) => h.level === 2 && NOTE_KEYS.has(labelKey(h.text)) && (heading < 0 || h.line < heading));
     if (at < 0) {
-      const from = all.find((h) => h.level === 2)?.line ?? lines.length;
+      const from = heading < 0 ? lines.length : heading;
       return { from, to: from - 1, title: '', text: '' };
     }
     const { line: from, text: title } = all[at];
@@ -417,7 +417,9 @@
       // Its own titles stay under the section's.
       for (const h of titles(block)) if (h.level <= 2) block[h.line] = `### ${h.text}`;
       const title = now.title || NOTE_HEADINGS[Math.max(0, ANSWER_LANGUAGES.indexOf(form.language ?? op.language))];
-      place(lines, now.from, now.to - now.from + 1, block.length ? [`## ${title}`, '', ...block] : []);
+      // Removed, then written before the answers: one written higher up moves there.
+      if (now.title) place(lines, now.from, now.to - now.from + 1, []);
+      if (block.length) place(lines, readNote(lines.join('\n')).from, 0, [`## ${title}`, '', ...block]);
       return { text: lines.join(eol) };
     }
     if (op?.action === 'add') {

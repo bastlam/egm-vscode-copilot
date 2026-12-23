@@ -476,7 +476,7 @@ questions gardent leur numéro. La réponse déjà donnée est conservée quand 
 et part avec elle quand on la supprime.
 
 Sur un document préparé par Willy, **Ajouter des informations** écrit une section « Informations
-ajoutées » avant les autres, pour ce que le document ne dit pas. Elle reste distincte du texte de
+ajoutées » juste avant « Votre réponse », pour ce que le document ne dit pas. Elle reste distincte du texte de
 Willy, dont les extraits sont vérifiés mot pour mot. Videz-la pour la retirer.
 
 Le bloc est là dès qu'une action est affichée, même terminée. **Ajouter un document…** prend un

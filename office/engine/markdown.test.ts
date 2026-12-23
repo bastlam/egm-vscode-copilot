@@ -166,7 +166,10 @@ test('the context of a questionnaire is written, changed and removed without tou
 test('information added to a prepared document has a section of its own, and leaves the rest as it was', () => {
   assert.deepEqual([readNote(STATED).title, readNote(STATED).text], ['', '']);
   const text = editQuestion(STATED, { action: 'note', source: '', detail: '# Budget\n\nFaible.\n\n```\n# code' }).text;
-  assert.ok(text.startsWith('# Avis\n\n## Informations ajoutées\n\n### Budget\n\nFaible.\n\n```\n# code\n```\n\n## Les points\n'));
+  assert.ok(text.includes('## Autres\n\nRien.\n\n## Informations ajoutées\n\n### Budget\n\nFaible.\n\n```\n# code\n```\n\n## Votre réponse\n'));
+  // One written higher up (first version) moves there when it is changed.
+  const high = STATED.replace('## Les points', '## Informations ajoutées\n\nHaut.\n\n## Les points');
+  assert.ok(editQuestion(high, { action: 'note', source: 'Haut.', detail: 'Bas.' }).text === STATED.replace('## Votre réponse', '## Informations ajoutées\n\nBas.\n\n## Votre réponse'));
   const { text: note } = readNote(text);
   assert.ok(note.startsWith('### Budget'));
   assert.deepEqual(readQuestions(text).questions.map((x: any) => x.source), readQuestions(STATED).questions.map((x: any) => x.source));
