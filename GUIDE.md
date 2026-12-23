@@ -458,7 +458,9 @@ introuvables et indique les documents absents du dépôt partagé. Ce contrôle 
 `.egm-office/runs/<action>/opinions/`. EGM Office n'envoie rien lui-même.
 
 La réponse peut prendre des jours : arrêtez l'action, puis **Reprendre** ramène la question, et le
-même bouton le document. Collez la réponse avec le nom de son auteur ; **Utiliser dans ma
+même bouton le document. Si un document du projet a changé entre-temps, l'éléphant repose sa
+question : formulée autrement, elle ne retrouve pas le document préparé, qui reste dans
+`opinions/`. Collez la réponse avec le nom de son auteur ; **Utiliser dans ma
 réponse** met les deux dans la case de réponse, sans l'envoyer, en demandant à l'éléphant de noter
 qui a donné cet avis et pourquoi. Chaque document coûte une requête du moteur ; un modèle plus
 capable donne un document plus utile.
@@ -769,6 +771,10 @@ natifs ; il ne passe pas par le bureau. Une installation antérieure qui avait a
 
 Le bouton **Aide** du bureau récapitule toutes ces commandes, les personnages, les
 lumières et les réglages.
+
+Réglages plus rares, dans les réglages de VS Code : `egmOffice.maxParallel` (goldfish au travail
+en même temps, 8 par défaut) et `egmOffice.copilotPath` (chemin de Copilot CLI quand `copilot`
+n'est pas trouvé).
 
 `status --with-office` vérifie la version installée ; `uninstall --with-office`
 retire aussi l'extension.

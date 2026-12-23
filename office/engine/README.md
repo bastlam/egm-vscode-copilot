@@ -11,6 +11,8 @@ TypeScript sans dépendance, chargé directement par Node (celui de VS Code dans
 | [`protocol.ts`](protocol.ts) | Contrat avec le lead : guide `officeGuide()` (et notes Claude et Codex), invites, marqueurs `EGM-OFFICE: WAIT` / `DONE`, blocs `egm-gate`, lecture des dispatch, étapes (`STAGES`), résumé des rapports. |
 | [`copilot.ts`](copilot.ts) | Lancement d'une CLI (`copilot -p`, `claude -p`, `codex exec`), consommation de chaque appel (`Usage`, `copilotUsage()`, `claudeOutput()`, `codexOutput()`), droits du lead et des goldfish pour chaque moteur, suppression des sessions Copilot et Claude qui ne serviront plus. |
 | [`acp.ts`](acp.ts) | Éléphant Copilot CLI dont les commandes attendent l'accord de la personne (`egmOffice.elephantCommands = ask`) : client ACP de `copilot --acp` (`runCopilotAcp()`), demandes de permission, relance après un refus, consommation par session. |
+| [`codex-server.ts`](codex-server.ts) | Éléphant Codex CLI dont les commandes attendent l'accord de la personne : client de `codex app-server`, un processus par tour. |
+| [`kill.ts`](kill.ts) | Arrêt d'une CLI avec tout ce qu'elle a lancé (serveurs MCP, commandes). |
 | [`approval-mcp.mjs`](approval-mcp.mjs) | Serveur MCP des demandes de permission de l'éléphant Claude Code (`--permission-prompt-tool`), réglées par fichiers dans `approvals/`. |
 | [`activity.ts`](activity.ts) | Ce que fait un agent pendant un appel, lu au fil de l'eau (`Activity`) : sortie JSON de Claude Code (`claudeActivity()`) et de Codex (`codexActivity()`), fichier de session de Copilot CLI suivi sans rien écrire (`copilotActivity()`, `followFile()`). Montré en direct, jamais enregistré. |
 | [`cli.ts`](cli.ts) | Ligne de commande de développement, sans interface (hors VSIX). |
@@ -21,7 +23,8 @@ Invariants :
 
 - Les goldfish sont en lecture seule, sans shell ni sous-agent, et leur réponse est leur
   sortie ; le lead n'a pas d'outil de sous-agent : toute délégation passe par les fichiers
-  de `dispatch/`. Willy (l'aide pendant une question) a les mêmes droits qu'un goldfish et ne
+  de `dispatch/`. Willy (l'aide pendant une question) et l'agent qui prépare un avis
+  ont les mêmes droits qu'un goldfish ; aucun ne
   répond jamais à l'éléphant à la place de la personne.
 - Sous Claude Code et Copilot CLI (`egmOffice.elephantCommands = ask`), aucune commande de
   l'éléphant ne s'exécute sans l'accord de la personne (événements `approval` /
