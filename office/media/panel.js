@@ -1476,6 +1476,21 @@
   }
 
   $('report-close').addEventListener('click', closeReport);
+  /** Reads the file shown again (changed in the editor, say), at the same place in the text. */
+  let refreshing = '';
+  $('report-refresh').addEventListener('click', () => {
+    if (!shownReport) return;
+    const draft = $('report-body').querySelector('.comment-editor textarea');
+    if (draft?.value.trim()) {
+      // A comment being written would be lost: said, and left to the person.
+      $('report-notice').textContent = t('p.comment.writing');
+      $('report-notice').hidden = false;
+      draft.focus();
+      return;
+    }
+    refreshing = shownReport.report;
+    send({ type: 'read', path: shownReport.report, title: $('report-title').textContent, summary: shownReport.summary });
+  });
   // The pending question sticks under the viewer's title bar, whose height changes with the width.
   new ResizeObserver(() => {
     $('report').style.setProperty('--report-head-h', `${document.querySelector('.report-head').offsetHeight}px`);
@@ -2637,6 +2652,12 @@
         buildToc();
         $('report-body').dataset.path = data.path;
         if (again) $('report').scrollTop = scroll;
+        if (refreshing === data.path) {
+          // Said even when nothing changed.
+          $('report-refresh').textContent = t('p.refreshed');
+          setTimeout(() => { $('report-refresh').textContent = t('html.refresh'); }, 1500);
+        }
+        refreshing = '';
         $('report-notice').hidden = !data.notice;
         $('report-notice').textContent = data.notice ? t(`p.comment.${data.notice}`) : '';
       }

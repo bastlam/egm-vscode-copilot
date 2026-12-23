@@ -10,6 +10,8 @@
   Il s'en tenait à la question « Comment souhaitez-vous poursuivre ? ».
 - Pendant que Willy prépare ce document, la précision et le modèle ne sont plus modifiables.
 - Un bloc **Avis demandés**, sous les goldfish, liste les documents préparés pendant l'action.
+- Lecteur de documents : un bouton **Rafraîchir** relit le fichier après une modification dans
+  l'éditeur, sans perdre sa place ; il signale les modifications pas encore enregistrées.
 
 ## 0.55.0 — 2026-12-23
 

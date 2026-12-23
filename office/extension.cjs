@@ -1671,6 +1671,8 @@ async function sendFile(context, message, notice) {
   try {
     text = target ? fs.readFileSync(target, 'utf8') : '';
   } catch { /* unreadable: shown as missing */ }
+  // The file is read from the disk: changes not saved yet in the editor are not in what is shown.
+  if (!notice && target && vscode.workspace.textDocuments.some((doc) => doc.isDirty && path.relative(doc.uri.fsPath, target) === '')) notice = 'unsaved';
   const mod = text ? await engine(context).catch(() => undefined) : undefined;
   post({
     type: 'report', path: message.path, title: message.title, summary: mod && text ? mod.summarizeReport(text) : message.summary,

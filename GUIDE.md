@@ -603,6 +603,7 @@ liste pour passer de l'un à l'autre. Quand l'éléphant attend votre réponse, 
 rappelée dans un encart qui reste en haut du document, même en le faisant défiler : vous le
 lisez en sachant ce qu'il demande, et pouvez y répondre par des commentaires. « Répondre » ferme le document et va à la question.
 Ctrl+F cherche dans le document affiché (le reste du panneau est masqué pendant la lecture).
+**Rafraîchir** relit le fichier après une modification enregistrée dans l'éditeur, sans changer de place.
 Le sommaire liste ses titres (`#`) et sous-titres (`##`) : un clic y amène, et le titre en cours
 de lecture est mis en évidence (à partir de deux titres). Sur un panneau large, il reste ouvert
 à droite et suit la lecture ; sur un panneau étroit, il se replie dans le bouton « Sommaire ».

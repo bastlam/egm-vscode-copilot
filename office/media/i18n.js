@@ -509,6 +509,9 @@
       'p.comment.changed': 'The file changed since it was shown: here it is again, please try once more.',
       'p.comment.missing': 'The file could not be written (it is outside the project, or no longer exists).',
       'p.comment.notLead': 'Comments go in the elephant’s own documents only.',
+      'p.comment.writing': 'Save or cancel your comment before refreshing.',
+      'p.comment.unsaved': 'This file has changes not saved in the editor: save it, then refresh.',
+      'p.refreshed': 'Up to date',
       'html.freeAnswer': 'Or answer freely: a precision (sent with the option you send), another choice…',
       'html.answerInComments': 'My answer is in comments',
       'html.answerInCommentsTitle': 'Tell the elephant that you answered with <!-- --> comments in the document',
@@ -623,6 +626,8 @@
       'html.answerNow': 'Answer',
       'html.answerNowTitle': 'Close the document and go to the question',
       'html.close': 'Close',
+      'html.refresh': 'Refresh',
+      'html.refreshTitle': 'Read the file again (after a change in the editor)',
       'html.closeFindings': 'Close the findings',
       'html.closeHelp': 'Close the help',
       'html.elephant': 'Elephant',
@@ -659,7 +664,7 @@
         <li><strong>The goldfish</strong>: the reviewers, one desk and one colour per lens. Each arrives with a fresh context, read-only, reviews, shows its findings in a bubble then leaves an envelope on its desk (closed until the report is read). Only the latest wave’s envelopes stay on the desks. Click a goldfish or its desk, its bubble or its name in the list to read its findings full-panel (“Close” or <kbd>Esc</kbd> to go back); “file” in the list, or “Open in the editor”, opens the report. Reports of earlier waves are under “Earlier reports”, with their wave number. After VS Code is reopened, the last action is shown as it was left (paused, stopped…). The files the elephant wrote are in the “Elephant” card above.</li>
         <li><strong>Earlier documents</strong>: under the elephant’s documents, what the last 10 actions wrote and the project’s design documents (<code>docs/designs/</code>), unfolded when an action starts; they open read-only.</li>
         <li><strong>Opinions asked</strong>: under the goldfish, the documents prepared in this action to ask someone’s opinion, newest first; the list appears with the first one.</li>
-        <li><strong>The elephant’s deliverables</strong>: when the elephant writes a document (summary, report, brief…), an envelope appears on its desk. Click its desk, or “read” in the journal, to read it here; with several, the list at the top of the viewer switches between them. While the elephant waits for your answer, its question stays at the top of the document, even when you scroll, so you can read it with the question in mind (and answer with comments); “Answer” closes the document and goes to the question. Ctrl+F searches the document being read, and the contents lists its titles (#) and subtitles (##) to jump to one: open on the right on a wide panel, folded into “Contents” on a narrow one.</li>
+        <li><strong>The elephant’s deliverables</strong>: when the elephant writes a document (summary, report, brief…), an envelope appears on its desk. Click its desk, or “read” in the journal, to read it here; with several, the list at the top of the viewer switches between them. While the elephant waits for your answer, its question stays at the top of the document, even when you scroll, so you can read it with the question in mind (and answer with comments); “Answer” closes the document and goes to the question. Ctrl+F searches the document being read, and the contents lists its titles (#) and subtitles (##) to jump to one: open on the right on a wide panel, folded into “Contents” on a narrow one. “Refresh” reads the file again after a change saved in the editor.</li>
         <li><strong>Comments</strong>: in one of the elephant’s documents (not in the goldfish’s reports), select lines then “Comment” to leave the elephant a note under them (a <code>&lt;!-- --&gt;</code> comment written in the file). Comments in the file show in green, with “Edit” and “Delete”.</li>
         <li><strong>Live activity</strong>: the line “The elephant is thinking (turn N)…” in the journal unfolds (like a turn’s summary), and so does “see” beside a goldfish in its list, to show what it is actually doing: its thoughts when the model shows them, the files read or written, the searches, the results and its messages. Nothing is saved: it is kept in memory while VS Code stays open.</li>
         <li><strong>Willy</strong>, the character in the dunce cap: helps you answer the elephant’s questions (see below). Otherwise he takes the free chairs (at most 7 goldfish work at once, for 8 desks) and, like the others, dresses for the room’s theme.</li>
@@ -1204,6 +1209,9 @@
       'p.comment.changed': 'Le fichier a changé depuis son affichage : le voici à jour, recommencez.',
       'p.comment.missing': 'Le fichier n’a pas pu être écrit (il est hors du projet, ou n’existe plus).',
       'p.comment.notLead': 'Les commentaires ne vont que dans les documents de l’éléphant.',
+      'p.comment.writing': 'Enregistrez ou annulez votre commentaire avant de rafraîchir.',
+      'p.comment.unsaved': 'Ce fichier a des modifications non enregistrées dans l’éditeur : enregistrez-le, puis rafraîchissez.',
+      'p.refreshed': 'À jour',
       'html.freeAnswer': 'Ou répondez librement : une précision (envoyée avec l’option choisie), un autre choix…',
       'html.answerInComments': 'Ma réponse est en commentaires',
       'html.answerInCommentsTitle': 'Dire à l’éléphant que vous avez répondu par des commentaires <!-- --> dans le document',
@@ -1318,6 +1326,8 @@
       'html.answerNow': 'Répondre',
       'html.answerNowTitle': 'Fermer le document et aller à la question',
       'html.close': 'Fermer',
+      'html.refresh': 'Rafraîchir',
+      'html.refreshTitle': 'Relire le fichier (après une modification dans l’éditeur)',
       'html.closeFindings': 'Fermer les constats',
       'html.closeHelp': 'Fermer l’aide',
       'html.elephant': 'Éléphant',
@@ -1354,7 +1364,7 @@
         <li><strong>Les goldfish</strong> : les relecteurs, un poste et une couleur par lentille. Chacun arrive avec un contexte neuf, en lecture seule, relit, affiche ses constats en bulle puis repart en laissant une enveloppe sur son bureau (fermée tant que le rapport n’est pas lu). Seules les enveloppes de la dernière vague restent sur les bureaux. Cliquez sur un goldfish ou son poste, sa bulle ou son nom dans la liste pour lire ses constats sur tout le bureau (« Fermer » ou <kbd>Échap</kbd> pour revenir) ; « fichier » dans la liste, ou « Ouvrir dans l’éditeur », ouvre le rapport. Les rapports des vagues précédentes sont dans « Rapports précédents », avec leur numéro de vague. Après la réouverture de VS Code, la dernière action est réaffichée telle qu’elle a été laissée (en pause, arrêtée…). Les fichiers écrits par l’éléphant sont dans l’encart « Éléphant », au-dessus.</li>
         <li><strong>Documents précédents</strong> : sous les documents de l’éléphant, ce qu’ont écrit les 10 dernières actions et les documents de conception du projet (<code>docs/designs/</code>), dépliés au lancement d’une action ; ils se lisent en lecture seule.</li>
         <li><strong>Avis demandés</strong> : sous les goldfish, les documents préparés pendant cette action pour demander l’avis de quelqu’un, du plus récent au plus ancien ; la liste apparaît avec le premier.</li>
-        <li><strong>Les livrables de l’éléphant</strong> : quand l’éléphant écrit un document (synthèse, rapport, brief…), une enveloppe apparaît sur son bureau. Cliquez sur son bureau, ou sur « lire » dans le journal, pour le lire ici ; s’il y en a plusieurs, la liste en haut du lecteur permet de passer de l’un à l’autre. Quand l’éléphant attend votre réponse, sa question reste en haut du document, même en le faisant défiler, pour le lire en l’ayant en tête (et y répondre par des commentaires) ; « Répondre » ferme le document et va à la question. Ctrl+F cherche dans le document affiché, et le sommaire liste ses titres (#) et sous-titres (##) pour y aller : ouvert à droite sur un panneau large, replié dans « Sommaire » sur un panneau étroit.</li>
+        <li><strong>Les livrables de l’éléphant</strong> : quand l’éléphant écrit un document (synthèse, rapport, brief…), une enveloppe apparaît sur son bureau. Cliquez sur son bureau, ou sur « lire » dans le journal, pour le lire ici ; s’il y en a plusieurs, la liste en haut du lecteur permet de passer de l’un à l’autre. Quand l’éléphant attend votre réponse, sa question reste en haut du document, même en le faisant défiler, pour le lire en l’ayant en tête (et y répondre par des commentaires) ; « Répondre » ferme le document et va à la question. Ctrl+F cherche dans le document affiché, et le sommaire liste ses titres (#) et sous-titres (##) pour y aller : ouvert à droite sur un panneau large, replié dans « Sommaire » sur un panneau étroit. « Rafraîchir » relit le fichier après une modification enregistrée dans l’éditeur.</li>
         <li><strong>Commentaires</strong> : dans un document de l’éléphant (pas dans les rapports des goldfish), sélectionnez des lignes puis « Commenter » pour laisser une note à l’éléphant en dessous (un commentaire <code>&lt;!-- --&gt;</code> écrit dans le fichier). Les commentaires du fichier s’affichent en vert, avec « Modifier » et « Supprimer ».</li>
         <li><strong>Suivi en direct</strong> : la ligne « L’éléphant réfléchit (tour N)… » du journal se déplie (comme le récapitulatif d’un tour), et « voir » à côté d’un goldfish dans sa liste aussi, pour montrer ce qu’il fait concrètement : sa réflexion quand le modèle la montre, les fichiers lus ou écrits, les recherches, les résultats et ses messages. Rien n’est enregistré : c’est gardé en mémoire tant que VS Code reste ouvert.</li>
         <li><strong>Willy</strong>, le personnage au bonnet d’âne : il vous aide à répondre aux questions de l’éléphant (voir plus bas). Le reste du temps, il occupe les chaises libres (7 goldfish au plus travaillent en même temps, pour 8 postes) et, comme les autres, s’habille selon le thème de la pièce.</li>
@@ -1899,6 +1909,9 @@
       'p.comment.changed': 'El archivo cambió desde que se mostró: aquí está actualizado, inténtelo de nuevo.',
       'p.comment.missing': 'No se pudo escribir el archivo (está fuera del proyecto o ya no existe).',
       'p.comment.notLead': 'Los comentarios solo van en los documentos del elefante.',
+      'p.comment.writing': 'Guarde o cancele su comentario antes de actualizar.',
+      'p.comment.unsaved': 'Este archivo tiene cambios sin guardar en el editor: guárdelo y luego actualice.',
+      'p.refreshed': 'Al día',
       'html.freeAnswer': 'O responda libremente: una precisión (enviada con la opción elegida), otra elección…',
       'html.answerInComments': 'Mi respuesta está en comentarios',
       'html.answerInCommentsTitle': 'Decir al elefante que respondió con comentarios <!-- --> en el documento',
@@ -2013,6 +2026,8 @@
       'html.answerNow': 'Responder',
       'html.answerNowTitle': 'Cerrar el documento e ir a la pregunta',
       'html.close': 'Cerrar',
+      'html.refresh': 'Actualizar',
+      'html.refreshTitle': 'Volver a leer el archivo (tras un cambio en el editor)',
       'html.closeFindings': 'Cerrar los hallazgos',
       'html.closeHelp': 'Cerrar la ayuda',
       'html.elephant': 'Elefante',
@@ -2049,7 +2064,7 @@
         <li><strong>Los goldfish</strong>: los revisores, un puesto y un color por lente. Cada uno llega con un contexto nuevo, de solo lectura, revisa, muestra sus hallazgos en una burbuja y se va dejando un sobre en su escritorio (cerrado mientras no se lea el informe). Solo los sobres de la última oleada quedan en los escritorios. Haga clic en un goldfish o su puesto, su burbuja o su nombre en la lista para leer sus hallazgos en toda la oficina («Cerrar» o <kbd>Esc</kbd> para volver); «archivo» en la lista, o «Abrir en el editor», abre el informe. Los informes de oleadas anteriores están en «Informes anteriores», con su número de oleada. Al reabrir VS Code, la última acción se muestra tal como quedó (en pausa, detenida…). Los archivos escritos por el elefante están en el recuadro «Elefante», arriba.</li>
         <li><strong>Documentos anteriores</strong>: bajo los documentos del elefante, lo que escribieron las 10 últimas acciones y los documentos de diseño del proyecto (<code>docs/designs/</code>), desplegados al lanzar una acción; se leen en solo lectura.</li>
         <li><strong>Opiniones pedidas</strong>: bajo los goldfish, los documentos preparados en esta acción para pedir la opinión de alguien, del más reciente al más antiguo; la lista aparece con el primero.</li>
-        <li><strong>Los entregables del elefante</strong>: cuando el elefante escribe un documento (síntesis, informe, brief…), aparece un sobre en su escritorio. Haga clic en su escritorio, o en «leer» en el registro, para leerlo aquí; si hay varios, la lista de arriba del lector permite pasar de uno a otro. Cuando el elefante espera tu respuesta, su pregunta queda arriba del documento, aunque te desplaces, para leerlo con ella en mente (y responder con comentarios); «Responder» cierra el documento y va a la pregunta. Ctrl+F busca en el documento mostrado, y el índice lista sus títulos (#) y subtítulos (##) para ir a uno: abierto a la derecha en un panel ancho, plegado en «Índice» en uno estrecho.</li>
+        <li><strong>Los entregables del elefante</strong>: cuando el elefante escribe un documento (síntesis, informe, brief…), aparece un sobre en su escritorio. Haga clic en su escritorio, o en «leer» en el registro, para leerlo aquí; si hay varios, la lista de arriba del lector permite pasar de uno a otro. Cuando el elefante espera tu respuesta, su pregunta queda arriba del documento, aunque te desplaces, para leerlo con ella en mente (y responder con comentarios); «Responder» cierra el documento y va a la pregunta. Ctrl+F busca en el documento mostrado, y el índice lista sus títulos (#) y subtítulos (##) para ir a uno: abierto a la derecha en un panel ancho, plegado en «Índice» en uno estrecho. «Actualizar» vuelve a leer el archivo tras un cambio guardado en el editor.</li>
         <li><strong>Comentarios</strong>: en un documento del elefante (no en los informes de los goldfish), seleccione líneas y luego «Comentar» para dejarle una nota al elefante debajo (un comentario <code>&lt;!-- --&gt;</code> escrito en el archivo). Los comentarios del archivo se muestran en verde, con «Editar» y «Eliminar».</li>
         <li><strong>Seguimiento en directo</strong>: la línea «El elefante piensa (turno N)…» del registro se despliega (como el resumen de un turno), igual que «ver» junto a un goldfish en su lista, para mostrar lo que hace realmente: su razonamiento cuando el modelo lo muestra, los archivos leídos o escritos, las búsquedas, los resultados y sus mensajes. No se guarda nada: se mantiene en memoria mientras VS Code sigue abierto.</li>
         <li><strong>Willy</strong>, el personaje del gorro de burro: le ayuda a responder a las preguntas del elefante (ver más abajo). El resto del tiempo ocupa las sillas libres (como mucho 7 goldfish trabajan a la vez, para 8 puestos) y, como los demás, se viste según el tema de la sala.</li>
@@ -2594,6 +2609,9 @@
       'p.comment.changed': 'Die Datei hat sich seit der Anzeige geändert: hier ist sie aktuell, bitte erneut versuchen.',
       'p.comment.missing': 'Die Datei konnte nicht geschrieben werden (sie liegt außerhalb des Projekts oder existiert nicht mehr).',
       'p.comment.notLead': 'Kommentare gehören nur in die Dokumente des Elefanten.',
+      'p.comment.writing': 'Speichern oder verwerfen Sie Ihren Kommentar vor dem Aktualisieren.',
+      'p.comment.unsaved': 'Diese Datei hat im Editor nicht gespeicherte Änderungen: Speichern Sie sie und aktualisieren Sie dann.',
+      'p.refreshed': 'Aktuell',
       'html.freeAnswer': 'Oder frei antworten: eine Präzisierung (mit der gewählten Option gesendet), eine andere Wahl…',
       'html.answerInComments': 'Meine Antwort steht in Kommentaren',
       'html.answerInCommentsTitle': 'Dem Elefanten sagen, dass Sie mit <!-- -->-Kommentaren im Dokument geantwortet haben',
@@ -2708,6 +2726,8 @@
       'html.answerNow': 'Antworten',
       'html.answerNowTitle': 'Dokument schließen und zur Frage gehen',
       'html.close': 'Schließen',
+      'html.refresh': 'Aktualisieren',
+      'html.refreshTitle': 'Die Datei neu lesen (nach einer Änderung im Editor)',
       'html.closeFindings': 'Befunde schließen',
       'html.closeHelp': 'Hilfe schließen',
       'html.elephant': 'Elefant',
@@ -2744,7 +2764,7 @@
         <li><strong>Die Goldfische</strong>: die Prüfer, ein Platz und eine Farbe pro Linse. Jeder kommt mit frischem Kontext, schreibgeschützt, prüft, zeigt seine Befunde in einer Blase und geht wieder, wobei er einen Umschlag auf seinem Schreibtisch lässt (geschlossen, solange der Bericht nicht gelesen ist). Nur die Umschläge der letzten Welle bleiben auf den Schreibtischen. Klicken Sie auf einen Goldfisch oder seinen Platz, seine Blase oder seinen Namen in der Liste, um seine Befunde im ganzen Büro zu lesen („Schließen“ oder <kbd>Esc</kbd> zum Zurückkehren); „Datei“ in der Liste oder „Im Editor öffnen“ öffnet den Bericht. Berichte früherer Wellen stehen unter „Frühere Berichte“, mit ihrer Wellennummer. Nach dem erneuten Öffnen von VS Code wird die letzte Aktion so angezeigt, wie sie verlassen wurde (pausiert, gestoppt…). Die vom Elefanten geschriebenen Dateien stehen oben im Kasten „Elefant“.</li>
         <li><strong>Frühere Dokumente</strong>: unter den Dokumenten des Elefanten, was die letzten 10 Aktionen geschrieben haben, und die Entwurfsdokumente des Projekts (<code>docs/designs/</code>), beim Start einer Aktion aufgeklappt; sie öffnen sich schreibgeschützt.</li>
         <li><strong>Angefragte Meinungen</strong>: unter den Goldfish die in dieser Aktion vorbereiteten Dokumente, um jemanden um seine Meinung zu bitten, das neueste zuerst; die Liste erscheint mit dem ersten.</li>
-        <li><strong>Die Ergebnisse des Elefanten</strong>: Wenn der Elefant ein Dokument schreibt (Zusammenfassung, Bericht, Briefing…), erscheint ein Umschlag auf seinem Schreibtisch. Klicken Sie auf seinen Schreibtisch oder auf „lesen“ im Protokoll, um es hier zu lesen; bei mehreren wechselt die Liste oben im Leser zwischen ihnen. Wartet der Elefant auf Ihre Antwort, bleibt seine Frage oben über dem Dokument, auch beim Scrollen, damit Sie es mit der Frage im Kopf lesen (und mit Kommentaren antworten); „Antworten“ schließt das Dokument und geht zur Frage. Strg+F sucht im angezeigten Dokument, und das Inhaltsverzeichnis listet seine Überschriften (#) und Unterüberschriften (##), um zu einer zu springen: rechts geöffnet in einem breiten Panel, in „Inhalt“ eingeklappt in einem schmalen.</li>
+        <li><strong>Die Ergebnisse des Elefanten</strong>: Wenn der Elefant ein Dokument schreibt (Zusammenfassung, Bericht, Briefing…), erscheint ein Umschlag auf seinem Schreibtisch. Klicken Sie auf seinen Schreibtisch oder auf „lesen“ im Protokoll, um es hier zu lesen; bei mehreren wechselt die Liste oben im Leser zwischen ihnen. Wartet der Elefant auf Ihre Antwort, bleibt seine Frage oben über dem Dokument, auch beim Scrollen, damit Sie es mit der Frage im Kopf lesen (und mit Kommentaren antworten); „Antworten“ schließt das Dokument und geht zur Frage. Strg+F sucht im angezeigten Dokument, und das Inhaltsverzeichnis listet seine Überschriften (#) und Unterüberschriften (##), um zu einer zu springen: rechts geöffnet in einem breiten Panel, in „Inhalt“ eingeklappt in einem schmalen. „Aktualisieren“ liest die Datei nach einer im Editor gespeicherten Änderung neu.</li>
         <li><strong>Kommentare</strong>: In einem Dokument des Elefanten (nicht in den Berichten der Goldfische) Zeilen markieren, dann „Kommentieren“, um dem Elefanten darunter eine Notiz zu hinterlassen (ein <code>&lt;!-- --&gt;</code>-Kommentar, in die Datei geschrieben). Kommentare der Datei erscheinen grün, mit „Bearbeiten“ und „Löschen“.</li>
         <li><strong>Live-Verfolgung</strong>: Die Zeile „Der Elefant denkt nach (Runde N)…“ im Protokoll klappt auf (wie die Zusammenfassung einer Runde), ebenso „ansehen“ neben einem Goldfisch in seiner Liste, und zeigt, was er tatsächlich tut: seine Überlegungen, wenn das Modell sie zeigt, gelesene oder geschriebene Dateien, Suchen, Ergebnisse und seine Nachrichten. Nichts wird gespeichert: Es bleibt im Speicher, solange VS Code geöffnet ist.</li>
         <li><strong>Willy</strong>, die Figur mit der Eselsmütze: hilft Ihnen, die Fragen des Elefanten zu beantworten (siehe unten). Sonst besetzt er die freien Stühle (höchstens 7 Goldfische arbeiten gleichzeitig, für 8 Plätze) und kleidet sich wie die anderen passend zum Thema des Raums.</li>
