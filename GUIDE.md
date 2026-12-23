@@ -677,10 +677,17 @@ d'abord lire ce que l'action a écrit, puis l'étape habituelle. Après un brain
 conception à partir du brief. Après une rédaction enregistrée dans `docs/designs/`, la faire
 relire par les goldfish. Après une revue, résoudre ses constats (ou la reprendre si elle s'est
 arrêtée avant sa dernière étape). Après un resolve, la carte rappelle qu'une personne doit
-approuver la conception avant l'implémentation. **Copier un prompt pour implémenter…** met dans
+approuver la conception avant l'implémentation ; après une revue dont les constats ont été
+résolus en route, elle passe directement à cette suite. Si la conception a été corrigée depuis le
+dernier passage des goldfish, elle propose d'abord de **faire relire le plan corrigé** : une
+revue du plan d'implémentation seul, où les goldfish vérifient aussi que chaque objectif, parcours
+et fichier appartient à une étape. Après cette seconde relecture, une nouvelle correction
+donne un rappel, avec un bouton secondaire pour le faire relire encore. **Copier un prompt pour implémenter…** met dans
 le presse-papiers un prompt à coller dans le chat de votre agent de codage : vérifier
-l'environnement avant de coder, ne s'écarter du document (bibliothèque, technique, fonction)
-qu'avec votre accord, avancer dans l'ordre du plan et finir par un tableau de conformité ;
+l'environnement avant de coder, signaler ce que le plan a oublié de placer dans une étape, ne
+s'écarter du document (bibliothèque, technique, fonction) qu'avec votre accord, avancer dans
+l'ordre du plan sans s'arrêter au milieu d'une étape, sauf question, et finir par un tableau de
+conformité ;
 **Voir le prompt** l'affiche dans la carte avant de le copier. La
 carte propose ensuite de comparer le document au code une fois implémenté. Après EGM Lite, si sa checklist a encore des tâches à faire, la carte
 propose de la lire puis de l'implémenter : une nouvelle action EGM Lite, avec « exec » déjà

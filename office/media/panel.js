@@ -1767,16 +1767,18 @@
         box.append(row, text);
         continue;
       } else if (step.kind === 'action') {
-        if (primary) button.className = 'primary';
-        primary = false;
+        // `again`: a reading already done once, possible but not put forward.
+        if (primary && !step.again) button.className = 'primary';
+        if (!step.again) primary = false;
         const file = step.target ?? step.report ?? step.source ?? step.document;
-        button.textContent = t(step.exec ? 'next.do.liteExec' : `next.do.${step.workflow}`, { file: file ? name(file) : t('next.theDocument') });
+        button.textContent = t(step.exec ? 'next.do.liteExec' : step.reread ? 'next.do.reread' : `next.do.${step.workflow}`, { file: file ? name(file) : t('next.theDocument') });
         // The action it prepares (« Draft — egm-draft »), then what the button does; in the demo,
         // nothing: it shows the step without starting a real action in the project.
         button.title = `${t(`action.${step.workflow}.label`)} — ${step.workflow}\n${t(nextCard.demo ? 'next.demoTitle' : 'next.prepareTitle')}`;
         if (!nextCard.demo) button.addEventListener('click', () => send({
           type: 'next.start', workflow: step.workflow, target: step.target, report: step.report, document: step.document, source: step.source,
           ...(step.exec ? { exec: true } : {}),
+          ...(step.reread ? { reread: true } : {}),
         }));
       } else continue;
       box.append(button);

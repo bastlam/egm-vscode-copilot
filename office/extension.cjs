@@ -7,7 +7,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { pathToFileURL } = require('node:url');
 const { readHistory, relativize, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume, beforeResumeStamp, dropBeforeResume } = require('./restore.cjs');
-const { nextSteps } = require('./next.cjs');
+const { nextSteps, planState, wroteSinceGoldfish, rereadArgs } = require('./next.cjs');
 const { flowSteps } = require('./flow.cjs');
 const { transcriptMarkdown, helpFiles } = require('./transcript.cjs');
 const i18n = require('./media/i18n.js');
@@ -759,7 +759,8 @@ async function pickTarget(action, folder) {
  */
 /**
  * The project's EGM Office actions, newest first, with the documents each one wrote (their
- * `deliverable` events, relative to `folder`): { runId, workflow, engine, sessionId, updated, wrote }.
+ * `deliverable` events, relative to `folder`), whether Goldfish read in it and what it wrote after
+ * the last one: { runId, workflow, engine, sessionId, updated, wrote, goldfish, sinceGoldfish }.
  */
 function runsWithDocuments(folder) {
   const root = path.join(folder, '.egm-office', 'runs');
@@ -769,9 +770,12 @@ function runsWithDocuments(folder) {
     const runDir = path.join(root, name);
     let record;
     try { record = JSON.parse(fs.readFileSync(path.join(runDir, 'run.json'), 'utf8')); } catch { return []; }
-    const wrote = new Set(readHistory(runDir).filter((e) => e?.type === 'deliverable' && typeof e.path === 'string')
-      .map((e) => posix(folder, path.resolve(folder, e.path))));
-    return [{ runId: record.runId ?? name, name, workflow: record.workflow, args: record.args, engine: record.engine ?? 'copilot', sessionId: record.sessionId, updated: record.updated ?? '', wrote }];
+    const history = readHistory(runDir);
+    const relative = (files) => new Set(files.map((file) => posix(folder, path.resolve(folder, file))));
+    const wrote = relative(deliverablesOf(history));
+    const goldfish = history.some((e) => e?.type === 'goldfish.end' && e.status === 'completed');
+    const sinceGoldfish = relative(wroteSinceGoldfish(history));
+    return [{ runId: record.runId ?? name, name, workflow: record.workflow, args: record.args, engine: record.engine ?? 'copilot', sessionId: record.sessionId, updated: record.updated ?? '', wrote, goldfish, sinceGoldfish }];
   }).sort((a, b) => String(b.updated).localeCompare(String(a.updated)));
 }
 
@@ -866,7 +870,7 @@ function goldfishTimeoutMs(settings) {
 
 /** `preset`: documents already chosen by « What next? » (target, report, document, source). */
 async function askArgs(context, action, folder, engine, preset = {}) {
-  if (action.target) return preset.target ?? pickTarget(action, folder);
+  if (action.target) return preset.target ? (preset.reread ? rereadArgs(preset.target) : preset.target) : pickTarget(action, folder);
   if (action.workflow === 'egm-resolve') return pickResolve(action, folder, engine, preset);
   if (action.workflow === 'egm-draft') return pickDraft(context, action, folder, preset);
   // EGM Lite after a drift report: the change to make, written for the person to check; after
@@ -885,6 +889,7 @@ function existing(folder, preset) {
     if (typeof rel === 'string' && rel && fs.existsSync(path.resolve(folder, rel))) kept[key] = rel;
   }
   if (preset.exec === true) kept.exec = true;
+  if (preset.reread === true && kept.target) kept.reread = true;
   return kept;
 }
 
@@ -895,7 +900,9 @@ function nextMessage(workflow, args, history, folder) {
   const read = (rel) => {
     try { return fs.readFileSync(path.resolve(folder, rel), 'utf8'); } catch { return null; }
   };
-  const { steps } = nextSteps({ workflow, args, wrote, read });
+  const norm = (rel) => posix(folder, path.resolve(folder, rel));
+  const plan = (document) => planState(norm(document), runsWithDocuments(folder), norm);
+  const { steps } = nextSteps({ workflow, args, wrote, read, plan });
   return { type: 'next', workflow, steps };
 }
 
