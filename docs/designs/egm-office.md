@@ -492,6 +492,9 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   retiré ; une source dont le fichier ou la section est introuvable est signalée. Une source
   attribuée à la mauvaise section existante n'est pas détectée, d'où la relecture. `notShared()`
   compare à la branche distante, telle que connue localement. Le document et son contrôle restent dans `opinions/` ;
+  Deux formes, choisies par l'agent : le choix (la question porte sur le sujet) et les points
+  (`[[POINT n]]`, quand la personne en désigne ou que la question demande seulement comment
+  continuer après une étape) ; la question d'étape n'est alors citée qu'à la fin.
   `lastOpinion()` les retrouve pour la même question après une reprise.
 - **Thèmes** (`egmOffice.theme`, commande « Changer le thème du bureau ») : `classic`,
   `modern`, `dim` : un fichier par thème dans

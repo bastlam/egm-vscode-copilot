@@ -448,11 +448,13 @@ d'avance et ne coûtent rien.
 
 **Demander l'avis de quelqu'un** : quand la question s'adresse à une autre personne (un choix
 technologique pour l'architecte, par exemple), ce bouton prépare un document Markdown d'une à
-deux pages à lui envoyer. Préciser au besoin pour qui il est et sur quoi insister, choisir le
+deux pages à lui envoyer. Préciser au besoin pour qui il est et quels points trancher, choisir le
 modèle, puis **Préparer le document**. Un agent en lecture seule écrit le contexte, ce que chaque
 option implique et ce qu'on ne sait pas ; EGM Office y met lui-même la question et ses options
 mot pour mot, retire les extraits qui ne sont pas dans leur fichier, liste les sources
-introuvables et indique les documents absents du dépôt partagé. Ce contrôle ne voit pas tout :
+introuvables et indique les documents absents du dépôt partagé. Après une étape de revue, ou si
+vous désignez des points (« les points majeurs »), le document énonce chaque constat, ce que
+recommande le relecteur et les réponses possibles, avec une décision à remplir pour chacun. Ce contrôle ne voit pas tout :
 **relisez le document avant de l'envoyer**, il peut contenir des informations internes.
 **Copier** le met dans le presse-papiers ; le fichier est dans
 `.egm-office/runs/<action>/opinions/`. EGM Office n'envoie rien lui-même.

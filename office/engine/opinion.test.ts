@@ -79,6 +79,20 @@ test('the prompt asks for what bears on the choice, without a recommendation', (
   for (const part of [/Read-only/, /Do not recommend/, /Pour l’architecte/, /Answer: b/, /CANNOT open these[^\n]*\n- design\.md/, /\[\[OPTION 3\]\]/, /Write in French/, /C:\/egm\/skills\/egm-draft\/SKILL\.md/, /Never copy a password/]) assert.match(prompt, part);
 });
 
+test('points to settle are stated one by one, each with its own decision to fill in', () => {
+  const step: HelperContext = { ...CTX, question: 'Étape 6 terminée. Comment poursuivre ?', options: ['Étape 7', 'Pause'] };
+  const raw = `[[PROJECT]]\nUn jeu.\n[[SUBJECT]]\nDeux points majeurs.\n[[POINT 1]]\n**1. Le langage n'est pas justifié**\n- **Problème** : rien ne l'explique [source: design.md | Aperçu]\n\n> Le service sera en **C#**,\n[source: design.md | Architecture (plan)]\n[[POINT 2]]\nUn seul serveur\n- **Problème** : panne.\n\n> Deux serveurs.\n[source: design.md | Aperçu]\n[[OTHERS]]\n[[UNKNOWN]]\n- La charge.`;
+  const made = opinionDocument(raw, step, { project: project(), language: 'French' })!;
+  assert.match(made.text, /### 1\. Le langage n'est pas justifié\n\n- \*\*Problème\*\* : rien ne l'explique \(design\.md, Aperçu\)\n\n> Le service sera en \*\*C#\*\*,\n\nSource : design\.md, Architecture \(plan\)\n\n### 2\. Un seul serveur/);
+  assert.equal(made.checks.removed, 1);
+  assert.doesNotMatch(made.text, /Deux serveurs|Étape 7|Autres points/, 'neither a false quote, nor the options of the step, nor an empty part');
+  const answer = made.text.slice(made.text.lastIndexOf(`## ${answerHeading('French')}`));
+  assert.equal(answer.match(/\*\*Votre décision\*\*/g)?.length, 2);
+  assert.match(answer, /### 2\. Un seul serveur/);
+  assert.ok(made.text.indexOf('Étape 6 terminée') > made.text.indexOf('### 2.'), 'the points come before the step');
+  assert.match(opinionPrompt(step, { note: 'Points majeurs', language: 'French' }), /Points majeurs[\s\S]*comes before the question[\s\S]*\[\[POINT 1\]\]/);
+});
+
 test('documents missing from the shared repository are told apart', () => {
   const dir = project();
   assert.deepEqual(notShared(dir, ['design.md']), [], 'outside git: nothing to say');

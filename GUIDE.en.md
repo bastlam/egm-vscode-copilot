@@ -412,10 +412,12 @@ are written in advance and cost nothing.
 
 **Ask someone's opinion:** when the question is for someone else (a technology choice for the
 architect, for example), this button prepares a one to two page Markdown document to send them.
-Say who it is for and what to stress if needed, pick the model, then **Prepare the document**. A
+Say who it is for and which points to settle if needed, pick the model, then **Prepare the document**. A
 read-only agent writes the context, what each option means and what is not known; EGM Office puts
 in the question and its options word for word, removes excerpts that are not in their file, lists
-the sources it cannot find and names the documents missing from the shared repository. This check
+the sources it cannot find and names the documents missing from the shared repository. After a review step, or
+when you name points ("the major points"), the document states each finding, what the reviewer
+recommends and the possible answers, with a decision to fill in for each. This check
 does not see everything: **read the document before sending it**, it may hold internal
 information. **Copy** puts it on the clipboard; the file is in
 `.egm-office/runs/<action>/opinions/`. EGM Office sends nothing itself.

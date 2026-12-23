@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Demander l'avis de quelqu'un** : après une étape de revue, ou quand on désigne des points
+  (« les points majeurs »), le document énonce chaque constat avec le passage concerné, la
+  recommandation du relecteur et les réponses possibles, et une décision à remplir pour chacun.
+  Il s'en tenait à la question « Comment souhaitez-vous poursuivre ? ».
+
 ## 0.55.0 — 2026-12-23
 
 ### EGM Office (extension 0.55.0)
