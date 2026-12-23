@@ -32,6 +32,7 @@
     <button id="resume" type="button" data-i18n="html.resume" data-i18n-title="html.resumeTitle"></button>
     <button id="stop" type="button" disabled data-i18n="html.stop"></button>
     <button id="help-open" type="button" aria-controls="help" aria-expanded="false" data-i18n="html.help" data-i18n-title="html.helpTitle"></button>
+    <button id="settings-open" class="settings-open" type="button" aria-controls="settings" aria-expanded="false" data-i18n-title="settings.title" data-i18n-aria-label="settings.title"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/><circle cx="8" cy="8" r="4.2"/><circle cx="8" cy="8" r="1.6"/></svg></button>
   </header>
   <div id="room-hint" class="room-hint" role="status" hidden>
     <span id="room-hint-text"></span>
@@ -187,7 +188,10 @@
     </section>
 
     <section id="settings" class="card settings" hidden aria-labelledby="settings-title">
-      <h2 id="settings-title" data-i18n="settings.title"></h2>
+      <div class="settings-head">
+        <h2 id="settings-title" data-i18n="settings.title"></h2>
+        <button id="settings-close" type="button" data-i18n="html.close"></button>
+      </div>
       <p class="settings-intro muted" data-i18n="settings.intro"></p>
       <div class="settings-fields">
         <div class="settings-field">
@@ -210,6 +214,10 @@
           <input id="set-fontSize" type="number" min="9" max="24" step="1">
           <span class="muted" data-i18n="settings.fontSizeNote"></span>
         </div>
+      </div>
+      <div class="settings-check">
+        <label><input id="set-notifications" type="checkbox" aria-describedby="set-notifications-note"><span data-i18n="settings.notifications"></span></label>
+        <span id="set-notifications-note" class="muted" data-i18n="settings.notificationsNote"></span>
       </div>
       <button id="settings-all" class="link-button settings-all" type="button" data-i18n="settings.all"></button>
     </section>
@@ -301,14 +309,14 @@
     // ?welcome: the first start, with the settings the extension would send and save.
     if (new URLSearchParams(location.search).has('welcome')) {
       const settings = {
-        type: 'settings', uiLanguage: 'auto', language: 'ask', theme: theme.value, fontSize: 13, moreThemes: true,
+        type: 'settings', uiLanguage: 'auto', language: 'ask', theme: theme.value, fontSize: 13, notifications: true, moreThemes: true,
         languages: [['French', 'Français'], ['English', 'English'], ['Spanish', 'Español'], ['German', 'Deutsch'], ['Italian', 'Italiano'], ['Portuguese', 'Português']].map(([id, label]) => ({ id, label })),
         themes: ['none', 'random', 'classic', 'modern', 'dim'],
         extensionThemes: [],
       };
       window.addEventListener('egm-office-out', (e) => {
         if (e.detail.type !== 'setting') return;
-        settings[e.detail.key] = e.detail.value;
+        settings[e.detail.key === 'notifications.system' ? 'notifications' : e.detail.key] = e.detail.value;
         const shown = settings.uiLanguage === 'auto' ? lang.value : settings.uiLanguage;
         window.postMessage({ type: 'config', fontSize: settings.fontSize, lang: shown, theme: settings.theme }, '*');
         window.postMessage(settings, '*');

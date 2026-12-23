@@ -126,9 +126,17 @@ body.no-scene .gate.ask { height: auto; }
 /* At rest the lists below are empty: the welcome takes the height it needs, never scrolled. */
 .gate.welcome { max-height: none; }
 .welcome-demo { align-self: flex-start; }
-/* Beside the welcome, a few settings in place of the lists and the journal, still empty. */
+/* A few settings (#settings). Beside the welcome, in place of the lists and the journal, still empty. */
 body.welcoming .columns { display: none; }
 .settings { margin-top: 12px; }
+.settings-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.settings-head h2 { margin: 0; }
+.settings:not(.floating) #settings-close { display: none; }
+/* Opened by the gear of the bar: over the office, under the bar (over the help, under a report). */
+.settings.floating { position: fixed; top: calc(var(--bar-bottom, 64px) + 6px); right: 16px; z-index: 16; margin: 0; width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - var(--bar-bottom, 64px) - 22px); overflow: auto; border-color: var(--accent); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45); }
+.settings-open { display: inline-flex; align-items: center; height: calc(1.45rem + 10px); padding: 0 8px; }
+.settings-open svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
 .settings-intro { margin: 0 0 10px; font-size: 0.9rem; }
 .settings-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 12px 16px; }
 .settings-field { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
@@ -136,6 +144,10 @@ body.welcoming .columns { display: none; }
 .settings-field > .muted { font-size: 0.85rem; }
 .settings-field select, .settings-field input { width: 100%; font: inherit; padding: 4px 6px; border-radius: 3px; border: 1px solid var(--vscode-dropdown-border, var(--border)); background: var(--vscode-dropdown-background, var(--bg)); color: var(--vscode-dropdown-foreground, var(--fg)); }
 .settings-field input { width: 6em; }
+.settings-check { margin-top: 12px; display: flex; flex-direction: column; gap: 2px; }
+.settings-check label { display: flex; align-items: center; gap: 6px; font-weight: 600; cursor: pointer; align-self: flex-start; }
+.settings-check input { margin: 0; flex: none; accent-color: var(--accent); }
+.settings-check > .muted { font-size: 0.85rem; }
 .settings-all { margin-top: 10px; }
 .gate-head { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
 .gate-head .gate-label { flex: 1 1 auto; }

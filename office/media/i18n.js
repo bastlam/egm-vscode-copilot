@@ -393,6 +393,8 @@
       'settings.theme': 'Office theme',
       'settings.fontSize': 'Text size',
       'settings.fontSizeNote': 'In pixels, from 9 to 24',
+      'settings.notifications': 'Notify me when the elephant asks a question',
+      'settings.notificationsNote': 'System notification while VS Code is in the background; also for a command to approve and the end of an action',
       'settings.all': 'All EGM Office settings…',
       'settings.failed': 'The setting could not be saved: {error}',
       'next.title': 'What next?',
@@ -656,6 +658,7 @@
 
       <h3>Settings and files</h3>
       <ul>
+        <li>The gear to the right of “Help” opens the most useful settings: interface and working languages, office theme, text size, notifications. They all are in VS Code’s settings:</li>
         <li><code>egmOffice.uiLanguage</code>: language of this interface (English, French, Spanish, German, or VS Code’s).</li>
         <li><code>egmOffice.language</code>: language of the exchanges and deliverables, or “Ask for each action” (the default).</li>
         <li><code>egmOffice.engine</code>: engine of the elephant and the goldfish: GitHub Copilot CLI (default), Claude Code or Codex CLI (OpenAI, or a local model set in <code>~/.codex/config.toml</code>). A resumed action keeps its engine.</li>
@@ -1057,6 +1060,8 @@
       'settings.theme': 'Thème du bureau',
       'settings.fontSize': 'Taille du texte',
       'settings.fontSizeNote': 'En pixels, de 9 à 24',
+      'settings.notifications': 'Me notifier quand l’éléphant pose une question',
+      'settings.notificationsNote': 'Notification du système quand VS Code est en arrière-plan ; aussi pour une commande à autoriser et la fin d’une action',
       'settings.all': 'Tous les réglages d’EGM Office…',
       'settings.failed': 'Le réglage n’a pas pu être enregistré : {error}',
       'next.title': 'Et ensuite ?',
@@ -1319,6 +1324,7 @@
 
       <h3>Réglages et fichiers</h3>
       <ul>
+        <li>La roue dentée à droite d’« Aide » ouvre les réglages les plus utiles : langues de l’interface et de travail, thème du bureau, taille du texte, notifications. Tous sont dans les réglages de VS Code :</li>
         <li><code>egmOffice.uiLanguage</code> : langue de cette interface (anglais, français, espagnol, allemand, ou celle de VS Code).</li>
         <li><code>egmOffice.language</code> : langue des échanges et des livrables, ou « Demander à chaque action » (par défaut).</li>
         <li><code>egmOffice.engine</code> : moteur de l’éléphant et des goldfish : GitHub Copilot CLI (par défaut), Claude Code ou Codex CLI (OpenAI, ou un modèle local réglé dans <code>~/.codex/config.toml</code>). Une action reprise garde son moteur.</li>
@@ -1720,6 +1726,8 @@
       'settings.theme': 'Tema de la oficina',
       'settings.fontSize': 'Tamaño del texto',
       'settings.fontSizeNote': 'En píxeles, de 9 a 24',
+      'settings.notifications': 'Avisarme cuando el elefante hace una pregunta',
+      'settings.notificationsNote': 'Notificación del sistema cuando VS Code está en segundo plano; también para un comando por autorizar y el final de una acción',
       'settings.all': 'Todos los ajustes de EGM Office…',
       'settings.failed': 'No se pudo guardar el ajuste: {error}',
       'next.title': '¿Y ahora?',
@@ -1982,6 +1990,7 @@
 
       <h3>Ajustes y archivos</h3>
       <ul>
+        <li>La rueda dentada a la derecha de «Ayuda» abre los ajustes más útiles: idiomas de la interfaz y de trabajo, tema de la oficina, tamaño del texto, notificaciones. Todos están en los ajustes de VS Code:</li>
         <li><code>egmOffice.uiLanguage</code>: idioma de esta interfaz (inglés, francés, español, alemán, o el de VS Code).</li>
         <li><code>egmOffice.language</code>: idioma de los intercambios y entregables, o «Preguntar en cada acción» (por defecto).</li>
         <li><code>egmOffice.engine</code>: motor del elefante y de los goldfish: GitHub Copilot CLI (por defecto), Claude Code o Codex CLI (OpenAI, o un modelo local configurado en <code>~/.codex/config.toml</code>). Una acción reanudada conserva su motor.</li>
@@ -2383,6 +2392,8 @@
       'settings.theme': 'Bürothema',
       'settings.fontSize': 'Textgröße',
       'settings.fontSizeNote': 'In Pixeln, von 9 bis 24',
+      'settings.notifications': 'Benachrichtigen, wenn der Elefant eine Frage stellt',
+      'settings.notificationsNote': 'Systembenachrichtigung, wenn VS Code im Hintergrund ist; auch für einen zu genehmigenden Befehl und das Ende einer Aktion',
       'settings.all': 'Alle Einstellungen von EGM Office…',
       'settings.failed': 'Die Einstellung konnte nicht gespeichert werden: {error}',
       'next.title': 'Und jetzt?',
@@ -2645,6 +2656,7 @@
 
       <h3>Einstellungen und Dateien</h3>
       <ul>
+        <li>Das Zahnrad rechts neben „Hilfe“ öffnet die nützlichsten Einstellungen: Sprache der Oberfläche und Arbeitssprache, Bürothema, Textgröße, Benachrichtigungen. Alle stehen in den Einstellungen von VS Code:</li>
         <li><code>egmOffice.uiLanguage</code>: Sprache dieser Oberfläche (Englisch, Französisch, Spanisch, Deutsch oder die von VS Code).</li>
         <li><code>egmOffice.language</code>: Sprache des Austauschs und der Ergebnisse, oder „Bei jeder Aktion fragen“ (Standard).</li>
         <li><code>egmOffice.engine</code>: Engine des Elefanten und der Goldfische: GitHub Copilot CLI (Standard), Claude Code oder Codex CLI (OpenAI, oder ein lokales Modell, eingestellt in <code>~/.codex/config.toml</code>). Eine fortgesetzte Aktion behält ihre Engine.</li>

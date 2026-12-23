@@ -1,6 +1,6 @@
 'use strict';
 // EGM Office: the few settings offered on the welcome screen (panel.js, #settings): interface and
-// working languages, theme, text size. The panel's messages are checked here before anything is saved.
+// working languages, theme, text size, system notifications. The panel's messages are checked here before anything is saved.
 
 const FONT_SIZE = { min: 9, max: 24, default: 13 };
 
@@ -21,6 +21,7 @@ function settingUpdates(key, value, { enums, themes = [] }) {
     return typeof value === 'number' && Number.isFinite(value) ? [['fontSize', fontSize(value)]] : undefined;
   }
   if (key === 'uiLanguage' || key === 'language') return enums[key].includes(value) ? [[key, value]] : undefined;
+  if (key === 'notifications.system') return typeof value === 'boolean' ? [[key, value]] : undefined;
   if (key !== 'theme') return undefined;
   // Another extension's theme: its name first, so that the room is drawn once, the right one.
   if (themes.some((theme) => theme.id === value)) return [['extensionTheme', value], ['theme', 'extension']];

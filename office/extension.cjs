@@ -1371,6 +1371,7 @@ function settingsMessage(context) {
     // The theme pack is not installed: offered beside the list.
     moreThemes: !vscode.extensions.getExtension(THEME_PACK),
     fontSize: fontSize(config.get('fontSize', 13)),
+    notifications: config.get('notifications.system', true),
   };
 }
 
@@ -2140,7 +2141,7 @@ function activate(context) {
       if (e.affectsConfiguration('egmOffice.engine') || e.affectsConfiguration('egmOffice.uiLanguage')) button.tooltip = tooltip();
       if (e.affectsConfiguration('egmOffice.engine')) checkEngineAfterChange();
       if (['fontSize', 'uiLanguage', 'theme', 'extensionTheme'].some((key) => e.affectsConfiguration(`egmOffice.${key}`))) panel?.webview.postMessage(panelConfig());
-      if (['fontSize', 'uiLanguage', 'language', 'theme', 'extensionTheme'].some((key) => e.affectsConfiguration(`egmOffice.${key}`))) panel?.webview.postMessage(settingsMessage(context));
+      if (['fontSize', 'uiLanguage', 'language', 'theme', 'extensionTheme', 'notifications.system'].some((key) => e.affectsConfiguration(`egmOffice.${key}`))) panel?.webview.postMessage(settingsMessage(context));
       if (e.affectsConfiguration('egmOffice.panelHint')) panel?.webview.postMessage(panelHintMessage());
     }),
     // An extension bringing room themes installed, removed or updated: the open office reloads

@@ -38,7 +38,7 @@
   let nextCard = null;
   /** The welcome of a project without any action yet is shown (see showWelcome). */
   let welcoming = false;
-  /** The settings shown beside it (settingsMessage), or null while the extension sent none. */
+  /** The settings of the card #settings (settingsMessage), or null while the extension sent none. */
   let settings = null;
   /** The latest action ended paused (« pause » in its last answer): resuming it is the next step. */
   let endedPaused = false;
@@ -1501,7 +1501,7 @@
     canvas.title = dunce ? t(scene.helper() ? 'p.dunceHelping' : 'p.dunce') : [now, read].filter(Boolean).join('\n');
   });
 
-  /** Where the help starts: just below the header bar (whose height changes with its wrapping). */
+  /** Where the help and the floating settings start: just below the header bar (whose height changes with its wrapping). */
   function placeHelp() {
     const bar = document.querySelector('header.bar');
     document.documentElement.style.setProperty('--bar-bottom', `${Math.ceil(bar.getBoundingClientRect().bottom)}px`);
@@ -1604,6 +1604,7 @@
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     if (!$('report').hidden) closeReport();
+    else if (settingsOpen) toggleSettings(false);
     else if (!$('help').hidden) toggleHelp(false);
     else if (document.body.classList.contains('log-roomy')) setLogRoomy(false);
   });
@@ -1833,10 +1834,42 @@
   /** The welcome, and under it a few settings in place of the lists and the journal, still empty. */
   function showWelcomeParts(on) {
     $('welcome').hidden = !on;
-    $('settings').hidden = !on || !settings;
     document.body.classList.toggle('welcoming', on && !!settings);
+    placeSettings();
     fitLog();
   }
+  /** The settings opened by the gear of the header bar, over the office (settings-open). */
+  let settingsOpen = false;
+  /** The settings card: in the page beside the welcome, floating under the gear otherwise. */
+  function placeSettings() {
+    const inPage = document.body.classList.contains('welcoming');
+    if (inPage) settingsOpen = false;
+    $('settings').hidden = !settings || !(inPage || settingsOpen);
+    $('settings').classList.toggle('floating', settingsOpen);
+    $('settings-open').setAttribute('aria-expanded', String(settingsOpen));
+  }
+  function toggleSettings(open = !settingsOpen) {
+    if (!settings) return;
+    // Beside the welcome they already show: go to them.
+    if (document.body.classList.contains('welcoming')) {
+      if (!$('help').hidden) toggleHelp(false);
+      $('settings').scrollIntoView({ block: 'nearest' });
+      $('set-uiLanguage').focus();
+      return;
+    }
+    settingsOpen = open;
+    placeHelp();
+    placeSettings();
+    $(open ? 'set-uiLanguage' : 'settings-open').focus();
+  }
+  $('settings-open').addEventListener('click', () => toggleSettings());
+  $('settings-close').addEventListener('click', () => toggleSettings(false));
+  // A click elsewhere closes them, and does what it was meant to.
+  document.addEventListener('pointerdown', (e) => {
+    if (!settingsOpen || $('settings').contains(e.target) || $('settings-open').contains(e.target)) return;
+    settingsOpen = false;
+    placeSettings();
+  });
   function renderWelcome() {
     for (const button of document.querySelectorAll('#welcome [data-workflow]')) {
       const { workflow } = button.dataset;
@@ -1850,7 +1883,7 @@
   $('welcome-later').addEventListener('click', hideWelcome);
 
   /**
-   * The settings beside the welcome (sent by the extension, settingsMessage): each choice is sent at
+   * The settings, beside the welcome or under the gear (sent by the extension, settingsMessage): each choice is sent at
    * once, saved in VS Code's settings, and comes back as `config` and `settings`. `force`: saving
    * failed, the values in force replace what was typed.
    */
@@ -1876,6 +1909,7 @@
     brought.append(...settings.extensionThemes.map(option));
     fill($('set-theme'), settings.theme, ...settings.themes.map((id) => option({ id, label: t(`theme.${id}`) })), ...(settings.extensionThemes.length ? [brought] : []));
     $('settings-themes').hidden = !settings.moreThemes;
+    $('set-notifications').checked = !!settings.notifications;
     // Not under the person's fingers: the answer to an earlier step would undo the next one.
     if (force || document.activeElement !== $('set-fontSize')) $('set-fontSize').value = settings.fontSize;
   }
@@ -1888,6 +1922,7 @@
     e.target.value = value;
     send({ type: 'setting', key: 'fontSize', value });
   });
+  $('set-notifications').addEventListener('change', (e) => send({ type: 'setting', key: 'notifications.system', value: e.target.checked }));
   $('settings-themes').addEventListener('click', () => send({ type: 'settings.themes' }));
   $('settings-all').addEventListener('click', () => send({ type: 'settings.all' }));
 

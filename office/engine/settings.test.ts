@@ -21,6 +21,13 @@ test('a choice of the welcome screen saves its setting', () => {
   assert.deepEqual(updates('theme', 'acme.themes/lobby'), [['extensionTheme', 'acme.themes/lobby'], ['theme', 'extension']]);
 });
 
+test('the notifications check box saves a yes or no, nothing else', () => {
+  assert.equal(properties['egmOffice.notifications.system'].type, 'boolean');
+  assert.deepEqual(updates('notifications.system', false), [['notifications.system', false]]);
+  assert.equal(updates('notifications.system', 'false'), undefined);
+  assert.equal(updates('notifications.apprise.enabled', true), undefined);
+});
+
 test('the text size stays within the bounds of the setting', () => {
   const setting = properties['egmOffice.fontSize'];
   assert.deepEqual(FONT_SIZE, { min: setting.minimum, max: setting.maximum, default: setting.default });

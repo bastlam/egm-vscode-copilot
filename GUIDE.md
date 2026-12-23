@@ -657,9 +657,12 @@ n'a aucune action.
 Dessous, à la place des cadres encore vides (éléphant, goldfish, journal), le cadre **Réglages**
 permet de choisir la langue de l'interface, la langue de travail, le thème du bureau (la même
 liste que **EGM Office : Changer le thème du bureau**, avec **Plus de thèmes…** si le pack de
-thèmes n'est pas installé) et la taille du texte. Chaque choix s'applique aussitôt et s'enregistre
+thèmes n'est pas installé) et la taille du texte. La case **Me notifier quand l'éléphant pose une
+question** active ou non les notifications du système (réglage `egmOffice.notifications.system`,
+qui vaut aussi pour une commande à autoriser et la fin d'une action). Chaque choix s'applique aussitôt et s'enregistre
 dans les réglages de VS Code : pour tous vos projets, ou dans l'espace de travail s'il fixe déjà ce
-réglage. **Tous les réglages d'EGM Office…** ouvre les autres.
+réglage. **Tous les réglages d'EGM Office…** ouvre les autres. La **roue dentée**, à droite
+d'**Aide**, ouvre ce même cadre à tout moment ; un clic ailleurs ou <kbd>Échap</kbd> le referme.
 
 **Sortir des relectures d'EGM Lite** : EGM Lite ne valide la checklist (avant
 l'implémentation) ou le code (après) que sur une relecture sans aucun constat. Or un goldfish
