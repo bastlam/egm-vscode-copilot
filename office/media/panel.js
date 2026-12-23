@@ -2245,6 +2245,9 @@
       tick();
       opinionTimer = setInterval(tick, 1000);
     } else status.textContent = opinion.error;
+    // What was asked stays as sent while the document is prepared: still readable, not editable.
+    $('opinion-note').readOnly = opinion.busy;
+    $('opinion-model').disabled = opinion.busy;
     $('opinion-make').hidden = opinion.busy;
     $('opinion-make').dataset.i18n = opinion.file ? 'html.opinionAgain' : 'html.opinionMake';
     $('opinion-make').textContent = t($('opinion-make').dataset.i18n);
@@ -2697,7 +2700,8 @@
     if (data.type === 'insertPaths') {
       // From a context menu (the explorer's, a tab's, or the text box's « Attach files… »): at the
       // cursor of the box last used, or of the one shown.
-      const area = visible(lastBox) ? lastBox : PATH_BOXES.map($).find(visible);
+      const free = (box) => visible(box) && !box.readOnly;
+      const area = free(lastBox) ? lastBox : PATH_BOXES.map($).find(free);
       if (!area) return post({ type: 'pathsNoBox' });
       return insertPaths(area, Array.isArray(data.paths) ? data.paths.filter((item) => typeof item === 'string') : []);
     }

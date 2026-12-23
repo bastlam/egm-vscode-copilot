@@ -255,6 +255,7 @@ body.no-scene .gate.helping { height: auto; }
 .opinion-body p { margin: 0; }
 .opinion-body textarea, .opinion-body input { box-sizing: border-box; width: 100%; font: inherit; padding: 6px; border-radius: 3px; border: 1px solid var(--vscode-input-border, var(--border)); background: var(--vscode-input-background, var(--bg)); color: var(--vscode-input-foreground, var(--fg)); }
 .opinion-body textarea { resize: vertical; }
+.opinion-body textarea:read-only { opacity: .7; cursor: default; }
 .opinion-status:empty, .opinion-checks:empty { display: none; }
 .opinion-status.bad { color: var(--bad); }
 .opinion-ready { display: flex; flex-direction: column; gap: 6px; padding: 6px 8px; border: 1px dashed var(--link); border-radius: 3px; }

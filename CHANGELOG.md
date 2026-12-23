@@ -8,6 +8,7 @@
   (« les points majeurs »), le document énonce chaque constat avec le passage concerné, la
   recommandation du relecteur et les réponses possibles, et une décision à remplir pour chacun.
   Il s'en tenait à la question « Comment souhaitez-vous poursuivre ? ».
+- Pendant que Willy prépare ce document, la précision et le modèle ne sont plus modifiables.
 
 ## 0.55.0 — 2026-12-23
 
