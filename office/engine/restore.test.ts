@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 
 const require = createRequire(import.meta.url);
-const { readHistory, opinionDocuments, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume, beforeResumeStamp, dropBeforeResume } = require('../restore.cjs');
+const { readHistory, namedDocuments, opinionDocuments, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume, beforeResumeStamp, dropBeforeResume } = require('../restore.cjs');
 
 const folder = join(tmpdir(), 'projet');
 
@@ -131,4 +131,20 @@ test('a resume that ended on its own drops its copy, but not a newer one', async
   dropBeforeResume(runDir, beforeResumeStamp(runDir));
   assert.equal(canUndoResume(runDir), false);
   assert.equal(existsSync(join(runDir, '.before-resume')), false);
+});
+
+test('a document named without its folder: the run\'s own first, the latest one, then beside its documents', () => {
+  const folder = join(tmpdir(), 'named-project');
+  const at = (...parts: string[]) => join(folder, ...parts);
+  const events = [
+    { type: 'deliverable', path: at('old', 'critic_report.md') },
+    { type: 'gate' },
+    { type: 'deliverable', path: at('docs', 'designs', 'critic_report.md') },
+    { type: 'goldfish.end', report: at('.egm-office', 'runs', 'r', 'reports', 'style.md') },
+  ];
+  assert.deepEqual(namedDocuments('critic_report.md', events, folder).slice(0, 2), [at('docs', 'designs', 'critic_report.md'), at('old', 'critic_report.md')]);
+  assert.equal(namedDocuments('designs/critic_report.md', events, folder)[0], at('docs', 'designs', 'critic_report.md'));
+  assert.equal(namedDocuments('report.md', events, folder).includes(at('docs', 'designs', 'critic_report.md')), false, 'the whole name only');
+  assert.ok(namedDocuments('smiley.md', events, folder).includes(at('docs', 'designs', 'smiley.md')), 'beside its documents');
+  assert.deepEqual(namedDocuments('smiley.md', [], folder), [at('docs', 'designs', 'smiley.md')]);
 });

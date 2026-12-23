@@ -142,4 +142,18 @@ function undoResume(runDir) {
   return true;
 }
 
-module.exports = { readHistory, opinionDocuments, relativize, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume, beforeResumeStamp, dropBeforeResume };
+/**
+ * Where a document named without its folder (« findings in critic_report.md ») may be, best first:
+ * the documents of that name the run wrote or received, the latest first, then that name beside
+ * each document of the run, then in EGM's own folder. Paths to check, absolute.
+ */
+function namedDocuments(name, events, folder) {
+  const wanted = String(name).replace(/\\/g, '/').replace(/^\.\//, '');
+  const known = events.map((e) => (e?.type === 'goldfish.end' ? e.report : e?.type === 'deliverable' || e?.type === 'source' ? e.path : undefined))
+    .filter((file) => typeof file === 'string' && file).map((file) => path.resolve(folder, file)).reverse();
+  const same = known.filter((file) => file.split(path.sep).join('/').toLowerCase().endsWith(`/${wanted.toLowerCase()}`));
+  const beside = known.map((file) => path.resolve(path.dirname(file), wanted));
+  return [...new Set([...same, ...beside, path.resolve(folder, 'docs', 'designs', wanted)])];
+}
+
+module.exports = { readHistory, namedDocuments, opinionDocuments, relativize, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume, beforeResumeStamp, dropBeforeResume };

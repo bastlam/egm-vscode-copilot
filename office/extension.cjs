@@ -6,7 +6,7 @@ const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { pathToFileURL } = require('node:url');
-const { readHistory, opinionDocuments, relativize, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume, beforeResumeStamp, dropBeforeResume } = require('./restore.cjs');
+const { readHistory, namedDocuments, opinionDocuments, relativize, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume, beforeResumeStamp, dropBeforeResume } = require('./restore.cjs');
 const { nextSteps, planState, wroteSinceGoldfish, rereadArgs } = require('./next.cjs');
 const { flowSteps } = require('./flow.cjs');
 const { transcriptMarkdown, helpFiles } = require('./transcript.cjs');
@@ -1605,8 +1605,9 @@ async function onMessage(context, message) {
     current?.run.answerApproval?.(message.id, message.allow === true, typeof message.message === 'string' ? message.message.trim() || undefined : undefined, message.always === true);
   }
   if (message?.type === 'open' && typeof message.path === 'string') {
-    const target = allowedFile(message.path);
+    const target = allowedFile(message.path) ?? namedFile(message.path);
     if (target) vscode.window.showTextDocument(vscode.Uri.file(target), { preview: true, viewColumn: vscode.ViewColumn.One });
+    else vscode.window.showWarningMessage(tr()('ext.fileNotFound', { file: message.path }));
   }
   if (message?.type === 'read' && typeof message.path === 'string') {
     // Remembered for a reopened panel: this envelope stays open until a newer report arrives.
@@ -1763,6 +1764,16 @@ function allowedFile(relativeOrAbsolute) {
     return rel && !rel.startsWith('..') && !path.isAbsolute(rel);
   });
   return inside && fs.existsSync(target) && fs.statSync(target).isFile() ? target : undefined;
+}
+
+/** A document the Elephant names without its folder, in a question or the journal, or undefined. */
+function namedFile(name) {
+  if (!shown?.folder || path.isAbsolute(name)) return undefined;
+  for (const file of namedDocuments(name, readHistory(shown.runDir), shown.folder)) {
+    const target = allowedFile(file);
+    if (target) return target;
+  }
+  return undefined;
 }
 
 function stop() {

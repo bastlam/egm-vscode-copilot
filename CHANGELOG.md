@@ -6,6 +6,8 @@
 
 - Correction : « Reprendre cette action », dans « Et ensuite ? », reprend directement l'action
   affichée pour la compléter, au lieu d'ouvrir la liste des actions passées.
+- Correction : dans le journal et les questions, un document cité sans son dossier
+  (« critic_report.md ») s'ouvre au clic ; un fichier introuvable est signalé.
 
 ## 0.56.0 — 2026-12-23
 
