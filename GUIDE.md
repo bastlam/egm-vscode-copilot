@@ -684,7 +684,8 @@ revue du plan d'implémentation seul, où les goldfish vérifient aussi que chaq
 et fichier appartient à une étape. Après cette seconde relecture, une nouvelle correction
 donne un rappel, avec un bouton secondaire pour le faire relire encore. **Copier un prompt pour implémenter…** met dans
 le presse-papiers un prompt à coller dans le chat de votre agent de codage : vérifier
-l'environnement avant de coder, signaler ce que le plan a oublié de placer dans une étape, ne
+l'environnement avant de coder, signaler ce que le plan a oublié de placer dans une étape,
+vous demander si vous avez des choses à ajouter (langue du code, des commentaires…), ne
 s'écarter du document (bibliothèque, technique, fonction) qu'avec votre accord, avancer dans
 l'ordre du plan sans s'arrêter au milieu d'une étape, sauf question, et finir par un tableau de
 conformité ;

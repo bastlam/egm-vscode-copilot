@@ -124,11 +124,11 @@ test('planState: what was written after the last Goldfish, back to the latest re
   assert.equal(argsTarget(rereadArgs(DOC)), DOC);
 });
 
-test('the implementation prompt has the same six rules in every language', () => {
+test('the implementation prompt has the same seven rules in every language', () => {
   const i18n = require('../media/i18n.js');
   for (const lang of i18n.LANGUAGES) {
     const rules = i18n.STRINGS[lang]['next.implementPrompt'].split('\n').map((line: string) => /^(\d)\. /.exec(line)?.[1]).filter(Boolean);
-    assert.deepEqual(rules, ['1', '2', '3', '4', '5', '6'], lang);
+    assert.deepEqual(rules, ['1', '2', '3', '4', '5', '6', '7'], lang);
   }
 });
 

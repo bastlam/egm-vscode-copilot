@@ -8,6 +8,7 @@
   étape (critère de sortie atteint, tests réussis) ou pour une question qui le bloque, plus au
   milieu d'une étape pour dire où il en est. Avant de coder, il rattache chaque objectif,
   parcours et fichier du document à une étape du plan, et demande où placer ceux qui n'en ont pas.
+  Il demande aussi si vous avez des choses à ajouter, comme la langue du code et des commentaires.
 - **Relecture du plan corrigé** : quand la conception a été corrigée après le dernier passage des
   goldfish, « Et ensuite ? » propose de faire relire le plan avant de l'implémenter : une revue
   du plan d'implémentation seul, qui vérifie aussi que rien n'est resté hors des étapes. Après

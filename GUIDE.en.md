@@ -590,7 +590,8 @@ implementation plan alone, where the goldfish also check that every goal, journe
 to a step. After this second reading, a new correction gives a reminder, with
 a secondary button to have it read once more. **Copy a prompt to
 implement…** puts on the clipboard a prompt to paste in your coding agent's chat: check the
-environment before coding, point out what the plan forgot to put in a step, depart from the
+environment before coding, point out what the plan forgot to put in a step, ask
+whether you have anything to add (language of the code, of the comments…), depart from the
 document (library, technique, feature) only with your agreement, follow the plan's order without
 stopping in the middle of a step, except for a question, and finish with a compliance table; **See the prompt** shows
 it in the card before you copy it. The card then offers to
