@@ -562,6 +562,17 @@ and a link to the demo, which uses nothing. As with « What next? », a button p
 without starting it. **Later** hides the screen; it comes back at the next opening as long as the
 project has no action.
 
+Under it, in place of the blocks still empty (elephant, goldfish, journal), the **Settings** block
+lets you choose the interface language, the working language, the office theme (the same list as
+**EGM Office: Change the office theme**, with **More themes…** when the theme pack is not
+installed) and the text size. The **Notify me when the elephant asks a question** box turns system
+notifications on or off (setting `egmOffice.notifications.system`, which also covers a command to
+approve and the end of an action). Each choice applies at once and is saved in VS Code's settings: for
+all your projects, or in the workspace when it already sets that setting. The working language
+applies to the next actions: the one in progress, or a resumed one, keeps its own; keep the same
+from the brainstorm to the resolution of a study. **All EGM Office settings…** opens the others. The **gear**, to the right of **Help**, opens the same block at any
+time; a click elsewhere or <kbd>Esc</kbd> closes it.
+
 **Getting out of EGM Lite reviews**: EGM Lite only approves the checklist (before
 implementing) or the code (after) on a review with no finding at all, and a fresh goldfish
 nearly always finds something. From the second review on, when no blocker (P0) is left, the

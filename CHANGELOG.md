@@ -1,5 +1,17 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Réglages sur l'écran d'accueil** : sous « Comment commencer », à la place des cadres encore
+  vides (éléphant, goldfish, journal), on choisit la langue de l'interface, la langue de travail,
+  le thème du bureau et la taille du texte, et une case active ou non les notifications quand
+  l'éléphant pose une question. Chaque choix s'applique aussitôt et s'enregistre dans
+  les réglages de VS Code.
+- **Roue dentée à droite d'« Aide »** : elle ouvre ces mêmes réglages à tout moment, même
+  pendant une action. Un clic ailleurs ou <kbd>Échap</kbd> les referme.
+
 ## 0.53.0 — 2026-12-23
 
 ### EGM Office (extension 0.53.0)
