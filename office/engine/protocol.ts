@@ -208,7 +208,7 @@ subagent tool. Do not stop a workflow for a missing subagent tool and do not off
  * Where Codex's shell runs. Models trained on ChatGPT's tools tend to pass `/mnt/data` as the
  * working directory, which does not exist here (seen with gpt-oss on Windows).
  */
-const CODEX_SHELL = (project: string, platform = process.platform): string =>
+export const CODEX_SHELL = (project: string, platform = process.platform): string =>
   `Your shell already runs in the project folder ${project}: never pass a working directory (workdir), and never use /mnt/data.${
     platform === 'win32' ? ` ${CODEX_WINDOWS_READ}${storePowerShell() ? ` ${CODEX_WINDOWS_CMD}` : ''}` : ''}`;
 

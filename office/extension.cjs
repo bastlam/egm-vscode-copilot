@@ -1485,6 +1485,9 @@ async function helperModels(context, engine, goldfishModel, opinion = false) {
   return { models, selected, cost: t(opinion ? 'opinion.cost' : { claude: 'help.costClaude', codex: 'help.costCodex' }[engine] ?? 'help.costCopilot') };
 }
 
+/** How long Willy may work, for an advice or a document: Codex may run on a slower, local model. */
+const willyTimeoutMs = (engine) => (engine === 'codex' ? 20 : 10) * 60_000;
+
 /**
  * The dunce's help during a question of the Elephant (messages `help.*` of the panel). One agent
  * conversation per question, read-only, with the action's engine; `resume` continues the previous
@@ -1527,7 +1530,7 @@ async function onHelp(context, message) {
       // The Goldfish's effort, with their model only: another model may not know that level.
       ...(model === (o.goldfishModel ?? o.model) && o.goldfishEffort ? { effort: o.goldfishEffort } : {}),
       conversation, newQuestion: !!(message.first && message.resume && conversation), readDirs: [o.runtime],
-      timeoutMs: 10 * 60_000, signal: controller.signal, bin: o.bin, binArgs: o.binArgs,
+      timeoutMs: willyTimeoutMs(engineName), signal: controller.signal, bin: o.bin, binArgs: o.binArgs,
     });
   } catch (error) {
     if (help.controller === controller) reply({ error: String(error?.message ?? error) });
@@ -1591,7 +1594,7 @@ async function onOpinion(context, message) {
     const made = await mod.askOpinion({
       engine: engineName, project: o.project, runDir: live.run.runDir, model, language: o.language, note: String(message.note ?? ''),
       ...(model === (o.goldfishModel ?? o.model) && o.goldfishEffort ? { effort: o.goldfishEffort } : {}),
-      readDirs: [o.runtime], timeoutMs: 10 * 60_000, signal: controller.signal, bin: o.bin, binArgs: o.binArgs,
+      readDirs: [o.runtime], timeoutMs: willyTimeoutMs(engineName), signal: controller.signal, bin: o.bin, binArgs: o.binArgs,
     });
     if (made.stopped || state.controller !== controller) return undefined;
     if (!made.error) postOpinions(o.project, live.run.runDir);

@@ -495,7 +495,8 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   l'agent deviennent des lignes en gras et ses blocs de code sont fermés (`tidy()`) ;
   `opinionReadable()` relit le document avec le code du visualiseur, et un document incomplet n'est
   pas écrit (erreur `parts`, réponse gardée dans `opinions/rejected-answer.txt`) ; un extrait absent de son fichier est
-  retiré ; une source dont le fichier ou la section est introuvable est signalée. Une source
+  retiré ; une source dont le fichier ou la section est introuvable est signalée (`hasSection()` admet
+  plusieurs sections, « A / B », et un titre abrégé par « … »). Une source
   attribuée à la mauvaise section existante n'est pas détectée, d'où la relecture. `notShared()`
   compare à la branche distante, telle que connue localement. Le document et son contrôle restent dans `opinions/` ;
   Deux formes, choisies par l'agent : le choix (la question porte sur le sujet) et les points

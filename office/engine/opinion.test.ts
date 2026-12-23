@@ -208,3 +208,12 @@ test('a source whose section has brackets in its name is read whole', () => {
   assert.match(made.text, /A \(report\.md, \[R1\] Gestion des erreurs\)\n/);
   assert.deepEqual(made.checks.missing, []);
 });
+
+test('a source may name several sections, or cut a title short; one that is not there is still reported', () => {
+  const dir = project();
+  writeFileSync(join(dir, 'spec.md'), '# Spec\n\n## Goals\n\nx\n\n## Corpus\n\ny\n\n### [R5] Corpus : nombre, règle dans `Main`\n\nz\n');
+  const check = (source: string) => opinionDocument(`[[PROJECT]]\nA [source: ${source}]\n[[FACTS]]\n- b`, CTX, { project: dir, language: 'French' })!;
+  for (const source of ['spec.md | Goals / Corpus', 'spec.md | [R5] Corpus : nombre…', 'spec.md | [R5] Corpus...', 'spec.md | Goals; Corpus', '`spec.md` | `Goals`']) assert.deepEqual(check(source).checks.missing, [], source);
+  for (const source of ['spec.md | Goals / Budget', 'spec.md | …', 'spec.md | Budget…']) assert.equal(check(source).checks.missing.length, 1, source);
+  assert.match(check('spec.md | [R5] Corpus : nombre, règle dans `Main`').text, /règle dans `Main`\)/, 'its last mark is kept');
+});

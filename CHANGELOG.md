@@ -14,6 +14,12 @@
   - une question refusée parce que le fichier a changé ne se rouvre plus sur une autre question ;
   - une fin de ligne avec un espace n'affiche plus à tort que le fichier a changé ;
   - un questionnaire vide importé n'est plus classé comme une réponse reçue.
+- Avis demandés avec Codex, en particulier avec un modèle local :
+  - Willy et le document d'avis lisent les fichiers sous Windows sans abîmer les accents, comme
+    l'éléphant et les goldfish ;
+  - une source qui nomme plusieurs sections, ou abrège un titre, n'est plus signalée à tort comme
+    introuvable ;
+  - Willy a 20 minutes pour répondre au lieu de 10.
 - Corrections : chemins abîmés dans une action venue d'un dossier à la racine (`/app`) ; accents
   abîmés dans un `.gitignore` qui n'est pas en UTF-8 quand on change l'option de partage.
 
