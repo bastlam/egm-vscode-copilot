@@ -12,6 +12,8 @@
 - Un bloc **Avis demandés**, sous les goldfish, liste les documents préparés pendant l'action.
 - Lecteur de documents : un bouton **Rafraîchir** relit le fichier après une modification dans
   l'éditeur, sans perdre sa place ; il signale les modifications pas encore enregistrées.
+- Correction : après une commande autorisée, un panneau rouvert pendant l'action restait sur
+  « attend votre réponse » alors que les goldfish travaillaient.
 
 ## 0.55.0 — 2026-12-23
 

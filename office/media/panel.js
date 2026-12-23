@@ -214,6 +214,9 @@
   function dropApproval(id) {
     const at = approvals.findIndex((item) => item.id === id);
     if (at >= 0) approvals.splice(at, 1);
+    // Settled without a click here (a reopened panel replays the action): nothing waits any more,
+    // unless a question does.
+    if (at >= 0 && !approvals.length && $('gate').hidden && status.key === 'p.state.waiting') setStatus('p.state.working', 'run');
     renderApproval();
   }
   $('approval-allow').addEventListener('click', () => answerApproval(true));
