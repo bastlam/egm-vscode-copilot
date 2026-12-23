@@ -417,8 +417,9 @@ read-only agent writes the context, what each option means and what is not known
 in the question and its options word for word, removes excerpts that are not in their file, lists
 the sources it cannot find and names the documents missing from the shared repository. After a review step, or
 when you name points ("the major points"), the document states each finding, what the reviewer
-recommends and the possible answers, with a decision to fill in for each. This check
-does not see everything: **read the document before sending it**, it may hold internal
+recommends and the possible answers, with a decision to fill in for each. When the model's answer is
+incomplete, no document is created and a message suggests trying again or picking another model.
+These checks do not see everything, a point left out for example: **read the document before sending it**, it may hold internal
 information. **Copy** puts it on the clipboard; the file is in
 `.egm-office/runs/<action>/opinions/`. EGM Office sends nothing itself.
 

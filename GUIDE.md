@@ -454,7 +454,9 @@ option implique et ce qu'on ne sait pas ; EGM Office y met lui-même la question
 mot pour mot, retire les extraits qui ne sont pas dans leur fichier, liste les sources
 introuvables et indique les documents absents du dépôt partagé. Après une étape de revue, ou si
 vous désignez des points (« les points majeurs »), le document énonce chaque constat, ce que
-recommande le relecteur et les réponses possibles, avec une décision à remplir pour chacun. Ce contrôle ne voit pas tout :
+recommande le relecteur et les réponses possibles, avec une décision à remplir pour chacun. Si la
+réponse du modèle est incomplète, aucun document n'est créé et un message propose de réessayer ou de
+changer de modèle. Ces contrôles ne voient pas tout, un point oublié par exemple :
 **relisez le document avant de l'envoyer**, il peut contenir des informations internes.
 **Copier** le met dans le presse-papiers ; le fichier est dans
 `.egm-office/runs/<action>/opinions/`. EGM Office n'envoie rien lui-même.
