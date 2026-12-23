@@ -2804,7 +2804,6 @@
     if (document.hidden || !list?.getClientRects().length) return;
     fitGate();
     fitRoom();
-    liftStack();
     const card = list?.closest('.card');
     if (!card) return;
     const top = list.getBoundingClientRect().top + window.scrollY;
@@ -2869,22 +2868,30 @@
    * files' column: it stays right under the office, no wider than what the frame leaves.
    */
   function liftStack() {
-    const stack = document.querySelector('.columns .stack');
-    const stage = document.querySelector('.stage');
+    const columns = document.querySelector('.columns');
+    const stack = columns?.querySelector('.stack');
     if (!stack) return;
-    stack.style.marginTop = '';
-    stack.style.maxWidth = '';
-    if (document.body.classList.contains('no-scene') || !stage.getClientRects().length) return;
-    const office = stage.getBoundingClientRect();
+    // Worked out without putting the column back first: the page would overflow for an instant,
+    // its scroll bar narrow the question, and the lines it then wraps would be counted. Each pass
+    // would undo the previous one, and the journal's scroll event call the next, endlessly.
+    let lift = 0;
+    let width = 0;
+    const stage = document.querySelector('.stage');
     const beside = [...document.querySelectorAll('.top > .gate')].filter((frame) => frame.getClientRects().length).map((frame) => frame.getBoundingClientRect());
-    if (!beside.length || beside.some((frame) => frame.top >= office.bottom - 1)) return;
-    const column = stack.getBoundingClientRect();
-    if ($('log-card').getBoundingClientRect().left <= column.left) return; // one column
-    const lift = Math.floor(document.querySelector('.top').getBoundingClientRect().bottom - office.bottom);
-    const width = Math.floor(Math.min(...beside.map((frame) => frame.left)) - 12 - column.left);
-    if (lift <= 0 || width < 260) return;
-    stack.style.marginTop = `${-lift}px`;
-    if (column.width > width) stack.style.maxWidth = `${width}px`;
+    if (!document.body.classList.contains('no-scene') && stage.getClientRects().length && beside.length) {
+      const office = stage.getBoundingClientRect();
+      const left = columns.getBoundingClientRect().left;
+      const journal = $('log-card').getBoundingClientRect().left;
+      const room = Math.floor(Math.min(...beside.map((frame) => frame.left)) - 12 - left);
+      // Not with the frame under the office, nor on one column.
+      if (beside.every((frame) => frame.top < office.bottom - 1) && journal > left && room >= 260) {
+        lift = Math.max(0, Math.floor(document.querySelector('.top').getBoundingClientRect().bottom - office.bottom));
+        if (lift && journal - 12 - left > room) width = room;
+      }
+    }
+    const set = (name, value) => { if (stack.style[name] !== value) stack.style[name] = value; };
+    set('marginTop', lift ? `${-lift}px` : '');
+    set('maxWidth', width ? `${width}px` : '');
   }
 
   /**
@@ -2892,6 +2899,8 @@
    * panel. Beside the office or under it (narrow panel), from wherever the question starts.
    */
   function fitRoom() {
+    // First: enlarged, the journal is folded and fitLog stops short, yet the column must come down.
+    liftStack();
     const gate = roomyFrame();
     const columns = document.querySelector('.columns');
     if (!document.body.classList.contains('roomy') || !gate || !columns) return;

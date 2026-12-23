@@ -21,7 +21,10 @@
 [hidden] { display: none !important; }
 /* Text size: egmOffice.fontSize sets --fs; every size below is relative to it (rem). */
 html { font-size: var(--fs, 13px); }
-body { margin: 0; padding: 12px 16px 24px; background: var(--bg); color: var(--fg); font: 1rem/1.45 var(--font); }
+/* The page's scroll bar (10px in VS Code) keeps its place, taken from the right margin: as it came
+   and went, the question wrapped on more or fewer lines, and the blocks were sized again. */
+html { scrollbar-gutter: stable; }
+body { margin: 0; padding: 12px 6px 24px 16px; background: var(--bg); color: var(--fg); font: 1rem/1.45 var(--font); }
 button { font: inherit; border: 0; border-radius: 3px; padding: 5px 12px; cursor: pointer; background: var(--button2); color: var(--button2-fg); }
 /* A thin outline on the secondary buttons: some themes give them no background, and they then read
    as plain text. A shadow takes no room; icons, links and dashed toggles have their own look. */
