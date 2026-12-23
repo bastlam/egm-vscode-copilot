@@ -1303,8 +1303,10 @@
    * A design or a brief only mentions the words (« version majeure »): no counts.
    */
   const REPORT_NAME = /report|rapport|review|relecture|revue|goldfish|findings|constats/i;
+  /** A document prepared for someone's opinion: named after the question, so its name says nothing. */
+  const isOpinion = (item) => /(^|[\\/])runs[\\/][^\\/]+[\\/]opinions[\\/][^\\/]+$/.test(String(item?.report ?? ''));
   function countable(item) {
-    if (!item) return false;
+    if (!item || isOpinion(item)) return false;
     const elephant = item.deliverable || item.earlier || item.source || item.target;
     return !elephant || REPORT_NAME.test(String(item.report ?? '').split('/').pop());
   }
@@ -1343,7 +1345,8 @@
     if (item.deliverable) scene.markLeadRead();
     else if (!item.source && !item.earlier) scene.markRead(item.key);
     renderFiles(item);
-    const title = item.target ? t('p.targetHeading', { title: item.title })
+    const title = isOpinion(item) ? t('p.opinionHeading', { title: item.title })
+      : item.target ? t('p.targetHeading', { title: item.title })
       : item.source ? t('p.sourceHeading', { title: item.title })
       : item.deliverable || item.earlier ? t('p.deliverableHeading', { title: item.title }) : t('p.findingsHeading', { lens: lensName(item.key) || item.title || item.key });
     $('report-title').textContent = title;
