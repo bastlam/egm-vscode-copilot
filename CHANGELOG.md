@@ -1,5 +1,15 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- **Avis demandés, document toujours lisible par le visualiseur** : la réponse du modèle est acceptée
+  sous plus de formes (titre à côté de son marqueur, réponse dans un bloc de code…), et le document
+  est relu avant d'être écrit. S'il manque une question, son titre ou son texte, aucun document n'est
+  créé et un message le dit ; la réponse du modèle est gardée dans `opinions/rejected-answer.txt`.
+- Correction : une source dont la section porte des crochets (« [R1] Erreurs ») s'affiche en entier.
+
 ## 0.57.0 — 2026-12-23
 
 ### EGM Office (extension 0.57.0)

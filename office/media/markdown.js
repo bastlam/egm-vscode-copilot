@@ -72,7 +72,7 @@
         blocks.push({ type: 'code', text: code.join('\n'), start, end: Math.min(i, lines.length - 1) });
         continue;
       }
-      const heading = /^\s*(#{1,6})\s+(.*?)\s*#*\s*$/.exec(line);
+      const heading = /^\s*(#{1,6})\s+(.*?)(?:\s+#+)?\s*$/.exec(line);
       if (heading) {
         flush();
         closeLists();
@@ -211,7 +211,7 @@
    */
   function readAnswers(markdown) {
     const lines = String(markdown ?? '').replace(/\r\n?/g, '\n').split('\n');
-    const title = (line) => /^(#{1,6})\s+(.*?)\s*#*\s*$/.exec(line);
+    const title = (line) => /^(#{1,6})\s+(.*?)(?:\s+#+)?\s*$/.exec(line);
     const heading = lines.findLastIndex((line) => { const h = title(line); return !!h && HEADING_KEYS.has(labelKey(h[2])); });
     if (heading < 0) return null;
     const level = title(lines[heading])[1].length;
@@ -274,7 +274,7 @@
     let code = false;
     lines.forEach((line, i) => {
       if (/^\s*```/.test(line)) code = !code;
-      const h = !code && /^(#{1,6})\s+(.*?)\s*#*\s*$/.exec(line);
+      const h = !code && /^(#{1,6})\s+(.*?)(?:\s+#+)?\s*$/.exec(line); // « C# » keeps its sign
       if (h) found.push({ line: i, level: h[1].length, text: h[2] });
     });
     return found;

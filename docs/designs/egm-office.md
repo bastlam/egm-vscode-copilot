@@ -490,7 +490,10 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   (`onOpinion()`) appelle [`askOpinion()`](../../office/engine/opinion.ts) : un seul appel, avec
   les droits d'un goldfish. L'agent répond par parties marquées (`[[PROJECT]]`, `[[FACTS]]`…) et
   `opinionDocument()` écrit le document dans la langue de travail : la question et les options
-  viennent du journal de l'action, jamais de l'agent ; un extrait absent de son fichier est
+  viennent du journal de l'action, jamais de l'agent, pas plus que la partie réponse ; les titres de
+  l'agent deviennent des lignes en gras et ses blocs de code sont fermés (`tidy()`) ;
+  `opinionReadable()` relit le document avec le code du visualiseur, et un document incomplet n'est
+  pas écrit (erreur `parts`, réponse gardée dans `opinions/rejected-answer.txt`) ; un extrait absent de son fichier est
   retiré ; une source dont le fichier ou la section est introuvable est signalée. Une source
   attribuée à la mauvaise section existante n'est pas détectée, d'où la relecture. `notShared()`
   compare à la branche distante, telle que connue localement. Le document et son contrôle restent dans `opinions/` ;
