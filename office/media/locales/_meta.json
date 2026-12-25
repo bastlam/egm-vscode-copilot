@@ -1,0 +1,54 @@
+{
+  "ui": [
+    {
+      "id": "en",
+      "name": "English",
+      "locale": "en-GB",
+      "document": "English"
+    },
+    {
+      "id": "fr",
+      "name": "Français",
+      "locale": "fr-FR",
+      "document": "French"
+    },
+    {
+      "id": "es",
+      "name": "Español",
+      "locale": "es-ES",
+      "document": "Spanish"
+    },
+    {
+      "id": "de",
+      "name": "Deutsch",
+      "locale": "de-DE",
+      "document": "German"
+    }
+  ],
+  "documents": [
+    {
+      "id": "French",
+      "name": "Français"
+    },
+    {
+      "id": "English",
+      "name": "English"
+    },
+    {
+      "id": "Spanish",
+      "name": "Español"
+    },
+    {
+      "id": "German",
+      "name": "Deutsch"
+    },
+    {
+      "id": "Italian",
+      "name": "Italiano"
+    },
+    {
+      "id": "Portuguese",
+      "name": "Português"
+    }
+  ]
+}

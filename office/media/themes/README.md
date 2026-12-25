@@ -154,7 +154,7 @@ second theme needs it, and add it to `window.EGMThemeKit`.
 - Deterministic drawings (`hash`, `t`), cheap enough for every frame (no loops over thousands
   of pixels per frame).
 - Comments and code in English, like the rest of the extension (the CHANGELOG is in French).
-- **Line endings**: the working copy is CRLF (JSON, `i18n.js` and docs included; git stores LF),
+- **Line endings**: the working copy is CRLF (JSON and docs included; git stores LF),
   and `grep`/`sed` in Git Bash hide the `\r`, so a search for `"…",\n` silently matches nothing.
   Check a file with `python -c "s=open(f,'rb').read(); print(s.count(b'\r\n'), s.count(b'\n'))"`,
   edit with `\r\n` in mind, and convert a new theme file to CRLF (writing tools produce LF).
@@ -171,7 +171,7 @@ second theme needs it, and add it to `window.EGMThemeKit`.
 4. **`package.nls.json`, `package.nls.fr.json`, `package.nls.es.json`, `package.nls.de.json`**:
    `config.theme.<name>` (the name in the settings), and a clause for the theme in the
    `config.theme` sentence, after the last room (its « . » becomes « ; », « ; » in French).
-5. **[`../i18n.js`](../i18n.js)**, in the 4 languages: `theme.<name>` (the theme picker), and
+5. **[`../locales/ui/`](../locales/ui/)**, in the 4 languages: `theme.<name>` (the theme picker), and
    in the help's `egmOffice.theme` line, the theme in **both** lists, rooms and reports, at the
    same position.
 6. **Docs** (repository root):

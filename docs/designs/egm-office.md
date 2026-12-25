@@ -58,7 +58,7 @@ validations EGM par des boutons.
 | [`engine/approval-mcp.mjs`](../../office/engine/approval-mcp.mjs) | Serveur MCP des demandes de permission de l'éléphant Claude Code (3.5). |
 | [`engine/helper.ts`](../../office/engine/helper.ts) | Aide de Willy (le bonnet d'âne) pendant une question : contexte, droits, une session par conversation (`askHelper()`). |
 | [`engine/cli.ts`](../../office/engine/cli.ts) | Ligne de commande de développement (sans interface), hors VSIX. |
-| [`media/`](../../office/media/) | Panneau : `panel.js`, `scene.js`, `sprites.js`, `themes/` (un fichier par thème), `i18n.js`, `markdown.js`, `demo.js`, `office.css`. |
+| [`media/`](../../office/media/) | Panneau : `panel.js`, `scene.js`, `sprites.js`, `themes/` (un fichier par thème), `i18n.js` (textes dans `locales/`), `markdown.js`, `demo.js`, `office.css`. |
 
 ## 3. Le moteur
 

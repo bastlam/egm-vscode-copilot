@@ -7,13 +7,13 @@ const path = require('node:path');
 
 const ENGINE_LABELS = { copilot: 'Copilot CLI', claude: 'Claude Code', codex: 'Codex CLI' };
 
-/** How to get each engine: the command run in a VS Code terminal, its docs, how to sign in. */
+/** How to get each engine: the command run in a VS Code terminal, its docs, the command to sign in. */
 const SETUP = {
   copilot: {
     // npm would only put copilot.cmd on Windows' PATH, which EGM Office cannot start without a shell.
     command: (platform) => (platform === 'win32' ? 'winget install GitHub.Copilot' : 'npm install -g @github/copilot'),
     docs: 'https://docs.github.com/copilot/how-tos/set-up/install-copilot-cli',
-    signIn: 'copilot (then /login)',
+    signIn: 'copilot',
   },
   claude: {
     // The native installer puts claude in ~/.local/bin, where EGM Office looks for it.
@@ -26,7 +26,7 @@ const SETUP = {
   codex: {
     command: () => 'npm install -g @openai/codex',
     docs: 'https://developers.openai.com/codex/cli',
-    signIn: 'codex login (or a local model in ~/.codex/config.toml)',
+    signIn: 'codex login',
   },
 };
 

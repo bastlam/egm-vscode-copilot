@@ -16,7 +16,7 @@
     <button type="button" data-run="brainstorm">Rejouer le brainstorm</button>
     <button type="button" data-run="review">Rejouer la revue</button>
     <label>Vitesse <select id="speed"><option value="40">×40</option><option value="10" selected>×10</option><option value="3">×3</option></select></label>
-    <label>Langue <select id="lang"><option value="fr" selected>Français</option><option value="en">English</option><option value="es">Español</option><option value="de">Deutsch</option></select></label>
+    <label>Langue <select id="lang"></select></label>
     <label>Thème <select id="theme"><option value="classic" selected>Bureau classique</option><option value="modern">Bureau moderne</option><option value="dim">Bureau tamisé</option><option value="random">Aléatoire</option><option value="none">Aucun thème</option></select></label>
     <span id="dev-state"></span>
   </div>
@@ -297,6 +297,20 @@
   </main>
 
   <footer class="usage-bar"><span id="usage" class="usage-pill" hidden></span><span class="version-info"><span id="version"></span><button type="button" id="update-link" class="link-button" hidden></button></span></footer>
+  <script>
+    // The catalogs the extension puts in its page (extension.cjs, html), read before the scripts that need them.
+    window.EGMLocales = (() => {
+      const read = (file) => {
+        const request = new XMLHttpRequest();
+        request.open('GET', `../media/locales/${file}`, false);
+        request.send();
+        return JSON.parse(request.responseText);
+      };
+      const meta = read('_meta.json');
+      return { meta, ui: Object.fromEntries(meta.ui.map(({ id }) => [id, read(`ui/${id}.json`)])) };
+    })();
+    document.getElementById('lang').append(...window.EGMLocales.meta.ui.map(({ id, name }) => new Option(name, id, id === 'fr', id === 'fr')));
+  </script>
   <script src="../media/i18n.js"></script>
   <script src="../media/sprites.js"></script>
   <!-- media/themes/: the kit, then one file per theme (add a new theme's file here too). -->
@@ -356,7 +370,7 @@
     if (new URLSearchParams(location.search).has('welcome')) {
       const settings = {
         type: 'settings', uiLanguage: 'auto', language: 'ask', theme: theme.value, fontSize: 13, notifications: true, share: false, moreThemes: true,
-        languages: [['French', 'Français'], ['English', 'English'], ['Spanish', 'Español'], ['German', 'Deutsch'], ['Italian', 'Italiano'], ['Portuguese', 'Português']].map(([id, label]) => ({ id, label })),
+        languages: window.EGMLocales.meta.documents.map(({ id, name }) => ({ id, label: name })),
         themes: ['none', 'random', 'classic', 'modern', 'dim'],
         extensionThemes: [],
       };

@@ -1,0 +1,52 @@
+# Interface texts of EGM Office
+
+One file per language in `ui/`. No text is written in the code: `../i18n.js` reads these files.
+
+| File | What it is |
+| --- | --- |
+| `ui/en.json` | English, the source: a text missing elsewhere is shown in English. |
+| `ui/fr.json`, `ui/es.json`, `ui/de.json` | The translations, with the same keys in the same order. |
+| `_meta.json` | The languages. `ui`: those of the interface, with their own name, the locale for numbers and plurals, and the language of the documents that goes with each. `documents`: those EGM can write documents in, in the order of the list. |
+
+The settings and commands listed by VS Code itself are elsewhere: `office/package.nls.json`
+(English) and `office/package.nls.<language>.json`.
+
+## Translating
+
+- Change the texts only, never the keys. Files are UTF-8 JSON: write `\"` for a quote and `\n` for a
+  line break inside a text.
+- **`{name}`** is filled in by EGM Office: keep it exactly as in English, name included. It can move
+  in the sentence.
+- **`…_one` and `…_other`** are the singular and the plural of the same text: translate both.
+- **Buttons and labels** (`….label`, `html.*`) have little room: keep them about as short as in English.
+- Keep names (EGM Office, Goldfish lenses' file names, Claude Code…), commands, paths and settings
+  (`egmOffice.…`) as they are. `claude-<family>-<version>` is plain text, not a tag.
+- **`html.helpBody`** is the help window, one line of the page per line of the list. It is the only
+  text with HTML: keep the tags, their attributes and the number of lines.
+- `ext.signIn.*` are still in English in every language, as they were in the code.
+
+## What the keys are for
+
+| Prefix | Where |
+| --- | --- |
+| `action.*` | The EGM actions: name, description, what is asked |
+| `ext.*`, `notify.*` | VS Code messages of the extension; system notifications |
+| `role.*`, `model.*`, `effort.*`, `engine.*`, `lang.*` | Lists of engines, models, efforts, languages |
+| `start.*`, `file.*`, `pick.*`, `resolve.*`, `draft.*`, `resume.*`, `turns_*` | Lists of actions, files and runs |
+| `opinion.*`, `help.*` | Someone's opinion on a question; the help of Willy, the dunce |
+| `status.*`, `usage.*`, `models.*` | State of an action, tokens and cost |
+| `lens.*`, `lens.bs.*` | Goldfish angles; the same in a brainstorm when they differ |
+| `stage.*`, `sev.*` | Review stages; severity counts |
+| `p.*`, `lead.*` | The panel: journal, questions, reports, comments |
+| `html.*` | Fixed texts of the panel, and the help |
+| `welcome.*`, `settings.*`, `share.*` | First start and its settings |
+| `next.*`, `flow.*` | « What next? » and the path of EGM |
+| `md.*`, `archive.*` | Exported journal and archive |
+| `theme.*` | Rooms of the office |
+| `demo.*` | Choice of the demo (its story is in `../demo.js`) |
+
+## Checking
+
+`npm test` in `office/` checks the keys, the `{names}`, the tags of the help and that the languages
+are the same everywhere. To see the texts in place, open `dev/preview.html` through a local server
+(`python -m http.server --directory office`), with `?lang=<language>`.

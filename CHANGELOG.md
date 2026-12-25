@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- Les textes de l'interface sont sortis du code : un fichier JSON par langue dans
+  `office/media/locales/ui/`, avec un guide pour les traduire. Aucun texte affiché ne change.
+
 ## 0.57.2 — 2026-12-23
 
 ### EGM Office (extension 0.57.2)

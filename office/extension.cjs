@@ -403,7 +403,7 @@ async function checkEngineAfterChange() {
     const terminal = vscode.window.createTerminal({ name: `EGM Office: ${ENGINE_LABELS[engine]}` });
     terminal.show();
     terminal.sendText(setup.command);
-    vscode.window.showInformationMessage(t('ext.engineSignIn', { engine: ENGINE_LABELS[engine], signIn: setup.signIn }));
+    vscode.window.showInformationMessage(t('ext.engineSignIn', { engine: ENGINE_LABELS[engine], signIn: t(`ext.signIn.${engine}`, { command: setup.signIn }) }));
   } else if (choice === docs) {
     vscode.env.openExternal(vscode.Uri.parse(setup.docs));
   } else if (choice === back) {
@@ -1192,7 +1192,9 @@ function html(context, webview) {
     .replaceAll('{{scene}}', String(media('scene.js')))
     .replaceAll('{{markdown}}', String(media('markdown.js')))
     .replaceAll('{{demo}}', String(media('demo.js')))
-    .replaceAll('{{panel}}', String(media('panel.js')));
+    .replaceAll('{{panel}}', String(media('panel.js')))
+    // Last, and through a function: a text holding « {{…}} » or « $& » stays as it is.
+    .replaceAll('{{locales}}', () => JSON.stringify({ meta: i18n.META, ui: i18n.STRINGS }).replace(/</g, '\\u003c'));
 }
 
 /**
@@ -2163,7 +2165,7 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
     state.finished = true;
     endHelp();
     post({ type: 'event', event: { type: 'lead.error', turn: 0, detail: String(error?.message ?? error) } });
-    vscode.window.showErrorMessage(`EGM Office : ${error?.message ?? error}`);
+    vscode.window.showErrorMessage(tr()('ext.failed', { message: error?.message ?? error }));
     return 'failed';
   });
   state.done = done;
@@ -2466,4 +2468,4 @@ function deactivate() {
   current?.run.stop();
 }
 
-module.exports = { activate, deactivate };
+module.exports = { activate, deactivate, html };

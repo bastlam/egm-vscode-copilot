@@ -24,7 +24,7 @@ Guide utilisateur : [GUIDE.md](../GUIDE.md#egm-office-facultatif-expérimental).
 | [`archive.cjs`](archive.cjs) | Archive zip d'une action, à transmettre pour analyse. |
 | [`notify.cjs`](notify.cjs) | Notifications d'une question ou de la fin d'une action : système (toast Windows, macOS, Linux) et serveur Apprise API. |
 | [`engine/`](engine/README.md) | Moteur TypeScript : tours du lead, vagues de goldfish, aide de Willy, avis d'un collègue, contrat avec le lead ; et les tests. |
-| [`media/`](media/) | Panneau (webview) : `panel.js`, scène (`scene.js`, `sprites.js`, thèmes dans [`themes/`](media/themes/) avec leur [guide](media/themes/README.md)), `i18n.js`, `markdown.js`, `demo.js`, `office.html`, `office.css`, icône. |
+| [`media/`](media/) | Panneau (webview) : `panel.js`, scène (`scene.js`, `sprites.js`, thèmes dans [`themes/`](media/themes/) avec leur [guide](media/themes/README.md)), `i18n.js` et ses textes par langue dans [`locales/`](media/locales/) (avec leur [guide](media/locales/README.md)), `markdown.js`, `demo.js`, `office.html`, `office.css`, icône. |
 | [`dev/`](dev/) | Aperçu du panneau dans un navigateur (`dev/preview.html`) et essai des vrais moteurs (`dev/smoke.ts`), hors VSIX. |
 
 Invariants :
@@ -32,7 +32,8 @@ Invariants :
 - `engines.cjs`, `project.cjs`, `update.cjs`, `restore.cjs`, `transcript.cjs`, `archive.cjs`, `history.cjs`, `share.cjs`, `notify.cjs`, `next.cjs`,
   `flow.cjs`, `settings.cjs` et `themes.cjs` n'utilisent pas l'API VS Code,
   pour être testés seuls.
-- Toute chaîne affichée passe par `i18n.js`, avec les mêmes clés dans les quatre langues.
+- Toute chaîne affichée passe par `i18n.js`, avec les mêmes clés dans les quatre fichiers de
+  `media/locales/ui/`.
 - Le panneau n'insère jamais de HTML venant d'un rapport (`markdown.js` produit des données,
   rendues avec `textContent`).
 - Le VSIX est construit par `egm_copilot/office.py` : `dev/`, les tests, `engine/cli.ts`, les
