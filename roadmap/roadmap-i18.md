@@ -100,7 +100,7 @@ La plupart de ces motifs **ne sont pas affichés** mais permettent de *lire* un 
 | `office/media/panel.js:881` ; `office/engine/engine.ts:853-869` | Détection technique d'erreurs (`503`, `429`, `high demand`, `overloaded`, `rate limit`, `Last error:`), repli `timeout` : **D**, ne pas traduire les tokens ni les sorties brutes |
 | `office/engine/protocol.ts:39-40,393-424` ; `office/transcript.cjs:25-28` ; `office/next.cjs:15-26,50,90-91` | `EGM-OFFICE: WAIT/DONE`, `egm-gate`, normalisation Unicode, `option N:`, noms de fichiers canoniques, `Report:`/`Document:` et `REREAD` : **D**, contrats techniques à conserver |
 
-⇒ Risque à vérifier : les vocabulaires recensés n'ont pas tous la même couverture. **L'extraction conserve les six langues déclarées et tous les alias actuellement reconnus**, y compris la lecture de documents anciens ou multilingues. Compléter les vocabulaires de `next.cjs`/`protocol.ts` est une évolution fonctionnelle séparée, à confirmer avec des exemples et des tests dédiés ; ne pas retirer une langue ni modifier les regex pour rendre artificiellement les catalogues cohérents.
+⇒ Risque à vérifier : les vocabulaires recensés n'ont pas tous la même couverture. **L'extraction conserve les quatre langues retenues (EN/FR/ES/DE, voir les décisions de périmètre) et tous leurs alias actuellement reconnus**, y compris la lecture de documents anciens ou multilingues. Compléter les vocabulaires de `next.cjs`/`protocol.ts` est une évolution fonctionnelle séparée, à confirmer avec des exemples et des tests dédiés ; ne pas retirer une langue ni modifier les regex pour rendre artificiellement les catalogues cohérents.
 
 ### D. Installateur Python (`egm_copilot/`)
 
@@ -173,9 +173,9 @@ La plupart de ces motifs **ne sont pas affichés** mais permettent de *lire* un 
 | --- | --- | --- |
 | `locales/ui/{en,fr,es,de}.json` | `i18n.js`, dont `html.helpBody` en tableau de lignes | **674 clés existantes par langue** ; ajouts du préfixe d'erreur et des fragments de connexion comptés séparément |
 | `locales/demo/{en,fr}.json` | `demo.js` | **90 entrées par langue FR/EN** : 88 chaînes + 2 modèles ; pas de fichier ES/DE, repli anglais conservé |
-| `locales/documents/{English,French,Spanish,German,Italian,Portuguese}.json` | `opinion.ts` et textes/labels de `markdown.js` | **19 propriétés de `Words` / 22 textes par langue**, plus les 42 entrées de listes `markdown.js`, dont plusieurs recoupent `Words` |
+| `locales/documents/{English,French,Spanish,German}.json` | `opinion.ts` et textes/labels de `markdown.js` | **19 propriétés de `Words` / 22 textes par langue**, plus les 28 entrées de listes `markdown.js` de ces quatre langues (42 avec IT/PT), dont plusieurs recoupent `Words` |
 | Aucun (regex conservées dans le code) | Section C | Rapports, statuts/résolution, pause, sévérités/négations, étapes ; copies identiques regroupées dans un module partagé, sans changer les motifs |
-| `_meta.json` | Interface et sortie, noms natifs, ordre explicite, langue de document associée à chaque langue d'interface | **4 + 6 déclarations**, domaines indépendants ; ordres actuels différents à conserver |
+| `_meta.json` | Interface et sortie, noms natifs, ordre explicite, langue de document associée à chaque langue d'interface | **4 + 4 déclarations** après le lot 1b (4 + 6 au lot 1), domaines indépendants ; ordres actuels différents à conserver |
 
 ## Contraintes
 
@@ -210,8 +210,6 @@ office/media/locales/
     French.json
     Spanish.json
     German.json
-    Italian.json
-    Portuguese.json
   demo/
     en.json        # repli de toutes les langues sans fichier de démo
     fr.json
@@ -223,7 +221,7 @@ office/media/i18n.js   # moteur seul : même API, catalogues chargés et non plu
 - **Node** (`extension.cjs`, `restore.cjs`, `opinion.ts`, tests) : `i18n.js` et `markdown.js` chargent les JSON par `require`, à partir de `_meta.json`. Aucun appel d'initialisation à ajouter chez les consommateurs ; `STRINGS`, `LANGUAGES` et `LOCALES` restent exposés à l'identique.
 - **Webview** : les mêmes modules lisent `window.EGMLocales`, injecté par `html()` avant eux (contrainte 1).
 - **Toutes les langues sont injectées dès le départ.** C'est déjà le cas aujourd'hui (`i18n.js` pèse 280 Ko ; les quatre catalogues en JSON, 254 Ko). Le message `config`, le changement de langue à chaud, le handshake `ready` et la restauration ne changent donc pas.
-- **Documents** : les libellés des six langues sont disponibles dès le chargement, car `markdown.js` calcule `HEADING_KEYS`, `LABEL_KINDS` et `NOTE_KEYS` à ce moment-là. `markdown.js` retrouve ses libellés **par position** (`ANSWER_LANGUAGES`, `lang * 2 + 1`) : construire toutes les listes dans l'ordre de `_meta.json`, jamais dans celui de `fs.readdirSync`.
+- **Documents** : les libellés des quatre langues sont disponibles dès le chargement, car `markdown.js` calcule `HEADING_KEYS`, `LABEL_KINDS` et `NOTE_KEYS` à ce moment-là. `markdown.js` retrouve ses libellés **par position** (`ANSWER_LANGUAGES`, `lang * 2 + 1`) : construire toutes les listes dans l'ordre de `_meta.json`, jamais dans celui de `fs.readdirSync`.
 - **`panel.js`** : `LANGUAGES` reste lu depuis `EGMI18n` (ligne 2317) et `Intl.DisplayNames` reste utilisé ; la correspondance en dur de la ligne 2890 est remplacée par `_meta.json`, avec le même repli `English`.
 - **Prévisualisation** : `dev/preview.html` charge les mêmes JSON avant `i18n.js`. `panel.js` s'exécutant dès son chargement, ce chargement doit être terminé avant lui (requête synchrone, acceptable pour cette page de développement, ou insertion des scripts une fois les JSON reçus). Ses listes de langues viennent aussi de `_meta.json` ; bandeau mainteneur et fixtures inchangés.
 - **Fichier invalide** : les catalogues sont livrés avec l'extension, la CI suffit à garantir leur validité. Pas de validation de schéma ni de mode dégradé à l'exécution ; seul le repli **par clé** (anglais, puis la clé) est conservé.
@@ -248,10 +246,14 @@ Ordre : **0 → 1 → 1b → 1c → 2 → 3**. Le lot 1d est indépendant et peu
 8. Vérifier le packaging (contrainte 8).
 
 ### Lot 1b — Textes des documents générés
+0. **Retirer l'italien et le portugais des langues de sortie** (décision du 25 décembre 2026), dans un commit distinct de l'extraction car c'est un changement de comportement : `opinion.ts`, listes de `markdown.js`, `LANGUAGES` de `extension.cjs`, enum et libellés de `egmOffice.language` dans `package.json`, `documents` de `_meta.json`, tests (`opinion.test.ts:144-146` ; `markdown.test.ts:142` utilise l'italien). L'annoncer au CHANGELOG. Effets :
+   - la saisie libre (« Autre ») permet toujours de demander de l'italien ou du portugais aux agents ; une valeur `Italian`/`Portuguese` déjà réglée est encore transmise, mais VS Code la signale hors liste ;
+   - les titres et champs des avis passent alors en anglais, comme pour toute langue sans catalogue ;
+   - la partie réponse des avis déjà écrits en italien ou en portugais n'est plus reconnue par le visualiseur.
 1. `opinion.ts` : sortir `WORDS` vers `office/media/locales/documents/<langue>.json` (mêmes propriétés que `Words`, `fields` en tableau). Conserver `answerWords` et la lecture des réponses pour **chaque** langue, indépendamment de la langue d'interface.
 2. `markdown.js` : construire `ANSWER_HEADINGS`, `ANSWER_LABELS` et `ANSWER_LANGUAGES` à partir des mêmes fichiers. Ces textes doublent déjà `WORDS` (`opinion.test.ts:143-160` vérifie leur accord) : une seule source suffit. `NOTE_HEADINGS` n'est pas dans `WORDS` : l'ajouter au catalogue sous une propriété distincte. Conserver l'ordre, le doublon `Nome e data` et `labelKey`.
 3. Lire la liste des langues de sortie dans `_meta.json` pour `extension.cjs:594-601` et la prévisualisation (libellé natif + nom anglais pour l'agent), en préservant les ordres distincts, les réglages et la saisie libre.
-4. Comparer exactement à la référence les documents produits dans les six langues et la lecture de documents existants. Toute langue de sortie déclarée possède la structure `Words` complète ; langue inconnue → anglais.
+4. Comparer exactement à la référence les documents produits dans les quatre langues conservées et la lecture de documents existants. Toute langue de sortie déclarée possède la structure `Words` complète ; langue inconnue → anglais.
 5. Vérifier la cohérence entre `documents/`, `_meta.json` et `egmOffice.language` (`ask` exclu), puis la présence des fichiers dans les artefacts.
 
 ### Lot 1c — Démo
@@ -289,7 +291,7 @@ Coût hors développement : une nouvelle langue d'interface représente **674 cl
 ## Critères d'acceptation
 
 - Les tables traduisibles identifiées aux lots 1, 1b et 1c sont externalisées en JSON ; aucun texte d'interface ne reste dans le moteur. Les noms propres, diagnostics techniques, instructions d'agent, marqueurs de protocole, regex d'analyse et replis conservés ne sont pas interdits par un `grep` global trop large.
-- Comportement identique avant/après pour l'interface `en`, `fr`, `es`, `de`, les six langues de sortie, les alias d'analyse et les scénarios/replis de démo. Aucun réglage, protocole ni format de document existant ne change.
+- Comportement identique avant/après pour l'interface `en`, `fr`, `es`, `de`, les langues de sortie `English`, `French`, `Spanish`, `German`, leurs alias d'analyse et les scénarios/replis de démo. Aucun réglage, protocole ni format de document existant ne change, hormis le retrait de l'italien et du portugais au lot 1b.
 - Ajouter une langue d'interface de test (ex. `it`) ne demande **aucune** modification de JS, uniquement `office/media/locales/ui/it.json`, `_meta.json`, `package.json` et `package.nls.it.json` ; les tests de cohérence échouent si l'un manque. La démo retombe alors sur l'anglais, mais ses questionnaires suivent la langue de document déclarée dans `_meta.json`. Les langues de sortie sont validées séparément.
 - La CSP est inchangée ; le panneau suit la langue choisie à l'ouverture, après réouverture et après changement à chaud, comme aujourd'hui. La langue d'interface ne restreint pas la lecture des documents. Des valeurs contenant `</script>` ou `$&` sont affichées telles quelles.
 - La prévisualisation hors VS Code, servie par le serveur local existant, reste utilisable pour toutes les langues actuelles, les scénarios de démo et l'écran d'accueil, avec la même carte de réglages que `office.html`. Les contrats de langue, de pause, de statut, de sévérité et de relecture sont préservés dans tous les consommateurs recensés.
@@ -300,5 +302,6 @@ Coût hors développement : une nouvelle langue d'interface représente **674 cl
 ## Décisions de périmètre et évolutions ultérieures
 
 1. Périmètre fixé : EGM Office uniquement ; fichiers de traduction JSON ; scripts d'installation Python en anglais, sans localisation.
-2. Non-régression stricte : conserver les langues et comportements actuels, avec catalogues d'interface complets en CI. Ne pas mélanger extraction et correction de couverture linguistique.
-3. À traiter ultérieurement si demandé : affichage dans la bonne langue dès le premier rendu (le panneau démarre aujourd'hui en anglais, puis applique `config.lang`), nouvelles traductions de démo, compléments de vocabulaires, nouvelles catégories de pluriels, langues RTL ou publication de langues partielles. Ces évolutions nécessitent leurs propres critères d'acceptation et tests.
+2. **Quatre langues, pour l'interface comme pour les documents : français, anglais, espagnol, allemand.** L'italien et le portugais, proposés seulement pour les documents, sont retirés au lot 1b.
+3. Non-régression stricte pour ces quatre langues : conserver les comportements actuels, avec catalogues d'interface complets en CI. Ne pas mélanger extraction et correction de couverture linguistique.
+4. À traiter ultérieurement si demandé : affichage dans la bonne langue dès le premier rendu (le panneau démarre aujourd'hui en anglais, puis applique `config.lang`), nouvelles traductions de démo, compléments de vocabulaires, nouvelles catégories de pluriels, langues RTL ou publication de langues partielles. Ces évolutions nécessitent leurs propres critères d'acceptation et tests.
