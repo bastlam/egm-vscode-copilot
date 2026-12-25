@@ -2887,7 +2887,7 @@
       const n = opinionDocs.filter((item) => item.title).length + 1;
       const file = `.egm-office/runs/demo/opinions/1${n}-questionnaire.md`;
       const title = `${t('opinion.newDefault')} ${n}`;
-      demoFiles[file] = window.EGMMarkdown.newQuestions(title, { fr: 'French', es: 'Spanish', de: 'German' }[t.lang] ?? 'English');
+      demoFiles[file] = window.EGMMarkdown.newQuestions(title, window.EGMI18n.documentLanguage(t.lang));
       receive({ type: 'opinions', items: [{ report: file, question: '', note: '', title, mtime: Date.now() }, ...opinionDocs] });
       receive({ type: 'opinions.show', path: file, created: true });
       return true;

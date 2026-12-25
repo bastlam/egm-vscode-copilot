@@ -24,7 +24,7 @@ pour une installation hors ligne), `install-egm.ps1`, `install-egm.sh` et `SHA25
   - guides `GUIDE.md` et `GUIDE.en.md` ;
   - `README.md` et `README.en.md` ;
   - docs de conception `docs/designs/egm-office.md` et `docs/designs/egm-copilot-adaptateur.md` ;
-  - aide du panneau dans `office/media/i18n.js`, dans les 4 langues.
+  - aide du panneau dans `office/media/locales/ui/*.json` (`html.helpBody`), dans les 4 langues.
   Corriger dans un commit à part (« Docs: … ») sur la branche de release.
 - Choisir le numéro : mineur (`0.X.0`) pour des nouveautés, correctif (`0.X.Y`) sinon.
   Le paquet Python et l'extension portent le même numéro.

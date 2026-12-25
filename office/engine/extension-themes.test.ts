@@ -71,8 +71,8 @@ test('a room moved to the theme pack: the pack\'s when installed, else Random, a
   assert.deepEqual(resolveTheme('forest', '', pack), { theme: `${THEME_PACK}/forest` });
   assert.deepEqual(resolveTheme('farwest', '', []), { theme: 'random', moved: 'farwest' });
   // Each moved room still has a name, for the message.
-  const i18n = readFileSync(join(media, 'i18n.js'), 'utf8');
-  for (const name of MOVED_THEMES) assert.ok(i18n.includes(`'theme.${name}'`), name);
+  const { STRINGS } = require('../media/i18n.js');
+  for (const lang of Object.keys(STRINGS)) for (const name of MOVED_THEMES) assert.ok(STRINGS[lang][`theme.${name}`], `${lang} ${name}`);
 });
 
 test('a theme file loaded for an extension is filed under its id, and Random can draw it', () => {

@@ -78,7 +78,7 @@ class ReleaseTests(unittest.TestCase):
             release = json.loads(archive.read(prefix + "RELEASE.json"))
             marker = archive.read(prefix + "egm-upstream/.egm-revision").decode().strip()
         for required in ("install.ps1", "install.sh", "egm_copilot/__main__.py", "egm_copilot/prereqs.py",
-                         "office/extension.cjs", "office/engine/engine.ts", "egm-upstream/skills/egm-review/SKILL.md"):
+                         "office/extension.cjs", "office/engine/engine.ts", "office/media/locales/_meta.json", "office/media/locales/ui/fr.json", "egm-upstream/skills/egm-review/SKILL.md"):
             self.assertIn(prefix + required, names)
         self.assertFalse([n for n in names if "/tests/" in n or n.endswith(".test.ts") or "/office/dev/" in n
                           or "__pycache__" in n or n.endswith("fake-copilot.mjs") or n.startswith(prefix + ".github/")])
