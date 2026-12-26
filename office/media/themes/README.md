@@ -168,10 +168,10 @@ second theme needs it, and add it to `window.EGMThemeKit`.
 3. **[`../../package.json`](../../package.json)**, setting `egmOffice.theme`: the value in `enum`
    and `%config.theme.<name>%` in `enumItemLabels`, at the same position: after the last room,
    `random` and `none` stay last.
-4. **`package.nls.json`, `package.nls.fr.json`, `package.nls.es.json`, `package.nls.de.json`**:
+4. **`package.nls.json`, `package.nls.fr.json`**:
    `config.theme.<name>` (the name in the settings), and a clause for the theme in the
    `config.theme` sentence, after the last room (its « . » becomes « ; », « ; » in French).
-5. **[`../locales/ui/`](../locales/ui/)**, in the 4 languages: `theme.<name>` (the theme picker), and
+5. **[`../locales/ui/`](../locales/ui/)**, in each language: `theme.<name>` (the theme picker), and
    in the help's `egmOffice.theme` line, the theme in **both** lists, rooms and reports, at the
    same position.
 6. **Docs** (repository root):

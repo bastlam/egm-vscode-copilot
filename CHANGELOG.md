@@ -7,10 +7,13 @@
 - Les textes de l'interface sont sortis du code : un fichier JSON par langue dans
   `office/media/locales/ui/`, `documents/` pour les avis demandés et `demo/` pour la démo, avec un
   guide pour les traduire. Aucun de ces textes ne change.
-- Langues des documents : français, anglais, espagnol et allemand, comme l'interface. L'italien et le
-  portugais ne sont plus proposés dans `egmOffice.language` ; « Autre » permet encore de les demander,
-  avec les titres des avis en anglais. Les réponses des avis déjà écrits dans ces deux langues ne sont
-  plus reconnues dans le visualiseur ; leurs fichiers restent tels quels.
+- L'interface et les documents sont proposés en français et en anglais seulement :
+  - l'espagnol et l'allemand sont retirés de l'interface. Un réglage `egmOffice.uiLanguage` resté sur
+    l'une de ces langues suit la langue de VS Code, ou l'anglais si elle n'est pas proposée ;
+  - l'espagnol, l'allemand, l'italien et le portugais ne sont plus proposés dans `egmOffice.language`.
+    « Autre » permet encore de les demander, et un réglage déjà enregistré reste suivi, avec les titres
+    des avis en anglais. Les réponses des avis déjà écrits dans ces langues ne sont plus reconnues dans
+    le visualiseur ; leurs fichiers restent tels quels.
 
 ## 0.57.2 — 2026-12-23
 

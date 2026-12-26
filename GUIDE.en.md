@@ -507,8 +507,8 @@ height of the answer box (drag it, or use the up and down arrows; double-click f
 automatic height), also kept.
 
 The EGM Office interface—desk, log, help, choices, and notifications—is available in
-English, French, Spanish, and German. `egmOffice.uiLanguage` selects it and defaults to the
-VS Code display language. `egmOffice.language` separately controls the language of elephant
+English and French. `egmOffice.uiLanguage` selects it and defaults to the VS Code display
+language, or English when it is neither. `egmOffice.language` separately controls the language of elephant
 responses and deliverables.
 
 The `egmOffice.theme` setting changes the room: `classic`, `modern` (a bright open-plan

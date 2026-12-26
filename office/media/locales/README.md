@@ -7,7 +7,7 @@ the documents prepared for someone's opinion (read by `../markdown.js`, used by 
 | File | What it is |
 | --- | --- |
 | `ui/en.json` | English, the source: a text missing elsewhere is shown in English. |
-| `ui/fr.json`, `ui/es.json`, `ui/de.json` | The translations, with the same keys in the same order. |
+| `ui/fr.json` | The translation, with the same keys in the same order. |
 | `documents/<Language>.json` | The headings and fields of those documents, named as the setting `egmOffice.language` names the language. English is used for a language without a file. |
 | `demo/en.json`, `demo/fr.json` | The demo's made-up action, in the languages listed under `demo` in `_meta.json`. The others play it in English. |
 | `_meta.json` | The languages. `ui`: those of the interface, with their own name, the locale for numbers and plurals, and the language of the documents that goes with each. `documents`: those EGM can write documents in, in the order of the list. |

@@ -565,8 +565,8 @@ propose **Masquer le panneau** (comme `Ctrl+J`) ; **Ne plus proposer** désactiv
 du bureau.
 
 L'interface d'EGM Office (bureau, journal, aide, choix et notifications) existe en
-anglais, français, espagnol et allemand : le réglage `egmOffice.uiLanguage` la choisit
-(par défaut, la langue de VS Code, ou l'anglais si ce n'est aucune des quatre) et
+anglais et en français : le réglage `egmOffice.uiLanguage` la choisit
+(par défaut, la langue de VS Code, ou l'anglais si ce n'est aucune des deux) et
 s'applique aussitôt au bureau ouvert. Il est indépendant de `egmOffice.language`, la
 langue des échanges avec l'éléphant et des livrables. Les titres des commandes et la
 description des réglages suivent la langue d'affichage de VS Code.

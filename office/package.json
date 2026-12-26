@@ -122,16 +122,12 @@
           "enum": [
             "auto",
             "en",
-            "fr",
-            "es",
-            "de"
+            "fr"
           ],
           "enumItemLabels": [
             "%config.uiLanguage.auto%",
             "English",
-            "Français",
-            "Español",
-            "Deutsch"
+            "Français"
           ],
           "markdownDescription": "%config.uiLanguage%"
         },
@@ -142,16 +138,12 @@
           "enum": [
             "ask",
             "French",
-            "English",
-            "Spanish",
-            "German"
+            "English"
           ],
           "enumItemLabels": [
             "%config.language.ask%",
             "Français",
-            "English",
-            "Español",
-            "Deutsch"
+            "English"
           ],
           "markdownDescription": "%config.language%"
         },

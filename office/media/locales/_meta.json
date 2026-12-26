@@ -11,18 +11,6 @@
       "name": "Français",
       "locale": "fr-FR",
       "document": "French"
-    },
-    {
-      "id": "es",
-      "name": "Español",
-      "locale": "es-ES",
-      "document": "Spanish"
-    },
-    {
-      "id": "de",
-      "name": "Deutsch",
-      "locale": "de-DE",
-      "document": "German"
     }
   ],
   "demo": [
@@ -37,14 +25,6 @@
     {
       "id": "English",
       "name": "English"
-    },
-    {
-      "id": "Spanish",
-      "name": "Español"
-    },
-    {
-      "id": "German",
-      "name": "Deutsch"
     }
   ]
 }

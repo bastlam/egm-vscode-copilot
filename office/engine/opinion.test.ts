@@ -70,9 +70,9 @@ test('a source outside the project is not read', () => {
 test('an answer without the parts asked for gives no document; an open question has no options', () => {
   assert.equal(opinionDocument('Voici mon avis : SQLite.', CTX, { project: project(), language: 'French' }), undefined);
   const open: HelperContext = { ...CTX, options: undefined, question: 'Que faire ?', leadText: 'Deux constats restent.\n\nQue faire ?' };
-  const made = opinionDocument('[[PROJECT]]\nA\n[[FACTS]]\n- b', open, { project: project(), language: 'German' })!;
-  assert.match(made.text, /## Die Frage im Wortlaut\n\n> Deux constats restent\.\n>\n> Que faire \?\n\n## Was man/);
-  assert.doesNotMatch(opinionPrompt(open, { language: 'German' }), /\[\[OPTION/);
+  const made = opinionDocument('[[PROJECT]]\nA\n[[FACTS]]\n- b', open, { project: project(), language: 'French' })!;
+  assert.match(made.text, /## La question, mot pour mot\n\n> Deux constats restent\.\n>\n> Que faire \?\n\n## Ce qu’il faut savoir pour répondre/);
+  assert.doesNotMatch(opinionPrompt(open, { language: 'French' }), /\[\[OPTION/);
 });
 
 test('the prompt asks for what bears on the choice, without a recommendation', () => {
@@ -142,7 +142,7 @@ test('the document is written in the run, and found again for the same question'
 test('the viewer reads the answer part of a document, in every language', () => {
   const { readAnswers, newQuestions, editQuestion } = createRequire(import.meta.url)('../media/markdown.js');
   const { documents } = createRequire(import.meta.url)('../media/locales/_meta.json');
-  assert.equal(answerWords.length, 4);
+  assert.equal(answerWords.length, documents.length);
   // What the viewer writes is in the same words, language by language.
   for (const [i, { id: language }] of documents.entries()) {
     const { text } = editQuestion(newQuestions('T', language), { action: 'add', title: 'Q' });

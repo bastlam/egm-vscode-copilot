@@ -27,8 +27,8 @@ function pageOf(dir: string): string {
   } finally { loader._load = load; }
 }
 
-test('the interface is translated in English, French, Spanish and German at least, with the same keys', () => {
-  assert.deepEqual(i18n.LANGUAGES.slice(0, 4), ['en', 'fr', 'es', 'de']);
+test('the interface is translated in English and French at least, with the same keys', () => {
+  assert.deepEqual(i18n.LANGUAGES.slice(0, 2), ['en', 'fr']);
   const keys = Object.keys(i18n.STRINGS.en);
   for (const lang of i18n.LANGUAGES) {
     const own = Object.keys(i18n.STRINGS[lang]);
@@ -54,14 +54,17 @@ test('every key the extension and the panel use exists', () => {
 });
 
 test('the language follows the setting, else VS Code, else English; plurals and placeholders', () => {
-  assert.equal(i18n.resolveLanguage('es', 'fr'), 'es');
-  assert.equal(i18n.resolveLanguage('auto', 'de-CH'), 'de');
-  assert.equal(i18n.resolveLanguage('auto', 'ja'), 'en');
+  assert.equal(i18n.resolveLanguage('fr', 'en'), 'fr');
+  assert.equal(i18n.resolveLanguage('auto', 'fr-CH'), 'fr');
+  assert.equal(i18n.resolveLanguage('auto', 'xx'), 'en');
+  // A setting kept from a language no longer offered.
+  assert.equal(i18n.resolveLanguage('xx', 'fr'), 'fr');
+  assert.equal(i18n.resolveLanguage('xx', 'xx-YY'), 'en');
   const fr = i18n.translator('fr');
   assert.equal(fr.n('sev.blocker', 1), '1 bloquant');
   assert.equal(fr.n('sev.blocker', 3), '3 bloquants');
   assert.equal(i18n.translator('en').n('turns', 1), '1 turn');
-  assert.equal(i18n.translator('de')('p.wave', { n: 2 }), 'Welle 2');
+  assert.equal(i18n.translator('fr')('p.wave', { n: 2 }), 'vague 2');
   assert.equal(fr('unknown.key'), 'unknown.key');
 });
 
