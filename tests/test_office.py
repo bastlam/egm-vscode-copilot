@@ -27,7 +27,7 @@ class OfficePackagingTests(unittest.TestCase):
             types = archive.read("[Content_Types].xml").decode("utf-8")
         for required in ("extension/package.json", "extension/extension.cjs", "extension/engine/engine.ts",
                          "extension/engine/protocol.ts", "extension/engine/copilot.ts", "extension/media/office.html",
-                         "extension/media/scene.js", "extension/media/sprites.js", "extension/media/themes/kit.js", "extension/media/themes/modern.js", "extension/media/themes/dim.js", "extension/media/i18n.js", "extension/media/panel.js"):
+                         "extension/media/scene.js", "extension/media/vector.js", "extension/media/vector-sprites.js", "extension/media/vector-modern.js", "extension/media/vector-dim.js", "extension/media/sprites.js", "extension/media/themes/kit.js", "extension/media/themes/modern.js", "extension/media/themes/dim.js", "extension/media/i18n.js", "extension/media/panel.js"):
             self.assertIn(required, names)
         self.assertFalse([n for n in names if n.startswith("extension/dev/") or n.endswith(".test.ts")])
         self.assertFalse([n for n in names if n.startswith("extension/engine/fake-")], "no fake CLI of the tests")
@@ -67,10 +67,10 @@ class OfficePackagingTests(unittest.TestCase):
     def test_engine_and_media_references_resolve_inside_the_package(self):
         files = office.office_files()
         html = files["media/office.html"].decode("utf-8")
-        for placeholder in ("{{style}}", "{{locales}}", "{{i18n}}", "{{sprites}}", "{{themes}}", "{{scene}}", "{{panel}}", "{{markdown}}", "{{recognise}}", "{{demo}}", "{{csp}}", "{{nonce}}"):
+        for placeholder in ("{{style}}", "{{locales}}", "{{i18n}}", "{{sprites}}", "{{themes}}", "{{scene}}", "{{vectorSprites}}", "{{vectorModern}}", "{{vectorDim}}", "{{vector}}", "{{panel}}", "{{markdown}}", "{{recognise}}", "{{demo}}", "{{csp}}", "{{nonce}}"):
             self.assertIn(placeholder, html)
         extension = files["extension.cjs"].decode("utf-8")
-        for name in ("office.css", "i18n.js", "sprites.js", "scene.js", "panel.js", "markdown.js", "recognise.js", "demo.js", "office.html", "icon.svg"):
+        for name in ("office.css", "i18n.js", "sprites.js", "scene.js", "vector-sprites.js", "vector-modern.js", "vector-dim.js", "vector.js", "panel.js", "markdown.js", "recognise.js", "demo.js", "office.html", "icon.svg"):
             self.assertIn(f"media/{name}", files)
             self.assertIn(name, extension)
         self.assertIn("'engine', 'engine.ts'", extension)

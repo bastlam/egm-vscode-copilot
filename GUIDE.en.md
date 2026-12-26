@@ -532,6 +532,12 @@ the workspace if it is already set there, otherwise in the user settings). The f
 the top-left corner of the scene also draws another room, for this panel only: the setting
 stays.
 
+**Drawing (experimental).** The `egmOffice.renderer` setting, also under the office's gear, is
+`pixel` (**Pixel art**, the default) or `vector` (**Vector**), which draws the three offices
+(`classic`, `modern`, `dim`) with smooth shapes, sharp at any size. The characters, their clothes,
+their moves and the clicks are the same. Any other theme, picked or drawn by Random, stays in pixel
+art. To see vector at every opening, pick one of the three offices as the theme too.
+
 **Company themes.** Another VS Code extension can bring rooms of its own, in a company's colours
 for instance. Installing it changes nothing by itself: its themes join the **Change the office
 theme** command, under "Themes from extensions", with the extension that brings them, and

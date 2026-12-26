@@ -100,7 +100,7 @@ un brainstorm ou une revue joués dans le bureau, sans modèle ni jeton.
 - **Langues** : `egmOffice.uiLanguage` pour l'interface, `egmOffice.language` pour les
   échanges et les livrables.
 - **Réglages** : la **roue dentée** du bureau, à droite d'**Aide**, réunit les plus utiles :
-  langues, thème, taille du texte, notifications.
+  langues, thème, style de dessin, taille du texte, notifications.
 - **Aide** : le bouton **Aide** du bureau résume les commandes, les personnages et les réglages.
 
 ## Pour aller plus loin

@@ -605,6 +605,13 @@ réglage `egmOffice.theme` (de l'espace de travail s'il y est déjà fixé, sino
 l'utilisateur). Le dé discret en haut à gauche de la scène tire lui aussi une autre pièce, pour
 ce panneau seulement : le réglage ne change pas.
 
+**Style de dessin (expérimental).** Le réglage `egmOffice.renderer`, aussi dans la roue dentée du
+bureau, choisit entre `pixel` (**Pixel art**, par défaut) et `vector` (**Vectoriel**), qui dessine les
+trois bureaux (`classic`, `modern`, `dim`) en formes lisses, nettes à toutes les tailles. Les
+personnages, leurs costumes, leurs déplacements et les clics sont les mêmes. Tout autre thème, tiré
+par « Aléatoire » ou choisi, reste en pixel art. Pour voir le vectoriel à chaque ouverture, choisissez
+aussi l'un des trois bureaux comme thème.
+
 **Thèmes d'entreprise.** Une autre extension VS Code peut apporter ses propres pièces, par
 exemple aux couleurs d'une entreprise. Une fois installée, elle ne change rien d'elle-même :
 ses thèmes s'ajoutent à la commande **Changer le thème du bureau**, sous « Thèmes des

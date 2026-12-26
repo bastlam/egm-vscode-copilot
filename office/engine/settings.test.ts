@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 const { FONT_SIZE, fontSize, settingUpdates } = require('../settings.cjs');
 const office = join(import.meta.dirname, '..');
 const { properties } = JSON.parse(readFileSync(join(office, 'package.json'), 'utf8')).contributes.configuration;
-const enums = Object.fromEntries(['uiLanguage', 'language', 'theme'].map((key) => [key, properties[`egmOffice.${key}`].enum]));
+const enums = Object.fromEntries(['uiLanguage', 'language', 'theme', 'renderer'].map((key) => [key, properties[`egmOffice.${key}`].enum]));
 const themes = [{ id: 'acme.themes/lobby' }];
 const updates = (key: unknown, value: unknown) => settingUpdates(key, value, { enums, themes });
 
@@ -17,6 +17,7 @@ test('a choice of the welcome screen saves its setting', () => {
   assert.deepEqual(updates('uiLanguage', 'fr'), [['uiLanguage', 'fr']]);
   assert.deepEqual(updates('language', 'French'), [['language', 'French']]);
   assert.deepEqual(updates('theme', 'none'), [['theme', 'none']]);
+  assert.deepEqual(updates('renderer', 'vector'), [['renderer', 'vector']]);
   // Another extension's theme: its name first, the room is then drawn once.
   assert.deepEqual(updates('theme', 'acme.themes/lobby'), [['extensionTheme', 'acme.themes/lobby'], ['theme', 'extension']]);
 });
@@ -43,6 +44,7 @@ test('any other setting or value is refused', () => {
   assert.equal(updates('claudePath', 'x'), undefined);
   assert.equal(updates('uiLanguage', 'xx'), undefined);
   assert.equal(updates('theme', 'extension'), undefined);
+  assert.equal(updates('renderer', '3d'), undefined);
   assert.equal(updates('theme', 'acme.themes/unknown'), undefined);
   assert.equal(updates(undefined, undefined), undefined);
 });
