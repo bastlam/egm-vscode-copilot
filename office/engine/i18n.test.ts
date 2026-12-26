@@ -107,6 +107,23 @@ test('the same interface languages everywhere: _meta.json, the catalogs, the set
   assert.equal(i18n.documentLanguage('ja'), 'English');
 });
 
+test('the words of a document: a file for each language, complete, none twice in the same role', () => {
+  const documents: string[] = meta.documents.map(({ id }: { id: string }) => id);
+  assert.deepEqual(readdirSync(join(locales, 'documents')).sort(), documents.map((id) => `${id}.json`).sort());
+  const english = json(locales, 'documents', 'English.json');
+  const headings = new Set<string>();
+  for (const id of documents) {
+    const words = json(locales, 'documents', `${id}.json`);
+    assert.deepEqual(Object.keys(words).sort(), Object.keys(english).sort(), id);
+    assert.equal(words.fields.length, 4, id);
+    for (const text of [...Object.entries(words).filter(([key]) => key !== 'fields').map(([, value]) => value), ...words.fields]) assert.ok(typeof text === 'string' && text.trim(), id);
+    // A label is read up to its « : », and the heading of the answers tells the document's language.
+    assert.deepEqual([...words.fields, words.decision].filter((label) => label.includes(':')), [], id);
+    headings.add(words.answer.toLowerCase()).add(words.note.toLowerCase());
+  }
+  assert.equal(headings.size, documents.length * 2);
+});
+
 test('a catalog holds texts only; the help is a list of lines, the same in each language', () => {
   const lines = json(locales, 'ui', 'en.json')['html.helpBody'].length;
   for (const lang of i18n.LANGUAGES) {
@@ -156,6 +173,8 @@ test('the page brings the panel the same texts, whatever characters they hold', 
     vm.runInNewContext(readFileSync(join(office, 'media', 'i18n.js'), 'utf8'), { window });
     assert.deepEqual(JSON.parse(JSON.stringify(window.EGMI18n.STRINGS)), i18n.STRINGS);
     assert.deepEqual([...window.EGMI18n.LANGUAGES], i18n.LANGUAGES);
+    vm.runInNewContext(readFileSync(join(office, 'media', 'markdown.js'), 'utf8'), { window });
+    assert.deepEqual(JSON.parse(JSON.stringify(window.EGMMarkdown.WORDS)), require('../media/markdown.js').WORDS);
     assert.equal(window.EGMI18n.translator('fr')(key), odd);
   } finally {
     i18n.STRINGS.fr[key] = before;

@@ -1,0 +1,27 @@
+{
+  "title": "Su opinión sobre una pregunta",
+  "intro": "Preparado por un agente a partir de los archivos del proyecto y releído por la persona que se lo envía.",
+  "notShared": "Aún no está en el repositorio compartido, o ha cambiado desde entonces",
+  "project": "El proyecto y el estudio",
+  "question": "La pregunta, palabra por palabra",
+  "facts": "Lo que hay que saber para responder",
+  "options": "Lo que implica aquí cada opción",
+  "option": "Opción",
+  "change": "Cambiar de decisión más adelante",
+  "excerpts": "Extractos útiles",
+  "source": "Fuente",
+  "unknown": "Lo que no sabemos",
+  "answer": "Su respuesta",
+  "fields": [
+    "Su elección",
+    "Por qué",
+    "Condiciones o puntos por comprobar",
+    "Nombre y fecha"
+  ],
+  "subject": "Lo que se le pide decidir",
+  "points": "Los puntos, uno por uno",
+  "others": "Otros puntos aún abiertos",
+  "origin": "De dónde viene esta petición: la pregunta de la herramienta",
+  "decision": "Su decisión",
+  "note": "Información añadida"
+}

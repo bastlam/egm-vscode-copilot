@@ -1,0 +1,27 @@
+{
+  "title": "Votre avis sur une question",
+  "intro": "Préparé par un agent à partir des fichiers du projet, puis relu par la personne qui vous l’envoie.",
+  "notShared": "Pas encore dans le dépôt partagé, ou modifié depuis",
+  "project": "Le projet et l’étude",
+  "question": "La question, mot pour mot",
+  "facts": "Ce qu’il faut savoir pour répondre",
+  "options": "Ce que chaque option implique ici",
+  "option": "Option",
+  "change": "Revenir sur ce choix plus tard",
+  "excerpts": "Extraits utiles",
+  "source": "Source",
+  "unknown": "Ce qu’on ne sait pas",
+  "answer": "Votre réponse",
+  "fields": [
+    "Votre choix",
+    "Pourquoi",
+    "Conditions ou points à vérifier",
+    "Nom et date"
+  ],
+  "subject": "Ce qu’on vous demande de trancher",
+  "points": "Les points, un par un",
+  "others": "Autres points encore ouverts",
+  "origin": "D’où vient cette demande : la question posée par l’outil",
+  "decision": "Votre décision",
+  "note": "Informations ajoutées"
+}

@@ -21,45 +21,11 @@ interface Words {
   answer: string; fields: string[];
   /** When the reader settles points (review findings) rather than the question itself. */
   subject: string; points: string; others: string; origin: string; decision: string;
+  /** Heading of what the person adds in the viewer (media/markdown.js, readNote). */
+  note: string;
 }
-const WORDS: Record<string, Words> = {
-  English: {
-    title: 'Your opinion on a question', intro: 'Prepared by an agent from the project’s files, then read over by the person who sends it to you.',
-    notShared: 'Not in the shared repository yet, or changed since', project: 'The project and the study', question: 'The question, word for word',
-    facts: 'What to know before answering', options: 'What each option means here', option: 'Option', change: 'Changing your mind later',
-    excerpts: 'Useful excerpts', source: 'Source', unknown: 'What we do not know', answer: 'Your answer',
-    fields: ['Your choice', 'Why', 'Conditions, or points to check', 'Name and date'],
-    subject: 'What you are asked to settle', points: 'The points, one by one', others: 'Other points still open',
-    origin: 'Where this comes from: the question asked by the tool', decision: 'Your decision',
-  },
-  French: {
-    title: 'Votre avis sur une question', intro: 'Préparé par un agent à partir des fichiers du projet, puis relu par la personne qui vous l’envoie.',
-    notShared: 'Pas encore dans le dépôt partagé, ou modifié depuis', project: 'Le projet et l’étude', question: 'La question, mot pour mot',
-    facts: 'Ce qu’il faut savoir pour répondre', options: 'Ce que chaque option implique ici', option: 'Option', change: 'Revenir sur ce choix plus tard',
-    excerpts: 'Extraits utiles', source: 'Source', unknown: 'Ce qu’on ne sait pas', answer: 'Votre réponse',
-    fields: ['Votre choix', 'Pourquoi', 'Conditions ou points à vérifier', 'Nom et date'],
-    subject: 'Ce qu’on vous demande de trancher', points: 'Les points, un par un', others: 'Autres points encore ouverts',
-    origin: 'D’où vient cette demande : la question posée par l’outil', decision: 'Votre décision',
-  },
-  Spanish: {
-    title: 'Su opinión sobre una pregunta', intro: 'Preparado por un agente a partir de los archivos del proyecto y releído por la persona que se lo envía.',
-    notShared: 'Aún no está en el repositorio compartido, o ha cambiado desde entonces', project: 'El proyecto y el estudio', question: 'La pregunta, palabra por palabra',
-    facts: 'Lo que hay que saber para responder', options: 'Lo que implica aquí cada opción', option: 'Opción', change: 'Cambiar de decisión más adelante',
-    excerpts: 'Extractos útiles', source: 'Fuente', unknown: 'Lo que no sabemos', answer: 'Su respuesta',
-    fields: ['Su elección', 'Por qué', 'Condiciones o puntos por comprobar', 'Nombre y fecha'],
-    subject: 'Lo que se le pide decidir', points: 'Los puntos, uno por uno', others: 'Otros puntos aún abiertos',
-    origin: 'De dónde viene esta petición: la pregunta de la herramienta', decision: 'Su decisión',
-  },
-  German: {
-    title: 'Ihre Meinung zu einer Frage', intro: 'Von einem Agenten aus den Projektdateien erstellt und von der Person gelesen, die es Ihnen schickt.',
-    notShared: 'Noch nicht im gemeinsamen Repository oder seitdem geändert', project: 'Das Projekt und die Studie', question: 'Die Frage im Wortlaut',
-    facts: 'Was man für die Antwort wissen muss', options: 'Was jede Option hier bedeutet', option: 'Option', change: 'Die Entscheidung später ändern',
-    excerpts: 'Nützliche Auszüge', source: 'Quelle', unknown: 'Was wir nicht wissen', answer: 'Ihre Antwort',
-    fields: ['Ihre Wahl', 'Warum', 'Bedingungen oder zu prüfende Punkte', 'Name und Datum'],
-    subject: 'Was Sie entscheiden sollen', points: 'Die Punkte im Einzelnen', others: 'Weitere offene Punkte',
-    origin: 'Woher diese Anfrage kommt: die Frage des Werkzeugs', decision: 'Ihre Entscheidung',
-  },
-};
+/** By language, as egmOffice.language names it: media/locales/documents/, read by media/markdown.js. */
+const WORDS: Record<string, Words> = markdown.WORDS;
 const wordsOf = (language: string): Words => WORDS[language] ?? WORDS.English;
 
 /** Every heading and field of the part to fill in, in every language (media/markdown.js reads them). */
