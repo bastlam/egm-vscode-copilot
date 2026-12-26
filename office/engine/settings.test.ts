@@ -41,7 +41,7 @@ test('the text size stays within the bounds of the setting', () => {
 
 test('any other setting or value is refused', () => {
   assert.equal(updates('claudePath', 'x'), undefined);
-  assert.equal(updates('uiLanguage', 'it'), undefined);
+  assert.equal(updates('uiLanguage', 'xx'), undefined);
   assert.equal(updates('theme', 'extension'), undefined);
   assert.equal(updates('theme', 'acme.themes/unknown'), undefined);
   assert.equal(updates(undefined, undefined), undefined);

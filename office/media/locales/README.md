@@ -69,8 +69,36 @@ each question, `excerpts` the main finding of each Goldfish.
 | `theme.*` | Rooms of the office |
 | `demo.*` | Choice of the demo (its story is in `demo/`) |
 
+## Adding a language
+
+**Of the interface**, for example Italian (`it`). No JavaScript to change:
+
+1. `ui/it.json`: a copy of `ui/en.json`, translated.
+2. `_meta.json`, under `ui`: `{ "id": "it", "name": "Italiano", "locale": "it-IT", "document": "English" }`.
+   `document` is one of the languages listed under `documents`.
+3. `office/package.json`, setting `egmOffice.uiLanguage`: `it` in `enum` and `Italiano` in
+   `enumItemLabels`, at the same position.
+4. `office/package.nls.it.json`: a copy of `office/package.nls.json`, translated.
+
+Only the plural forms `one` and `other` are used: a language that needs more (Polish, Russian…), or
+is written from right to left, needs work in the code first.
+
+**Of the demo**, for a language of the interface: `demo/it.json`, and `it` under `demo` in `_meta.json`.
+
+**Of the documents**, a separate choice (it does not need the interface in that language):
+
+1. `documents/Italian.json`, and `{ "id": "Italian", "name": "Italiano" }` under `documents` in
+   `_meta.json`; the name in English is what the agents are told.
+2. `office/package.json`, setting `egmOffice.language`: `enum` and `enumItemLabels`.
+3. In the code, the words EGM Office looks for in what the agents write: a report's name (`next.cjs`,
+   `extension.cjs`, `panel.js`), a pause (`restore.cjs`, `panel.js`), severities (`engine/protocol.ts`,
+   `panel.js`). Without them the documents are written, but these are not recognised. Add their tests too.
+
+The guides (`GUIDE.md`, `GUIDE.en.md`) name the languages: update them as well.
+
 ## Checking
 
-`npm test` in `office/` checks the keys, the `{names}`, the tags of the help and that the languages
-are the same everywhere. To see the texts in place, open `dev/preview.html` through a local server
+`npm test` in `office/` checks the keys and their order, the `{names}`, the plurals, the tags of the
+help and that the languages are the same everywhere; it names the file and the key. It also lists the
+texts that are the same as in English, which may be right (names) or forgotten. To see the texts in place, open `dev/preview.html` through a local server
 (`python -m http.server --directory office`), with `?lang=<language>`.
