@@ -59,24 +59,6 @@ const WORDS: Record<string, Words> = {
     subject: 'Was Sie entscheiden sollen', points: 'Die Punkte im Einzelnen', others: 'Weitere offene Punkte',
     origin: 'Woher diese Anfrage kommt: die Frage des Werkzeugs', decision: 'Ihre Entscheidung',
   },
-  Italian: {
-    title: 'La sua opinione su una domanda', intro: 'Preparato da un agente a partire dai file del progetto e riletto dalla persona che glielo invia.',
-    notShared: 'Non ancora nel repository condiviso, o modificato da allora', project: 'Il progetto e lo studio', question: 'La domanda, parola per parola',
-    facts: 'Cosa sapere per rispondere', options: 'Cosa comporta qui ogni opzione', option: 'Opzione', change: 'Cambiare idea più avanti',
-    excerpts: 'Estratti utili', source: 'Fonte', unknown: 'Cosa non sappiamo', answer: 'La sua risposta',
-    fields: ['La sua scelta', 'Perché', 'Condizioni o punti da verificare', 'Nome e data'],
-    subject: 'Che cosa le si chiede di decidere', points: 'I punti, uno per uno', others: 'Altri punti ancora aperti',
-    origin: 'Da dove viene la richiesta: la domanda dello strumento', decision: 'La sua decisione',
-  },
-  Portuguese: {
-    title: 'A sua opinião sobre uma pergunta', intro: 'Preparado por um agente a partir dos ficheiros do projeto e relido pela pessoa que lho envia.',
-    notShared: 'Ainda não está no repositório partilhado, ou foi alterado entretanto', project: 'O projeto e o estudo', question: 'A pergunta, palavra por palavra',
-    facts: 'O que é preciso saber para responder', options: 'O que cada opção implica aqui', option: 'Opção', change: 'Mudar de decisão mais tarde',
-    excerpts: 'Excertos úteis', source: 'Fonte', unknown: 'O que não sabemos', answer: 'A sua resposta',
-    fields: ['A sua escolha', 'Porquê', 'Condições ou pontos a verificar', 'Nome e data'],
-    subject: 'O que lhe pedimos que decida', points: 'Os pontos, um a um', others: 'Outros pontos ainda em aberto',
-    origin: 'De onde vem este pedido: a pergunta da ferramenta', decision: 'A sua decisão',
-  },
 };
 const wordsOf = (language: string): Words => WORDS[language] ?? WORDS.English;
 

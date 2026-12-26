@@ -176,15 +176,15 @@
    * The answer part of a document prepared for someone's opinion (engine/opinion.ts, WORDS): its
    * heading and its field labels, in every language a document is written in.
    */
-  const ANSWER_HEADINGS = ['Your answer', 'Votre réponse', 'Su respuesta', 'Ihre Antwort', 'La sua risposta', 'A sua resposta'];
+  const ANSWER_HEADINGS = ['Your answer', 'Votre réponse', 'Su respuesta', 'Ihre Antwort'];
   const ANSWER_LABELS = {
-    answer: ['Your choice', 'Your decision', 'Votre choix', 'Votre décision', 'Su elección', 'Su decisión', 'Ihre Wahl', 'Ihre Entscheidung', 'La sua scelta', 'La sua decisione', 'A sua escolha', 'A sua decisão'],
-    why: ['Why', 'Pourquoi', 'Por qué', 'Warum', 'Perché', 'Porquê'],
-    check: ['Conditions, or points to check', 'Conditions ou points à vérifier', 'Condiciones o puntos por comprobar', 'Bedingungen oder zu prüfende Punkte', 'Condizioni o punti da verificare', 'Condições ou pontos a verificar'],
-    name: ['Name and date', 'Nom et date', 'Nombre y fecha', 'Name und Datum', 'Nome e data', 'Nome e data'],
+    answer: ['Your choice', 'Your decision', 'Votre choix', 'Votre décision', 'Su elección', 'Su decisión', 'Ihre Wahl', 'Ihre Entscheidung'],
+    why: ['Why', 'Pourquoi', 'Por qué', 'Warum'],
+    check: ['Conditions, or points to check', 'Conditions ou points à vérifier', 'Condiciones o puntos por comprobar', 'Bedingungen oder zu prüfende Punkte'],
+    name: ['Name and date', 'Nom et date', 'Nombre y fecha', 'Name und Datum'],
   };
   /** The languages of the lists above, in their order (`answer` has two labels for each). */
-  const ANSWER_LANGUAGES = ['English', 'French', 'Spanish', 'German', 'Italian', 'Portuguese'];
+  const ANSWER_LANGUAGES = ['English', 'French', 'Spanish', 'German'];
   const labelKey = (text) => String(text).replace(/[*_#]/g, '').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
   const HEADING_KEYS = new Set(ANSWER_HEADINGS.map(labelKey));
   const LABEL_KINDS = new Map(Object.entries(ANSWER_LABELS).flatMap(([kind, labels]) => labels.map((label) => [labelKey(label), kind])));
@@ -363,7 +363,7 @@
   }
 
   /** Heading of what the person adds to a document prepared by the dunce, in the languages above. */
-  const NOTE_HEADINGS = ['Added information', 'Informations ajoutées', 'Información añadida', 'Ergänzende Informationen', 'Informazioni aggiunte', 'Informações adicionadas'];
+  const NOTE_HEADINGS = ['Added information', 'Informations ajoutées', 'Información añadida', 'Ergänzende Informationen'];
   const NOTE_KEYS = new Set(NOTE_HEADINGS.map(labelKey));
 
   /**

@@ -596,8 +596,6 @@ const LANGUAGES = [
   { label: 'English', language: 'English' },
   { label: 'Español', language: 'Spanish' },
   { label: 'Deutsch', language: 'German' },
-  { label: 'Italiano', language: 'Italian' },
-  { label: 'Português', language: 'Portuguese' },
 ];
 
 /** The configured language, or a pick (last choice first) when the setting is "ask". */

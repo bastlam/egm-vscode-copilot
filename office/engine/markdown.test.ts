@@ -139,11 +139,16 @@ test('questions are written in a new questionnaire, or in a document that had no
   text = editQuestion(text, { action: 'add', title: 'Export?' }).text;
   assert.deepEqual(readQuestions(text).questions.map((q: any) => [q.title, q.detail]), [['1. Welche Datenbank?', 'SQLite oder Postgres'], ['2. Export?', '']]);
   assert.deepEqual(readAnswers(text).fields.map((f: any) => f.kind), ['answer', 'why', 'answer', 'why', 'name']);
-  const plain = editQuestion('# Notes\n\n```\n## Your answer\n```\n', { action: 'add', title: 'Q', language: 'Italian' }).text;
-  assert.ok(plain.startsWith('# Notes\n\n```\n## Your answer\n```\n\n## La sua risposta\n\n### 1. Q\n\n- **La sua decisione** : '));
+  const plain = editQuestion('# Notes\n\n```\n## Your answer\n```\n', { action: 'add', title: 'Q', language: 'Spanish' }).text;
+  assert.ok(plain.startsWith('# Notes\n\n```\n## Your answer\n```\n\n## Su respuesta\n\n### 1. Q\n\n- **Su decisión** : '));
   // The single question of the choice form is the Elephant's: a new one goes after it.
   const choice = editQuestion('## Your answer\n\n- **Your choice** : A\n- **Why** : \n- **Name and date** : Bob\n', { action: 'add', title: 'And?' }).text;
   assert.deepEqual(readAnswers(choice).fields.map((f: any) => [f.point, f.value]), [['', 'A'], ['', ''], ['1. And?', ''], ['1. And?', ''], ['', 'Bob']]);
+});
+
+test('a language typed by hand, without words of its own, gets the English ones', () => {
+  const text = editQuestion(newQuestions('T', 'Italian'), { action: 'add', title: 'Q', language: 'Italian' }).text;
+  assert.equal(text, editQuestion(newQuestions('T', 'English'), { action: 'add', title: 'Q' }).text);
 });
 
 test('the context of a questionnaire is written, changed and removed without touching its questions', () => {
