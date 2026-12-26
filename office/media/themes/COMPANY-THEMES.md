@@ -81,6 +81,12 @@ font in the file, as an array of strings per glyph, works well at this scale). K
 README's rules: the same layout and footprints, the lens colour visible on the Goldfish, no
 `Math.random`, `globalAlpha` restored, a report of its own on the desks.
 
+## Pixel art only, for now
+
+The setting `egmOffice.renderer` on `vector` draws EGM Office's own three offices with smooth shapes.
+The contract below has no vector drawing: a theme of an extension keeps its pixel art whatever this
+setting. `window.EGMVectorSprites` is internal and may change at any time: do not use it.
+
 ## The contract (`themesApi: 1`)
 
 What a theme of another extension may rely on, and what EGM Office keeps stable within a
