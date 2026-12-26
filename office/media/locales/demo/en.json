@@ -1,0 +1,197 @@
+{
+  "project": "online-shop (demo)",
+  "brainstorm": "Demo — Brainstorm",
+  "review": "Demo — Review",
+  "model": "demo, no token",
+  "bIdea": "Export the orders as CSV for accounting.\nToday, accounting types every month’s orders again by hand into its software.\nIdea: an export filtered by period, for accounting roles only.",
+  "bTurn1": "Demo: nothing is sent to a model.\n\nI restate the idea as a problem: accounting types the orders again every month. Starting assumption: a CSV export filtered by period. I start seven goldfish, each with a different lens and a fresh context.\n\nEGM-OFFICE: WAIT",
+  "bTurn2": "The seven reports are in. I wrote a synthesis and a brief in docs/brief-export.md.",
+  "bGate": "Brainstorm done: 3 blockers, 12 major, 11 minor. The brief is ready. What next?",
+  "bOptions": [
+    "Approve the brief and go on to the design",
+    "Rework the brief with the agent",
+    "Pause"
+  ],
+  "bTurn3": "Brief approved. One open point remains to settle before the design.",
+  "bGate2": "The brief leaves refunded orders open. Include them in the export?",
+  "bOptions2": [
+    "Yes, with a “refunded” column",
+    "No, paid orders only",
+    "Leave it open for the design"
+  ],
+  "bTurn4": "Noted in the brief. The demo stops here: in a real action, the elephant would move on to the design document (egm-design).\n\nEGM-OFFICE: DONE",
+  "rTurn1": "Demo: nothing is sent to a model.\n\nScope of step 7: lines 1 to 120 of docs/design-export.md. I start three independent goldfish.\n\nEGM-OFFICE: WAIT",
+  "rTurn2": "Synthesis written to docs/critic_report.md.",
+  "rGate": "Step 7 (critical review) done: 3 blockers, 9 major, 7 minor in critic_report.md. How to go on?",
+  "rOptions": [
+    "Go on to step 8: big-picture review",
+    "Resolve the findings with the agent",
+    "Pause the review"
+  ],
+  "rTurn3": "Findings recorded. One last question before going on.",
+  "rGate2": "The 3 blockers of critic_report.md are still open. Keep them for the next review?",
+  "rOptions2": [
+    "Yes, keep them open",
+    "No, mark them as accepted"
+  ],
+  "rTurn4": "Noted. The demo stops here: in a real action the elephant would go on with the workflow.\n\nEGM-OFFICE: DONE",
+  "helpModel": "demo, no token",
+  "activity": {
+    "leadThought": "I read the document and the step’s instructions again before choosing the reviewers.",
+    "leadThought2": "Three lenses are enough here: design, structure, style. I write their instructions.",
+    "leadMessage": "The reviewers are on their way; I wait for their reports.",
+    "fishThought": "I start by reading the whole document, then I check what it claims in the code.",
+    "fishThought2": "The PDF export module does not exist yet, though the document takes it for granted.",
+    "excerpt": "# Order export\n\n## Goal\nLet orders be exported as CSV and PDF…",
+    "written": "File written.",
+    "missing": "File not found: src/export/pdf.ts",
+    "webQuery": "accounting export refunded orders best practices",
+    "webFound": "3 results: credit notes in accounting, exports by period, cancelled orders.",
+    "synthThought": "I gather the reports before writing the synthesis.",
+    "history": "a1b2c3d Export: CSV first\n9f8e7d6 Orders: data model",
+    "refunds": "src/orders/order.ts:9:  refundedAt?: Date",
+    "pauseThought": "I note where we stand, to resume at the same point.",
+    "lastThought": "I note the answer before going on."
+  },
+  "opinion": {
+    "heading": "Your answer",
+    "reply": [
+      "First option",
+      "It is needed once a month, by two people: no need for more.",
+      "Ask accounting whether one more column is accepted.",
+      "Nadia, 23 December"
+    ],
+    "text": [
+      "# Your opinion on a question",
+      "",
+      "_Example from the demo, written in advance: no model was called._",
+      "",
+      "## The project and the study",
+      "",
+      "An online shop. Accounting types the orders again by hand every month; the study is about a CSV export.",
+      "",
+      "## The question, word for word",
+      "",
+      "> {question}",
+      "",
+      "{options}",
+      "",
+      "## What to know before answering",
+      "",
+      "- **Use**: the export serves two people, once a month. (docs/design-export.md, Goal)",
+      "- **Refunds**: their volume is not given anywhere.",
+      "",
+      "## What we do not know",
+      "",
+      "- Does the accounting software accept one more column?",
+      "",
+      "## Your answer",
+      "",
+      "- **Your choice** : ",
+      "- **Why** : ",
+      "- **Conditions, or points to check** : ",
+      "- **Name and date** : ",
+      ""
+    ]
+  },
+  "helpCost": "no request in the demo",
+  "helpIntro": "Demo: I read nothing, this answer is written in advance.\n\n",
+  "help": {
+    "brainstorm": [
+      "The 3 blockers are about the design (authorization, a missing section), not the need itself: you can **approve the brief**. Keep the open point of refunded orders in mind: it must be settled before the design.\n\n```answer\nApprove the brief and settle refunded orders first.\n```",
+      "For accounting, a refund is an entry of its own: **including them with a column** keeps the export true to the books, and the reader filters if needed.\n\n```answer\nYes, with a “refunded” column and the refund date.\n```"
+    ],
+    "review": [
+      "The blockers of critic_report.md are of two kinds: the missing authorization is a design flaw, the missing section a matter of form. **Resolving them with the agent** now avoids meeting them again at step 8.\n\n```answer\nResolve the authorization blocker first, then go on to step 8.\n```",
+      "Keep them **open**: a finding marked as accepted without a fix is no longer read by the next goldfish.\n\n```answer\nYes, keep them open.\n```"
+    ]
+  },
+  "helpResumed": "Resuming our previous conversation. Mind that the document and the reports may have changed since; in a real action I would read them again.\n\n",
+  "helpMore": "In the demo I do not really think: in a real action I would read the question, the document and the goldfish reports to answer you.",
+  "excerpts": {
+    "zoom_out": "The real need is the monthly closing: a scheduled export may be enough.",
+    "inventive_catalyst": "False trade-off: fast export or safe export? Both, as a stream.",
+    "design_critic": "Authentication without authorization: any user exports every order.",
+    "structural": "No “Alternatives considered” section.",
+    "comprehension": "“Reconciliation” is never defined: a new reader gets lost.",
+    "implementation_readiness": "No acceptance criterion for refunded orders.",
+    "codebase_details": "orders/export.py already exists: reuse it instead of writing a second one.",
+    "style": "“Really annoying”: subjective wording, replace it with a fact."
+  },
+  "lenses": {
+    "zoom_out": "Zoom out",
+    "inventive_catalyst": "Inventive catalyst",
+    "design_critic": "Design critic",
+    "structural": "Structure",
+    "comprehension": "Comprehension",
+    "implementation_readiness": "Implementation readiness",
+    "codebase_details": "Codebase details",
+    "style": "Style"
+  },
+  "severity": {
+    "blocker": "Blocker",
+    "major": "Major",
+    "nit": "Minor"
+  },
+  "more": [
+    "The document does not say what happens when the export fails halfway.",
+    "A sample of the produced file would help the reader.",
+    "The expected volume (orders per month) is not given.",
+    "Two terms name the same thing: “order” and “sale”.",
+    "The format of amounts (decimal separator, currency) is not set."
+  ],
+  "reportTitle": "Goldfish report (demo): {lens}",
+  "reportNote": "Made-up report of the EGM Office demo: no model was called.",
+  "findings": "Findings",
+  "holds": "What holds",
+  "holdsItem": "The scope is short and clear.",
+  "brief": [
+    "# Brief (demo): order export",
+    "",
+    "> Made-up document of the EGM Office demo.",
+    "",
+    "## Problem",
+    "",
+    "Every month, accounting types the orders in again by hand.",
+    "",
+    "## Proposal",
+    "",
+    "A scheduled CSV export, filtered by period, for accounting roles only.",
+    "",
+    "## Open points",
+    "",
+    "- Refunded orders: in or out?",
+    "- Time zone of the dates.",
+    ""
+  ],
+  "design": [
+    "# Design (demo): order export",
+    "",
+    "> Made-up document of the EGM Office demo.",
+    "",
+    "## Goal",
+    "",
+    "Let accounting export a period’s orders as CSV.",
+    "",
+    "## Solution",
+    "",
+    "An « Export » button on the order list, open to any signed-in user, writes a CSV file of the filtered orders.",
+    "",
+    "## Open points",
+    "",
+    "- Refunded orders: included or not?",
+    ""
+  ],
+  "critic": [
+    "# Critical report (demo)",
+    "",
+    "> Made-up document of the EGM Office demo.",
+    "",
+    "| Severity | Finding |",
+    "| --- | --- |",
+    "| Blocker | Authentication without authorization |",
+    "| Blocker | No “Alternatives considered” section |",
+    "| Major | “Really annoying”: subjective wording |",
+    ""
+  ]
+}

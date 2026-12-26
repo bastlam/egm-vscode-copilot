@@ -1,0 +1,197 @@
+{
+  "project": "boutique-en-ligne (démo)",
+  "brainstorm": "Démo — Brainstorm",
+  "review": "Démo — Revue",
+  "model": "démo, aucun jeton",
+  "bIdea": "Exporter les commandes en CSV pour la comptabilité.\nAujourd’hui, la comptabilité ressaisit chaque mois les commandes à la main dans son logiciel.\nIdée : un export filtré par période, réservé aux rôles comptables.",
+  "bTurn1": "Démo : rien n’est envoyé à un modèle.\n\nJe reformule l’idée en problème : la comptabilité ressaisit les commandes chaque mois. Hypothèse de départ : un export CSV filtré par période. Je lance sept goldfish, chacun avec une lentille différente et un contexte vierge.\n\nEGM-OFFICE: WAIT",
+  "bTurn2": "Les sept rapports sont arrivés. J’en ai fait une synthèse et un brief dans docs/brief-export.md.",
+  "bGate": "Brainstorm terminé : 3 bloquants, 12 majeurs, 11 mineurs. Le brief est prêt. Que faire ?",
+  "bOptions": [
+    "Valider le brief et passer à la conception",
+    "Retravailler le brief avec l’agent",
+    "Mettre en pause"
+  ],
+  "bTurn3": "Brief validé. Il reste un point ouvert à trancher avant la conception.",
+  "bGate2": "Le brief laisse ouvert le sort des commandes remboursées. Les inclure dans l’export ?",
+  "bOptions2": [
+    "Oui, avec une colonne « remboursée »",
+    "Non, seulement les commandes payées",
+    "Laisser le point ouvert pour la conception"
+  ],
+  "bTurn4": "Noté dans le brief. La démo s’arrête ici : avec une vraie action, l’éléphant passerait au document de conception (egm-design).\n\nEGM-OFFICE: DONE",
+  "rTurn1": "Démo : rien n’est envoyé à un modèle.\n\nPortée de l’étape 7 : lignes 1 à 120 de docs/design-export.md. Je lance trois goldfish indépendants.\n\nEGM-OFFICE: WAIT",
+  "rTurn2": "Synthèse écrite dans docs/critic_report.md.",
+  "rGate": "Étape 7 (revue critique) terminée : 3 bloquants, 9 majeurs, 7 mineurs dans critic_report.md. Comment poursuivre ?",
+  "rOptions": [
+    "Passer à l’étape 8 : revue de la vue d’ensemble",
+    "Résoudre les constats avec l’agent",
+    "Mettre la revue en pause"
+  ],
+  "rTurn3": "Constats enregistrés. Avant de continuer, une dernière question.",
+  "rGate2": "Les 3 bloquants de critic_report.md restent ouverts. Les garder pour la prochaine revue ?",
+  "rOptions2": [
+    "Oui, les garder ouverts",
+    "Non, les marquer comme acceptés"
+  ],
+  "rTurn4": "Noté. La démo s’arrête ici : avec une vraie action, l’éléphant continuerait le workflow.\n\nEGM-OFFICE: DONE",
+  "helpModel": "démo, aucun jeton",
+  "activity": {
+    "leadThought": "Je relis le document et les consignes de l’étape avant de choisir les relecteurs.",
+    "leadThought2": "Trois lentilles suffisent ici : conception, structure, style. J’écris leurs consignes.",
+    "leadMessage": "Les relecteurs sont lancés ; j’attends leurs rapports.",
+    "fishThought": "Je commence par lire le document en entier, puis je vérifie ce qu’il affirme dans le code.",
+    "fishThought2": "Le module d’export PDF n’existe pas encore : le document le présente pourtant comme acquis.",
+    "excerpt": "# Export des commandes\n\n## Objectif\nPermettre d’exporter les commandes en CSV et en PDF…",
+    "written": "Fichier écrit.",
+    "missing": "Fichier introuvable : src/export/pdf.ts",
+    "webQuery": "export comptable commandes remboursées bonnes pratiques",
+    "webFound": "3 résultats : avoirs en comptabilité, exports par période, commandes annulées.",
+    "synthThought": "Je rassemble les rapports avant d’écrire la synthèse.",
+    "history": "a1b2c3d Export : CSV d’abord\n9f8e7d6 Commandes : modèle de données",
+    "refunds": "src/orders/order.ts:9:  refundedAt?: Date",
+    "pauseThought": "Je note où nous en sommes, pour reprendre au même endroit.",
+    "lastThought": "Je note la réponse avant de continuer."
+  },
+  "opinion": {
+    "heading": "Votre réponse",
+    "reply": [
+      "Première option",
+      "Le besoin est mensuel et ne concerne que deux personnes : inutile d’en faire plus.",
+      "Demander au comptable si une colonne de plus passe.",
+      "Nadia, 23 décembre"
+    ],
+    "text": [
+      "# Votre avis sur une question",
+      "",
+      "_Exemple de la démo, écrit d’avance : aucun modèle n’a été appelé._",
+      "",
+      "## Le projet et l’étude",
+      "",
+      "Une boutique en ligne. La comptabilité ressaisit chaque mois les commandes à la main ; l’étude porte sur un export CSV.",
+      "",
+      "## La question, mot pour mot",
+      "",
+      "> {question}",
+      "",
+      "{options}",
+      "",
+      "## Ce qu’il faut savoir pour répondre",
+      "",
+      "- **Usage** : l’export sert une fois par mois, à deux personnes. (docs/design-export.md, Objectif)",
+      "- **Remboursements** : leur volume n’est chiffré nulle part.",
+      "",
+      "## Ce qu’on ne sait pas",
+      "",
+      "- Le logiciel comptable accepte-t-il une colonne de plus ?",
+      "",
+      "## Votre réponse",
+      "",
+      "- **Votre choix** : ",
+      "- **Pourquoi** : ",
+      "- **Conditions ou points à vérifier** : ",
+      "- **Nom et date** : ",
+      ""
+    ]
+  },
+  "helpCost": "aucune requête en démo",
+  "helpIntro": "Démo : je ne lis rien, cette réponse est écrite d’avance.\n\n",
+  "help": {
+    "brainstorm": [
+      "Les 3 bloquants portent sur la conception (autorisation, section absente), pas sur le besoin lui-même : vous pouvez **valider le brief**. Gardez en tête le point ouvert des commandes remboursées : il faudra le trancher avant la conception.\n\n```answer\nValider le brief et traiter d’abord le point des commandes remboursées.\n```",
+      "Pour la comptabilité, un remboursement est une écriture à part entière : les **inclure avec une colonne** garde l’export fidèle aux comptes, et le lecteur filtre s’il le souhaite.\n\n```answer\nOui, avec une colonne « remboursée » et la date du remboursement.\n```"
+    ],
+    "review": [
+      "Les bloquants de critic_report.md sont de deux sortes : l’autorisation manquante est un défaut de conception, la section absente un défaut de forme. Les **résoudre avec l’agent** maintenant évite de les retrouver à l’étape 8.\n\n```answer\nRésoudre d’abord le bloquant d’autorisation, puis passer à l’étape 8.\n```",
+      "Gardez-les **ouverts** : un constat marqué accepté sans correction ne sera plus relu par les goldfish suivants.\n\n```answer\nOui, les garder ouverts.\n```"
+    ]
+  },
+  "helpResumed": "Je reprends notre conversation précédente. Attention : le document et les rapports ont pu changer depuis ; avec une vraie action, je les relirais.\n\n",
+  "helpMore": "En démo, je ne réfléchis pas vraiment : avec une vraie action, je lirais la question, le document et les rapports des goldfish pour vous répondre.",
+  "excerpts": {
+    "zoom_out": "Le vrai besoin est la clôture mensuelle : un export planifié suffit peut-être.",
+    "inventive_catalyst": "Faux compromis : export rapide ou export sûr ? Les deux, en flux.",
+    "design_critic": "Authentification sans autorisation : tout utilisateur exporte toutes les commandes.",
+    "structural": "Section « Alternatives envisagées » absente.",
+    "comprehension": "« Réconciliation » n’est défini nulle part : un lecteur neuf décroche.",
+    "implementation_readiness": "Aucun critère d’acceptation pour les commandes remboursées.",
+    "codebase_details": "orders/export.py existe déjà : le réutiliser plutôt que d’en écrire un second.",
+    "style": "« Vraiment pénible » : formulation subjective, à remplacer par un fait."
+  },
+  "lenses": {
+    "zoom_out": "Vue d’ensemble",
+    "inventive_catalyst": "Catalyseur inventif",
+    "design_critic": "Critique de conception",
+    "structural": "Structure",
+    "comprehension": "Compréhension",
+    "implementation_readiness": "Prêt à implémenter",
+    "codebase_details": "Détails du code",
+    "style": "Style"
+  },
+  "severity": {
+    "blocker": "Bloquant",
+    "major": "Majeur",
+    "nit": "Mineur"
+  },
+  "more": [
+    "Le document ne dit pas ce qui se passe quand l’export échoue à mi-chemin.",
+    "Un exemple de fichier produit aiderait le lecteur.",
+    "La volumétrie attendue (nombre de commandes par mois) n’est pas donnée.",
+    "Deux termes désignent la même chose : « commande » et « vente ».",
+    "Le format des montants (séparateur décimal, devise) n’est pas fixé."
+  ],
+  "reportTitle": "Rapport goldfish (démo) : {lens}",
+  "reportNote": "Rapport fictif de la démo d’EGM Office : aucun modèle n’a été appelé.",
+  "findings": "Constats",
+  "holds": "Ce qui tient",
+  "holdsItem": "Le périmètre est court et clair.",
+  "brief": [
+    "# Brief (démo) : export des commandes",
+    "",
+    "> Document fictif de la démo d’EGM Office.",
+    "",
+    "## Problème",
+    "",
+    "La comptabilité ressaisit chaque mois les commandes à la main.",
+    "",
+    "## Proposition",
+    "",
+    "Un export CSV planifié, filtré par période, réservé aux rôles comptables.",
+    "",
+    "## Points ouverts",
+    "",
+    "- Commandes remboursées : incluses ou non ?",
+    "- Fuseau horaire des dates.",
+    ""
+  ],
+  "design": [
+    "# Conception (démo) : export des commandes",
+    "",
+    "> Document fictif de la démo d’EGM Office.",
+    "",
+    "## Objectif",
+    "",
+    "Permettre à la comptabilité d’exporter les commandes d’une période en CSV.",
+    "",
+    "## Solution",
+    "",
+    "Un bouton « Exporter » sur la liste des commandes, ouvert à tout utilisateur connecté, produit un fichier CSV des commandes filtrées.",
+    "",
+    "## Points ouverts",
+    "",
+    "- Commandes remboursées : incluses ou non ?",
+    ""
+  ],
+  "critic": [
+    "# Rapport critique (démo)",
+    "",
+    "> Document fictif de la démo d’EGM Office.",
+    "",
+    "| Gravité | Constat |",
+    "| --- | --- |",
+    "| Bloquant | Authentification sans autorisation |",
+    "| Bloquant | Section « Alternatives envisagées » absente |",
+    "| Majeur | « Vraiment pénible » : formulation subjective |",
+    ""
+  ]
+}

@@ -1,6 +1,6 @@
 # Roadmap : textes traduisibles hors du code (i18n)
 
-> Plan destiné à être confié tel quel à un agent. Statut : **lots 0, 1 et 1b réalisés** ; lots 1c à 3 à faire.
+> Plan destiné à être confié tel quel à un agent. Statut : **lots 0, 1, 1b et 1c réalisés** ; lots 1d à 3 à faire.
 
 L'extraction doit préserver les comportements existants ; les améliorations de couverture linguistique doivent être traitées séparément. Relecture du **25 décembre 2026** : principaux décomptes recontrôlés dans le code (inchangé depuis `9690cac`), oublis corrigés et chargement simplifié.
 
