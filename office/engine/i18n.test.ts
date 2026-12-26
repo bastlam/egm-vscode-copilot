@@ -124,6 +124,21 @@ test('the words of a document: a file for each language, complete, none twice in
   assert.equal(headings.size, documents.length * 2);
 });
 
+test('the demo: the same texts in each language that has it, with the same placeholders', () => {
+  assert.deepEqual(readdirSync(join(locales, 'demo')).sort(), [...meta.demo].sort().map((id: string) => `${id}.json`));
+  assert.ok(meta.demo.includes('en') && meta.demo.every((id: string) => i18n.LANGUAGES.includes(id)));
+  // Path of each text -> its placeholders. A document, a list of lines, counts as one text.
+  const shape = (value: any, path = ''): [string, string[]][] => {
+    if (/^\.(brief|design|critic|opinion\.text)$/.test(path)) return shape(value.join('\n'), `${path} (lines)`);
+    if (typeof value !== 'string') return Object.keys(value).flatMap((key) => shape(value[key], `${path}.${key}`));
+    assert.ok(value.trim(), path);
+    return [[path, [...value.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort()]];
+  };
+  const english = new Map(shape(json(locales, 'demo', 'en.json')));
+  assert.deepEqual([...english.values()].flat().sort(), ['lens', 'options', 'question']);
+  for (const id of meta.demo) assert.deepEqual(new Map(shape(json(locales, 'demo', `${id}.json`))), english, id);
+});
+
 test('a catalog holds texts only; the help is a list of lines, the same in each language', () => {
   const lines = json(locales, 'ui', 'en.json')['html.helpBody'].length;
   for (const lang of i18n.LANGUAGES) {
@@ -175,6 +190,7 @@ test('the page brings the panel the same texts, whatever characters they hold', 
     assert.deepEqual([...window.EGMI18n.LANGUAGES], i18n.LANGUAGES);
     vm.runInNewContext(readFileSync(join(office, 'media', 'markdown.js'), 'utf8'), { window });
     assert.deepEqual(JSON.parse(JSON.stringify(window.EGMMarkdown.WORDS)), require('../media/markdown.js').WORDS);
+    for (const id of meta.demo) assert.deepEqual(JSON.parse(JSON.stringify(window.EGMLocales.demo[id])), json(locales, 'demo', `${id}.json`));
     assert.equal(window.EGMI18n.translator('fr')(key), odd);
   } finally {
     i18n.STRINGS.fr[key] = before;

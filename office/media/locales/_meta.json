@@ -25,6 +25,10 @@
       "document": "German"
     }
   ],
+  "demo": [
+    "en",
+    "fr"
+  ],
   "documents": [
     {
       "id": "French",

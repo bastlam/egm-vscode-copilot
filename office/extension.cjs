@@ -1161,6 +1161,9 @@ function themeFiles(extensionPath) {
   return ['kit.js', ...files];
 }
 
+/** The texts of the panel's demo (media/demo.js), by interface language. */
+const demoTexts = () => Object.fromEntries(i18n.META.demo.map((id) => [id, require(`./media/locales/demo/${id}.json`)]));
+
 function html(context, webview) {
   const nonce = crypto.randomBytes(16).toString('base64');
   const media = (name) => webview.asWebviewUri(vscode.Uri.file(path.join(context.extensionPath, 'media', name)));
@@ -1188,7 +1191,7 @@ function html(context, webview) {
     .replaceAll('{{demo}}', String(media('demo.js')))
     .replaceAll('{{panel}}', String(media('panel.js')))
     // Last, and through a function: a text holding « {{…}} » or « $& » stays as it is.
-    .replaceAll('{{locales}}', () => JSON.stringify({ meta: i18n.META, ui: i18n.STRINGS, documents: EGMMarkdown.WORDS }).replace(/</g, '\\u003c'));
+    .replaceAll('{{locales}}', () => JSON.stringify({ meta: i18n.META, ui: i18n.STRINGS, documents: EGMMarkdown.WORDS, demo: demoTexts() }).replace(/</g, '\\u003c'));
 }
 
 /**

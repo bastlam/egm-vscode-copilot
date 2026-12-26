@@ -308,7 +308,7 @@
       };
       const meta = read('_meta.json');
       const texts = (list, folder) => Object.fromEntries(list.map(({ id }) => [id, read(`${folder}/${id}.json`)]));
-      return { meta, ui: texts(meta.ui, 'ui'), documents: texts(meta.documents, 'documents') };
+      return { meta, ui: texts(meta.ui, 'ui'), documents: texts(meta.documents, 'documents'), demo: texts(meta.demo.map((id) => ({ id })), 'demo') };
     })();
     document.getElementById('lang').append(...window.EGMLocales.meta.ui.map(({ id, name }) => new Option(name, id, id === 'fr', id === 'fr')));
   </script>

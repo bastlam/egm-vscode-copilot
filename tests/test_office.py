@@ -76,7 +76,8 @@ class OfficePackagingTests(unittest.TestCase):
         self.assertIn("'engine', 'engine.ts'", extension)
         # The interface texts: every language of _meta.json, without the translators' guide.
         languages = json.loads(files["media/locales/_meta.json"])
-        self.assertEqual({f"media/locales/{kind}/{entry['id']}.json" for kind in ("ui", "documents") for entry in languages[kind]} | {"media/locales/_meta.json"},
+        self.assertEqual({f"media/locales/{kind}/{entry['id']}.json" for kind in ("ui", "documents") for entry in languages[kind]}
+                         | {f"media/locales/demo/{lang}.json" for lang in languages["demo"]} | {"media/locales/_meta.json"},
                          {name for name in files if name.startswith("media/locales/")})
         # The room themes: media/themes/, the shared kit first, read by the extension.
         self.assertIn("media/themes/kit.js", files)

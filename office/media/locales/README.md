@@ -1,13 +1,15 @@
 # Texts of EGM Office
 
 One file per language: `ui/` for the interface (read by `../i18n.js`), `documents/` for the words of
-the documents prepared for someone's opinion (read by `../markdown.js`, used by `engine/opinion.ts`).
+the documents prepared for someone's opinion (read by `../markdown.js`, used by `engine/opinion.ts`),
+`demo/` for the story of the demo (read by `../demo.js`).
 
 | File | What it is |
 | --- | --- |
 | `ui/en.json` | English, the source: a text missing elsewhere is shown in English. |
 | `ui/fr.json`, `ui/es.json`, `ui/de.json` | The translations, with the same keys in the same order. |
 | `documents/<Language>.json` | The headings and fields of those documents, named as the setting `egmOffice.language` names the language. English is used for a language without a file. |
+| `demo/en.json`, `demo/fr.json` | The demo's made-up action, in the languages listed under `demo` in `_meta.json`. The others play it in English. |
 | `_meta.json` | The languages. `ui`: those of the interface, with their own name, the locale for numbers and plurals, and the language of the documents that goes with each. `documents`: those EGM can write documents in, in the order of the list. |
 
 The settings and commands listed by VS Code itself are elsewhere: `office/package.nls.json`
@@ -34,6 +36,19 @@ viewer finds the answers. Changing one makes it miss them in documents already w
 these only for a real mistake. No `:` in a field. `fields` holds, in this order, the choice, the
 reason, the conditions, the name and date.
 
+## The demo
+
+A brainstorm (`b…`) and a review (`r…`): what the Elephant says at each turn (`…Turn1` to `…Turn4`),
+its two questions and their options. `activity` is what it seems to do, `help` what Willy answers to
+each question, `excerpts` the main finding of each Goldfish.
+
+- `brief`, `design`, `critic` and `opinion.text` are documents, one line per line of the list; the
+  number of lines is free.
+- The number of findings in `bGate` and `rGate` is counted from the reports: keep the figures.
+- Keep `EGM-OFFICE: WAIT`, `EGM-OFFICE: DONE`, the « ```answer » blocks and the file names.
+- In `opinion.text`, the last part is read back by the viewer: its title and its fields are those of
+  `documents/` in the same language.
+
 ## What the keys of `ui/` are for
 
 | Prefix | Where |
@@ -52,7 +67,7 @@ reason, the conditions, the name and date.
 | `next.*`, `flow.*` | « What next? » and the path of EGM |
 | `md.*`, `archive.*` | Exported journal and archive |
 | `theme.*` | Rooms of the office |
-| `demo.*` | Choice of the demo (its story is in `../demo.js`) |
+| `demo.*` | Choice of the demo (its story is in `demo/`) |
 
 ## Checking
 

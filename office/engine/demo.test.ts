@@ -4,19 +4,24 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import vm from 'node:vm';
+import { createRequire } from 'node:module';
 
 type Step = [number, Record<string, any>] | { waitAnswer: true } | { ask: string };
 type Demo = { reset: Record<string, string>; steps: Step[]; files: Record<string, string> };
 type Help = { models: { id: string; label: string }[]; selected: string; cost: string };
-const window: { EGMDemo?: {
+const require = createRequire(import.meta.url);
+/** Its texts, as the page brings them (extension.cjs, html). */
+const texts = Object.fromEntries(require('../media/locales/_meta.json').demo.map((id: string) => [id, require(`../media/locales/demo/${id}.json`)]));
+const window: { EGMLocales: { demo: typeof texts }; EGMDemo?: {
   demo(name: string, lang: string): Demo;
   helpReply(name: string, lang: string, o?: { question?: number; first?: boolean; resumed?: boolean }): string;
   helpModels(lang: string): Help;
   activity(event: Record<string, unknown>, lang: string, name?: string, answer?: string): { wait?: number; kind: string; tool?: string }[];
+  opinion(lang: string, question: string, options?: string[]): { heading: string; text: string };
   names: string[];
-} } = {};
+} } = { EGMLocales: { demo: texts } };
 vm.runInNewContext(readFileSync(resolve(import.meta.dirname, '..', 'media', 'demo.js'), 'utf8'), { window });
-const { demo, helpReply, helpModels, activity, names } = window.EGMDemo!;
+const { demo, helpReply, helpModels, activity, opinion, names } = window.EGMDemo!;
 
 for (const name of names) {
   for (const lang of ['fr', 'en', 'de']) {
@@ -93,4 +98,13 @@ test('the demo shows each posture of the Elephant: its first turns, then one per
   assert.deepEqual([0, 1].map((i) => tools('review', 4, `option ${i}: x`)), [['Bash'], ['Edit']], 'review: a command, or writing');
   assert.deepEqual([0, 1, 2].map((i) => tools('brainstorm', 4, `option ${i}: x`)), [['Grep'], ['WebSearch'], ['Edit']], 'brainstorm: the code, the web, the brief');
   assert.deepEqual(tools('review', 4, 'a free answer'), ['Edit'], 'a free answer: still something to see');
+});
+
+test('the demo\'s opinion quotes the question and its options as they are; other languages get English', () => {
+  const odd = 'Which {options}, $& or {lens}?';
+  const { text, heading } = opinion('fr', odd, ['{question}', "$' two"]);
+  assert.ok(text.includes(odd) && text.includes("1. {question}\n2. $' two"));
+  assert.ok(text.includes(`## ${heading}\n`));
+  assert.equal(opinion('es', 'Q', []).text, opinion('en', 'Q', []).text);
+  assert.notEqual(opinion('fr-CA', 'Q', []).text, opinion('en', 'Q', []).text);
 });
