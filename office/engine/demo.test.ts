@@ -105,6 +105,6 @@ test('the demo\'s opinion quotes the question and its options as they are; other
   const { text, heading } = opinion('fr', odd, ['{question}', "$' two"]);
   assert.ok(text.includes(odd) && text.includes("1. {question}\n2. $' two"));
   assert.ok(text.includes(`## ${heading}\n`));
-  assert.equal(opinion('es', 'Q', []).text, opinion('en', 'Q', []).text);
+  assert.equal(opinion('xx', 'Q', []).text, opinion('en', 'Q', []).text);
   assert.notEqual(opinion('fr-CA', 'Q', []).text, opinion('en', 'Q', []).text);
 });

@@ -2,8 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import Module, { createRequire } from 'node:module';
 import vm from 'node:vm';
-import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { cpSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { basename, join } from 'node:path';
+import { tmpdir } from 'node:os';
 
 const require = createRequire(import.meta.url);
 const i18n = require('../media/i18n.js');
@@ -12,11 +13,28 @@ const locales = join(office, 'media', 'locales');
 const json = (...file: string[]) => JSON.parse(readFileSync(join(...file), 'utf8'));
 const meta = json(locales, '_meta.json');
 
-test('the interface is translated in English, French, Spanish and German, with the same keys', () => {
-  assert.deepEqual(i18n.LANGUAGES, ['en', 'fr', 'es', 'de']);
-  const keys = Object.keys(i18n.STRINGS.en).sort();
+/** The panel's page, as the extension of `dir` makes it (extension.cjs, html). */
+function pageOf(dir: string): string {
+  const vscode = {
+    Uri: { file: (fsPath: string) => ({ fsPath }) },
+    extensions: { all: [] },
+  };
+  const loader = Module as unknown as { _load: (name: string, ...rest: unknown[]) => unknown };
+  const load = loader._load;
+  loader._load = (name, ...rest) => (name === 'vscode' ? vscode : load(name, ...rest));
+  try {
+    return require(join(dir, 'extension.cjs')).html({ extensionPath: dir }, { cspSource: 'csp', asWebviewUri: (uri: { fsPath: string }) => uri.fsPath });
+  } finally { loader._load = load; }
+}
+
+test('the interface is translated in English, French, Spanish and German at least, with the same keys', () => {
+  assert.deepEqual(i18n.LANGUAGES.slice(0, 4), ['en', 'fr', 'es', 'de']);
+  const keys = Object.keys(i18n.STRINGS.en);
   for (const lang of i18n.LANGUAGES) {
-    assert.deepEqual(Object.keys(i18n.STRINGS[lang]).sort(), keys, lang);
+    const own = Object.keys(i18n.STRINGS[lang]);
+    assert.deepEqual(keys.filter((key) => !own.includes(key)), [], `ui/${lang}.json: missing keys`);
+    assert.deepEqual(own.filter((key) => !keys.includes(key)), [], `ui/${lang}.json: keys that ui/en.json does not have`);
+    assert.deepEqual(own, keys, `ui/${lang}.json: not in the order of ui/en.json`);
     for (const key of keys) {
       const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
       assert.deepEqual(placeholders(i18n.STRINGS[lang][key]), placeholders(i18n.STRINGS.en[key]), `${lang} ${key}`);
@@ -86,25 +104,85 @@ test('every key put together from a value exists, for each value it can take', (
   assert.deepEqual(angles.filter((key) => !lenses.includes(key.slice('lens.bs.'.length))), []);
 });
 
-test('the same interface languages everywhere: _meta.json, the catalogs, the setting, the manifest', () => {
-  const languages = meta.ui.map(({ id }: { id: string }) => id).sort();
-  assert.deepEqual(readdirSync(join(locales, 'ui')).sort(), languages.map((id: string) => `${id}.json`));
-  const settings = json(office, 'package.json').contributes.configuration.properties;
-  assert.deepEqual(settings['egmOffice.uiLanguage'].enum.filter((id: string) => id !== 'auto').sort(), languages);
-  const manifests = readdirSync(office).filter((file) => /^package\.nls.*\.json$/.test(file));
-  assert.deepEqual(manifests.map((file) => file.split('.')[2]).map((id) => (id === 'json' ? 'en' : id)).sort(), languages);
-  const keys = Object.keys(json(office, 'package.nls.json')).sort();
-  for (const file of manifests) assert.deepEqual(Object.keys(json(office, file)).sort(), keys, file);
-  // Documents have their own languages: the setting's, among which the one of each interface language.
-  const documents = meta.documents.map(({ id }: { id: string }) => id);
-  assert.deepEqual([...documents].sort(), settings['egmOffice.language'].enum.filter((id: string) => id !== 'ask').sort());
-  for (const { id, name, locale, document } of meta.ui) {
-    assert.ok(name, id);
-    assert.equal(new Intl.Locale(locale).language, id);
-    assert.ok(documents.includes(document), id);
-    assert.equal(i18n.documentLanguage(id), document);
+/** What does not name the same languages in the EGM Office of `dir`: one line for each. */
+function languageProblems(dir: string): string[] {
+  const problems: string[] = [];
+  const same = (where: string, found: string[], wanted: string[]) => {
+    for (const id of wanted) if (!found.includes(id)) problems.push(`${where}: ${id} is missing`);
+    for (const id of found) if (!wanted.includes(id)) problems.push(`${where}: ${id} is not in _meta.json`);
+  };
+  const { ui, documents } = json(dir, 'media', 'locales', '_meta.json');
+  const ids = (list: { id: string }[]) => list.map(({ id }) => id);
+  same('media/locales/ui', readdirSync(join(dir, 'media', 'locales', 'ui')).map((file) => basename(file, '.json')), ids(ui));
+  // VS Code reads the choices of a setting, and its own texts, from files of its own.
+  const settings = json(dir, 'package.json').contributes.configuration.properties;
+  for (const [key, list, first] of [['uiLanguage', ui, 'auto'], ['language', documents, 'ask']]) {
+    const { enum: values, enumItemLabels: labels } = settings[`egmOffice.${key}`];
+    same(`package.json, egmOffice.${key}`, values.filter((id: string) => id !== first), ids(list));
+    for (const { id, name } of list) if (values.includes(id) && labels[values.indexOf(id)] !== name) problems.push(`package.json, egmOffice.${key}: the label of ${id} is not ${name}`);
   }
-  assert.equal(i18n.documentLanguage('ja'), 'English');
+  const manifests = readdirSync(dir).filter((file) => /^package\.nls.*\.json$/.test(file));
+  same('package.nls', manifests.map((file) => (file === 'package.nls.json' ? 'en' : file.split('.')[2])), ids(ui));
+  const keys = Object.keys(json(dir, 'package.nls.json'));
+  for (const file of manifests) same(file, Object.keys(json(dir, file)), keys);
+  for (const { id, name, locale, document } of ui) {
+    if (!name) problems.push(`_meta.json: ${id} has no name`);
+    if (new Intl.Locale(locale ?? 'und').language !== id) problems.push(`_meta.json: the locale of ${id} is ${locale}`);
+    if (!ids(documents).includes(document)) problems.push(`_meta.json: the document language of ${id} is ${document}`);
+  }
+  return problems;
+}
+
+test('the same languages everywhere: _meta.json, the catalogs, the settings, the manifest', () => {
+  assert.deepEqual(languageProblems(office), []);
+  for (const { id, document } of meta.ui) assert.equal(i18n.documentLanguage(id), document);
+  assert.equal(i18n.documentLanguage('xx'), 'English');
+});
+
+test('an interface language is added with files only, and each one forgotten is named', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'egm-language-'));
+  try {
+    for (const name of readdirSync(office)) if (/\.(cjs|json)$/.test(name) || name === 'media') cpSync(join(office, name), join(dir, name), { recursive: true });
+    const write = (value: unknown, ...file: string[]) => writeFileSync(join(dir, ...file), JSON.stringify(value));
+    const locale = ['media', 'locales'];
+    // Each file to add or change, as the translators' guide says (media/locales/README.md).
+    write({ ...json(dir, ...locale, 'ui', 'en.json'), 'action.egm-draft.label': 'Skizo' }, ...locale, 'ui', 'eo.json');
+    const languages = json(dir, ...locale, '_meta.json');
+    languages.ui.push({ id: 'eo', name: 'Esperanto', locale: 'eo-001', document: 'English' });
+    write(languages, ...locale, '_meta.json');
+    const manifest = json(dir, 'package.json');
+    const setting = manifest.contributes.configuration.properties['egmOffice.uiLanguage'];
+    setting.enum.push('eo');
+    setting.enumItemLabels.push('Esperanto');
+    write(manifest, 'package.json');
+    write(json(dir, 'package.nls.json'), 'package.nls.eo.json');
+    assert.deepEqual(languageProblems(dir), []);
+    // Without any one of them, the check says which.
+    const files: Record<string, string[]> = {
+      'media/locales/ui': [...locale, 'ui', 'eo.json'], '_meta.json': [...locale, '_meta.json'],
+      'package.json, egmOffice.uiLanguage': ['package.json'], 'package.nls': ['package.nls.eo.json'],
+    };
+    for (const [name, file] of Object.entries(files)) {
+      const added = readFileSync(join(dir, ...file));
+      if (/eo\.json$/.test(file.at(-1)!)) rmSync(join(dir, ...file));
+      else cpSync(join(office, ...file), join(dir, ...file));
+      assert.ok(languageProblems(dir).some((line) => line.includes(name) && line.includes(': eo is ')), name);
+      writeFileSync(join(dir, ...file), added);
+    }
+    // The same code then speaks it, in the extension and in the panel's page.
+    const own = require(join(dir, 'media', 'i18n.js'));
+    assert.equal(own.resolveLanguage('auto', 'eo-FR'), 'eo');
+    assert.equal(own.translator('eo')('action.egm-draft.label'), 'Skizo');
+    assert.equal(own.translator('eo').locale, 'eo-001');
+    const page = pageOf(dir);
+    const window: Record<string, any> = {};
+    vm.runInNewContext(/window\.EGMLocales = .*?;(?=<\/script>)/s.exec(page)![0], { window });
+    vm.runInNewContext(readFileSync(join(dir, 'media', 'i18n.js'), 'utf8'), { window });
+    assert.deepEqual([...window.EGMI18n.LANGUAGES], [...i18n.LANGUAGES, 'eo']);
+    assert.equal(window.EGMI18n.translator('eo')('action.egm-draft.label'), 'Skizo');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test('the words of a document: a file for each language, complete, none twice in the same role', () => {
@@ -139,6 +217,23 @@ test('the demo: the same texts in each language that has it, with the same place
   for (const id of meta.demo) assert.deepEqual(new Map(shape(json(locales, 'demo', `${id}.json`))), english, id);
 });
 
+test('a plural has its two forms, and no text is empty', () => {
+  for (const lang of i18n.LANGUAGES) {
+    const texts = i18n.STRINGS[lang];
+    const alone = Object.keys(texts).filter((key) => /_(one|other)$/.test(key) && !(key.replace(/_(one|other)$/, (form) => (form === '_one' ? '_other' : '_one')) in texts));
+    assert.deepEqual(alone, [], `ui/${lang}.json: plurals with one form only`);
+    assert.deepEqual(Object.keys(texts).filter((key) => !texts[key].trim()), [], `ui/${lang}.json: empty texts`);
+  }
+});
+
+test('texts still in English are listed, for the translator to read again (never an error)', (t) => {
+  for (const lang of i18n.LANGUAGES.filter((id: string) => id !== 'en')) {
+    const texts = i18n.STRINGS[lang];
+    const same = Object.keys(texts).filter((key) => texts[key] === i18n.STRINGS.en[key]);
+    if (same.length) t.diagnostic(`ui/${lang}.json, same as English (${same.length}): ${same.join(', ')}`);
+  }
+});
+
 test('a catalog holds texts only; the help is a list of lines, the same in each language', () => {
   const lines = json(locales, 'ui', 'en.json')['html.helpBody'].length;
   for (const lang of i18n.LANGUAGES) {
@@ -165,22 +260,13 @@ test('the help, the only text shown as HTML, keeps to its plain tags', () => {
 });
 
 test('the page brings the panel the same texts, whatever characters they hold', () => {
-  const vscode = {
-    Uri: { file: (fsPath: string) => ({ fsPath }) },
-    extensions: { all: [] },
-  };
-  const loader = Module as unknown as { _load: (name: string, ...rest: unknown[]) => unknown };
-  const load = loader._load;
-  loader._load = (name, ...rest) => (name === 'vscode' ? vscode : load(name, ...rest));
-  let html: (context: unknown, webview: unknown) => string;
-  try { ({ html } = require('../extension.cjs')); } finally { loader._load = load; }
   const odd = "</script><!-- $& $' $` $$ {{csp}} {{nonce}} \u2028 {n}";
   const key = 'action.egm-draft.label';
   const before = i18n.STRINGS.fr[key];
   let page: string;
   i18n.STRINGS.fr[key] = odd;
   try {
-    page = html({ extensionPath: office }, { cspSource: 'csp', asWebviewUri: (uri: { fsPath: string }) => uri.fsPath });
+    page = pageOf(office);
     const found = /<script nonce="([^"]+)">(window\.EGMLocales = .*?)<\/script>\s*<script nonce="\1" src="[^"]*i18n\.js">/s.exec(page);
     assert.ok(found, 'the catalogs come just before i18n.js, with the nonce of the page');
     const window: Record<string, any> = {};
