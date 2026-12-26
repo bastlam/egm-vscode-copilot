@@ -154,6 +154,12 @@
       base.classList.toggle('covered', vector);
     }
 
+    /** A drawing failed (a room of another extension, say): the panel must go on, in pixel art. */
+    function giveUp(error) {
+      console.error('EGM Office: the vector drawing failed, back to pixel art.', error);
+      use(false);
+    }
+
     /** scene.draw while the vector drawing is asked for. */
     function drawRoom(t) {
       show(!!V.decor());
@@ -161,9 +167,7 @@
       try {
         draw(t);
       } catch (error) {
-        // The scene must go on: back to the pixel art for this panel.
-        console.error('EGM Office: the vector drawing failed, back to pixel art.', error);
-        use(false);
+        giveUp(error);
         pixel.draw.call(scene, t);
       }
     }
@@ -175,6 +179,16 @@
     /** The status icon is vector: for a theme that has a vector room. */
     const drawsIcon = () => on && !!V.decor();
 
+    /** Draws `name` in the status icon. */
+    function drawIcon(name, c, ...rest) {
+      try {
+        portrait[name](c, ...rest);
+      } catch (error) {
+        giveUp(error); // Also clears the icon and what the failed drawing left in its context.
+        pixel[name](c, ...rest);
+      }
+    }
+
     /** Vector drawing or pixel art, on the same running scene. */
     function use(vector) {
       if (vector === on) return;
@@ -182,7 +196,7 @@
       if (on) scene.draw = drawRoom;
       else { delete scene.draw; show(false); rooms = null; }
       const vectorIcon = (c) => c.canvas === icon && drawsIcon();
-      for (const name of Object.keys(portrait)) S[name] = on ? (c, ...rest) => (vectorIcon(c) ? portrait : pixel)[name](c, ...rest) : pixel[name];
+      for (const name of Object.keys(portrait)) S[name] = on ? (c, ...rest) => (vectorIcon(c) ? drawIcon(name, c, ...rest) : pixel[name](c, ...rest)) : pixel[name];
       const k = on ? 4 * Math.ceil(window.devicePixelRatio) : 1;
       icon.width = 36 * k;
       icon.height = 30 * k;
