@@ -75,7 +75,6 @@
       const el = s.el;
       const mode = s.pondering ? 'happy' : s.asleep ? 'sleep' : s.lead.mode;
       const seatedLead = el.state === 'seated';
-      // A chair comes before the lane behind it: who gets up, sits down or walks by hides it.
       add(LEAD.y - 15, () => D.chair(ctx, LEAD.x, LEAD.y + 1));
       add(LEAD.y + 10, () => {
         const typing = s.lead.mode === 'typing' && seatedLead;
@@ -93,7 +92,9 @@
       const seated = fish.filter((f) => f.state === 'working' || f.state === 'resting');
       const d = s.dunce;
       for (const st of [...window.EGMStations, ...s.extra]) {
-        add(st.desk - 15, () => D.chair(ctx, st.x, st.desk));
+        // Its back reaches over the lane behind it: who walks by (feet at lane + 10) passes behind the
+        // chair; who has left the lane, to sit down or getting up, is in front of it.
+        add(st.lane + 10.1, () => D.chair(ctx, st.x, st.desk));
         add(st.desk + 10, () => {
           const who = seated.find((f) => f.st === st);
           const busy = who?.state === 'working';
