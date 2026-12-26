@@ -23,5 +23,61 @@
   "others": "Autres points encore ouverts",
   "origin": "D’où vient cette demande : la question posée par l’outil",
   "decision": "Votre décision",
-  "note": "Informations ajoutées"
+  "note": "Informations ajoutées",
+  "recognised": {
+    "report": [
+      "rapport",
+      "relecture",
+      "revue",
+      "constats"
+    ],
+    "blocker": [
+      "bloquant",
+      "bloquante"
+    ],
+    "major": [
+      "majeur",
+      "majeure"
+    ],
+    "nit": [
+      "mineur",
+      "mineure"
+    ],
+    "severity": [
+      "sévérité",
+      "gravité"
+    ],
+    "none": [
+      "aucun",
+      "aucune",
+      "sans",
+      "pas de",
+      "zéro"
+    ],
+    "finding": [
+      "constat",
+      "constats",
+      "problème",
+      "problèmes",
+      "point",
+      "points"
+    ],
+    "pause": [
+      "pause"
+    ],
+    "paused": [
+      "en pause"
+    ],
+    "status": [
+      "statut"
+    ],
+    "resolved": [
+      "résolu",
+      "résolue"
+    ],
+    "stage": [
+      "étape",
+      "etape"
+    ]
+  }
 }

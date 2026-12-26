@@ -42,8 +42,7 @@
   let lastAnswer = '';
   /** The Elephant's last message: opening on a pause (« The review is paused… »), it paused the run too. */
   let lastOutput = '';
-  const PAUSE_ANSWER = /\b(pause|pausa)\b/i;
-  const PAUSE_SAID = /^[^.!?\n]*\b(?:en pause|paused|on hold|en pausa|pausad[oa]|pausiert)\b/i; // as in restore.cjs
+  const { PAUSE_ANSWER, PAUSE_SAID, REPORT_NAME, SEVERITY_STARTS } = window.EGMRecognise;
   /** The « What next? » card shown (see showNext), or null. */
   let nextCard = null;
   /** The welcome of a project without any action yet is shown (see showWelcome). */
@@ -1139,9 +1138,8 @@
       if (tag) node.textContent = span.v;
       if (span.t === 'comment') node.className = 'md-comment-inline';
       if (span.t === 'b') {
-        if (/\b(blocker|bloquant)|🔴/i.test(span.v)) node.className = 'sev-b';
-        else if (/\b(major|majeur)|🟡/i.test(span.v)) node.className = 'sev-m';
-        else if (/\b(nit|mineur)|🟢/i.test(span.v)) node.className = 'sev-n';
+        const [level] = SEVERITY_STARTS.find(([, pattern]) => pattern.test(span.v)) ?? [];
+        if (level) node.className = `sev-${level[0]}`;
       }
       parent.append(node);
     }
@@ -1323,13 +1321,12 @@
     bubble.style.top = `${Math.min(window.innerHeight - 36, rect.bottom + 6)}px`;
   }
 
+  /** A document prepared for someone's opinion: named after the question, so its name says nothing. */
+  const isOpinion = (item) => /(^|[\\/])runs[\\/][^\\/]+[\\/]opinions[\\/][^\\/]+$/.test(String(item?.report ?? ''));
   /**
    * Findings are counted in reports only: a Goldfish's, or a document named as one (« …_report.md »).
    * A design or a brief only mentions the words (« version majeure »): no counts.
    */
-  const REPORT_NAME = /report|rapport|review|relecture|revue|goldfish|findings|constats/i;
-  /** A document prepared for someone's opinion: named after the question, so its name says nothing. */
-  const isOpinion = (item) => /(^|[\\/])runs[\\/][^\\/]+[\\/]opinions[\\/][^\\/]+$/.test(String(item?.report ?? ''));
   function countable(item) {
     if (!item || isOpinion(item)) return false;
     const elephant = item.deliverable || item.earlier || item.source || item.target;

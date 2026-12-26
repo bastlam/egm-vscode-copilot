@@ -23,5 +23,53 @@
   "others": "Other points still open",
   "origin": "Where this comes from: the question asked by the tool",
   "decision": "Your decision",
-  "note": "Added information"
+  "note": "Added information",
+  "recognised": {
+    "report": [
+      "report",
+      "review",
+      "findings"
+    ],
+    "blocker": [
+      "blocker"
+    ],
+    "major": [
+      "major"
+    ],
+    "nit": [
+      "nit"
+    ],
+    "severity": [
+      "severity"
+    ],
+    "none": [
+      "no",
+      "none",
+      "zero"
+    ],
+    "finding": [
+      "finding",
+      "findings",
+      "issue",
+      "issues",
+      "point",
+      "points"
+    ],
+    "pause": [
+      "pause"
+    ],
+    "paused": [
+      "paused",
+      "on hold"
+    ],
+    "status": [
+      "status"
+    ],
+    "resolved": [
+      "resolved"
+    ],
+    "stage": [
+      "stage"
+    ]
+  }
 }

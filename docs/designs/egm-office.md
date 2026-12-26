@@ -58,7 +58,7 @@ validations EGM par des boutons.
 | [`engine/approval-mcp.mjs`](../../office/engine/approval-mcp.mjs) | Serveur MCP des demandes de permission de l'éléphant Claude Code (3.5). |
 | [`engine/helper.ts`](../../office/engine/helper.ts) | Aide de Willy (le bonnet d'âne) pendant une question : contexte, droits, une session par conversation (`askHelper()`). |
 | [`engine/cli.ts`](../../office/engine/cli.ts) | Ligne de commande de développement (sans interface), hors VSIX. |
-| [`media/`](../../office/media/) | Panneau : `panel.js`, `scene.js`, `sprites.js`, `themes/` (un fichier par thème), `i18n.js` (textes dans `locales/`), `markdown.js`, `demo.js`, `office.css`. |
+| [`media/`](../../office/media/) | Panneau : `panel.js`, `scene.js`, `sprites.js`, `themes/` (un fichier par thème), `i18n.js` (textes dans `locales/`), `markdown.js`, `recognise.js` (mots cherchés dans les textes des agents), `demo.js`, `office.css`. |
 
 ## 3. Le moteur
 
@@ -505,7 +505,7 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   `lastOpinion()` les retrouve pour la même question après une reprise, et le bloc « Avis demandés »
   (`#opinions-card`, message `opinions`, `opinionDocuments()` de `restore.cjs`) les liste tous.
   Le fichier `.md` reste la seule référence des réponses : `readAnswers()` et `fillAnswers()` de
-  `markdown.js` lisent et écrivent ses champs par leurs libellés, dans les 4 langues (les
+  `markdown.js` lisent et écrivent ses champs par leurs libellés, dans chaque langue (les
   mêmes textes que `opinion.ts`, dans `media/locales/documents/`), et refusent d'écrire si le champ a changé depuis l'affichage. Le visualiseur
   en fait un formulaire (message `opinion.fill`, réponse `report` avec `filled`). « Ajouter un
   document » (`opinion.import`, `saveReceivedOpinion()`) copie le fichier dans `opinions/`. Il est une

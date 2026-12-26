@@ -107,6 +107,41 @@ test('every key put together from a value exists, for each value it can take', (
   assert.deepEqual(angles.filter((key) => !lenses.includes(key.slice('lens.bs.'.length))), []);
 });
 
+/** Every word of a language (`recognised`, locales/documents/) is found where the agents write it. */
+function assertRecognised(found: any, recognised: Record<string, string[]>, id: string) {
+  const { REPORT_NAME, PAUSE_ANSWER, PAUSE_SAID, SEVERITIES, SEVERITY_STARTS, NO_SEVERITY, STATUS, RESOLVED, STAGE, withoutSeverity } = found;
+  const levels = (list: [string, RegExp][], text: string) => [...list].filter(([, pattern]) => pattern.test(text)).map(([level]) => level);
+  for (const word of recognised.report) assert.match(`x_${word}_2.md`, REPORT_NAME, `${id}: ${word}`);
+  for (const word of recognised.pause) assert.match(`option 2: ${word}`, PAUSE_ANSWER, `${id}: ${word}`);
+  for (const word of recognised.paused) assert.match(`X ${word}: y.`, PAUSE_SAID, `${id}: ${word}`);
+  for (const word of recognised.stage) assert.equal([...`X ${word} 7`.matchAll(STAGE)].at(-1)?.[1], '7', `${id}: ${word}`);
+  for (const label of recognised.status) for (const word of recognised.resolved) {
+    const [, , said] = STATUS.exec(`# X\n\n**${label}**: ${word}\n`) ?? [];
+    assert.equal(said, word, `${id}: one word only after the status`);
+    assert.match(said, RESOLVED, `${id}: ${word}`);
+  }
+  for (const level of ['blocker', 'major', 'nit']) {
+    for (const word of recognised[level]) {
+      // A line naming two severities is no finding: a word is of one severity only.
+      assert.deepEqual(levels(SEVERITIES, `- **${word}** : x`), [level], `${id}: ${word}`);
+      assert.equal(levels(SEVERITY_STARTS, word)[0], level, `${id}: ${word}`);
+      assert.doesNotMatch(`x ${word} y`, NO_SEVERITY, `${id}: ${word}`);
+      for (const none of recognised.none) for (const finding of ['', ...recognised.finding.map((name) => `${name} `)]) assert.match(`X ${none} ${finding}${word}.`, NO_SEVERITY, `${id}: ${none} ${finding}${word}`);
+    }
+    for (const label of recognised.severity) assert.equal(withoutSeverity(`X - ${label}: ${recognised[level][0]}`), 'X', `${id}: ${label}`);
+    assert.equal(withoutSeverity(`${recognised[level][0]} : X`), 'X', id);
+  }
+}
+
+test('the words read in what the agents write are found, in each language of the documents', () => {
+  const found = require('../media/recognise.js');
+  const english = json(locales, 'documents', 'English.json').recognised;
+  for (const { id } of meta.documents) assertRecognised(found, json(locales, 'documents', `${id}.json`).recognised, id);
+  // Languages asked for with « Other »: a few words, of the same kinds.
+  assert.deepEqual(Object.keys(meta.otherWords).filter((kind) => !(kind in english)), []);
+  for (const said of ['La revisión está en pausa.', 'Das Review ist pausiert.']) assert.match(said, found.PAUSE_SAID);
+});
+
 /** What does not name the same languages in the EGM Office of `dir`: one line for each. */
 function languageProblems(dir: string): string[] {
   const problems: string[] = [];
@@ -116,7 +151,14 @@ function languageProblems(dir: string): string[] {
   };
   const { ui, documents } = json(dir, 'media', 'locales', '_meta.json');
   const ids = (list: { id: string }[]) => list.map(({ id }) => id);
-  same('media/locales/ui', readdirSync(join(dir, 'media', 'locales', 'ui')).map((file) => basename(file, '.json')), ids(ui));
+  for (const [kind, list] of [['ui', ui], ['documents', documents]]) same(`media/locales/${kind}`, readdirSync(join(dir, 'media', 'locales', kind)).map((file) => basename(file, '.json')), ids(list));
+  // The words read in what the agents write: each kind needs some, in each language of the documents.
+  const kinds = Object.keys(json(dir, 'media', 'locales', 'documents', 'English.json').recognised);
+  for (const file of readdirSync(join(dir, 'media', 'locales', 'documents'))) {
+    const { recognised = {} } = json(dir, 'media', 'locales', 'documents', file);
+    for (const kind of kinds) if (!recognised[kind]?.length || !recognised[kind].every((word: unknown) => typeof word === 'string' && word.trim() === word && word)) problems.push(`documents/${file}, recognised: no words for ${kind}`);
+    for (const kind of Object.keys(recognised)) if (!kinds.includes(kind)) problems.push(`documents/${file}, recognised: ${kind} is not in English.json`);
+  }
   // VS Code reads the choices of a setting, and its own texts, from files of its own.
   const settings = json(dir, 'package.json').contributes.configuration.properties;
   for (const [key, list, first] of [['uiLanguage', ui, 'auto'], ['language', documents, 'ask']]) {
@@ -142,7 +184,7 @@ test('the same languages everywhere: _meta.json, the catalogs, the settings, the
   assert.equal(i18n.documentLanguage('xx'), 'English');
 });
 
-test('an interface language is added with files only, and each one forgotten is named', () => {
+test('a language is added with files only, interface and documents, and each one forgotten is named', () => {
   const dir = mkdtempSync(join(tmpdir(), 'egm-language-'));
   try {
     for (const name of readdirSync(office)) if (/\.(cjs|json)$/.test(name) || name === 'media') cpSync(join(office, name), join(dir, name), { recursive: true });
@@ -151,20 +193,41 @@ test('an interface language is added with files only, and each one forgotten is 
     // Each file to add or change, as the translators' guide says (media/locales/README.md).
     write({ ...json(dir, ...locale, 'ui', 'en.json'), 'action.egm-draft.label': 'Skizo' }, ...locale, 'ui', 'eo.json');
     const languages = json(dir, ...locale, '_meta.json');
-    languages.ui.push({ id: 'eo', name: 'Esperanto', locale: 'eo-001', document: 'English' });
+    languages.ui.push({ id: 'eo', name: 'Esperanto', locale: 'eo-001', document: 'Esperanto' });
+    languages.documents.push({ id: 'Esperanto', name: 'Esperanto' });
     write(languages, ...locale, '_meta.json');
     const manifest = json(dir, 'package.json');
     const setting = manifest.contributes.configuration.properties['egmOffice.uiLanguage'];
     setting.enum.push('eo');
     setting.enumItemLabels.push('Esperanto');
+    const outputs = manifest.contributes.configuration.properties['egmOffice.language'];
+    outputs.enum.push('Esperanto');
+    outputs.enumItemLabels.push('Esperanto');
+    // Words that start or end with an accented letter, or hold a space or an apostrophe, are found too.
+    const recognised = {
+      report: ['raporto'], blocker: ['ĉesiga'], major: ['grava'], nit: ['etaĵŭ'], severity: ['graveco'], none: ['neniu', 'sen ia'],
+      finding: ['trovo'], pause: ['paŭzo'], paused: ["en l'paŭzo", 'ĉesigita'], status: ['stato'], resolved: ['solvita'], stage: ['ŝtupo'],
+    };
+    const document = json(dir, ...locale, 'documents', 'English.json');
+    write({ ...document, answer: 'Via respondo', note: 'Aldonoj' }, ...locale, 'documents', 'Esperanto.json');
     write(manifest, 'package.json');
     write(json(dir, 'package.nls.json'), 'package.nls.eo.json');
+    // English words copied and left there are not found missing; words taken out are, one by one.
+    for (const kind of Object.keys(recognised)) {
+      write({ ...document, recognised: { ...recognised, [kind]: [] } }, ...locale, 'documents', 'Esperanto.json');
+      assert.deepEqual(languageProblems(dir), [`documents/Esperanto.json, recognised: no words for ${kind}`]);
+    }
+    write({ ...document, answer: 'Via respondo', note: 'Aldonoj', recognised }, ...locale, 'documents', 'Esperanto.json');
     assert.deepEqual(languageProblems(dir), []);
     // Without any one of them, the check says which.
     const files: Record<string, string[]> = {
       'media/locales/ui': [...locale, 'ui', 'eo.json'], '_meta.json': [...locale, '_meta.json'],
       'package.json, egmOffice.uiLanguage': ['package.json'], 'package.nls': ['package.nls.eo.json'],
     };
+    const forgotten = readFileSync(join(dir, ...locale, 'documents', 'Esperanto.json'));
+    rmSync(join(dir, ...locale, 'documents', 'Esperanto.json'));
+    assert.deepEqual(languageProblems(dir), ['media/locales/documents: Esperanto is missing']);
+    writeFileSync(join(dir, ...locale, 'documents', 'Esperanto.json'), forgotten);
     for (const [name, file] of Object.entries(files)) {
       const added = readFileSync(join(dir, ...file));
       if (/eo\.json$/.test(file.at(-1)!)) rmSync(join(dir, ...file));
@@ -183,6 +246,11 @@ test('an interface language is added with files only, and each one forgotten is 
     vm.runInNewContext(readFileSync(join(dir, 'media', 'i18n.js'), 'utf8'), { window });
     assert.deepEqual([...window.EGMI18n.LANGUAGES], [...i18n.LANGUAGES, 'eo']);
     assert.equal(window.EGMI18n.translator('eo')('action.egm-draft.label'), 'Skizo');
+    // And both read what the agents write in it.
+    for (const name of ['markdown.js', 'recognise.js']) vm.runInNewContext(readFileSync(join(dir, 'media', name), 'utf8'), { window });
+    for (const words of [require(join(dir, 'media', 'recognise.js')), window.EGMRecognise]) assertRecognised(words, recognised, 'Esperanto');
+    const { PAUSE_SAID } = window.EGMRecognise;
+    assert.ok(PAUSE_SAID.test('La revizio estas en l’paŭzo.') && !PAUSE_SAID.test('La maĉesigita.') && !PAUSE_SAID.test('Bone. Ĝi estas ĉesigita.'));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -194,8 +262,9 @@ test('the words of a document: a file for each language, complete, none twice in
   const english = json(locales, 'documents', 'English.json');
   const headings = new Set<string>();
   for (const id of documents) {
-    const words = json(locales, 'documents', `${id}.json`);
-    assert.deepEqual(Object.keys(words).sort(), Object.keys(english).sort(), id);
+    const { recognised, ...words } = json(locales, 'documents', `${id}.json`);
+    assert.ok(recognised, id);
+    assert.deepEqual(Object.keys(words).sort(), Object.keys(english).filter((key) => key !== 'recognised').sort(), id);
     assert.equal(words.fields.length, 4, id);
     for (const text of [...Object.entries(words).filter(([key]) => key !== 'fields').map(([, value]) => value), ...words.fields]) assert.ok(typeof text === 'string' && text.trim(), id);
     // A label is read up to its « : », and the heading of the answers tells the document's language.

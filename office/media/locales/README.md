@@ -1,7 +1,8 @@
 # Texts of EGM Office
 
 One file per language: `ui/` for the interface (read by `../i18n.js`), `documents/` for the words of
-the documents prepared for someone's opinion (read by `../markdown.js`, used by `engine/opinion.ts`),
+the documents prepared for someone's opinion (read by `../markdown.js`, used by `engine/opinion.ts`)
+and the words looked for in what the agents write (read by `../recognise.js`),
 `demo/` for the story of the demo (read by `../demo.js`).
 
 | File | What it is |
@@ -35,6 +36,24 @@ They write a document, and they read it back: `answer`, `fields`, `decision` and
 viewer finds the answers. Changing one makes it miss them in documents already written, so change
 these only for a real mistake. No `:` in a field. `fields` holds, in this order, the choice, the
 reason, the conditions, the name and date.
+
+**`recognised`** is never shown: these are the words EGM Office looks for in what the agents write in
+this language, to count the findings of a report or see that an action is paused. Not a translation
+word for word: list what an agent would really write, with each form (masculine, feminine, plural).
+Upper and lower case are the same. Every language is read at once, whatever the action's.
+
+| Key | Words for |
+| --- | --- |
+| `report` | A findings report, in its file name. Found inside a word too: no short word. |
+| `blocker`, `major`, `nit` | The severities. The first word is also taken off when it starts a finding (« Blocker: … »). A word belongs to one severity only. |
+| `severity` | « Severity », before one of them |
+| `none`, `finding` | « No », then « finding »: « no major finding » is not counted |
+| `pause`, `paused` | A pause asked for in an answer; a pause said by the Elephant (« is on hold ») |
+| `status`, `resolved` | The line « Status: resolved » of a report; `resolved` is a single word |
+| `stage` | A stage of the review, before its number |
+
+`otherWords`, in `_meta.json`, holds a few such words of languages that are not offered but can still
+be asked for with « Other ».
 
 ## The demo
 
@@ -90,9 +109,7 @@ is written from right to left, needs work in the code first.
 1. `documents/Italian.json`, and `{ "id": "Italian", "name": "Italiano" }` under `documents` in
    `_meta.json`; the name in English is what the agents are told.
 2. `office/package.json`, setting `egmOffice.language`: `enum` and `enumItemLabels`.
-3. In the code, the words EGM Office looks for in what the agents write: a report's name (`next.cjs`,
-   `extension.cjs`, `panel.js`), a pause (`restore.cjs`, `panel.js`), severities (`engine/protocol.ts`,
-   `panel.js`). Without them the documents are written, but these are not recognised. Add their tests too.
+   No JavaScript to change: what EGM Office reads in this language is under `recognised` in that file.
 
 The guides (`GUIDE.md`, `GUIDE.en.md`) name the languages: update them as well.
 

@@ -5,6 +5,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { readAnswers, answerLine } = require('./media/markdown.js');
+const { PAUSE_ANSWER, PAUSE_SAID } = require('./media/recognise.js');
 const { readEvents } = require('./history.cjs');
 
 /** The run's events, oldest first ([] when the file is missing or unreadable). */
@@ -74,8 +75,6 @@ function restoreMessages(record, events, folder, { label, engine }) {
  * pause of its own). The panel reads both the same way (panel.js, run.end). Resuming a finished
  * run means adding to it, so the person is asked whether to complete it or only look at it.
  */
-const PAUSE_ANSWER = /\b(pause|pausa)\b/i;
-const PAUSE_SAID = /^[^.!?\n]*\b(?:en pause|paused|on hold|en pausa|pausad[oa]|pausiert)\b/i;
 function isFinished(record, events) {
   if (record?.status !== 'done') return false;
   const last = events.filter((e) => e.type === 'answer').at(-1);

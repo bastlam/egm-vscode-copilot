@@ -6,11 +6,10 @@
 // documents it wrote: no request, the same answer every time.
 
 const path = require('path');
+const { REPORT_NAME, STATUS, RESOLVED } = require('./media/recognise.js');
 
 /** Where EGM saves finished designs. */
 const DESIGN = /^docs\/designs\/[^/]+\.md$/i;
-/** Names that say a findings report, in the languages EGM writes (as in pickResolve). */
-const REPORT = /report|rapport|review|relecture|revue|goldfish|findings|constats/i;
 /**
  * Reports written once a review has gone through its stages, best first: the consolidated report,
  * the Goldfish review report (or a later round of it: goldfish_review_report_round2.md…), the
@@ -18,9 +17,6 @@ const REPORT = /report|rapport|review|relecture|revue|goldfish|findings|constats
  */
 const FINAL_REPORTS = [/^consolidated_review_report/i, /^goldfish_review/i, /^implementation_readiness_report/i];
 const BRIEF = /brief|discussion_summary/i;
-/** EGM's mark of a resolved review report (« Status: resolved »), bold or not, in the languages EGM writes. */
-const STATUS = /^[^\p{L}\n]*(status|statut|estado)[^\p{L}\n]*:[^\p{L}\n]*(\p{L}+)/imu;
-const RESOLVED = /^(resolved|résolue?|resuelt[oa]|gelöst|geklärt|erledigt)$/iu;
 /** EGM Lite's plan (its checklist) and its other working files, at the project's root. */
 const LITE_CHECKLIST = 'egm_lite_checklist.md';
 const LITE_FILE = /^egm_lite_/i;
@@ -28,7 +24,7 @@ const LITE_FILE = /^egm_lite_/i;
 const OPEN_TASK = /^\s*[-*]\s+\[ \]/m;
 
 const base = (rel) => path.posix.basename(rel);
-const isReport = (rel) => REPORT.test(base(rel));
+const isReport = (rel) => REPORT_NAME.test(base(rel));
 
 /** The report a review wrote: its last stage's, otherwise the latest (undefined: none). */
 function reportOf(files) {
@@ -37,7 +33,7 @@ function reportOf(files) {
 }
 const isFinal = (rel) => !!rel && FINAL_REPORTS.some((name) => name.test(base(rel)));
 
-/** 'resolved', 'open', or undefined when the report does not say (in words known here). */
+/** 'resolved', 'open', or undefined when the report does not say (« Status: resolved », in words known here). */
 function reportStatus(text) {
   const [, label, word] = STATUS.exec(text ?? '') ?? [];
   if (!word) return undefined;

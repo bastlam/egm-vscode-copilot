@@ -7,6 +7,11 @@
 - Les textes de l'interface sont sortis du code : un fichier JSON par langue dans
   `office/media/locales/ui/`, `documents/` pour les avis demandés et `demo/` pour la démo, avec un
   guide pour les traduire. Aucun de ces textes ne change.
+- Les mots cherchés dans ce que les agents écrivent (nom d'un rapport, gravités, pause, statut, étape)
+  sont aussi dans les fichiers de `documents/` : une langue de documents s'ajoute sans toucher au
+  code. Les mots reconnus ne changent pas.
+- Correction : un mot comme « sérénité » ne compte plus comme un constat mineur. Un constat d'une autre
+  gravité qui contenait un tel mot n'était pas compté ; il l'est maintenant.
 - L'interface et les documents sont proposés en français et en anglais seulement :
   - l'espagnol et l'allemand sont retirés de l'interface. Un réglage `egmOffice.uiLanguage` resté sur
     l'une de ces langues suit la langue de VS Code, ou l'anglais si elle n'est pas proposée ;

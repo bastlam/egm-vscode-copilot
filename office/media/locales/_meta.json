@@ -26,5 +26,26 @@
       "id": "English",
       "name": "English"
     }
-  ]
+  ],
+  "otherWords": {
+    "pause": [
+      "pausa"
+    ],
+    "paused": [
+      "en pausa",
+      "pausado",
+      "pausada",
+      "pausiert"
+    ],
+    "status": [
+      "estado"
+    ],
+    "resolved": [
+      "resuelto",
+      "resuelta",
+      "gelöst",
+      "geklärt",
+      "erledigt"
+    ]
+  }
 }
