@@ -14,7 +14,7 @@ const themes = [{ id: 'acme.themes/lobby' }];
 const updates = (key: unknown, value: unknown) => settingUpdates(key, value, { enums, themes });
 
 test('a choice of the welcome screen saves its setting', () => {
-  assert.deepEqual(updates('uiLanguage', 'de'), [['uiLanguage', 'de']]);
+  assert.deepEqual(updates('uiLanguage', 'fr'), [['uiLanguage', 'fr']]);
   assert.deepEqual(updates('language', 'French'), [['language', 'French']]);
   assert.deepEqual(updates('theme', 'none'), [['theme', 'none']]);
   // Another extension's theme: its name first, the room is then drawn once.

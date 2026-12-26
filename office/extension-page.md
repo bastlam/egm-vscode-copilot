@@ -24,7 +24,7 @@ command palette (`Ctrl+Shift+P`, `Cmd+Shift+P` on macOS):
 2. **EGM Office: Start an EGM action** starts a real one: a brainstorm, a draft, a review…
    The extension offers to install EGM in the project if it is missing.
 
-The interface is available in English, French, Spanish and German.
+The interface is available in English and French.
 
 [Detailed guide](https://github.com/bastlam/egm-vscode-copilot/blob/main/GUIDE.en.md) ·
 [Releases](https://github.com/bastlam/egm-vscode-copilot/releases) ·
@@ -55,7 +55,7 @@ de commandes (`Ctrl+Maj+P`, `Cmd+Maj+P` sous macOS) :
 2. **EGM Office: Lancer une action EGM** en lance une vraie : un brainstorm, une rédaction,
    une revue… L'extension propose d'installer EGM dans le projet s'il manque.
 
-L'interface existe en français, anglais, espagnol et allemand.
+L'interface existe en français et en anglais.
 
 [Guide détaillé](https://github.com/bastlam/egm-vscode-copilot/blob/main/GUIDE.md) ·
 [Releases](https://github.com/bastlam/egm-vscode-copilot/releases) ·

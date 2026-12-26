@@ -1,6 +1,8 @@
 # Roadmap : textes traduisibles hors du code (i18n)
 
 > Plan destiné à être confié tel quel à un agent. Statut : **lots 0, 1, 1b, 1c, 2 et 3 réalisés** ; reste le lot 1d, facultatif.
+>
+> **26 décembre 2026 :** l'espagnol et l'allemand sont retirés à leur tour, après ces lots. Il reste le français et l'anglais, pour l'interface comme pour les documents. Le reste du plan décrit les quatre langues d'alors.
 
 L'extraction doit préserver les comportements existants ; les améliorations de couverture linguistique doivent être traitées séparément. Relecture du **25 décembre 2026** : principaux décomptes recontrôlés dans le code (inchangé depuis `9690cac`), oublis corrigés et chargement simplifié.
 

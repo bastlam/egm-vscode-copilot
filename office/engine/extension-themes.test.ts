@@ -96,7 +96,7 @@ test('the settings: « extension » in egmOffice.theme, egmOffice.extensionTheme
   assert.ok(props['egmOffice.theme'].enum.includes('extension'));
   assert.equal(props['egmOffice.extensionTheme'].type, 'string');
   assert.equal(props['egmOffice.extensionTheme'].default, '');
-  for (const lang of ['', '.fr', '.es', '.de']) {
+  for (const lang of ['', '.fr']) {
     const nls = JSON.parse(readFileSync(join(import.meta.dirname, '..', `package.nls${lang}.json`), 'utf8'));
     assert.ok(nls['config.theme.extension'] && nls['config.extensionTheme'], `package.nls${lang}.json`);
   }

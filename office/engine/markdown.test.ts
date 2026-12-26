@@ -134,13 +134,13 @@ test('a question is added, changed and removed with its text above, and nothing 
 });
 
 test('questions are written in a new questionnaire, or in a document that had none', () => {
-  let text = newQuestions('Choix techniques', 'German');
+  let text = newQuestions('Choix techniques', 'French');
   text = editQuestion(text, { action: 'add', title: 'Welche Datenbank?', detail: 'SQLite oder Postgres' }).text;
   text = editQuestion(text, { action: 'add', title: 'Export?' }).text;
   assert.deepEqual(readQuestions(text).questions.map((q: any) => [q.title, q.detail]), [['1. Welche Datenbank?', 'SQLite oder Postgres'], ['2. Export?', '']]);
   assert.deepEqual(readAnswers(text).fields.map((f: any) => f.kind), ['answer', 'why', 'answer', 'why', 'name']);
-  const plain = editQuestion('# Notes\n\n```\n## Your answer\n```\n', { action: 'add', title: 'Q', language: 'Spanish' }).text;
-  assert.ok(plain.startsWith('# Notes\n\n```\n## Your answer\n```\n\n## Su respuesta\n\n### 1. Q\n\n- **Su decisión** : '));
+  const plain = editQuestion('# Notes\n\n```\n## Your answer\n```\n', { action: 'add', title: 'Q', language: 'French' }).text;
+  assert.ok(plain.startsWith('# Notes\n\n```\n## Your answer\n```\n\n## Votre réponse\n\n### 1. Q\n\n- **Votre décision** : '));
   // The single question of the choice form is the Elephant's: a new one goes after it.
   const choice = editQuestion('## Your answer\n\n- **Your choice** : A\n- **Why** : \n- **Name and date** : Bob\n', { action: 'add', title: 'And?' }).text;
   assert.deepEqual(readAnswers(choice).fields.map((f: any) => [f.point, f.value]), [['', 'A'], ['', ''], ['1. And?', ''], ['1. And?', ''], ['', 'Bob']]);

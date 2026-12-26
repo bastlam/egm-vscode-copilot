@@ -314,7 +314,7 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   ([`resumeRun()`](../../office/extension.cjs)) les repropose (`pickEffort(…, current)`, ceux de
   l'action en tête), les modèles non (la session de l'éléphant leur appartient). Willy prend
   celui des goldfish quand il garde leur modèle.
-- **Langues** : `egmOffice.uiLanguage` pour l'interface (en, fr, es, de ;
+- **Langues** : `egmOffice.uiLanguage` pour l'interface (en, fr ;
   [`i18n.js`](../../office/media/i18n.js), partagé avec le panneau) et `egmOffice.language`
   pour les échanges et les livrables (demandée à chaque action par défaut).
 - **EGM dans le projet** : sans runtime, l'extension propose de l'installer (ouverture du
@@ -664,7 +664,7 @@ faux CLI ([`fake-copilot.mjs`](../../office/engine/fake-copilot.mjs) et `fake-co
 pour `copilot --acp`, `fake-claude.mjs`, `fake-codex.mjs` et `fake-codex-server.mjs` pour
 `codex app-server`), commandes de l'éléphant (autorisée, refusée, toujours autorisée,
 abandonnée à l'arrêt ; `claude.test.ts`, `acp.test.ts`, `codex-server.test.ts`), protocole, outils, reprise, mise à jour, projet, moteurs, i18n (clés
-identiques dans les quatre langues), scène et thèmes, Markdown, démo, aide de Willy
+identiques dans les deux langues), scène et thèmes, Markdown, démo, aide de Willy
 (invites, droits, sessions, relecture des conversations).
 
 Les faux CLI figent les formats du jour : [`dev/smoke.ts`](../../office/dev/smoke.ts) essaie les
