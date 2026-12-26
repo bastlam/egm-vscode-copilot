@@ -260,3 +260,12 @@ test('egm-lite reviews get a way out from the second round: fix P0/P1, contest P
   assert.match(guide, /never as option 0/);
   assert.match(guide, /accepted\s+CONTEST in egm_lite_checklist\.md/);
 });
+
+test('a severity is a whole word, next to an accented letter too', () => {
+  for (const text of ['- La **sérénité** du lecteur', '- Une obscénité', '- La sérénité'.normalize('NFD')]) {
+    const { blocker, major, nit } = summarizeReport(text);
+    assert.deepEqual([blocker, major, nit], [0, 0, 0], text);
+  }
+  assert.equal(summarizeReport('- **Nit** : la sérénité du lecteur').nit, 1);
+  assert.equal(summarizeReport('- **Majeur** : la sérénité du lecteur').major, 1, 'one severity named, not two');
+});

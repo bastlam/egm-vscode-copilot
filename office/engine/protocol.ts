@@ -1,6 +1,7 @@
 // Contract between the EGM Office engine and the lead (Elephant): dispatch files, gates, turn ends.
 import { readdirSync, readFileSync, existsSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import recognise from '../media/recognise.js';
 
 export interface Dispatch {
   /** File name without extension: `<wave>-<key>`. */
@@ -467,11 +468,7 @@ export interface ReportSummary {
   excerpt: string;
 }
 
-const SEVERITIES: Array<[keyof Omit<ReportSummary, 'excerpt'>, RegExp]> = [
-  ['blocker', /\b(blocker|bloquant|bloquante)\b|🔴/i],
-  ['major', /\b(major|majeur|majeure)\b|🟡/i],
-  ['nit', /\b(nit|mineur|mineure)\b|🟢/i],
-];
+const SEVERITIES: Array<[keyof Omit<ReportSummary, 'excerpt'>, RegExp]> = recognise.SEVERITIES;
 
 function plain(line: string): string {
   return line
@@ -480,14 +477,11 @@ function plain(line: string): string {
     .replace(/[🔴🟡🟢]/gu, '').replace(/\s+/g, ' ').trim();
 }
 
-/** "Aucun constat Blocker", "no major issue", "0 nit": a severity named to say there is none. */
-const NONE = /(\b(aucune?|no|none|zero|zéro|sans|pas\s+de)|(^|\s)0)\s+[*_`"«\s]*((constats?|findings?|issues?|problèmes?|points?)\s+[*_`"«\s]*)?(blocker|bloquante?|major|majeure?|nit|mineure?)\b/i;
-
 /** Whether a line is a finding of some severity, not a sentence about the severities. */
 function severityOf(line: string): keyof Omit<ReportSummary, 'excerpt'> | undefined {
   const named = SEVERITIES.filter(([, pattern]) => pattern.test(line));
   // A line naming several severities ("Blocker, Major ou Nit", "0 blocker, 2 major") sums up, it is no finding.
-  if (named.length !== 1 || NONE.test(plain(line))) return undefined;
+  if (named.length !== 1 || recognise.NO_SEVERITY.test(plain(line))) return undefined;
   return named[0][0];
 }
 
@@ -505,10 +499,7 @@ export function summarizeReport(text: string): ReportSummary {
   }
   const chosen = first.blocker ?? first.major ?? first.nit ?? lines.find((line) => !line.startsWith('#')) ?? '';
   // Drop a leading "Severity:" label so the bubble shows the finding itself.
-  const excerpt = plain(chosen)
-    .replace(/^(severity|sévérité|gravité)\s*:\s*\S+\s*[-—:]?\s*/i, '')
-    .replace(/\s*[-—]\s*(severity|sévérité|gravité)\s*:\s*\S+\s*$/i, '')
-    .replace(/^(blocker|bloquant|major|majeur|nit|mineur)\s*[:—-]\s*/i, '');
+  const excerpt = recognise.withoutSeverity(plain(chosen));
   summary.excerpt = excerpt.length > 90 ? `${excerpt.slice(0, 87).trimEnd()}…` : excerpt;
   return summary;
 }
@@ -524,7 +515,7 @@ export const STAGES: Record<string, string> = {
 /** The EGM review stage (5 to 9) a lead turn or gate is about: its last mention wins. */
 export function detectStage(text: string): string | undefined {
   // No \b before "étape": JavaScript word boundaries ignore accented letters.
-  const matches = [...text.matchAll(/(?<!\p{L})(?:stage|étape|etape)\s*([5-9])(?!\d)/giu)];
+  const matches = [...text.matchAll(recognise.STAGE)];
   return matches.at(-1)?.[1];
 }
 

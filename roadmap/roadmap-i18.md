@@ -1,6 +1,6 @@
 # Roadmap : textes traduisibles hors du code (i18n)
 
-> Plan destiné à être confié tel quel à un agent. Statut : **lots 0, 1, 1b, 1c, 2 et 3 réalisés** ; reste le lot 1d, facultatif.
+> Plan destiné à être confié tel quel à un agent. Statut : **tous les lots sont réalisés**.
 >
 > **26 décembre 2026 :** l'espagnol et l'allemand sont retirés à leur tour, après ces lots. Il reste le français et l'anglais, pour l'interface comme pour les documents. Le reste du plan décrit les quatre langues d'alors.
 
@@ -89,7 +89,7 @@ Les documents et conversations **générés par les agents** ne sont pas un cata
 
 ### C. Vocabulaires d'analyse de la sortie des agents (couplés aux langues de sortie)
 
-La plupart de ces motifs **ne sont pas affichés** mais permettent de *lire* un document écrit dans la langue choisie. Ajouter une langue de sortie sans les compléter dégrade le comportement en silence (pas d'erreur). Deux traitements distincts : les **titres et libellés textuels** de `markdown.js` vont dans `locales/documents/<langue>.json` (lot 1b) ; les **regex restent dans le code**, seules les copies strictement identiques étant regroupées dans un module partagé (lot 1d) :
+La plupart de ces motifs **ne sont pas affichés** mais permettent de *lire* un document écrit dans la langue choisie. Ajouter une langue de sortie sans les compléter dégrade le comportement en silence (pas d'erreur). Deux traitements distincts : les **titres et libellés textuels** de `markdown.js` vont dans `locales/documents/<langue>.json` (lot 1b) ; les **mots des regex** les rejoignent au lot 1d, et un module partagé construit les expressions :
 
 | Source | Contenu |
 | --- | --- |
@@ -263,9 +263,12 @@ Ordre : **0 → 1 → 1b → 1c → 2 → 3**. Le lot 1d est indépendant et peu
 2. Remplacer les placeholders en une seule passe avec une fonction : une question contenant `{options}` ou `$&` doit rester intacte.
 3. Conserver scénarios, listes, activité, opinions et repli anglais pour toute langue sans fichier. Comparer les scénarios à la référence en FR, EN et DE.
 
-### Lot 1d — Motifs d'analyse dupliqués (facultatif, sans catalogue)
-1. Regrouper dans un module partagé Node/panneau les seules copies identiques : noms de rapports (`next.cjs:13`, `extension.cjs:793`, `panel.js:1330`) et pause (`restore.cjs:77-78`, `panel.js:45-46`). Déclarer ce module dans `html()`, `office.html` et `dev/preview.html`.
-2. Ne modifier aucun motif. Laisser en place les sévérités, `STATUS`/`RESOLVED`, `STAGES` et les marqueurs de protocole, propres à chaque consommateur.
+### Lot 1d — Mots reconnus dans les textes des agents
+Remplace le regroupement des seules copies identiques, prévu à l'origine : les mots restaient dans le code, et une langue de documents demandait encore du JavaScript.
+
+1. Mettre les mots de chaque langue sous `recognised` dans `locales/documents/<langue>.json` : noms de rapport, gravités, « aucun », pause, statut, étape. Garder dans `_meta.json` (`otherWords`) ceux des langues seulement demandées avec « Autre ».
+2. Construire les expressions dans un module partagé, `media/recognise.js`, lu par l'extension, le moteur et le panneau. Les noms de fichiers d'EGM et les marqueurs de protocole restent dans le code.
+3. Reconnaître exactement les mêmes textes qu'avant en français et en anglais (comparaison avec l'ancien code), et faire échouer un test quand une langue de documents n'a pas tous ses mots.
 
 ### Lot 2 — Ajout d'une langue sans JavaScript
 1. Les tests de cohérence sont écrits aux lots 1 et 1b. Ici, vérifier sur une copie temporaire qu'une langue d'interface de test (`it`) s'ajoute sans modifier le JS, et que chaque fichier oublié fait échouer un test. Rendre l'assertion figée de `i18n.test.ts:12` compatible : l'ordre actuel EN/FR/ES/DE est conservé en tête, une langue ajoutée est admise. `resolveLanguage` reste inchangé.
@@ -284,7 +287,7 @@ Ordre : **0 → 1 → 1b → 1c → 2 → 3**. Le lot 1d est indépendant et peu
 | 1 — Interface, moteur, injection | Grande | Moyen : injection dans la page, prévisualisation, tests lisant le source |
 | 1b — Textes de documents | Moyenne | Moyen : listes retrouvées par position, relecture des anciens documents |
 | 1c — Démo | Moyenne | Faible à moyen : 90 entrées par langue, tests en VM |
-| 1d — Motifs dupliqués (facultatif) | Petite | Faible si les motifs ne changent pas |
+| 1d — Mots reconnus | Moyenne | Moyen : décompte des constats et état d'une action |
 | 2 — Ajout d'une langue sans JS | Petite | Faible |
 | 3 — Guide et contrôles | Petite | Faible |
 

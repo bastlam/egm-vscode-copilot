@@ -58,6 +58,7 @@ function engine(context) {
 
 const { findRuntime, runtimeFor, installedVersion, outdatedEgm, installTerminal, bundledInstaller } = require('./project.cjs');
 const EGMMarkdown = require('./media/markdown.js');
+const { REPORT_NAME } = require('./media/recognise.js');
 const { findUpdate, findThemePack, findThemePackUpdate, downloadVerified, compareVersions } = require('./update.cjs');
 const { THEME_PACK, discoverThemes, themeLabel, resolveTheme } = require('./themes.cjs');
 const { fontSize, settingUpdates } = require('./settings.cjs');
@@ -783,9 +784,6 @@ function runsWithDocuments(folder) {
   }).sort((a, b) => String(b.updated).localeCompare(String(a.updated)));
 }
 
-/** Names that say a findings report (review, Goldfish, synthesis…), in the languages EGM writes. */
-const REPORT_NAME = /report|rapport|review|relecture|revue|goldfish|findings|constats/i;
-
 async function pickResolve(action, folder, engine, preset = {}) {
   const documents = await projectDocuments(folder);
   const runs = runsWithDocuments(folder);
@@ -1188,6 +1186,7 @@ function html(context, webview) {
     ].join('\n'))
     .replaceAll('{{scene}}', String(media('scene.js')))
     .replaceAll('{{markdown}}', String(media('markdown.js')))
+    .replaceAll('{{recognise}}', String(media('recognise.js')))
     .replaceAll('{{demo}}', String(media('demo.js')))
     .replaceAll('{{panel}}', String(media('panel.js')))
     // Last, and through a function: a text holding « {{…}} » or « $& » stays as it is.
