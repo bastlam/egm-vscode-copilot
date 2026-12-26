@@ -7,7 +7,9 @@
 - **Dessin vectoriel du bureau (expérimental)** : le réglage `egmOffice.renderer`, aussi dans la roue
   dentée (« Style de dessin »), dessine les bureaux classique, moderne et tamisé en formes lisses,
   nettes à toutes les tailles, avec les mêmes personnages, costumes et déplacements. Le pixel art
-  reste le dessin par défaut, et celui de tous les autres thèmes, pack compris.
+  reste le dessin par défaut, et celui des thèmes sans version vectorielle. Un thème d'une
+  autre extension (le pack de thèmes, un thème d'entreprise) peut apporter la sienne, dans un
+  second fichier déclaré à côté du premier (`vector`).
 - Les textes de l'interface sont sortis du code : un fichier JSON par langue dans
   `office/media/locales/ui/`, `documents/` pour les avis demandés et `demo/` pour la démo, avec un
   guide pour les traduire. Aucun de ces textes ne change.

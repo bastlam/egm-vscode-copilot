@@ -535,8 +535,9 @@ stays.
 **Drawing (experimental).** The `egmOffice.renderer` setting, also under the office's gear, is
 `pixel` (**Pixel art**, the default) or `vector` (**Vector**), which draws the three offices
 (`classic`, `modern`, `dim`) with smooth shapes, sharp at any size. The characters, their clothes,
-their moves and the clicks are the same. Any other theme, picked or drawn by Random, stays in pixel
-art. To see vector at every opening, pick one of the three offices as the theme too.
+their moves and the clicks are the same. A theme of another extension (the theme pack, a company
+theme) is drawn in vector when it brings a vector version; any other theme, picked or drawn by
+Random, stays in pixel art.
 
 **Company themes.** Another VS Code extension can bring rooms of its own, in a company's colours
 for instance. Installing it changes nothing by itself: its themes join the **Change the office

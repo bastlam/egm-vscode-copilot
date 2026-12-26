@@ -1188,6 +1188,15 @@ function html(context, webview) {
     .replaceAll('{{vectorSprites}}', String(media('vector-sprites.js')))
     .replaceAll('{{vectorModern}}', String(media('vector-modern.js')))
     .replaceAll('{{vectorDim}}', String(media('vector-dim.js')))
+    // The vector versions that themes of other extensions bring, filed under their id like their
+    // pixel rooms (V.addTheme reads EGMThemeSource).
+    .replaceAll('{{vectorThemes}}', [
+      ...extensionThemes().filter((theme) => theme.vector).flatMap((theme) => [
+        `  <script nonce="${nonce}">window.EGMThemeSource = ${JSON.stringify(theme.source).replace(/</g, '\\u003c')};</script>`,
+        `  <script nonce="${nonce}" src="${webview.asWebviewUri(vscode.Uri.file(theme.vector))}"></script>`,
+      ]),
+      `  <script nonce="${nonce}">window.EGMThemeSource = undefined;</script>`,
+    ].join('\n'))
     .replaceAll('{{vector}}', String(media('vector.js')))
     .replaceAll('{{markdown}}', String(media('markdown.js')))
     .replaceAll('{{recognise}}', String(media('recognise.js')))
