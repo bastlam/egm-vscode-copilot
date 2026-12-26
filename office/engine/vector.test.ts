@@ -188,3 +188,19 @@ test('the status icon is vector for a theme that has a vector room', () => {
   vector.use(false);
   assert.deepEqual([icon.width, icon.height], [36, 30]);
 });
+
+test('a costume that fails in the status icon goes back to pixel art, and the icon goes on', () => {
+  const { S, V, scene, icon, vector, errors } = load();
+  const willy = () => S.dunce(icon.getContext(), 11, 18, 'down', false, false, 0);
+  V.THEMES.classic.wear = { dunce: { draw: () => { throw new Error('no'); } } };
+  vector.use(true);
+  icon.counts.fillRect = 0;
+  willy();
+  assert.equal(errors.length, 1);
+  assert.equal(vector.isOn(), false);
+  assert.ok(icon.counts.fillRect > 0, 'drawn in pixel art at once');
+  assert.deepEqual([icon.width, icon.height], [36, 30]);
+  willy();
+  scene.draw(100);
+  assert.equal(errors.length, 1);
+});
