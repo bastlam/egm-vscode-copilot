@@ -141,9 +141,10 @@ test('the document is written in the run, and found again for the same question'
 
 test('the viewer reads the answer part of a document, in every language', () => {
   const { readAnswers, newQuestions, editQuestion } = createRequire(import.meta.url)('../media/markdown.js');
-  assert.equal(answerWords.length, 6);
+  const { documents } = createRequire(import.meta.url)('../media/locales/_meta.json');
+  assert.equal(answerWords.length, 4);
   // What the viewer writes is in the same words, language by language.
-  for (const [i, language] of ['English', 'French', 'Spanish', 'German', 'Italian', 'Portuguese'].entries()) {
+  for (const [i, { id: language }] of documents.entries()) {
     const { text } = editQuestion(newQuestions('T', language), { action: 'add', title: 'Q' });
     const { heading, labels } = answerWords[i];
     assert.equal(heading, answerHeading(language));

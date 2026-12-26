@@ -591,14 +591,8 @@ async function pickEffort(context, engine = 'copilot', role = 'lead', model = 'a
   return picked.effort === SAME_AS_LEAD ? leadEffort : picked.effort;
 }
 
-const LANGUAGES = [
-  { label: 'Français', language: 'French' },
-  { label: 'English', language: 'English' },
-  { label: 'Español', language: 'Spanish' },
-  { label: 'Deutsch', language: 'German' },
-  { label: 'Italiano', language: 'Italian' },
-  { label: 'Português', language: 'Portuguese' },
-];
+/** Languages a document can be written in, in the order they are offered. */
+const LANGUAGES = i18n.META.documents.map(({ id, name }) => ({ label: name, language: id }));
 
 /** The configured language, or a pick (last choice first) when the setting is "ask". */
 async function pickLanguage(context) {
@@ -1194,7 +1188,7 @@ function html(context, webview) {
     .replaceAll('{{demo}}', String(media('demo.js')))
     .replaceAll('{{panel}}', String(media('panel.js')))
     // Last, and through a function: a text holding « {{…}} » or « $& » stays as it is.
-    .replaceAll('{{locales}}', () => JSON.stringify({ meta: i18n.META, ui: i18n.STRINGS }).replace(/</g, '\\u003c'));
+    .replaceAll('{{locales}}', () => JSON.stringify({ meta: i18n.META, ui: i18n.STRINGS, documents: EGMMarkdown.WORDS }).replace(/</g, '\\u003c'));
 }
 
 /**

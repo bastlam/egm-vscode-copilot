@@ -144,18 +144,14 @@
             "French",
             "English",
             "Spanish",
-            "German",
-            "Italian",
-            "Portuguese"
+            "German"
           ],
           "enumItemLabels": [
             "%config.language.ask%",
             "Français",
             "English",
             "Español",
-            "Deutsch",
-            "Italiano",
-            "Português"
+            "Deutsch"
           ],
           "markdownDescription": "%config.language%"
         },

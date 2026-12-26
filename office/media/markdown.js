@@ -173,21 +173,23 @@
   }
 
   /**
-   * The answer part of a document prepared for someone's opinion (engine/opinion.ts, WORDS): its
-   * heading and its field labels, in every language a document is written in.
+   * The words of a document prepared for someone's opinion, by language: locales/documents/, read
+   * from the files, or brought by the page (extension.cjs, html). engine/opinion.ts writes with them.
    */
-  const ANSWER_HEADINGS = ['Your answer', 'Votre réponse', 'Su respuesta', 'Ihre Antwort', 'La sua risposta', 'A sua resposta'];
-  const ANSWER_LABELS = {
-    answer: ['Your choice', 'Your decision', 'Votre choix', 'Votre décision', 'Su elección', 'Su decisión', 'Ihre Wahl', 'Ihre Entscheidung', 'La sua scelta', 'La sua decisione', 'A sua escolha', 'A sua decisão'],
-    why: ['Why', 'Pourquoi', 'Por qué', 'Warum', 'Perché', 'Porquê'],
-    check: ['Conditions, or points to check', 'Conditions ou points à vérifier', 'Condiciones o puntos por comprobar', 'Bedingungen oder zu prüfende Punkte', 'Condizioni o punti da verificare', 'Condições ou pontos a verificar'],
-    name: ['Name and date', 'Nom et date', 'Nombre y fecha', 'Name und Datum', 'Nome e data', 'Nome e data'],
-  };
-  /** The languages of the lists above, in their order (`answer` has two labels for each). */
-  const ANSWER_LANGUAGES = ['English', 'French', 'Spanish', 'German', 'Italian', 'Portuguese'];
+  function documentWords() {
+    if (typeof module !== 'object' || !module.exports) return root.EGMLocales.documents;
+    const { documents } = require('./locales/_meta.json');
+    return Object.fromEntries(documents.map(({ id }) => [id, require(`./locales/documents/${id}.json`)]));
+  }
+  const WORDS = documentWords();
+  /** English for a language typed by hand that has no file. */
+  const wordsOf = (language) => WORDS[language] ?? WORDS.English;
+  /** The fields of its answer part, by kind: `answer` has two labels, one question or one point. */
+  const fieldLabels = ({ fields: [choice, why, check, name], decision }) => ({ answer: [choice, decision], why: [why], check: [check], name: [name] });
+
   const labelKey = (text) => String(text).replace(/[*_#]/g, '').replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase();
-  const HEADING_KEYS = new Set(ANSWER_HEADINGS.map(labelKey));
-  const LABEL_KINDS = new Map(Object.entries(ANSWER_LABELS).flatMap(([kind, labels]) => labels.map((label) => [labelKey(label), kind])));
+  const HEADING_KEYS = new Set(Object.values(WORDS).map((w) => labelKey(w.answer)));
+  const LABEL_KINDS = new Map(Object.values(WORDS).flatMap((w) => Object.entries(fieldLabels(w)).flatMap(([kind, labels]) => labels.map((label) => [labelKey(label), kind]))));
 
   /** `- **Label** : value`, also as other editors rewrite it: { prefix, label, kind, value }, or null. */
   function answerField(line) {
@@ -344,7 +346,7 @@
       const detail = lines.slice(text[0], text[1] + 1).join('\n').trim();
       return { title: h.text, number: Number(number) || 0, name, detail, source: `${h.text}\n${detail}`, start: h.line, end: last, text, twin: above };
     });
-    const language = ANSWER_LANGUAGES[ANSWER_HEADINGS.findIndex((text) => labelKey(text) === labelKey(headingText))];
+    const language = Object.keys(WORDS).find((id) => labelKey(WORDS[id].answer) === labelKey(headingText));
     return { heading, level, language, end, tail, questions };
   }
 
@@ -362,9 +364,8 @@
     return { from, to, text: lines.slice(from, to + 1).join('\n').trim() };
   }
 
-  /** Heading of what the person adds to a document prepared by the dunce, in the languages above. */
-  const NOTE_HEADINGS = ['Added information', 'Informations ajoutées', 'Información añadida', 'Ergänzende Informationen', 'Informazioni aggiunte', 'Informações adicionadas'];
-  const NOTE_KEYS = new Set(NOTE_HEADINGS.map(labelKey));
+  /** Heading of what the person adds to a document prepared by the dunce, in every language. */
+  const NOTE_KEYS = new Set(Object.values(WORDS).map((w) => labelKey(w.note)));
 
   /**
    * What the person added to a prepared document: a section of its own, just before the answer
@@ -445,7 +446,7 @@
       const block = freeLines(op.detail);
       // Its own titles stay under the section's.
       for (const h of titles(block)) if (h.level <= 2) block[h.line] = `### ${h.text}`;
-      const title = now.title || NOTE_HEADINGS[Math.max(0, ANSWER_LANGUAGES.indexOf(form.language ?? op.language))];
+      const title = now.title || wordsOf(form.language ?? op.language).note;
       // Removed, then written before the answers: one written higher up moves there.
       if (now.title) place(lines, now.from, now.to - now.from + 1, []);
       if (block.length) place(lines, readNote(lines.join('\n')).from, 0, [`## ${title}`, '', ...block]);
@@ -453,15 +454,16 @@
     }
     if (op?.action === 'add') {
       if (!name) return { error: 'changed' };
-      const lang = Math.max(0, ANSWER_LANGUAGES.indexOf(form.language ?? op.language));
+      const words = wordsOf(form.language ?? op.language);
+      const labels = fieldLabels(words);
       const level = Math.min(6, form.level + 1);
       const title = `${Math.max(0, ...form.questions.map((q) => q.number)) + 1}. ${name}`;
-      const fields = [`- **${ANSWER_LABELS.answer[lang * 2 + 1]}** : `, `- **${ANSWER_LABELS.why[lang]}** : `];
+      const fields = [`- **${labels.answer[1]}** : `, `- **${labels.why[0]}** : `];
       const above = form.questions.findLast((q) => q.twin)?.twin;
       const detail = String(op.detail ?? '').trim() ? detailLines(op.detail, above ? above.level : 6) : [];
       const block = [`${'#'.repeat(level)} ${title}`, '', ...(detail.length && !above ? [...detail, ''] : []), ...fields];
       if (form.heading < 0) {
-        place(lines, lines.length, 0, [`## ${ANSWER_HEADINGS[lang]}`, '', ...block, '', `- **${ANSWER_LABELS.name[lang]}** : `]);
+        place(lines, lines.length, 0, [`## ${words.answer}`, '', ...block, '', `- **${labels.name[0]}** : `]);
       } else {
         place(lines, form.tail, 0, block);
         if (above) place(lines, above.end + 1, 0, [`${'#'.repeat(above.level)} ${title}`, ...(detail.length ? ['', ...detail] : [])]);
@@ -489,11 +491,11 @@
 
   /** A new document of questions, still without any: its title, and the name to fill in. */
   function newQuestions(title, language) {
-    const lang = Math.max(0, ANSWER_LANGUAGES.indexOf(language));
-    return `# ${titleText(title)}\n\n## ${ANSWER_HEADINGS[lang]}\n\n- **${ANSWER_LABELS.name[lang]}** : \n`;
+    const words = wordsOf(language);
+    return `# ${titleText(title)}\n\n## ${words.answer}\n\n- **${fieldLabels(words).name[0]}** : \n`;
   }
 
-  const api = { parse, inline, editComment, commentLines, readAnswers, fillAnswers, answerText, answerLine, readQuestions, readContext, readNote, editQuestion, newQuestions };
+  const api = { WORDS, parse, inline, editComment, commentLines, readAnswers, fillAnswers, answerText, answerLine, readQuestions, readContext, readNote, editQuestion, newQuestions };
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.EGMMarkdown = api;
 }(typeof window !== 'undefined' ? window : globalThis));

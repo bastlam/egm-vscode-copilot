@@ -1,11 +1,13 @@
-# Interface texts of EGM Office
+# Texts of EGM Office
 
-One file per language in `ui/`. No text is written in the code: `../i18n.js` reads these files.
+One file per language: `ui/` for the interface (read by `../i18n.js`), `documents/` for the words of
+the documents prepared for someone's opinion (read by `../markdown.js`, used by `engine/opinion.ts`).
 
 | File | What it is |
 | --- | --- |
 | `ui/en.json` | English, the source: a text missing elsewhere is shown in English. |
 | `ui/fr.json`, `ui/es.json`, `ui/de.json` | The translations, with the same keys in the same order. |
+| `documents/<Language>.json` | The headings and fields of those documents, named as the setting `egmOffice.language` names the language. English is used for a language without a file. |
 | `_meta.json` | The languages. `ui`: those of the interface, with their own name, the locale for numbers and plurals, and the language of the documents that goes with each. `documents`: those EGM can write documents in, in the order of the list. |
 
 The settings and commands listed by VS Code itself are elsewhere: `office/package.nls.json`
@@ -25,7 +27,14 @@ The settings and commands listed by VS Code itself are elsewhere: `office/packag
   text with HTML: keep the tags, their attributes and the number of lines.
 - `ext.signIn.*` are still in English in every language, as they were in the code.
 
-## What the keys are for
+## The words of a document
+
+They write a document, and they read it back: `answer`, `fields`, `decision` and `note` are how the
+viewer finds the answers. Changing one makes it miss them in documents already written, so change
+these only for a real mistake. No `:` in a field. `fields` holds, in this order, the choice, the
+reason, the conditions, the name and date.
+
+## What the keys of `ui/` are for
 
 | Prefix | Where |
 | --- | --- |

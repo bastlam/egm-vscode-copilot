@@ -5,7 +5,12 @@
 ### EGM Office
 
 - Les textes de l'interface sont sortis du code : un fichier JSON par langue dans
-  `office/media/locales/ui/`, avec un guide pour les traduire. Aucun texte affiché ne change.
+  `office/media/locales/ui/`, et dans `documents/` pour les avis demandés, avec un guide pour les
+  traduire. Aucun de ces textes ne change.
+- Langues des documents : français, anglais, espagnol et allemand, comme l'interface. L'italien et le
+  portugais ne sont plus proposés dans `egmOffice.language` ; « Autre » permet encore de les demander,
+  avec les titres des avis en anglais. Les réponses des avis déjà écrits dans ces deux langues ne sont
+  plus reconnues dans le visualiseur ; leurs fichiers restent tels quels.
 
 ## 0.57.2 — 2026-12-23
 

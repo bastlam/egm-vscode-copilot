@@ -1,0 +1,27 @@
+{
+  "title": "Your opinion on a question",
+  "intro": "Prepared by an agent from the project’s files, then read over by the person who sends it to you.",
+  "notShared": "Not in the shared repository yet, or changed since",
+  "project": "The project and the study",
+  "question": "The question, word for word",
+  "facts": "What to know before answering",
+  "options": "What each option means here",
+  "option": "Option",
+  "change": "Changing your mind later",
+  "excerpts": "Useful excerpts",
+  "source": "Source",
+  "unknown": "What we do not know",
+  "answer": "Your answer",
+  "fields": [
+    "Your choice",
+    "Why",
+    "Conditions, or points to check",
+    "Name and date"
+  ],
+  "subject": "What you are asked to settle",
+  "points": "The points, one by one",
+  "others": "Other points still open",
+  "origin": "Where this comes from: the question asked by the tool",
+  "decision": "Your decision",
+  "note": "Added information"
+}

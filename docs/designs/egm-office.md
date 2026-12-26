@@ -505,8 +505,8 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   `lastOpinion()` les retrouve pour la même question après une reprise, et le bloc « Avis demandés »
   (`#opinions-card`, message `opinions`, `opinionDocuments()` de `restore.cjs`) les liste tous.
   Le fichier `.md` reste la seule référence des réponses : `readAnswers()` et `fillAnswers()` de
-  `markdown.js` lisent et écrivent ses champs par leurs libellés, dans les 6 langues (un test les
-  compare à `WORDS`), et refusent d'écrire si le champ a changé depuis l'affichage. Le visualiseur
+  `markdown.js` lisent et écrivent ses champs par leurs libellés, dans les 4 langues (les
+  mêmes textes que `opinion.ts`, dans `media/locales/documents/`), et refusent d'écrire si le champ a changé depuis l'affichage. Le visualiseur
   en fait un formulaire (message `opinion.fill`, réponse `report` avec `filled`). « Ajouter un
   document » (`opinion.import`, `saveReceivedOpinion()`) copie le fichier dans `opinions/`. Il est une
   réponse (`received: true`) s'il est rempli, ou s'il vient d'un document de l'action, celui dont il
