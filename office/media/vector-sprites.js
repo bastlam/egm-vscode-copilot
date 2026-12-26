@@ -50,7 +50,12 @@
   /** What a character (goldfish, elephant, dunce) wears in the theme in use. */
   const worn = (who) => decor()?.wear?.[who] ?? {};
   /** Adds a room: what it leaves out is drawn as in the classic office. */
-  function addTheme(name, theme) { THEMES[name] = { ...THEMES.classic, sun: null, wear: {}, ...theme }; }
+  // A theme of another extension is filed under « <extension id>/<name> », as in sprites.js (the
+  // panel sets window.EGMThemeSource while its vector file loads).
+  function addTheme(name, theme) {
+    const source = window.EGMThemeSource;
+    THEMES[source ? `${source}/${name}` : name] = { ...THEMES.classic, sun: null, wear: {}, ...theme };
+  }
 
   // ------------------------------------------------------------------------------------- the room
 
@@ -254,10 +259,14 @@
   }
 
   // ------------------------------------------------------------------------------- the characters
-  // A theme dresses them (`wear`), around the same bodies. Every hook gets { side, back, seated, t }:
+  // A theme dresses them (`wear`), around the same bodies. Every hook gets a view: { side, back,
+  // seated, walking, t }, plus mode for the elephant and asleep, angry, carrying for Willy:
   //   goldfish: over(c, view) once it is drawn; hat: true hides its back fin under a hat
-  //   elephant: body(c, view) on its body, under the head; sleeve: colour of its sleeves
-  //   dunce:    body(c, view) on its shirt; cap(c) in place of the paper cone; fallen(c, t) around it on the floor
+  //   elephant: body(c, view) on its body, under the head; head(c, view) over the head, (0, 0) at its top
+  //             middle (it nods with the head); sleeve: colour of its sleeves
+  //   dunce:    body(c, view) on its shirt; cap(c, view) in place of the paper cone (view.fallen once it
+  //             lies on the floor); fallen(c, t) around it on the floor; or, to be another character,
+  //             draw(c, x, y, dir, walking, seated, t, pose) and drawFallen(c, x, y, dir, t) instead of him
 
   /** Two legs: swinging when seen from the side, lifted in turn when seen from the front. */
   function legs(c, moving, t, side, color, gap = 2, top = 5.6) {
@@ -324,7 +333,7 @@
           line(c, 'M-1.1 -2.2q1.1 1 2.2 0', '#9c460a', 0.55);
         }
       }
-      wear.over?.(c, { side, back, seated, t });
+      wear.over?.(c, { side, back, seated, walking, t });
     }, { flip: dir === 'left' });
     c.restore();
   }
@@ -340,7 +349,7 @@
     const sink = asleep ? 1 + breath * 0.5 : mode === 'upset' ? 0.7 : 0;
     if (walk) shadow(c, x, y + 14, 10, 3);
     const wear = worn('elephant');
-    const view = { side, back, seated: !walk, t };
+    const view = { side, back, seated: !walk, walking: !!walk?.moving, mode, t };
     const arm = () => { box(c, -1.4, 0, 2.8, 5, 1.4, C.elDark); if (wear.sleeve) box(c, -1.6, -0.3, 3.2, 3.8, 1.3, wear.sleeve); };
     const skin = down(c, -10, 4, C.elTop, C.el);
     const trunk = (d) => { line(c, d, C.elDark, 3.1); line(c, d, '#a3adbf', 2); };
@@ -358,6 +367,7 @@
         if (blinks(t, 3)) line(c, 'M4 -3.6h1.8', C.eye, 0.7); else { oval(c, 5, -3.6, 0.95, 1.2, C.eye); oval(c, 5.3, -4, 0.35, 0.35, '#fff'); }
         oval(c, 4, -0.6, 1.3, 0.8, 'rgba(240,154,168,0.7)');
         at(c, 0.4, 5, arm, { turn: -swing * 0.5 });
+        if (wear.head) at(c, 1.8, -8.4, () => wear.head(c, view));
         return;
       }
       c.fillStyle = down(c, 2, 12, C.el, C.elDark); c.beginPath(); c.roundRect(-6.8, 2.4, 13.6, 9, 4.2); c.fill();
@@ -367,7 +377,8 @@
         for (const k of [-1, 1]) at(c, k * 4.4, -2.6, () => { oval(c, 4.4, 0.4, 5, 5.7, C.elDark); if (!back) oval(c, 4.2, 0.7, 3.5, 4.2, C.ear); }, { flip: k < 0, turn: k * flap });
         oval(c, 0, -2.6, 6.6, 6.3, skin);
         oval(c, -1.6, -7, 2.8, 1, 'rgba(255,255,255,0.3)', -0.15);
-        if (back) { line(c, 'M0 6q.8 2 0 4', C.elDark, 0.9); return; }
+        const head = () => { if (wear.head) at(c, 0, -8.9, () => wear.head(c, view)); };
+        if (back) { line(c, 'M0 6q.8 2 0 4', C.elDark, 0.9); head(); return; }
         if (asleep) line(c, 'M-4 -2.6q1.1 1 2.2 0M1.8 -2.6q1.1 1 2.2 0', C.eye, 0.7);
         else if (mode === 'happy') line(c, 'M-4 -2.6q1.1 -1.6 2.2 0M1.8 -2.6q1.1 -1.6 2.2 0', C.eye, 0.8);
         else if (blinks(t, 3)) line(c, 'M-3.9 -3h2M1.9 -3h2', C.eye, 0.7);
@@ -379,6 +390,7 @@
         // The trunk hangs, swings while it types, goes up when it is happy.
         const curl = mode === 'happy' ? 'M0 -1q-.4 3.4 2.4 3.6q2.8 0 2.8 -3' : 'M0 -1v4.6q0 2.6 -2 2.6';
         at(c, 0, 0, () => { trunk(curl); line(c, 'M-1 1.2h2M-1 2.8h2', 'rgba(70,78,98,0.4)', 0.35); }, { turn: mode === 'typing' ? Math.sin(t / 240) * 0.07 : asleep ? 0 : Math.sin(t / 800) * 0.05 });
+        head();
       });
     }, { scale: 1.08, flip: dir === 'left' });
   }
@@ -395,12 +407,18 @@
     box(c, -5.3, -0.3, 10.6, 1.4, 0.7, C.paperDark);
   }
 
-  /** `pose`: asleep, carrying (the coffee tray) or angry (stamps its feet, after too many falls). */
-  function dunce(c, x, y, dir, walking, seated, t, { asleep = false, carrying = false, angry = false } = {}) {
+  /**
+   * `pose`: asleep, carrying (the coffee tray), angry (stamps its feet, after too many falls) or party
+   * (jumps for joy: `y` already goes up and down). A room may draw another character instead (wear.dunce.draw).
+   */
+  function dunce(c, x, y, dir, walking, seated, t, pose = {}) {
+    const wear = worn('dunce');
+    if (wear.draw) { c.save(); wear.draw(c, x, y, dir, walking, seated, t, pose); c.restore(); return; }
+    const { asleep = false, carrying = false, angry = false } = pose;
     const side = dir === 'left' || dir === 'right';
     const back = dir === 'up';
     const swing = walking ? Math.sin((t / 480) * TAU) : 0;
-    const wear = worn('dunce');
+    const view = { side, back, seated, walking, asleep, angry, carrying, t };
     const nod = asleep ? 0.7 + Math.sin(t / 1000) * 0.5 : 0;
     if (!seated) shadow(c, x, y + 10.2, 7, 2.2);
     at(c, x, y - Math.abs(swing) * 0.6, () => {
@@ -411,7 +429,7 @@
       c.fillStyle = down(c, -1, 7, '#a2b5cf', C.willy); c.beginPath(); c.roundRect(-wide, -0.6, wide * 2, 7.8, 2.6); c.fill();
       if (!back && !side) { shape(c, 'M-2 -.5L0 1.4L2 -.5z', '#fff'); line(c, 'M0 2.6v3.4', C.willyDark, 0.5); }
       if (side) arm(1); else { arm(-1); arm(1); }
-      wear.body?.(c, { side, back, seated, t });
+      wear.body?.(c, view);
       if (carrying && side) { oval(c, 6.4, 2.2, 3.2, 0.8, '#8f5a30'); at(c, 5, -0.8, () => coffeeCup(c, 0, 0, t)); }
       at(c, 0, nod, () => {
         if (side) {
@@ -433,13 +451,14 @@
             oval(c, -3.1, -1.9, 1.1, 0.7, cheek); oval(c, 3.1, -1.9, 1.1, 0.7, cheek);
           }
         }
-        at(c, side ? -0.3 : 0, -6.6, () => (wear.cap ?? cap)(c), { turn: asleep ? 0.2 : Math.sin(t / 500) * 0.05 + swing * 0.05 });
+        at(c, side ? -0.3 : 0, -6.6, () => (wear.cap ?? cap)(c, view), { turn: asleep ? 0.2 : Math.sin(t / 500) * 0.05 + swing * 0.05 });
       });
     }, { flip: dir === 'left' });
   }
 
   function dunceFallen(c, x, y, dir, t) {
     const wear = worn('dunce');
+    if (wear.drawFallen) { c.save(); wear.drawFallen(c, x, y, dir, t); c.restore(); return; }
     shadow(c, x, y + 10, 14, 3);
     at(c, x, y + 6.6, () => {
       for (const k of [-1, 1]) at(c, -5, k * 1.5, () => { box(c, -5, -1.2, 5.6, 2.4, 1.1, C.pants); oval(c, -5.2, 0, 1, 1.7, C.shoe); }, { turn: k * (0.12 + Math.sin(t / 120) * 0.08) });
@@ -447,7 +466,7 @@
       oval(c, 5.4, -0.6, 4.7, 4.9, C.hair); oval(c, 5.9, 0, 4.3, 4.3, C.skin);
       line(c, 'M4.2 -2.3l1.6 1.6M5.8 -2.3l-1.6 1.6M7.4 -2.3l1.6 1.6M9 -2.3l-1.6 1.6', C.eye, 0.6);
       oval(c, 6.6, 1.8, 0.9, 0.7, '#a8503f');
-      at(c, 15, 3, () => (wear.cap ?? cap)(c), { turn: 1.45 + Math.sin(t / 200) * 0.09, scale: 0.85 });
+      at(c, 15, 3, () => (wear.cap ?? cap)(c, { side: false, back: false, seated: false, walking: false, fallen: true, t }), { turn: 1.45 + Math.sin(t / 200) * 0.09, scale: 0.85 });
       wear.fallen?.(c, t);
     }, { flip: dir === 'left' });
   }
@@ -555,5 +574,7 @@
     coffeeCup, heldSheet, sheets, bubble, confetti, ICONS,
     // Shapes and furniture for the other rooms.
     oval, box, shape, line, at, down, soft, shadow, plant, tank, lampGlow, chair, keyboard, monitor, woodDesk, report, envelope,
+    // For a room that draws another character in place of Willy: walking legs, blinking eyes.
+    legs, blinks,
   };
 }());

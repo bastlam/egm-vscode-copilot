@@ -66,7 +66,7 @@
       ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
       D.aquarium(ctx, 140, 10, t);
       const light = s.ambient(t);
-      for (const x of D.lamps) D.lamp(ctx, x, light);
+      for (const x of D.lamps) D.lamp(ctx, x, light, t);
 
       // Everything standing on the floor, from the back to the front (y of its feet).
       const things = [];
@@ -115,7 +115,7 @@
         add(d.y + 10, () => {
           if (d.state === 'fall') V.dunceFallen(ctx, d.x, d.y, d.dir, t);
           else if (d.state === 'grumble') V.dunce(ctx, d.x + Math.sin(t / 30), d.y, 'down', false, false, t, { angry: true });
-          else if (d.state === 'party') V.dunce(ctx, d.x, d.y - Math.abs(Math.sin(t / 210)) * 2.4, 'down', false, false, t);
+          else if (d.state === 'party') V.dunce(ctx, d.x, d.y - Math.abs(Math.sin(t / 210)) * 2.4, 'down', false, false, t, { party: true });
           else V.dunce(ctx, d.x, d.y, d.dir, d.state === 'walk', false, t, { carrying: !!d.coffee });
         });
       }

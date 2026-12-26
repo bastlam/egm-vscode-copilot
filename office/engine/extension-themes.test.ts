@@ -34,6 +34,23 @@ test('themes of other extensions: found under « <extension id>/<name> », with 
   assert.equal(themeLabel(themes[1], 'fr'), 'acme-night');
 });
 
+test('a theme may bring a vector version: a script of the extension, else left out with the pixel room kept', () => {
+  const { themes, skipped } = discoverThemes([
+    ext('acme.theme', { themesApi: THEMES_API, themes: [
+      { id: 'drawn', file: 'themes/drawn.js', vector: 'vector/drawn.js' },
+      { id: 'pixel', file: 'themes/pixel.js' },
+      { id: 'out', file: 'themes/out.js', vector: '../other/out.js' },
+      { id: 'gone', file: 'themes/gone.js', vector: 'vector/gone.js' },
+      { id: 'odd', file: 'themes/odd.js', vector: 42 },
+    ] }),
+  ], (file: string) => !file.endsWith(join('vector', 'gone.js')));
+  assert.deepEqual(themes.map((t: any) => t.id), ['drawn', 'pixel', 'out', 'gone', 'odd'].map((n) => `acme.theme/${n}`));
+  assert.equal(themes[0].vector, join(root, 'vector', 'drawn.js'));
+  for (const theme of themes.slice(1)) assert.equal(theme.vector, undefined, theme.id);
+  assert.equal(skipped.length, 3);
+  for (const s of skipped) assert.match(s.reason, /vector file not found .*pixel art only/);
+});
+
 test('several extensions bring themes side by side, even with the same name', () => {
   const { themes } = discoverThemes([
     ext('acme.theme', { themesApi: THEMES_API, themes: [{ id: 'office', file: 'office.js' }] }, resolve('ext', 'a')),
@@ -89,6 +106,45 @@ test('a theme file loaded for an extension is filed under its id, and Random can
   assert.equal(S.THEMES.acme, undefined);
   assert.equal(S.setTheme('acme.theme/acme'), 'acme.theme/acme');
   assert.equal(S.decor().night, '#000000');
+});
+
+test('a vector room loaded for an extension is filed under its id, like its pixel room', () => {
+  const window: Record<string, any> = {};
+  runInNewContext(readFileSync(join(media, 'vector-sprites.js'), 'utf8'), { window, Path2D: class {} });
+  window.EGMThemeSource = 'acme.theme';
+  runInNewContext("window.EGMVectorSprites.addTheme('acme', { glow: '1,2,3' })", { window });
+  window.EGMThemeSource = undefined;
+  const V = window.EGMVectorSprites;
+  assert.equal(V.THEMES['acme.theme/acme'].glow, '1,2,3');
+  assert.equal(V.THEMES.acme, undefined);
+  // What it leaves out is the classic vector room's.
+  assert.equal(V.THEMES['acme.theme/acme'].floor, V.THEMES.classic.floor);
+});
+
+test('a vector room may dress the elephant\'s head and draw another Willy, with every pose in the views', () => {
+  const window: Record<string, any> = {};
+  const sandbox = { window, Math, Path2D: class {} };
+  runInNewContext(readFileSync(join(media, 'sprites.js'), 'utf8'), sandbox);
+  runInNewContext(readFileSync(join(media, 'vector-sprites.js'), 'utf8'), sandbox);
+  const V = window.EGMVectorSprites;
+  const S = window.EGMSprites;
+  const calls: any[] = [];
+  S.addTheme('zoo', {});
+  V.addTheme('zoo', { wear: {
+    elephant: { head: (_c: unknown, view: any) => calls.push(['head', view]) },
+    dunce: { draw: (...args: any[]) => calls.push(['draw', args.slice(1)]), drawFallen: (...args: any[]) => calls.push(['fallen', args.slice(1)]) },
+  } });
+  S.setTheme('zoo');
+  const c = new Proxy({}, { get: (_t, key) => (String(key).startsWith('create') ? () => ({ addColorStop() {} }) : () => {}), set: () => true });
+  for (const dir of ['down', 'up', 'right']) V.elephant(c, 0, 0, 'sleep', 10, { dir, moving: true });
+  V.elephant(c, 0, 0, 'typing', 10);
+  assert.deepEqual(calls.map(([what, view]) => [what, view.side, view.back, view.walking, view.mode]), [
+    ['head', false, false, true, 'sleep'], ['head', false, true, true, 'sleep'], ['head', true, false, true, 'sleep'], ['head', false, false, false, 'typing'],
+  ]);
+  calls.length = 0;
+  V.dunce(c, 1, 2, 'left', true, false, 30, { angry: true });
+  V.dunceFallen(c, 3, 4, 'right', 40);
+  assert.deepEqual(calls, [['draw', [1, 2, 'left', true, false, 30, { angry: true }]], ['fallen', [3, 4, 'right', 40]]]);
 });
 
 test('the settings: « extension » in egmOffice.theme, egmOffice.extensionTheme free text', () => {

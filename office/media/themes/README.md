@@ -149,7 +149,8 @@ With the setting `egmOffice.renderer` on `vector`, the classic, modern and dim o
 with smooth shapes instead of pixels. **A theme works without a vector version**: it then keeps its
 pixel art, whatever the setting. Write the pixel theme first: it is always needed (default
 drawing, and what shows if the vector drawing fails). Themes of other extensions (theme pack,
-company themes) cannot bring a vector version yet.
+company themes) can bring one too, declared in their `package.json`: see
+[COMPANY-THEMES.md](COMPANY-THEMES.md#a-vector-version-optional).
 
 | File | Contents |
 | --- | --- |
@@ -168,7 +169,7 @@ real resolution of the screen.
 | `sun` | `(c)` | Optional: daylight on the floor, by day only. Kept like the floor. |
 | `rug` | `(c, 136, 52, 48, 26)` | In front of the lead desk; it may reach 12 further on each side. Kept like the floor. |
 | `aquarium` | `(c, 140, 10, t)` | Draw the frame, then `V.tank(c, x, y, t, {...})`: water, weeds, bubbles and the fish. |
-| `lamps`, `lamp` | list of x, then `(c, x, light)` | The room chooses where its lamps hang. `V.lampGlow(c, x, y, light)` spreads the colour of the stage; `light` may be `null`. |
+| `lamps`, `lamp` | list of x, then `(c, x, light, t)` | The room chooses where its lamps hang. `V.lampGlow(c, x, y, light)` spreads the colour of the stage; `light` may be `null`. |
 | `plant` | `(c, x, y, t)` | The four corners: x 4 and 302, y 42 and 162. |
 | `chair`, `desk` | `(c, x, y)`, `(c, x, y, accent, lit, t)` | Same places as in pixels. Helpers: `V.woodDesk`, `V.keyboard`, `V.monitor`, `V.chair` with the room's colours. Leave the middle of the desk free, around `y`: the hands are drawn there. |
 | `envelope` | `(c, x, y, read, t)` | The report: `V.envelope(…, colours)`, or `V.report(c, x, y, read, t, paint)` for another object (it bobs and sparkles for you). |
@@ -177,16 +178,25 @@ real resolution of the screen.
 
 The colour of the night is the `night` of the pixel theme.
 
-**Costumes** are worn by the same characters, so that every walk, pose and mood is shared: never
-redraw a character. `(0, 0)` is the character's own place and a character facing left is mirrored for
-you; `view` is `{ side, back, seated, t }`.
+**Costumes** are worn by the same characters, so that every walk, pose and mood is shared: dress the
+goldfish and the elephant, never redraw them. `(0, 0)` is the character's own place and a character
+facing left is mirrored for you; `view` is `{ side, back, seated, walking, t }`, plus `mode` (typing,
+sleep, happy, upset, waiting) for the elephant and `asleep`, `angry`, `carrying` for Willy.
 
 - `goldfish`: `over(c, view)`, drawn last (scarf, headphones); `hat: true` hides the back fin under
   a hat. The shirt (lens colour) must stay visible.
-- `elephant`: `body(c, view)`, on the body and under the head, trunk and tusks; `sleeve`, the colour
-  of the arms, a little darker than the body so that they show.
-- `dunce`: `body(c, view)` on the shirt; `cap(c)` in place of the paper cone, with (0, 0) at the
-  middle of its brim (`V.cap(c)` draws the cone); `fallen(c, t)`, what lies around Willy after a fall.
+- `elephant`: `body(c, view)`, on the body and under the head, trunk and tusks; `head(c, view)`, over
+  the head (a crown, a hat), with (0, 0) at its top middle, front, back and profile: it nods with the
+  head; `sleeve`, the colour of the arms, a little darker than the body so that they show.
+- `dunce`: `body(c, view)` on the shirt; `cap(c, view)` in place of the paper cone, with (0, 0) at the
+  middle of its brim (`V.cap(c)` draws the cone; `view.fallen` once it lies on the floor);
+  `fallen(c, t)`, what lies around Willy after a fall.
+- **Willy may be another character** (a mouse, a robot, a parrot): `draw(c, x, y, dir, walking, seated,
+  t, pose)` and `drawFallen(c, x, y, dir, t)` are called instead of him, with the arguments of
+  `V.dunce` and `V.dunceFallen`, in the room and in the status icon. They must lose no animation:
+  the four directions (facing left is not mirrored for you), walking (`V.legs`), seated, `pose.asleep`,
+  `pose.angry` (stamps its feet), `pose.carrying` (the coffee tray, `V.coffeeCup`), `pose.party`
+  (`y` already jumps), blinking (`V.blinks`), and the fall. Give both, or neither.
 
 Rules, besides those below:
 
