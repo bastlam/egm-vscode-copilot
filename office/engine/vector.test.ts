@@ -1,12 +1,14 @@
 // The vector drawing of the offices (media/vector*.js) over the scene, with stub canvases.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 
 const media = join(import.meta.dirname, '..', 'media');
 const source = (file: string) => readFileSync(join(media, file), 'utf8');
+/** The vector rooms besides the classic office: one per file of media/themes/vector/, as the extension loads them. */
+const vectorFiles = readdirSync(join(media, 'themes', 'vector')).filter((f) => f.endsWith('.js')).sort();
 
 /** A canvas whose context counts what is drawn, and checks that every number given to it is one. */
 function stubCanvas() {
@@ -44,7 +46,7 @@ function load() {
     document: { createElement: () => { const c = stubCanvas(); made.push(c); return c; }, querySelector: () => null },
   };
   vm.createContext(sandbox);
-  for (const file of ['sprites.js', 'themes/kit.js', 'themes/modern.js', 'themes/dim.js', 'scene.js', 'vector-sprites.js', 'vector-modern.js', 'vector-dim.js', 'vector.js']) vm.runInContext(source(file), sandbox);
+  for (const file of ['sprites.js', 'themes/kit.js', 'themes/modern.js', 'themes/dim.js', 'scene.js', 'vector-sprites.js', ...vectorFiles.map((f) => `themes/vector/${f}`), 'vector.js']) vm.runInContext(source(file), sandbox);
   const base = stubCanvas();
   const icon = stubCanvas();
   const scene = new window.EGMScene(base);
@@ -84,6 +86,17 @@ test('the three offices have a vector room, drawn anew when the theme changes', 
   }
   for (const name of ['classic', 'classic', 'modern', 'dim']) { S.setTheme(name); scene.draw(100); }
   assert.deepEqual(floors, ['classic', 'classic', 'modern', 'modern', 'dim', 'dim'], 'day and night, once per theme');
+});
+
+test('one file per room in media/themes/vector/, named after its pixel theme; the preview loads them all', () => {
+  const { S, V } = load();
+  const rooms = vectorFiles.map((f) => f.replace(/\.js$/, ''));
+  assert.deepEqual(Object.keys(V.THEMES).sort(), ['classic', ...rooms].sort());
+  const preview = readFileSync(join(media, '..', 'dev', 'preview.html'), 'utf8');
+  for (const name of rooms) {
+    assert.ok(S.THEMES[name], `${name}: the pixel theme exists`);
+    assert.ok(preview.includes(`../media/themes/vector/${name}.js`), `dev/preview.html loads themes/vector/${name}.js`);
+  }
 });
 
 test('another theme stays in pixel art, the classic office is vector again after it', () => {

@@ -535,9 +535,10 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   l'ancrage des notes. Il lit l'état de `scene.js` sans le changer et dessine avec
   [`vector-sprites.js`](../../office/media/vector-sprites.js), aux mêmes coordonnées logiques que
   `sprites.js` (personnages, bulles, bureau classique). Un thème d'une autre extension peut
-  déclarer un fichier `vector` à côté de son fichier pixel : chargé après `vector-dim.js`, il est
-  rangé sous `<id d'extension>/<nom>` comme sa pièce pixel. `vector-modern.js` et `vector-dim.js`
-  ajoutent les deux autres bureaux par `V.addTheme` : décor, rapport et `wear`, les costumes portés
+  déclarer un fichier `vector` à côté de son fichier pixel : chargé après ceux de `themes/vector/`, il est
+  rangé sous `<id d'extension>/<nom>` comme sa pièce pixel. Les fichiers de `themes/vector/`
+  (`modern.js`, `dim.js`), chargés sans liste à tenir comme ceux de `themes/`, ajoutent les deux
+  autres bureaux par `V.addTheme` : décor, rapport et `wear`, les costumes portés
   par les mêmes personnages. Un thème sans pièce vectorielle, ou une erreur de dessin, revient au
   pixel art. Mur et sol sont dessinés une fois par thème et par taille. Une nouvelle bulle de
   `sprites.js` doit aussi être ajoutée à `ICONS` (vérifié par `vector.test.ts`).

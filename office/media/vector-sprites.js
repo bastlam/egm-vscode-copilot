@@ -1,5 +1,5 @@
 // EGM Office: the room drawn with smooth vector shapes (egmOffice.renderer « vector »): the characters,
-// the bubbles and the classic office. The other vector rooms are in vector-modern.js and vector-dim.js.
+// the bubbles and the classic office. The other vector rooms are in themes/vector/.
 // Same coordinates and arguments as sprites.js (320 x 184 logical units), on a canvas whose context
 // is scaled to the real resolution. Wired to the scene by vector.js.
 (function () {

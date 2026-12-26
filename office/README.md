@@ -24,7 +24,7 @@ Guide utilisateur : [GUIDE.md](../GUIDE.md#egm-office-facultatif-expérimental).
 | [`archive.cjs`](archive.cjs) | Archive zip d'une action, à transmettre pour analyse. |
 | [`notify.cjs`](notify.cjs) | Notifications d'une question ou de la fin d'une action : système (toast Windows, macOS, Linux) et serveur Apprise API. |
 | [`engine/`](engine/README.md) | Moteur TypeScript : tours du lead, vagues de goldfish, aide de Willy, avis d'un collègue, contrat avec le lead ; et les tests. |
-| [`media/`](media/) | Panneau (webview) : `panel.js`, scène (`scene.js`, `sprites.js`, dessin vectoriel des trois bureaux dans `vector.js` et `vector-*.js`, thèmes dans [`themes/`](media/themes/) avec leur [guide](media/themes/README.md)), `i18n.js` et ses textes par langue dans [`locales/`](media/locales/) (avec leur [guide](media/locales/README.md)), `markdown.js`, `demo.js`, `office.html`, `office.css`, icône. |
+| [`media/`](media/) | Panneau (webview) : `panel.js`, scène (`scene.js`, `sprites.js`, dessin vectoriel des trois bureaux dans `vector.js`, `vector-sprites.js` et `themes/vector/`, thèmes dans [`themes/`](media/themes/) avec leur [guide](media/themes/README.md)), `i18n.js` et ses textes par langue dans [`locales/`](media/locales/) (avec leur [guide](media/locales/README.md)), `markdown.js`, `demo.js`, `office.html`, `office.css`, icône. |
 | [`dev/`](dev/) | Aperçu du panneau dans un navigateur (`dev/preview.html`) et essai des vrais moteurs (`dev/smoke.ts`), hors VSIX. |
 
 Invariants :

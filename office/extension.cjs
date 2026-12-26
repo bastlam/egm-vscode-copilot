@@ -1159,6 +1159,11 @@ function themeFiles(extensionPath) {
   return ['kit.js', ...files];
 }
 
+/** The vector versions of these themes: the scripts of media/themes/vector/, by name. */
+function vectorThemeFiles(extensionPath) {
+  return fs.readdirSync(path.join(extensionPath, 'media', 'themes', 'vector')).filter((f) => f.endsWith('.js')).sort();
+}
+
 /** The texts of the panel's demo (media/demo.js), by interface language. */
 const demoTexts = () => Object.fromEntries(i18n.META.demo.map((id) => [id, require(`./media/locales/demo/${id}.json`)]));
 
@@ -1186,11 +1191,10 @@ function html(context, webview) {
     ].join('\n'))
     .replaceAll('{{scene}}', String(media('scene.js')))
     .replaceAll('{{vectorSprites}}', String(media('vector-sprites.js')))
-    .replaceAll('{{vectorModern}}', String(media('vector-modern.js')))
-    .replaceAll('{{vectorDim}}', String(media('vector-dim.js')))
-    // The vector versions that themes of other extensions bring, filed under their id like their
-    // pixel rooms (V.addTheme reads EGMThemeSource).
+    // The vector versions of the room themes: media/themes/vector/, then those that themes of other
+    // extensions bring, filed under their id like their pixel rooms (V.addTheme reads EGMThemeSource).
     .replaceAll('{{vectorThemes}}', [
+      ...vectorThemeFiles(context.extensionPath).map((file) => `  <script nonce="${nonce}" src="${media(`themes/vector/${file}`)}"></script>`),
       ...extensionThemes().filter((theme) => theme.vector).flatMap((theme) => [
         `  <script nonce="${nonce}">window.EGMThemeSource = ${JSON.stringify(theme.source).replace(/</g, '\\u003c')};</script>`,
         `  <script nonce="${nonce}" src="${webview.asWebviewUri(vscode.Uri.file(theme.vector))}"></script>`,
