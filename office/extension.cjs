@@ -1185,6 +1185,10 @@ function html(context, webview) {
       `  <script nonce="${nonce}">window.EGMThemeSource = undefined;</script>`,
     ].join('\n'))
     .replaceAll('{{scene}}', String(media('scene.js')))
+    .replaceAll('{{vectorSprites}}', String(media('vector-sprites.js')))
+    .replaceAll('{{vectorModern}}', String(media('vector-modern.js')))
+    .replaceAll('{{vectorDim}}', String(media('vector-dim.js')))
+    .replaceAll('{{vector}}', String(media('vector.js')))
     .replaceAll('{{markdown}}', String(media('markdown.js')))
     .replaceAll('{{recognise}}', String(media('recognise.js')))
     .replaceAll('{{demo}}', String(media('demo.js')))
@@ -1356,7 +1360,7 @@ function panelHintMessage() {
 
 function panelConfig() {
   const config = vscode.workspace.getConfiguration('egmOffice');
-  return { type: 'config', fontSize: fontSize(config.get('fontSize', 13)), lang: uiLanguage(), theme: officeTheme() };
+  return { type: 'config', fontSize: fontSize(config.get('fontSize', 13)), lang: uiLanguage(), theme: officeTheme(), renderer: config.get('renderer', 'pixel') };
 }
 
 /** The values package.json allows for a setting that lists them. */
@@ -1377,6 +1381,8 @@ function settingsMessage(context) {
     extensionThemes: brought.map((theme) => ({ id: theme.id, label: themeLabel(theme, uiLanguage()), extension: theme.extension })),
     // The theme pack is not installed: offered beside the list.
     moreThemes: !vscode.extensions.getExtension(THEME_PACK),
+    renderer: config.get('renderer', 'pixel'),
+    renderers: settingEnum(context, 'renderer'),
     fontSize: fontSize(config.get('fontSize', 13)),
     notifications: config.get('notifications.system', true),
     // Of the project, not of VS Code; undefined (not offered) outside git.
@@ -1421,7 +1427,7 @@ async function shareActions(context, on) {
 
 /** A setting changed on the welcome screen: saved where it already applies (workspace), else for the user. */
 async function saveSetting(context, key, value) {
-  const enums = Object.fromEntries(['uiLanguage', 'language', 'theme'].map((k) => [k, settingEnum(context, k)]));
+  const enums = Object.fromEntries(['uiLanguage', 'language', 'theme', 'renderer'].map((k) => [k, settingEnum(context, k)]));
   const updates = settingUpdates(key, value, { enums, themes: extensionThemes() });
   if (!updates) return;
   const config = vscode.workspace.getConfiguration('egmOffice');
@@ -2427,8 +2433,8 @@ function activate(context) {
     vscode.workspace.onDidChangeConfiguration((e) => {
       if (e.affectsConfiguration('egmOffice.engine') || e.affectsConfiguration('egmOffice.uiLanguage')) button.tooltip = tooltip();
       if (e.affectsConfiguration('egmOffice.engine')) checkEngineAfterChange();
-      if (['fontSize', 'uiLanguage', 'theme', 'extensionTheme'].some((key) => e.affectsConfiguration(`egmOffice.${key}`))) panel?.webview.postMessage(panelConfig());
-      if (['fontSize', 'uiLanguage', 'language', 'theme', 'extensionTheme', 'notifications.system'].some((key) => e.affectsConfiguration(`egmOffice.${key}`))) panel?.webview.postMessage(settingsMessage(context));
+      if (['fontSize', 'uiLanguage', 'theme', 'extensionTheme', 'renderer'].some((key) => e.affectsConfiguration(`egmOffice.${key}`))) panel?.webview.postMessage(panelConfig());
+      if (['fontSize', 'uiLanguage', 'language', 'theme', 'extensionTheme', 'renderer', 'notifications.system'].some((key) => e.affectsConfiguration(`egmOffice.${key}`))) panel?.webview.postMessage(settingsMessage(context));
       if (e.affectsConfiguration('egmOffice.panelHint')) panel?.webview.postMessage(panelHintMessage());
     }),
     // An extension bringing room themes installed, removed or updated: the open office reloads

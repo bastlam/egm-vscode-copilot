@@ -980,13 +980,20 @@
         ctx.restore();
       }
       if (d.bubble) S.bubble(ctx, d.x, d.y - (d.state === 'fall' ? 2 : 18), d.bubble, t);
-      const doing = this.leadDoing();
-      const leadBubble = this.pondering ? 'idea' : this.asleep ? (Math.floor(t / 1800) % 3 === 2 ? null : 'zzz') : (this.sipping() ? 'coffee' : (doing && DOING_BUBBLE[doing.what]) || this.lead.bubble || el.bubble);
+      const leadBubble = this.leadBubble(t);
       if (leadBubble && el.state === 'seated') S.bubble(ctx, LEAD.x - 3, LEAD.y - 22, leadBubble, t);
       else if (leadBubble) S.bubble(ctx, el.x, el.y - 13, leadBubble, t);
       for (const f of seated) if (f.bubble) S.bubble(ctx, f.x, f.y - 12, f.bubble, t);
       for (const f of walkers) if (f.state === 'party' && f.bubble) S.bubble(ctx, f.x, f.y - 15, f.bubble, t);
       this.drawAmbient(ctx, t);
+    }
+
+    /** The bubble over the Elephant, or null. */
+    leadBubble(t) {
+      if (this.pondering) return 'idea';
+      if (this.asleep) return Math.floor(t / 1800) % 3 === 2 ? null : 'zzz';
+      const doing = this.leadDoing();
+      return this.sipping() ? 'coffee' : (doing && DOING_BUBBLE[doing.what]) || this.lead.bubble || this.el.bubble;
     }
 
     /** Current light color and strength (0..1), or null for the plain office. */
@@ -1068,4 +1075,6 @@
 
   window.EGMScene = Scene;
   window.EGMStations = STATIONS;
+  /** What another drawing of the room needs (vector.js): its size, the wall's height, the lead desk. */
+  window.EGMSceneLayout = { W, H, WALL, LEAD };
 }());

@@ -58,7 +58,7 @@ validations EGM par des boutons.
 | [`engine/approval-mcp.mjs`](../../office/engine/approval-mcp.mjs) | Serveur MCP des demandes de permission de l'éléphant Claude Code (3.5). |
 | [`engine/helper.ts`](../../office/engine/helper.ts) | Aide de Willy (le bonnet d'âne) pendant une question : contexte, droits, une session par conversation (`askHelper()`). |
 | [`engine/cli.ts`](../../office/engine/cli.ts) | Ligne de commande de développement (sans interface), hors VSIX. |
-| [`media/`](../../office/media/) | Panneau : `panel.js`, `scene.js`, `sprites.js`, `themes/` (un fichier par thème), `i18n.js` (textes dans `locales/`), `markdown.js`, `recognise.js` (mots cherchés dans les textes des agents), `demo.js`, `office.css`. |
+| [`media/`](../../office/media/) | Panneau : `panel.js`, `scene.js`, `sprites.js`, `vector.js` et `vector-*.js` (dessin vectoriel), `themes/` (un fichier par thème), `i18n.js` (textes dans `locales/`), `markdown.js`, `recognise.js` (mots cherchés dans les textes des agents), `demo.js`, `office.css`. |
 
 ## 3. Le moteur
 
@@ -529,6 +529,16 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   encore une pièce déplacée prend celle du pack s'il est installé, sinon Aléatoire et un
   message qui propose de l'installer) ; « Plus de thèmes… » l'installe depuis sa dernière
   release, VSIX vérifié par `SHA256SUMS` comme une mise à jour (`findThemePack()`).
+- **Dessin vectoriel** (`egmOffice.renderer` : `pixel` par défaut, `vector` expérimental) :
+  [`vector.js`](../../office/media/vector.js) pose un second canvas, à la résolution réelle de
+  l'écran, sur celui de la scène, qui devient transparent mais garde sa taille, ses clics et
+  l'ancrage des notes. Il lit l'état de `scene.js` sans le changer et dessine avec
+  [`vector-sprites.js`](../../office/media/vector-sprites.js), aux mêmes coordonnées logiques que
+  `sprites.js` (personnages, bulles, bureau classique). `vector-modern.js` et `vector-dim.js`
+  ajoutent les deux autres bureaux par `V.addTheme` : décor, rapport et `wear`, les costumes portés
+  par les mêmes personnages. Un thème sans pièce vectorielle, ou une erreur de dessin, revient au
+  pixel art. Mur et sol sont dessinés une fois par thème et par taille. Une nouvelle bulle de
+  `sprites.js` doit aussi être ajoutée à `ICONS` (vérifié par `vector.test.ts`).
 - **Thèmes d'autres extensions** (thèmes d'entreprise) : une extension déclare ses thèmes dans
   son `package.json` (`egmOffice.themesApi`, `egmOffice.themes[]` : `id`, `file`, `label`) ;
   [`themes.cjs`](../../office/themes.cjs) les trouve dans `vscode.extensions.all` et écarte une

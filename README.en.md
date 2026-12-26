@@ -100,7 +100,7 @@ token.
 - **Languages**: `egmOffice.uiLanguage` for the interface, `egmOffice.language` for the
   exchanges and deliverables.
 - **Settings**: the office's **gear**, to the right of **Help**, gathers the most useful ones:
-  languages, theme, text size, notifications.
+  languages, theme, drawing, text size, notifications.
 - **Help**: the office's **Help** button sums up the commands, characters, and settings.
 
 ## Going further

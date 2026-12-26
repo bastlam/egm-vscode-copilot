@@ -14,6 +14,8 @@ A theme for one company (its brand, its premises) does not go here: it ships in 
 extension, which EGM Office finds when both are installed. See
 [COMPANY-THEMES.md](COMPANY-THEMES.md).
 
+A theme may also have a vector version, in its own file: see [below](#the-vector-version-of-a-theme-optional-for-the-themes-of-this-folder).
+
 Every other `.js` file of this folder is a theme and a good model to copy from: for instance
 [`modern.js`](modern.js) or [`dim.js`](dim.js). EGM Office keeps only these sober offices; the
 themed rooms live in the [theme pack](https://github.com/bastlam/egm-office-theme_pack), whose files are models too: for instance
@@ -141,9 +143,73 @@ for the legs.
 Something used by one theme only stays in its file. Move a helper to `kit.js` only when a
 second theme needs it, and add it to `window.EGMThemeKit`.
 
+## The vector version of a theme (optional, for the themes of this folder)
+
+With the setting `egmOffice.renderer` on `vector`, the classic, modern and dim offices are drawn
+with smooth shapes instead of pixels. **A theme works without a vector version**: it then keeps its
+pixel art, whatever the setting. Write the pixel theme first: it is always needed (default
+drawing, and what shows if the vector drawing fails). Themes of other extensions (theme pack,
+company themes) cannot bring a vector version yet.
+
+| File | Contents |
+| --- | --- |
+| [`../vector-sprites.js`](../vector-sprites.js) | `window.EGMVectorSprites` (`V`): the characters, the bubbles, the classic office, the shape helpers, `V.addTheme`. |
+| `../vector-<name>.js` | One vector room. Models: [`../vector-modern.js`](../vector-modern.js), [`../vector-dim.js`](../vector-dim.js). |
+| [`../vector.js`](../vector.js) | Shows the running scene with the vector room of the current theme. Not to be changed for a theme. |
+
+`V.addTheme('<name>', {...})` takes the same name as the pixel theme. What it leaves out is drawn as
+in the classic vector office, except `sun` and `wear`, which are then empty. Coordinates are those
+of the pixel room (320 × 184, y 0–40 for the wall), but decimals are welcome: the canvas has the
+real resolution of the screen.
+
+| Key | Called as | Notes |
+| --- | --- | --- |
+| `floor`, `wall` | `(c, 320, 184, 40)`, `(c, 320, 40, night)` | Drawn once by day and once by night, then kept, and blended at dusk: `night` is `true` or `false`, and nothing can move. The floor includes the door (x ≈ 145–175, bottom edge): there is no `door` key. |
+| `sun` | `(c)` | Optional: daylight on the floor, by day only. Kept like the floor. |
+| `rug` | `(c, 136, 52, 48, 26)` | In front of the lead desk; it may reach 12 further on each side. Kept like the floor. |
+| `aquarium` | `(c, 140, 10, t)` | Draw the frame, then `V.tank(c, x, y, t, {...})`: water, weeds, bubbles and the fish. |
+| `lamps`, `lamp` | list of x, then `(c, x, light)` | The room chooses where its lamps hang. `V.lampGlow(c, x, y, light)` spreads the colour of the stage; `light` may be `null`. |
+| `plant` | `(c, x, y, t)` | The four corners: x 4 and 302, y 42 and 162. |
+| `chair`, `desk` | `(c, x, y)`, `(c, x, y, accent, lit, t)` | Same places as in pixels. Helpers: `V.woodDesk`, `V.keyboard`, `V.monitor`, `V.chair` with the room's colours. Leave the middle of the desk free, around `y`: the hands are drawn there. |
+| `envelope` | `(c, x, y, read, t)` | The report: `V.envelope(…, colours)`, or `V.report(c, x, y, read, t, paint)` for another object (it bobs and sparkles for you). |
+| `glow` | `'r,g,b'` | Light of the aquarium at night, **added** to the room: keep it dark on a light wall. |
+| `wear` | `{ goldfish, elephant, dunce }` | The costumes, below. |
+
+The colour of the night is the `night` of the pixel theme.
+
+**Costumes** are worn by the same characters, so that every walk, pose and mood is shared: never
+redraw a character. `(0, 0)` is the character's own place and a character facing left is mirrored for
+you; `view` is `{ side, back, seated, t }`.
+
+- `goldfish`: `over(c, view)`, drawn last (scarf, headphones); `hat: true` hides the back fin under
+  a hat. The shirt (lens colour) must stay visible.
+- `elephant`: `body(c, view)`, on the body and under the head, trunk and tusks; `sleeve`, the colour
+  of the arms, a little darker than the body so that they show.
+- `dunce`: `body(c, view)` on the shirt; `cap(c)` in place of the paper cone, with (0, 0) at the
+  middle of its brim (`V.cap(c)` draws the cone); `fallen(c, t)`, what lies around Willy after a fall.
+
+Rules, besides those below:
+
+- `Path2D` and gradients, no `filter` or `shadowBlur` (slow on a large canvas): `V.soft` and
+  `V.shadow` draw glows and contact shadows. `V.shape` and `V.line` keep every path text they are
+  given: use them with fixed coordinates, or a few places, never with a value that follows `t`
+  (move with `V.at`, or draw with `c.beginPath()`).
+- Same moves as the pixel art, with no special case for `prefers-reduced-motion`.
+- Every pose must read at the real size: look at the characters from the four sides, seated,
+  asleep, angry and fallen.
+
+To add one: the file, then its `<script>` in [`../office.html`](../office.html) and
+[`../../dev/preview.html`](../../dev/preview.html), after `vector-sprites.js` and before
+`vector.js`; its placeholder in `../../extension.cjs`; its name in
+[`../../../tests/test_office.py`](../../../tests/test_office.py) and in the lists of
+[`../../engine/vector.test.ts`](../../engine/vector.test.ts) (files loaded, rooms, themes drawn in
+every pose); and the texts that name the three offices (`settings.rendererNote` and the help in
+`../locales/ui/`, `config.renderer` in `package.nls*.json`, both guides, the design document).
+Check it in the preview with « Rendu » on « Vectoriel », or `?renderer=vector`.
+
 ## Rules
 
-- **Original pixel art, drawn in code.** No image files, no assets copied from games, films or
+- **Original art, drawn in code.** No image files, no assets copied from games, films or
   other works, no recognisable characters or brands. A theme evokes a place (a forest, a ship)
   in its own way.
 - **Same layout and footprints** as the classic office (see above). Never change `scene.js` for a
@@ -187,9 +253,10 @@ second theme needs it, and add it to `window.EGMThemeKit`.
    - [`CHANGELOG.md`](../../../CHANGELOG.md): a line in French under « Non publié » (never change
      the published entries below it, room counts included).
 
-   Names of the room and of its report in the 4 languages are yours to translate, in the style
+   Names of the room and of its report in the interface languages are yours to translate, in the style
    of the existing ones.
-7. **Check**:
+7. **Vector version** (optional): see [above](#the-vector-version-of-a-theme-optional-for-the-themes-of-this-folder).
+8. **Check**:
    - `cd office && npm test`: [`../../engine/themes.test.ts`](../../engine/themes.test.ts) checks
      every file of this folder (the theme exists under its file name, is offered by the setting,
      draws every piece with more than 10 colours, dresses the characters, keeps the lens colour,

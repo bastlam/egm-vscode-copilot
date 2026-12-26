@@ -299,6 +299,20 @@
           "type": "string",
           "default": "",
           "markdownDescription": "%config.extensionTheme%"
+        },
+        "egmOffice.renderer": {
+          "order": 13,
+          "type": "string",
+          "default": "pixel",
+          "enum": [
+            "pixel",
+            "vector"
+          ],
+          "enumItemLabels": [
+            "%config.renderer.pixel%",
+            "%config.renderer.vector%"
+          ],
+          "markdownDescription": "%config.renderer%"
         }
       }
     }

@@ -19,6 +19,8 @@
   const brainstormName = (key) => (t(`lens.bs.${key}`) !== `lens.bs.${key}` ? t(`lens.bs.${key}`) : undefined);
   const lensName = (key) => (LENSES.includes(key) ? (brainstormLenses.has(key) && brainstormName(key)) || t(`lens.${key}`) : undefined);
   const scene = new window.EGMScene($('scene'));
+  /** The vector drawing of the classic office, over the pixel art (egmOffice.renderer). */
+  const vector = window.EGMVector.attach(scene, $('scene'), $('now-icon'));
   /** Goldfish of the current wave only (emptied when a new wave starts): id -> item. */
   const roster = new Map();
   /** Every finished Goldfish report of the action, kept across waves: path -> item. */
@@ -2318,13 +2320,14 @@
     brought.append(...settings.extensionThemes.map(option));
     fill($('set-theme'), settings.theme, ...settings.themes.map((id) => option({ id, label: t(`theme.${id}`) })), ...(settings.extensionThemes.length ? [brought] : []));
     $('settings-themes').hidden = !settings.moreThemes;
+    fill($('set-renderer'), settings.renderer, ...settings.renderers.map((id) => option({ id, label: t(`renderer.${id}`) })));
     $('set-notifications').checked = !!settings.notifications;
     $('settings-share').hidden = typeof settings.share !== 'boolean';
     $('set-share').checked = !!settings.share;
     // Not under the person's fingers: the answer to an earlier step would undo the next one.
     if (force || document.activeElement !== $('set-fontSize')) $('set-fontSize').value = settings.fontSize;
   }
-  for (const key of ['uiLanguage', 'language', 'theme']) {
+  for (const key of ['uiLanguage', 'language', 'theme', 'renderer']) {
     $(`set-${key}`).addEventListener('change', (e) => send({ type: 'setting', key, value: e.target.value }));
   }
   $('set-fontSize').addEventListener('change', (e) => {
@@ -3104,6 +3107,8 @@
         window.EGMSprites.setTheme(none ? 'classic' : data.theme === 'random' ? randomTheme() : data.theme);
         fitLog();
       }
+      // egmOffice.renderer: pixel art, unless « vector » is asked for.
+      if (data.renderer) vector.use(data.renderer === 'vector');
       if (data.lang && data.lang !== t.lang) {
         t = window.EGMI18n.translator(data.lang);
         applyLanguage();
@@ -3441,6 +3446,7 @@
     goldfish: ['goldfish', null, 'thinking'], done: ['elephant', 'happy', 'cup'], stopped: ['elephant', 'idle', 'stop'], error: ['elephant', 'upset', 'bad'],
   };
   let nowShown = '';
+  let nowColor = '';
   /** The status icon stands for the office without a theme, and while an enlarged question hides it. */
   function nowInstead() {
     const body = document.body.classList;
@@ -3453,6 +3459,7 @@
     const time = performance.now();
     const canvas = $('now-icon');
     const ctx = canvas.getContext('2d');
+    canvas.classList.toggle('smooth', vector.drawsIcon());
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const S = window.EGMSprites;
@@ -3461,14 +3468,16 @@
     else if (who === 'dunce') S.dunce(ctx, 11, 18, 'down', false, false, time);
     else S.elephant(ctx, 11, 17, mode, time);
     S.bubble(ctx, 29, 13, who === 'dunce' && scene.helper() === 'thinking' ? 'thinking' : bubble, time);
-    $('now').style.setProperty('--now-color', color);
+    if (color !== nowColor) $('now').style.setProperty('--now-color', nowColor = color);
     // The label again when the state or the interface language changes.
     if (`${state}|${t.lang}` !== nowShown) {
       nowShown = `${state}|${t.lang}`;
       $('now-label').textContent = t(`p.now.${state}`);
     }
   }
-  setInterval(drawNow, 150);
+  // At each frame, as the scene: smooth moves, and the right character as soon as the state changes.
+  const nowLoop = () => { drawNow(); requestAnimationFrame(nowLoop); };
+  requestAnimationFrame(nowLoop);
 
   // What sits above or beside the journal can change size (gate shown, wider panel, font size).
   const fitObserver = new ResizeObserver(() => fitLog());
@@ -3511,5 +3520,5 @@
 
   applyLanguage();
   send({ type: 'ready' });
-  window.EGMPanel = { onEvent, scene };
+  window.EGMPanel = { onEvent, scene, vector };
 }());
