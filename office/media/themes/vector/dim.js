@@ -3,11 +3,9 @@
 (function () {
   'use strict';
   const V = window.EGMVectorSprites;
-  const { oval, box, shape, line, at, down, soft } = V;
+  const { oval, box, shape, line, at, down, soft, pick } = V;
   const K = { wood: '#3e322a', woodLight: '#54443a', runner: '#403935', knitDark: '#657c67', mauve: '#9a7f9e', mauveDark: '#806786', amber: '#c29a62', amberDark: '#a07d4c' };
   const BOOKS = ['#6f8a74', '#8a6f8f', '#a88a5e', '#5e7a8a', '#7a5a52', '#8c877c'];
-  /** The same « random » number for the same place, 0..999. */
-  const pick = (a, b) => Math.abs(Math.imul(a * 73 + b * 151 + 17, 2654435761) >> 7) % 1000;
 
   /** Charcoal carpet in broad strips, a warm runner to the wooden door. */
   function floor(c, w, h, top) {
@@ -47,6 +45,7 @@
     box(c, x + 16.5, 7.4, 1, 20.2, 0, '#4a3f37'); box(c, x - 3.2, 27.6, 40.4, 2.2, 0.8, '#5a4c42');
   }
 
+  /** A framed picture; `paint` draws its content, clipped to the frame. */
   function print(c, x, y, w, h, paint) {
     box(c, x + 0.5, y + 0.8, w, h, 0.8, 'rgba(8,10,16,0.35)'); box(c, x, y, w, h, 0.8, '#4a3c32'); box(c, x + 1.4, y + 1.4, w - 2.8, h - 2.8, 0.3, '#3a4850');
     c.save(); c.beginPath(); c.rect(x + 1.4, y + 1.4, w - 2.8, h - 2.8); c.clip(); paint(); c.restore();
@@ -80,6 +79,7 @@
     print(c, 230, 6.6, 17, 22, () => ['#86698a', '#b08a5e', '#5f7d68'].forEach((color, i) => box(c, 233, 10 + i * 5.4, 11, 4, 1.4, color)));
   }
 
+  /** A soft rug, warm tones for the evening. */
   function rug(c, x, y, w, h) {
     box(c, x - 11.4, y - 1, w + 24, h + 9, 5, 'rgba(8,9,14,0.4)'); box(c, x - 12, y - 2, w + 24, h + 9, 5, '#4a4458'); box(c, x - 10.6, y - 0.6, w + 21.2, h + 6.2, 4, '#3d384a');
     c.strokeStyle = 'rgba(154,127,158,0.45)'; c.lineWidth = 0.6; c.beginPath(); c.roundRect(x - 8.6, y + 1.4, w + 17.2, h + 2.2, 2.6); c.stroke();
@@ -110,6 +110,7 @@
     c.fillStyle = down(c, 13, 19, '#59606b', '#363b44'); c.fill(new Path2D(`M${x - 4.4} 19Q${x - 4} 13.4 ${x} 13.4Q${x + 4} 13.4 ${x + 4.4} 19z`));
   }
 
+  /** The office chair in sage green. */
   function chair(c, x, y) {
     V.chair(c, x, y, ['#6b5c7a', '#40364a']);
     for (const [dx, dy] of [[-3, 13], [3, 13], [0, 10.6], [-3, 8.2], [3, 8.2]]) oval(c, x + dx, y - dy, 0.5, 0.5, '#352b3d');

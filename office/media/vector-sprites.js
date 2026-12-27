@@ -15,9 +15,14 @@
   const path = (d) => { let p = paths.get(d); if (!p) paths.set(d, p = new Path2D(d)); return p; };
 
   // Shape helpers: ellipse, rounded rectangle, filled path, stroked path.
+  /** The same « random » number for the same place, 0..999: decor details stay where they are. */
+  const pick = (a, b) => Math.abs(Math.imul(a * 73 + b * 151 + 17, 2654435761) >> 7) % 1000;
   function oval(c, x, y, rx, ry, fill, turn = 0) { c.fillStyle = fill; c.beginPath(); c.ellipse(x, y, rx, ry, turn, 0, TAU); c.fill(); }
+  /** Rounded rectangle; `r` as in roundRect. */
   function box(c, x, y, w, h, r, fill) { c.fillStyle = fill; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); }
+  /** Fills an SVG path (cached). */
   function shape(c, d, fill) { c.fillStyle = fill; c.fill(path(d)); }
+  /** Strokes an SVG path with round ends. */
   function line(c, d, color, width) { c.strokeStyle = color; c.lineWidth = width; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(path(d)); }
   /** Draws `fn` with its origin at (x, y). */
   function at(c, x, y, fn, { scale = 1, flip = false, turn = 0 } = {}) {
@@ -28,6 +33,7 @@
     fn();
     c.restore();
   }
+  /** Vertical gradient from `top` (at y0) to `bottom` (at y1). */
   function down(c, y0, y1, top, bottom) { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, top); g.addColorStop(1, bottom); return g; }
   /** Soft contact shadow or glow, without a filter (filters are slow on a large canvas). */
   function soft(c, x, y, rx, ry, rgb, alpha) {
@@ -49,9 +55,11 @@
   const decor = () => THEMES[window.EGMSprites.theme()];
   /** What a character (goldfish, elephant, dunce) wears in the theme in use. */
   const worn = (who) => decor()?.wear?.[who] ?? {};
-  /** Adds a room: what it leaves out is drawn as in the classic office. */
-  // A theme of another extension is filed under « <extension id>/<name> », as in sprites.js (the
-  // panel sets window.EGMThemeSource while its vector file loads).
+  /**
+   * Adds a room: what it leaves out is drawn as in the classic office. A theme of another extension
+   * is filed under « <extension id>/<name> », as in sprites.js (the panel sets window.EGMThemeSource
+   * while its vector file loads).
+   */
   function addTheme(name, theme) {
     const source = window.EGMThemeSource;
     THEMES[source ? `${source}/${name}` : name] = { ...THEMES.classic, sun: null, wear: {}, ...theme };
@@ -400,6 +408,7 @@
     for (const k of [-1, 1]) oval(c, x + k * 2.9 - 0.4, y - (busy ? Math.max(0, Math.sin(t / 85 + k * 1.6)) * 0.9 : 0), 1.55, 1.2, color);
   }
 
+  /** The dunce cap. */
   function cap(c) {
     c.fillStyle = C.paper; c.fill(path('M-4.6 .4L-.2 -11.4Q0 -11.8 .3 -11.4L4.6 .4z'));
     shape(c, 'M.1 -11.6Q.3 -11.6 .4 -11.2L4.6 .4H1.4z', 'rgba(90,70,30,0.12)');
@@ -456,6 +465,7 @@
     }, { flip: dir === 'left' });
   }
 
+  /** The dunce on the floor, after his fall. */
   function dunceFallen(c, x, y, dir, t) {
     const wear = worn('dunce');
     if (wear.drawFallen) { c.save(); wear.drawFallen(c, x, y, dir, t); c.restore(); return; }
@@ -473,6 +483,7 @@
 
   // ---------------------------------------------------------------------- things on desks, bubbles
 
+  /** Rising steam over a hot cup. */
   function steam(c, x, y, t) {
     for (const k of [0, 1]) {
       const s = Math.sin(t / 380 + k * 2) * 0.9;
@@ -480,11 +491,13 @@
       c.beginPath(); c.moveTo(x + k * 1.7, y); c.quadraticCurveTo(x + k * 1.7 + s, y - 1.8, x + k * 1.7 - s * 0.6, y - 3.6); c.stroke();
     }
   }
+  /** A cup of coffee, steaming. */
   function coffeeCup(c, x, y, t) {
     c.strokeStyle = '#fffaf0'; c.lineWidth = 0.8; c.beginPath(); c.arc(x + 4.3, y + 1.6, 1.1, 0, TAU); c.stroke();
     box(c, x, y, 4.4, 3.6, [0.4, 0.4, 1.4, 1.4], '#fffaf0'); oval(c, x + 2.2, y + 0.2, 2.2, 0.7, '#7a4a2a');
     steam(c, x + 1.3, y - 1, t);
   }
+  /** A sheet held up to read. */
   function heldSheet(c, x, y, t) {
     at(c, x, y, () => {
       box(c, -5.6, -0.6, 11.2, 9.4, 0.9, 'rgba(43,34,51,0.25)'); box(c, -5.8, -1.2, 11.6, 9.4, 0.9, C.paper);
@@ -492,6 +505,7 @@
       for (let i = 0; i < 4; i += 1) box(c, -4.4, 0.4 + i * 1.8, (i + s) % 3 === 1 ? 5.4 : 8.6, 0.75, 0.35, '#a9a1b4');
     }, { turn: Math.sin(t / 900) * 0.03 });
   }
+  /** A stack of `n` sheets on the desk. */
   function sheets(c, x, y, n) {
     for (let i = 0; i < n; i += 1) { box(c, x + (i % 2) * 0.9, y - 1.2 - i * 1.3, 8.4, 2.2, 0.5, C.paperDark); box(c, x + (i % 2) * 0.9, y - 1.6 - i * 1.3, 8.4, 2, 0.5, C.paper); }
   }
@@ -563,6 +577,7 @@
     });
   }
 
+  /** One piece of party confetti. */
   function confetti(c, piece, t) {
     at(c, piece.x, piece.y, () => { c.scale(1, Math.cos((t + piece.spin * 9) / 130)); box(c, -1.1, -0.7, 2.2, 1.4, 0.3, piece.color); }, { turn: (t + piece.spin * 7) / 400 });
   }
@@ -573,7 +588,7 @@
     C, THEMES, decor, addTheme, goldfish, elephant, hands, dunce, dunceFallen, cap,
     coffeeCup, heldSheet, sheets, bubble, confetti, ICONS,
     // Shapes and furniture for the other rooms.
-    oval, box, shape, line, at, down, soft, shadow, plant, tank, lampGlow, chair, keyboard, monitor, woodDesk, report, envelope,
+    pick, oval, box, shape, line, at, down, soft, shadow, plant, tank, lampGlow, chair, keyboard, monitor, woodDesk, report, envelope,
     // For a room that draws another character in place of Willy: walking legs, blinking eyes.
     legs, blinks,
   };
