@@ -205,25 +205,27 @@ def user_settings_path(prompts_dir=None, environ=None, platform=None):
     return base / "Code" / "User" / "settings.json"
 
 
-def _code_spans(text):
-    """Spans of `text` outside comments (strings included), so a key is never matched in a comment."""
-    spans, start, i = [], 0, 0
-    while i < len(text):
-        if text.startswith("//", i) or text.startswith("/*", i):
-            spans.append((start, i))
-            line = text[i + 1] == "/"
-            end = text.find("\n" if line else "*/", i + 2)
-            i = len(text) if end < 0 else end + (1 if line else 2)
-            start = i
-        elif text[i] == '"':
-            i += 1
-            while i < len(text) and text[i] != '"':
-                i += 2 if text[i] == "\\" else 1
-            i += 1
-        else:
-            i += 1
-    spans.append((start, len(text)))
-    return spans
+_JSONC_TOKEN = re.compile(
+    r'(?P<comment>//[^\n]*|/\*[\s\S]*?\*/)|"(?:[^"\\]|\\.)*"|[{}\[\]:,]|[^\s{}\[\]:,"/]+|[^\s]'
+)
+
+
+def _root_tokens(text):
+    """Keep offsets for the root object and its immediate tokens, ignoring comments."""
+    tokens, stack = [], []
+    closing = {"{": "}", "[": "]"}
+    for match in _JSONC_TOKEN.finditer(text):
+        if match.lastgroup == "comment":
+            continue
+        token = match.group()
+        if token in ("}", "]"):
+            if not stack or stack.pop() != token:
+                return []
+        if len(stack) <= 1:
+            tokens.append(match)
+        if token in closing:
+            stack.append(closing[token])
+    return [] if stack else tokens
 
 
 def write_atomic(path, data):
@@ -259,28 +261,35 @@ def set_setting(path, key, value):
     """
     path = Path(path)
     text = path.read_text(encoding="utf-8-sig") if path.is_file() else ""
-    entry = f"{json.dumps(key)}: {json.dumps(value, ensure_ascii=False)}"
-    spans = _code_spans(text)
-
-    def outside(at):
-        return any(a <= at < b for a, b in spans)
-
-    pattern = re.compile(re.escape(json.dumps(key)) + r'\s*:\s*("(?:[^"\\]|\\.)*"|[^,\s}/]+)')
-    found = next((m for m in pattern.finditer(text) if outside(m.start())), None)
-    if found:
-        text = text[:found.start()] + entry + text[found.end():]
-    elif not text.strip():
+    encoded = json.dumps(value, ensure_ascii=False)
+    entry = f"{json.dumps(key)}: {encoded}"
+    tokens = _root_tokens(text)
+    if not text.strip():
         text = "{\n  " + entry + "\n}\n"
+    elif len(tokens) < 2 or tokens[0].group() != "{" or tokens[-1].group() != "}":
+        raise ValueError(f"Not a VS Code settings file (no top-level object): {path}")
     else:
-        brace = next((i for i, c in enumerate(text) if c == "{" and outside(i)), -1)
-        if brace < 0:
-            raise ValueError(f"Not a VS Code settings file (no top-level object): {path}")
-        rest = text[brace + 1:]
-        if re.match(r"\s*}", rest):
-            rest = "\n" + rest.lstrip()
+        for i in range(len(tokens) - 2, 1, -1):
+            if tokens[i].group() != ":":
+                continue
+            name = tokens[i - 1].group()
+            if not name.startswith('"') or json.loads(name) != key:
+                continue
+            start = end = tokens[i + 1]
+            if start.group() in ("}", "]", ",", ":"):
+                raise ValueError(f"Missing value for {key} in VS Code settings: {path}")
+            if start.group() in ("{", "["):
+                end = tokens[i + 2]
+            text = text[:start.start()] + encoded + text[end.end():]
+            break
         else:
-            entry += ","
-        text = text[:brace + 1] + "\n  " + entry + rest
+            brace = tokens[0].end()
+            rest = text[brace:]
+            if len(tokens) > 2:
+                entry += ","
+            elif not text[brace:tokens[-1].start()].strip():
+                rest = "\n" + rest.lstrip()
+            text = text[:brace] + "\n  " + entry + rest
     # Same bytes as write_text: the system's line endings.
     return write_atomic(path, text.replace("\n", os.linesep).encode("utf-8"))
 

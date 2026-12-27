@@ -411,6 +411,20 @@ class InstallationTests(unittest.TestCase):
         office_install.assert_called_once_with(engine="claude")
         self.assertEqual(settings.read_text(encoding="utf-8"), "{}")
 
+    def test_uninstall_with_office_can_retry_after_vscode_failure(self):
+        self.install()
+        args = ["uninstall", "--project", str(self.root.parent.parent)]
+        with patch("egm_copilot.office.uninstall_office", side_effect=[OSError("VS Code unavailable"), "office"]) as remove, \
+                redirect_stdout(io.StringIO()) as out, redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(main([*args, "--with-office"]), 1)
+            self.assertIn("VS Code unavailable", err.getvalue())
+            self.assertFalse((self.root / "manifest.json").exists())
+            self.assertEqual(main(args), 1)
+            remove.assert_called_once_with()
+            self.assertEqual(main([*args, "--with-office"]), 0)
+            self.assertIn("EGM Office removed: office", out.getvalue())
+            self.assertEqual(remove.call_count, 2)
+
     def test_install_alone_in_a_terminal_is_interactive(self):
         with patch("sys.stdin") as stdin, patch("egm_copilot.__main__.interactive", return_value=False) as asked:
             stdin.isatty.return_value = True

@@ -924,6 +924,9 @@ before retrying. There is no forced-overwrite option.
 `status` reports modified or missing managed files. It exits with code 1 when managed
 files are modified or missing.
 
+`uninstall --with-office` also removes the extension. If VS Code fails after the EGM files
+are removed, run the same command again: when the manifest is missing, it only removes the extension.
+
 For offline installation from a complete, trusted copy of EGM:
 
 ```bash

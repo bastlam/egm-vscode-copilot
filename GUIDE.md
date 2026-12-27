@@ -841,7 +841,8 @@ en même temps, 8 par défaut) et `egmOffice.copilotPath` (chemin de Copilot CLI
 n'est pas trouvé).
 
 `status --with-office` vérifie la version installée ; `uninstall --with-office`
-retire aussi l'extension.
+retire aussi l'extension. Si VS Code échoue après la suppression des fichiers EGM,
+relancez la même commande : en l'absence de manifeste, elle ne retire que l'extension.
 
 ### Choisir le moteur
 
