@@ -18,7 +18,7 @@
     <label>Vitesse <select id="speed"><option value="40">×40</option><option value="10" selected>×10</option><option value="3">×3</option></select></label>
     <label>Langue <select id="lang"></select></label>
     <label>Thème <select id="theme"><option value="classic" selected>Bureau classique</option><option value="modern">Bureau moderne</option><option value="dim">Bureau tamisé</option><option value="random">Aléatoire</option><option value="none">Aucun thème</option></select></label>
-    <label>Rendu <select id="renderer"><option value="pixel" selected>Pixel art</option><option value="vector">Vectoriel</option></select></label>
+    <label>Rendu <select id="renderer"><option value="vector" selected>Vectoriel</option><option value="pixel">Pixel art</option></select></label>
     <span id="dev-state"></span>
   </div>
   <!-- Same body as media/office.html -->
@@ -376,9 +376,9 @@
     const theme = document.getElementById('theme');
     const themeAsked = new URLSearchParams(location.search).get('theme');
     if (themeAsked) theme.value = themeAsked;
-    // Drawing of the room, as the extension sends it (egmOffice.renderer); ?renderer=vector also works.
+    // Drawing of the room, as the extension sends it (egmOffice.renderer); ?renderer=pixel also works.
     const renderer = document.getElementById('renderer');
-    if (new URLSearchParams(location.search).get('renderer') === 'vector') renderer.value = 'vector';
+    if (new URLSearchParams(location.search).get('renderer') === 'pixel') renderer.value = 'pixel';
     const applyLang = () => window.postMessage({ type: 'config', fontSize: 13, lang: lang.value, theme: theme.value, renderer: renderer.value }, '*');
     renderer.addEventListener('change', applyLang);
     lang.addEventListener('change', applyLang);

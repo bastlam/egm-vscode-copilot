@@ -146,10 +146,10 @@ second theme needs it, and add it to `window.EGMThemeKit`.
 
 ## The vector version of a theme (optional, for the themes of this folder)
 
-With the setting `egmOffice.renderer` on `vector`, the classic, modern and dim offices are drawn
+With the setting `egmOffice.renderer` on `vector` (the default), the classic, modern and dim offices are drawn
 with smooth shapes instead of pixels. **A theme works without a vector version**: it then keeps its
-pixel art, whatever the setting. Write the pixel theme first: it is always needed (default
-drawing, and what shows if the vector drawing fails). Themes of other extensions (theme pack,
+pixel art, whatever the setting. Write the pixel theme first: it is always needed (the
+drawing when the setting is on `pixel`, and what shows if the vector drawing fails). Themes of other extensions (theme pack,
 company themes) can bring one too, declared in their `package.json`: see
 [COMPANY-THEMES.md](COMPANY-THEMES.md#a-vector-version-optional).
 

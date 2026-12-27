@@ -257,7 +257,7 @@ general agent to implement an approved specification.
 
 ## EGM Office (Optional, Experimental)
 
-EGM Office is a VS Code extension that adds a pixel-art animated office. The elephant
+EGM Office is a VS Code extension that adds an animated office. The elephant
 works at a desk, and each goldfish reviewer arrives at a fresh context, works at a desk,
 and leaves. EGM approvals appear as buttons and reports open in the office.
 
@@ -536,8 +536,8 @@ the workspace if it is already set there, otherwise in the user settings). The f
 the top-left corner of the scene also draws another room, for this panel only: the setting
 stays.
 
-**Drawing (experimental).** The `egmOffice.renderer` setting, also under the office's gear, is
-`pixel` (**Pixel art**, the default) or `vector` (**Vector**), which draws the three offices
+**Drawing.** The `egmOffice.renderer` setting, also under the office's gear, is
+`vector` (**Vector**, the default) or `pixel` (**Pixel art**). Vector draws the three offices
 (`classic`, `modern`, `dim`) with smooth shapes, sharp at any size. The characters, their clothes,
 their moves and the clicks are the same. A theme of another extension (the theme pack, a company
 theme) is drawn in vector when it brings a vector version; any other theme, picked or drawn by

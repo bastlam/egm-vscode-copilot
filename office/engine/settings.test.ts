@@ -17,7 +17,7 @@ test('a choice of the welcome screen saves its setting', () => {
   assert.deepEqual(updates('uiLanguage', 'fr'), [['uiLanguage', 'fr']]);
   assert.deepEqual(updates('language', 'French'), [['language', 'French']]);
   assert.deepEqual(updates('theme', 'none'), [['theme', 'none']]);
-  assert.deepEqual(updates('renderer', 'vector'), [['renderer', 'vector']]);
+  assert.deepEqual(updates('renderer', 'pixel'), [['renderer', 'pixel']]);
   // Another extension's theme: its name first, the room is then drawn once.
   assert.deepEqual(updates('theme', 'acme.themes/lobby'), [['extensionTheme', 'acme.themes/lobby'], ['theme', 'extension']]);
 });
@@ -59,4 +59,10 @@ test('the page and its preview show the same settings card', () => {
   const card = (file: string) => readFileSync(join(office, file), 'utf8').match(/<section id="settings"[\s\S]*?<\/section>/)?.[0];
   assert.ok(card('media/office.html'));
   assert.equal(card('dev/preview.html'), card('media/office.html'));
+});
+
+test('the room is drawn in vector by default, in the settings and where the extension reads them', () => {
+  assert.equal(properties['egmOffice.renderer'].default, 'vector');
+  const reads = readFileSync(join(import.meta.dirname, '..', 'extension.cjs'), 'utf8').match(/config\.get\('renderer', '(\w+)'\)/g);
+  assert.deepEqual([...new Set(reads)], ["config.get('renderer', 'vector')"]);
 });

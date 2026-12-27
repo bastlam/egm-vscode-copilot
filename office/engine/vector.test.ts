@@ -55,7 +55,7 @@ function load() {
 }
 const drawn = (canvas: Record<string, any>) => Object.values(canvas.counts as Record<string, number>).reduce((a, b) => a + b, 0);
 
-test('pixel art by default; vector covers the scene, whose canvas keeps its size and the clicks', () => {
+test('pixel art until vector is asked for; vector covers the scene, whose canvas keeps its size and the clicks', () => {
   const { scene, base, overlay, vector } = load();
   const pixelDraw = scene.draw;
   scene.draw(100);

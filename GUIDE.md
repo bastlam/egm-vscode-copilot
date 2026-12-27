@@ -271,7 +271,7 @@ terminal. Revenir à l'agent général pour implémenter la spécification appro
 
 ## EGM Office (facultatif, expérimental)
 
-EGM Office est une extension VS Code qui ajoute un bureau animé en pixel art :
+EGM Office est une extension VS Code qui ajoute un bureau animé :
 l'éléphant (le lead) travaille à son bureau et chaque goldfish (relecteur) vient
 s'asseoir à son poste, avec un contexte neuf, puis repart. Les validations EGM
 s'affichent en boutons et les rapports s'ouvrent d'un clic. Le mode classique
@@ -610,8 +610,8 @@ réglage `egmOffice.theme` (de l'espace de travail s'il y est déjà fixé, sino
 l'utilisateur). Le dé discret en haut à gauche de la scène tire lui aussi une autre pièce, pour
 ce panneau seulement : le réglage ne change pas.
 
-**Style de dessin (expérimental).** Le réglage `egmOffice.renderer`, aussi dans la roue dentée du
-bureau, choisit entre `pixel` (**Pixel art**, par défaut) et `vector` (**Vectoriel**), qui dessine les
+**Style de dessin.** Le réglage `egmOffice.renderer`, aussi dans la roue dentée du
+bureau, choisit entre `vector` (**Vectoriel**, par défaut) et `pixel` (**Pixel art**). Le vectoriel dessine les
 trois bureaux (`classic`, `modern`, `dim`) en formes lisses, nettes à toutes les tailles. Les
 personnages, leurs costumes, leurs déplacements et les clics sont les mêmes. Un thème d'une autre
 extension (le pack de thèmes, un thème d'entreprise) est dessiné en vectoriel s'il en apporte une
@@ -967,7 +967,7 @@ Avec `"egmOffice.engine": "codex"`, l'éléphant et les goldfish tournent avec
   y compris sur des fichiers hors du projet. Pour celles qu'il soumet, EGM Office n'accepte sans
   vous qu'une simple lecture, seule et sans ambiguïté, de fichiers du projet ou du paquet EGM, comme
   les modifications de fichiers du projet ; sous Windows, où Codex ne reconnaît aucune commande
-  passée par `cmd.exe`, EGM Office laisse passer de même un `type`, `Get-Content`, `dir`, `ls`, `findstr` ou `rg`
+  passée par `cmd.exe` ou PowerShell, EGM Office laisse passer de même un `type`, `Get-Content`, `dir`, `ls`, `findstr` ou `rg`
   seul (sans `&`, `|`, redirection, variable, parenthèse ni `~`)
   sur des fichiers du projet ou du paquet EGM ; les autres s'affichent sans l'enveloppe du
   terminal (`pwsh -Command`, `cmd /c`). Le bac à sable `workspace-write` reste : une commande

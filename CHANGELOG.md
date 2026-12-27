@@ -1,13 +1,13 @@
 # Journal des modifications
 
-## Non publié
+## 0.58.0 — 2026-12-27
 
-### EGM Office
+### EGM Office (extension 0.58.0)
 
-- **Dessin vectoriel du bureau (expérimental)** : le réglage `egmOffice.renderer`, aussi dans la roue
-  dentée (« Style de dessin »), dessine les bureaux classique, moderne et tamisé en formes lisses,
-  nettes à toutes les tailles, avec les mêmes personnages, costumes et déplacements. Le pixel art
-  reste le dessin par défaut, et celui des thèmes sans version vectorielle. Un thème d'une
+- **Dessin vectoriel du bureau, par défaut** : les bureaux classique, moderne et tamisé sont dessinés
+  en formes lisses, nettes à toutes les tailles, avec les mêmes personnages, costumes et déplacements.
+  Pour retrouver le pixel art, choisissez-le dans la roue dentée (« Style de dessin ») ou mettez
+  `egmOffice.renderer` sur `pixel`. Les thèmes sans version vectorielle restent en pixel art. Un thème d'une
   autre extension (le pack de thèmes, un thème d'entreprise) peut apporter la sienne, dans un
   second fichier déclaré à côté du premier (`vector`).
 - Les textes de l'interface sont sortis du code : un fichier JSON par langue dans
