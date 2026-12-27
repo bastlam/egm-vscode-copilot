@@ -3,13 +3,11 @@
 (function () {
   'use strict';
   const V = window.EGMVectorSprites;
-  const { oval, box, shape, line, at, down, soft, shadow } = V;
+  const { oval, box, shape, line, at, down, soft, shadow, pick } = V;
   const K = {
     sage: '#9bb59a', sageDark: '#7f9d80', sageLight: '#b9cdb7', terracotta: '#d9805a', graphite: '#2f343a', graphiteLight: '#5a626b',
     white: '#fafaf7', whiteShade: '#dcddd8', leaf: '#4f9a5c', leafDark: '#2f7444', leafLight: '#79b97a',
   };
-  /** The same « random » number for the same place, 0..999: buildings stay where they are. */
-  const pick = (a, b) => Math.abs(Math.imul(a * 73 + b * 151 + 17, 2654435761) >> 7) % 1000;
 
   /** Light oak, long boards with faint joints; a paler walkway runs to the glass door. */
   function floor(c, w, h, top) {
@@ -62,6 +60,7 @@
     box(c, x0 - 2.6, 27, wide + 5.2, 2.3, 0.8, '#d3b283'); box(c, x0 - 2, 29.3, wide + 4, 0.8, 0.3, 'rgba(80,60,40,0.22)');
   }
 
+  /** Pale wall with the open-space windows and what hangs on it. */
   function wall(c, w, height, night) {
     c.fillStyle = down(c, 0, height, '#f3f4f1', '#e4e6e2'); c.fillRect(0, 0, w, height);
     c.fillStyle = down(c, 0, 4, '#cfd3cf', 'rgba(207,211,207,0)'); c.fillRect(0, 0, w, 4);
@@ -78,6 +77,7 @@
   /** Daylight from the wide windows. */
   function sun(c) { for (const x of [10, 40, 70, 100, 194, 224, 254, 284]) shape(c, `M${x} 42h26l-16 40h-30z`, 'rgba(255,255,255,0.13)'); }
 
+  /** A cream rug under the lead's desk. */
   function rug(c, x, y, w, h) {
     box(c, x - 11.4, y - 1, w + 24, h + 9, 4, 'rgba(70,50,30,0.16)'); box(c, x - 12, y - 2, w + 24, h + 9, 4, '#f1ebde');
     for (let ry = y + 1.4; ry < y + h + 4; ry += 2.2) box(c, x - 9, ry, w + 18, 0.5, 0.2, 'rgba(190,176,148,0.35)');
@@ -200,6 +200,7 @@
     box(c, x - 1.6, 2.9, 3.2, 3.3, 0.5, 'rgba(47,52,58,0.25)'); box(c, x - 1.6, 2.7, 3.2, 3.2, 0.5, '#fdfdfb');
     box(c, x - 1.6, 2.7, 3.2, 0.9, 0.4, K.terracotta); oval(c, x, 4.5, 0.55, 0.55, '#9aa1a8');
   }
+  /** A sticky note, slightly turned. */
   const sticky = (c, x, y, color, turn) => at(c, x, y, () => { box(c, -1.3, -1.2, 2.7, 2.6, 0.2, 'rgba(60,50,20,0.2)'); box(c, -1.4, -1.3, 2.7, 2.6, 0.2, color); }, { turn });
 
   V.addTheme('modern', {
