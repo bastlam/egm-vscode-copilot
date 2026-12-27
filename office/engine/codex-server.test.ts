@@ -2,13 +2,14 @@
 // with the Goldfish still on `codex exec`, and the fallback to `codex exec` without app-server.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import fs, { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { OfficeRun, approvalsFolder, listRuns } from './engine.ts';
 import type { OfficeEvent, RunOptions } from './engine.ts';
 import {
-  codexServerActivity, codexServerArgs, codexServerProbe, codexServerSupported, codexServerVersion, codexThreadSettings, freeCommand, freeWindowsRead, shownCommand,
+  codexServerActivity, codexServerArgs, codexServerProbe, codexServerSupported, codexServerVersion, codexThreadSettings, freeCommand, freeEdit, freeWindowsRead, shownCommand,
 } from './codex-server.ts';
 import { commandsChangedNote, officeGuide } from './protocol.ts';
 
@@ -125,9 +126,11 @@ test('on Windows, the real shells of Codex are unwrapped: reads are free, the re
   const free = (command: string, roots = [project]) => freeWindowsRead(command, project, roots, 'win32');
   assert.equal(sent(WINDOWS_SHELLS[0], 'cat a.md'), '"C:\\\\WINDOWS\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe" -Command \'cat a.md\'');
   for (const shell of WINDOWS_SHELLS) {
-    for (const script of ['cat .github/egm-copilot/runtime/skills/egm-review/SKILL.md', 'type docs\\a.md', 'rg -n TODO "docs\\a b.md"', 'cmd /c type "docs\\a.md"', 'cmd /c "type docs\\a.md"']) {
+    for (const script of ['cat .github/egm-copilot/runtime/skills/egm-review/SKILL.md', 'type docs\\a.md', 'cmd /c "type docs\\a.md"']) {
       assert.ok(free(sent(shell, script)), `${shell} ${script}`);
     }
+    // cmd.exe gets these quotes as `\"`, which are none for it.
+    for (const script of ['rg -n TODO "docs\\a b.md"', 'cmd /c type "docs\\a.md"']) assert.equal(free(sent(shell, script)), !shell.endsWith('cmd.exe'), `${shell} ${script}`);
     assert.equal(shownCommand(sent(shell, 'npm test'), [project], 'win32', project), 'npm test');
     assert.equal(shownCommand(sent(shell, 'cmd /c "type docs\\a.md"'), [project], 'win32', project), 'type docs\\a.md');
     for (const script of ['npm test', 'type C:\\Users\\x\\secret.txt', 'type ..\\secret.txt', 'cat a.md | Set-Content b.md', 'cmd /c "type a.md & del a.md"', 'cmd /c "type a.md" "x"', 'rg -fsecret .', 'rg -nL x .', 'rg --follow x .', 'dir (Remove-Item a.md)', 'cat "$(whoami)"']) {
@@ -210,7 +213,7 @@ test('on Windows, simple reads through cmd.exe (which Codex cannot read) need no
   // Seen in VS Code with gpt-oss-20b: a PowerShell read of the EGM skill.
   assert.ok(free('Get-Content .github/egm-copilot/runtime/skills/egm-review/SKILL.md'));
   assert.ok(!free('Get-Content a.md | Set-Content b.md'));
-  assert.ok(free(cmd('type "C:\\egm\\skills\\x.md"')));
+  assert.ok(free(cmd('type C:\\egm\\skills\\x.md')));
   assert.ok(!free(cmd('type ..\\secret.txt')), 'outside the project');
   assert.ok(!free(cmd('type C:\\Users\\x\\secret.txt')));
   assert.ok(!free(cmd('type a.md > b.md')), 'a redirection writes');
@@ -250,6 +253,212 @@ test('a program of the working directory, which cmd.exe would run first, is aske
   writeFileSync(join(project, 'CMD.bat'), 'x');
   assert.ok(!free('cmd.exe /c dir /b'));
 }));
+
+test('inside cmd.exe, single quotes are letters: they stay on the card and the command is asked', () => {
+  const project = 'C:\\work\\project';
+  const free = (command: string) => freeWindowsRead(command, project, [project], 'win32');
+  // cmd.exe would run a file of the project named `'rg.bat`.
+  const command = sent(WINDOWS_SHELLS[3], `cmd /c 'rg x'`);
+  assert.ok(!free(command));
+  assert.equal(shownCommand(command, [project], 'win32', project), "'rg x'");
+  // For PowerShell they are quotes.
+  assert.equal(shownCommand(sent(WINDOWS_SHELLS[0], `cmd /c 'rg x'`), [project], 'win32', project), 'rg x');
+  for (const script of [`cat 'docs\\a.md'`, `gc 'docs/a b.md'`, `rg --files -g '*.ts'`, 'rg --max-count=5 x docs']) assert.ok(free(sent(WINDOWS_SHELLS[0], script)), script);
+  for (const script of [`cat 'C:\\secret'`, `cat '..\\x'`, `cat 'a.md' 'C:\\x'`, `'cat' a.md`, `cat 'a''b'`, `gc '-Raw'`, 'rg --pre=evil x', 'gc --max-count=5']) assert.ok(!free(sent(WINDOWS_SHELLS[0], script)), script);
+  assert.ok(!free(sent(WINDOWS_SHELLS[3], `type 'docs\\a.md'`)), 'cmd.exe');
+  const linux = (script: string) => freeCommand([{ type: 'read' }], `/bin/bash -lc "${script}"`, '/work/project', ['/work/project'], 'linux');
+  assert.ok(linux(`cat 'docs/a b.md'`) && linux(`rg --files -g '*.ts'`));
+  assert.ok(!linux(`cat '/etc/passwd'`) && !linux(`cat '../x'`));
+});
+
+test('a shell flag is read as that shell reads it: bash -C runs a file', () => {
+  const free = (command: string) => freeCommand([{ type: 'read' }], command, '/work/project', ['/work/project'], 'linux');
+  assert.ok(free("/bin/bash -lc 'cat a.md'") && free("/bin/bash -c 'cat a.md'"));
+  for (const command of ["bash -C 'cat a.md'", "/bin/bash -LC 'cat a.md'", "bash /c 'cat a.md'", "bash -Command 'cat a.md'", "BASH -c 'cat a.md'", "cmd /c 'cat a.md'"]) {
+    assert.equal(shownCommand(command, [], 'linux'), command);
+    assert.ok(!free(command), command);
+  }
+  assert.equal(shownCommand('/bin/bash -lc "bash -C \'cat a.md\'"', [], 'linux'), "bash -C 'cat a.md'");
+  assert.equal(shownCommand("cmd.exe -c 'dir'", [], 'win32'), "cmd.exe -c 'dir'");
+});
+
+test('reads that follow links, never end or read a list from a file are asked', () => {
+  const windows = (script: string, shell = 0) => freeWindowsRead(sent(WINDOWS_SHELLS[shell], script), 'C:\\work\\project', ['C:\\work\\project'], 'win32');
+  for (const script of ['gc a.md -Raw', 'gc a.md -TotalCount 20', 'gci -Force -Name', 'gc a.md -Encoding utf8']) assert.ok(windows(script), script);
+  for (const script of ['gc a.md -Wait', 'gc a.md -w', 'gc a.md -Credential bob', 'gci -Recurse', 'gci -r', 'gci -Depth 3', 'gci -FollowSymlink', 'type con', 'gc docs\\NUL.txt', 'gc com1', 'gc *\\a.md', 'gc doc?\\a.md']) assert.ok(!windows(script), script);
+  for (const script of ['dir /b', 'findstr /n TODO a.md', 'findstr -i TODO a.md']) assert.ok(windows(script, 3), script);
+  for (const script of ['dir /s', 'dir /s /b', 'findstr /s TODO *', 'findstr -s TODO *', 'findstr /si TODO *', 'type con']) assert.ok(!windows(script, 3), script);
+  const linux = (script: string) => freeCommand([{ type: 'read' }], `/bin/bash -lc '${script}'`, '/work/project', ['/work/project'], 'linux');
+  for (const script of ['grep -rn TODO docs', 'ls -la docs', 'tail -n 20 a.md', 'du -sh docs', 'cat -n a.md']) assert.ok(linux(script), script);
+  for (const script of ['grep -R TODO .', 'grep -nR TODO .', 'grep --deref TODO .', 'grep -flist a.md', 'ls -L', 'ls -laL', 'ls --dereference', 'du -L', 'tail -f a.md', 'tail --foll a.md', 'tail -F a.md']) assert.ok(!linux(script), script);
+});
+
+test('a very long command is asked at once, and still shown bare', () => {
+  const long = sent(WINDOWS_SHELLS[0], `cat ${'a.md '.repeat(30_000)}`);
+  const started = Date.now();
+  assert.ok(!freeWindowsRead(long, 'C:\\work\\project', ['C:\\work\\project'], 'win32'));
+  assert.equal(shownCommand(long, ['C:\\work\\project'], 'win32', 'C:\\work\\project'), 'a.md '.repeat(30_000).replace(/^/, 'cat ').trim());
+  assert.ok(Date.now() - started < 1000);
+});
+
+test('quotes that a second shell or cmd.exe takes off are asked: their words could become options or paths', () => {
+  const free = (shell: number, script: string) => freeWindowsRead(sent(WINDOWS_SHELLS[shell], script), 'C:\\work\\project', ['C:\\work\\project'], 'win32');
+  assert.ok(free(0, `rg 'x --pre node' docs`) && free(0, 'rg "x --pre node" docs'), 'one PowerShell keeps the words whole');
+  // Seen with the real shells: this ran docs/evil.js, or read C:\Windows\win.ini, with the real shells.
+  for (const script of [`powershell -c rg 'x --pre node' docs`, `powershell -c 'rg "x --pre node" docs'`, 'powershell -c rg "x --pre node" docs', `powershell -c cat -TotalCount '3 \\Windows\\win.ini'`, 'cmd /c rg "x --pre node y" docs']) assert.ok(!free(0, script), script);
+  for (const script of ['rg "x --pre node y" docs', 'dir "Windows"']) assert.ok(!free(3, script), script);
+});
+
+test('a read that Windows, cmd.exe or bash reads otherwise than it looks is asked', () => {
+  const windows = (script: string, shell = 0) => freeWindowsRead(sent(WINDOWS_SHELLS[shell], script), 'C:\\work\\project', ['C:\\work\\project'], 'win32');
+  for (const script of ['gc link.\\a.md', 'ls link.', `gc 'link \\a.md'`, 'rg x link.', 'gc -Raw']) assert.ok(!windows(script), script);
+  assert.ok(windows('ls .') && windows('gc .\\a.md') && windows('gci -Path docs -Filter *.md'));
+  for (const script of ['dir docs/s/b', 'dir docs/s', 'dir /p', 'type', 'findstr x']) assert.ok(!windows(script, 3), script);
+  const linux = (command: string) => freeCommand([{ type: 'read' }], command, '/work/project', ['/work/project'], 'linux');
+  for (const script of ['cat', 'cat -', 'grep x', 'grep -rS x .', 'ls -H docs']) assert.ok(!linux(`/bin/bash -lc '${script}'`), script);
+  // bash runs `cat` alone there.
+  assert.ok(!linux('bash -c cat a.md') && !linux(`/bin/bash -lc 'bash -c cat a.md'`));
+  assert.equal(shownCommand('bash -c cat a.md', [], 'linux'), 'bash -c cat a.md');
+});
+
+/** A folder of the project that leads out of it: a junction on Windows, which needs no special right. */
+function withLink(body: (project: string, external: string) => void | Promise<void>): Promise<void> {
+  return withProject(async (project) => {
+    const external = join(project, '..', 'external');
+    mkdirSync(external);
+    writeFileSync(join(external, 'secret.md'), 'x');
+    symlinkSync(external, join(project, 'outside'), 'junction');
+    writeFileSync(join(project, 'a.md'), 'x');
+    mkdirSync(join(project, 'docs'));
+    writeFileSync(join(project, 'docs', 'b.md'), 'x');
+    await body(project, external);
+  });
+}
+
+test('on Windows, a read cannot leave the project through a junction, named or matched', { skip: process.platform !== 'win32' }, () => withLink((project) => {
+  const free = (script: string) => freeWindowsRead(sent(WINDOWS_SHELLS[0], script), project, [project]);
+  assert.ok(free('gc a.md') && free('gc docs\\*.md') && free('gc docs\\b.md'));
+  assert.ok(free('ls *.md'), 'the link does not match');
+  assert.ok(!freeWindowsRead(sent(WINDOWS_SHELLS[0], 'dir'), join(project, 'outside') + '.', [project]));
+  for (const script of ['gc outside.\\secret.md', 'ls outside.', 'rg x outside.', 'gc outside\\secret.md', 'gc out*\\secret.md', 'gc *\\secret.md', 'gc "outsid?\\secret.md"', 'ls out*', 'ls *']) assert.ok(!free(script), script);
+}));
+
+test('nothing out of the project is looked up before the person answers', { skip: process.platform !== 'win32' }, () => withProject(async (project) => {
+  const looked: string[] = [];
+  const names = ['existsSync', 'readdirSync', 'realpathSync', 'lstatSync', 'statSync'] as const;
+  const real = Object.fromEntries(names.map((name) => [name, fs[name]]));
+  try {
+    for (const name of names) {
+      (fs as any)[name] = (path: unknown, ...rest: unknown[]) => {
+        if (/^[\\/]{2}/.test(String(path))) { looked.push(`${name} ${path}`); throw Object.assign(new Error('blocked'), { code: 'EIO' }); }
+        return (real[name] as any)(path, ...rest);
+      };
+    }
+    syncBuiltinESMExports();
+    fs.existsSync(project);
+    assert.throws(() => fs.readdirSync('\\\\server.invalid\\share'), 'the watch works');
+    looked.length = 0;
+    const share = '\\\\server.invalid\\share';
+    // A link of the project to a share: read, never followed. Without the right to make one, simulated.
+    const link = join(project, 'shared');
+    const { lstatSync, readlinkSync } = fs;
+    (fs as any).lstatSync = (path: string, ...rest: unknown[]) => (path === link ? { isSymbolicLink: () => true } : (lstatSync as any)(path, ...rest));
+    (fs as any).readlinkSync = (path: string, ...rest: unknown[]) => (path === link ? share : (readlinkSync as any)(path, ...rest));
+    syncBuiltinESMExports();
+    try {
+      for (const shell of WINDOWS_SHELLS) for (const script of ['type shared\\x', 'dir shared', 'shared\\x', 'cmd /c "shared\\x"']) assert.ok(!freeWindowsRead(sent(shell, script), project, [project]), script);
+      assert.ok(!freeWindowsRead(sent(WINDOWS_SHELLS[0], 'dir'), link, [project]));
+      assert.ok(!freeEdit('shared/x', project, project));
+    } finally {
+      Object.assign(fs, { readlinkSync });
+    }
+    for (const shell of WINDOWS_SHELLS) {
+      for (const script of [`${share}\\x`, '//server.invalid/share/x', `type ${share}\\x`, `cmd /c "${share}\\x"`, `gc '${share}\\*'`]) {
+        const command = sent(shell, script);
+        assert.ok(!freeWindowsRead(command, project, [project]), command);
+        codexServerActivity({ method: 'item/started', params: { item: { type: 'commandExecution', command } } }, [project], project);
+      }
+      assert.ok(!freeWindowsRead(sent(shell, 'dir'), share, [project]));
+      shownCommand(sent(shell, 'dir'), [project], 'win32', share);
+    }
+    assert.ok(!freeCommand([{ type: 'read', path: `${share}\\x` }], 'type a.md', project, [project]));
+    assert.ok(!freeEdit(`${share}\\x`, project, project));
+  } finally {
+    Object.assign(fs, real);
+    syncBuiltinESMExports();
+  }
+  assert.deepEqual(looked, []);
+}));
+
+test('an edit needs no person in the project only: links, guarded folders and other names of them are asked', () => withLink((project, external) => {
+  const free = (path: string) => freeEdit(path, project, project);
+  for (const path of ['a.md', join(project, 'a.md'), 'docs/new/c.md', '.github/x.md', '.egm-office/runs/r/dispatch/1.json', '.gitignore']) assert.ok(free(path), path);
+  for (const path of ['', '../x.md', join(external, 'x.md'), 'outside/x.md', '.git/hooks/pre-commit', 'sub/.git/config', '.GIT/config', '.vscode/tasks.json', '.codex/config.toml', '.claude/settings.json', '.husky/pre-commit', '.mcp.json', '.v\u017fcode/tasks.json', '.g\u200dit/config']) assert.ok(!free(path), path);
+  if (process.platform === 'win32') for (const path of ['.git./config', '.git::$INDEX_ALLOCATION/config', 'GIT~1/config', 'a.md:stream', 'docs /x.md']) assert.ok(!free(path), path);
+  // A link inside the project to a guarded folder.
+  mkdirSync(join(project, '.git'));
+  symlinkSync(join(project, '.git'), join(project, 'g'), 'junction');
+  assert.ok(!free('g/config'));
+}));
+
+/** Plays approval requests of Codex; returns its decisions and what the person was asked. */
+async function requests(project: string, list: object[], allow = false): Promise<{ decisions: string; asked: Record<string, unknown>[] }> {
+  process.env.EGM_FAKE_CODEX_REQUESTS = JSON.stringify(list);
+  try {
+    const asked: Record<string, unknown>[] = [];
+    let decisions = '';
+    const run = new OfficeRun(options(project, { args: 'FAKE-REQUESTS' }));
+    run.on('event', (event: OfficeEvent) => {
+      if (event.type === 'approval') {
+        asked.push(event.input as Record<string, unknown>);
+        setTimeout(() => run.answerApproval(event.id, allow), 10);
+      }
+      if (event.type === 'lead.turn.end') decisions = String(event.output).split('\n')[0].replace('Décisions : ', '');
+    });
+    assert.equal(await run.start(), 'done');
+    return { decisions, asked };
+  } finally {
+    delete process.env.EGM_FAKE_CODEX_REQUESTS;
+  }
+}
+
+test('Codex file changes: both ends of a move count, and what cannot be read is asked', () => withServer(undefined, () => withLink(async (project, external) => {
+  const change = (id: string, changes: unknown) => ({ item: { type: 'fileChange', id, changes }, method: 'item/fileChange/requestApproval', params: { itemId: id } });
+  const out = join(external, 'x.md');
+  const { decisions, asked } = await requests(project, [
+    change('edit', [{ path: 'a.md', kind: { type: 'update', move_path: null } }]),
+    change('move', [{ path: 'a.md', kind: { type: 'update', move_path: 'docs/a.md' } }]),
+    change('move-out', [{ path: 'a.md', kind: { type: 'update', move_path: out } }]),
+    change('link', [{ path: 'outside/x.md', kind: { type: 'add' } }]),
+    change('no-path', [{ path: 'a.md', kind: { type: 'update' } }, { kind: { type: 'add' } }]),
+    change('hook', [{ path: '.git/hooks/pre-commit', kind: { type: 'add' } }]),
+    { method: 'item/fileChange/requestApproval', params: { itemId: 'unknown' } },
+    { ...change('root', [{ path: 'a.md', kind: { type: 'update' } }]), params: { itemId: 'root', grantRoot: external } },
+  ]);
+  assert.equal(decisions, 'accept accept decline decline decline decline decline decline');
+  assert.deepEqual(asked.map((input) => input.files), [
+    [`a.md → ${out}`], ['outside/x.md'], ['a.md', '{"kind":{"type":"add"}}'], ['.git/hooks/pre-commit'], undefined, ['a.md'],
+  ]);
+  assert.equal(asked[5].grantRoot, external);
+  assert.deepEqual(codexServerActivity({ method: 'item/completed', params: { item: { type: 'fileChange', changes: [{ path: 'a.md', kind: { type: 'update', move_path: out } }] } } })[0].text, `update a.md → ${out}`);
+})));
+
+test('a command Codex asks again, or that asks for more, always goes to the person, who sees why', () => withServer(undefined, () => withProject(async (project) => {
+  const read = process.platform === 'win32' ? '"C:\\\\WINDOWS\\\\system32\\\\cmd.exe" /c \'type a.md\'' : "/bin/bash -lc 'cat a.md'";
+  const shown = process.platform === 'win32' ? 'type a.md' : 'cat a.md';
+  const ask = (itemId: string, params: object = {}) => ({ method: 'item/commandExecution/requestApproval', params: { itemId, command: read, commandActions: [{ type: 'read', path: 'a.md' }], ...params } });
+  const network = { host: 'example.invalid', protocol: 'https' };
+  const { decisions, asked } = await requests(project, [
+    ask('one'), ask('one'), ask('two', { approvalId: 'retry', reason: 'command failed; retry without sandbox?' }),
+    ask('three', { networkApprovalContext: network }), ask('four', { networkApprovalContext: network, command: null }),
+    ask('five', { additionalPermissions: { network: { enabled: true } } }), ask('six', { kind: 'writeStdin' }), ask('seven', { command: null, commandActions: null }),
+  ]);
+  assert.equal(decisions, 'accept decline decline decline decline decline decline decline');
+  assert.deepEqual(asked, [
+    { command: shown, unsandboxed: true }, { command: shown, description: 'command failed; retry without sandbox?', unsandboxed: true },
+    { command: shown, network }, { network }, { command: shown, permissions: { network: { enabled: true } } }, { command: shown, kind: 'writeStdin' }, {},
+  ]);
+})));
 
 test('the activity of the app-server: thoughts, commands, their output, edits and messages', () => {
   const item = (method: string, value: object) => codexServerActivity({ method, params: { item: value } });

@@ -71,6 +71,17 @@ export async function serve(argv) {
       if (!prompt.includes('any other command is first shown to the person') || !prompt.includes('## Commands\n\nYou have a shell')) fail('the guide does not say commands are asked');
       // A read inside the project: allowed without the person.
       if (await command(turnId, 0, wrapped('rg -n TODO README.md'), [{ type: 'search', command: 'rg -n TODO README.md', query: 'TODO', path: 'README.md' }]) !== 'accept') fail('a read was not allowed');
+      if (args === 'FAKE-REQUESTS') {
+        // Approval requests as the test wrote them: [{ item?, method, params }], decisions told back.
+        const decisions = [];
+        for (const asked of JSON.parse(process.env.EGM_FAKE_CODEX_REQUESTS ?? '[]')) {
+          if (asked.item) item('item/started', asked.item, turnId);
+          const reply = await request(asked.method, { threadId: thread, turnId, cwd: settings.cwd, ...asked.params });
+          decisions.push(reply.result?.decision ?? JSON.stringify(reply.result ?? reply.error));
+        }
+        say(turnId, `Décisions : ${decisions.join(' ')}\nEGM-OFFICE: DONE`);
+        return end(turnId);
+      }
       if (args === 'FAKE-TWO-COMMANDS') {
         const first = await command(turnId, 1, wrapped('npm test'), [{ type: 'unknown', command: 'npm test' }]);
         const second = await command(turnId, 2, wrapped('npm run lint'), [{ type: 'unknown', command: 'npm run lint' }]);

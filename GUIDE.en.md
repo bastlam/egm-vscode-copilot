@@ -803,12 +803,16 @@ With `egmOffice.engine = "codex"`, the elephant and goldfish run with
   for an action started with `codex exec`. Codex runs the reading
   commands it deems safe (`cat`, `ls`, `grep`…) by itself, without asking, even on files outside the
   project. Of those it submits, EGM Office only accepts without you a plain read, alone and
-  unambiguous, of project or EGM package files; edits inside the project run without approval too. On
+  unambiguous, of project or EGM package files; edits inside the project run without approval too,
+  except in `.git`, `.vscode`, `.idea`, `.codex`, `.claude`, `.husky` and `.mcp.json`. On
   Windows, where Codex recognises no command run through `cmd.exe` or PowerShell, a lone `type`, `Get-Content`, `dir`, `ls`,
   `findstr` or `rg` (no `&`, `|`, redirection, variable, parenthesis or `~`)
   on such files runs without approval
-  as well. The
-  workspace-write sandbox stays: nothing written outside the project, no network. A refusal
+  as well. Reads that also search subfolders (`dir /s`, `-Recurse`) are asked: they may follow a
+  link out of the project. **The workspace-write sandbox does not protect you from what you allow**:
+  when it blocks an allowed command (a write outside the project, the network…), Codex runs it again
+  without the sandbox, without asking before its version 0.179; since then it asks again, and the
+  box says so. An allowed file change is retried that way in all these versions. A refusal
   lets Codex go on with its turn, and your reason is passed to it. Without a usable
   app-server, or with `never`, the elephant stays on `codex exec`.
 - **Terminal limit:** Codex reads files through its terminal, so terminal access cannot
