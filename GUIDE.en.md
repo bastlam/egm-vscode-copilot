@@ -924,6 +924,9 @@ before retrying. There is no forced-overwrite option.
 `status` reports modified or missing managed files. It exits with code 1 when managed
 files are modified or missing.
 
+`uninstall --with-office` also removes the extension. If VS Code fails after the EGM files
+are removed, run the same command again: when the manifest is missing, it only removes the extension.
+
 For offline installation from a complete, trusted copy of EGM:
 
 ```bash
@@ -942,6 +945,8 @@ python3 -m egm_copilot.upstream --target latest
 Exit code 0 means the pinned revision is current; code 10 means a newer revision is
 available. The report identifies skills or personas added or removed, document-format
 changes, upstream files used by the adapter and EGM Office, and Office actions to add.
+`--json` prints the report as JSON or, when EGM is already current, an object
+containing `target`, `sha`, and `update_available: false`.
 
 The maintainer procedure is documented in
 [`egm-upstream-update`](.claude/skills/egm-upstream-update/SKILL.md).

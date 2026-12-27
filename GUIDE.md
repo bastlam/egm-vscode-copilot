@@ -63,8 +63,9 @@ correction et ne l'applique qu'après accord : ajouter au `PATH` utilisateur le
 dossier `bin` d'un VS Code déjà installé (Windows), installer VS Code
 (`winget`, Homebrew ou snap) ou Copilot CLI (`winget install GitHub.Copilot` ou
 `npm install -g @github/copilot`). `--yes` applique les corrections sans
-demander, `--no-fix` se contente de les afficher ; sans terminal interactif,
-rien n'est modifié. Avec `--with-office`, l'installation s'arrête avant toute
+demander, `--no-fix` se contente de les afficher. Sans terminal interactif,
+les correctifs de prérequis ne sont pas appliqués, sauf avec `--yes`.
+Avec `--with-office`, l'installation s'arrête avant toute
 écriture si `code` reste introuvable ; sans, elle signale seulement les manques.
 La vérification seule se lance avec :
 
@@ -841,7 +842,8 @@ en même temps, 8 par défaut) et `egmOffice.copilotPath` (chemin de Copilot CLI
 n'est pas trouvé).
 
 `status --with-office` vérifie la version installée ; `uninstall --with-office`
-retire aussi l'extension.
+retire aussi l'extension. Si VS Code échoue après la suppression des fichiers EGM,
+relancez la même commande : en l'absence de manifeste, elle ne retire que l'extension.
 
 ### Choisir le moteur
 
@@ -1136,8 +1138,9 @@ Le code de sortie vaut 0 si la révision épinglée est la dernière version, 10
 Dans ce cas, le rapport liste les skills et personas ajoutés ou retirés (bloquants
 pour l'installation), les normes de documents modifiées, les fichiers amont dont
 dépendent le guide d'adaptation et EGM Office, et les actions EGM Office à
-ajouter. `--target head` compare avec la branche `main` de l'amont, `--json`
-produit un rapport exploitable par un outil.
+ajouter. `--target head` compare avec la branche `main` de l'amont. `--json`
+affiche le rapport au format JSON ou, si EGM est à jour, un objet contenant
+`target`, `sha` et `update_available: false`.
 
 La procédure complète (adapter, mettre à jour l'épinglage et le README, vérifier,
 livrer sur une branche) est décrite dans la skill

@@ -26,6 +26,12 @@
     des avis en anglais. Les réponses des avis déjà écrits dans ces langues ne sont plus reconnues dans
     le visualiseur ; leurs fichiers restent tels quels.
 
+### Installateur
+
+- `--office-engine` modifie uniquement le réglage à la racine de `settings.json`, pas les réglages imbriqués.
+- `uninstall --with-office` peut être relancé si VS Code n'a pas pu retirer l'extension après la suppression des fichiers EGM.
+- La vérification de l'amont avec `--json` renvoie aussi du JSON quand EGM est déjà à jour.
+
 ## 0.57.2 — 2026-12-23
 
 ### EGM Office (extension 0.57.2)

@@ -121,6 +121,20 @@ class OfficePackagingTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 office.set_setting(path, "egmOffice.engine", "claude")
 
+    def test_set_setting_only_edits_root_even_with_nested_or_escaped_keys(self):
+        path = self.base / "settings.json"
+        nested = '"[python]": {"egmOffice.engine": "nested", "other": ["}", "{"]}'
+        for before, after in (
+            ('{' + nested + ', "egmOffice\\u002eengine" /* keep */ : "copilot",}',
+             '{' + nested + ', "egmOffice\\u002eengine" /* keep */ : "claude",}'),
+            ('{' + nested + '}', '{\n  "egmOffice.engine": "claude",' + nested + '}'),
+            ('{/* keep */}', '{\n  "egmOffice.engine": "claude"/* keep */}'),
+        ):
+            with self.subTest(before=before):
+                path.write_text(before, encoding="utf-8")
+                office.set_setting(path, "egmOffice.engine", "claude")
+                self.assertEqual(path.read_text(encoding="utf-8"), after)
+
     def test_write_atomic_leaves_the_old_file_on_failure_and_follows_a_link(self):
         with tempfile.TemporaryDirectory() as temporary:
             folder = Path(temporary)
