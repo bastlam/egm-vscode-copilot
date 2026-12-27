@@ -411,6 +411,8 @@ leur sortie standard. L'éléphant n'a pas de sous-agent caché ; ses commandes 
   du paquet EGM ne demande pas d'accord ; une adresse web, un outil MCP ou un fichier ailleurs,
   si. Le cadre indique le dossier de la commande quand ce n'est pas celui du projet. L'accord
   « pour cette action » est gardé par VS Code, hors du projet : l'éléphant ne peut pas se le donner.
+  Si ce stockage se trouve dans le projet ou le paquet EGM, le mode `ask` refuse de démarrer ;
+  choisissez un projet qui ne l'englobe pas, ou utilisez `never`.
   Rien ne s'exécute sans réponse, et une demande encore en attente à l'arrêt de l'action
   est refusée. Copilot CLI ne pouvant rien demander en mode `-p`, l'éléphant tourne alors avec
   `copilot --acp` (Agent Client Protocol), sur la même session que `copilot -p` reprendrait.

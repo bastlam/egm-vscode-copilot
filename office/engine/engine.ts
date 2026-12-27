@@ -1,7 +1,7 @@
 // EGM Office engine: drives the lead turn by turn and runs Goldfish reviewers in parallel.
 import { EventEmitter } from 'node:events';
-import { mkdirSync, writeFileSync, appendFileSync, existsSync, readdirSync, readFileSync, statSync, renameSync, rmSync } from 'node:fs';
-import { basename, join, resolve } from 'node:path';
+import { mkdirSync, writeFileSync, appendFileSync, existsSync, readdirSync, readFileSync, statSync, lstatSync, realpathSync, renameSync, rmSync } from 'node:fs';
+import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { randomUUID, createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { homedir } from 'node:os';
@@ -139,6 +139,29 @@ export function writeAtomic(file: string, content: string): void {
 
 /** A path as a key: Windows paths compare without case (VS Code may give `d:` or `D:`). */
 const pathKey = (path: string): string => (process.platform === 'win32' ? resolve(path).toLowerCase() : resolve(path));
+
+function physicalPath(path: string): string {
+  const absolute = resolve(path);
+  try {
+    return realpathSync(absolute);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+    try {
+      lstatSync(absolute);
+      throw new Error(`Cannot resolve path: ${absolute}`);
+    } catch (missing) {
+      if ((missing as NodeJS.ErrnoException).code !== 'ENOENT') throw missing;
+    }
+    const parent = dirname(absolute);
+    if (parent === absolute) throw error;
+    return join(physicalPath(parent), basename(absolute));
+  }
+}
+
+function insidePath(path: string, root: string): boolean {
+  const rel = relative(pathKey(root), pathKey(path));
+  return rel === '' || (rel !== '..' && !rel.startsWith(`..${process.platform === 'win32' ? '\\' : '/'}`) && !isAbsolute(rel));
+}
 
 /**
  * A Markdown document's text without its `<!-- -->` comments (and with spaces evened out), hashed:
@@ -610,6 +633,18 @@ export class OfficeRun extends EventEmitter {
 
   async start(): Promise<RunStatus> {
     const o = this.options;
+    if (o.commands === 'ask') {
+      const storage = resolve(o.approvalsRoot ?? join(homedir(), '.egm-office', 'approvals'));
+      const paths = [storage, this.approvalDir];
+      try {
+        if ([o.project, o.runtime].some((root) => paths.some((path) =>
+          insidePath(path, root) || insidePath(physicalPath(path), physicalPath(root))))) {
+          throw new Error('Approval storage is inside a writable root');
+        }
+      } catch (error) {
+        throw new Error(`Cannot use command approvals: storage must be outside the project and EGM runtime (${String(error)})`);
+      }
+    }
     const interrupted = o.resume && !o.resume.pending ? interruptedAnswer(this.runDir) : undefined;
     ignoreWorkFolder(o.project);
     this.openApprovals();

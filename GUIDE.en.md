@@ -380,7 +380,9 @@ The lead has no hidden subagent; its commands depend on `egmOffice.elephantComma
   and writing files of the project or the EGM package needs no approval; a
   URL, an MCP tool or a file elsewhere does. The box names the command's folder when it is not
   the project's. The approval "for this action" is kept by VS Code, outside the project: the
-  elephant cannot give it to itself. Nothing runs without an answer, and a request
+  elephant cannot give it to itself. If that storage is inside the project or EGM package, `ask`
+  refuses to start; choose a project that does not contain it, or use `never`.
+  Nothing runs without an answer, and a request
   still waiting when the action stops is refused. As Copilot CLI cannot ask anything in `-p`
   mode, the lead then runs with `copilot --acp` (Agent Client Protocol), on the same session
   `copilot -p` would resume. A refusal ends Copilot's turn: EGM Office hands it back with your

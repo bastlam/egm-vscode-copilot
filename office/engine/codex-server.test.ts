@@ -2,7 +2,7 @@
 // with the Goldfish still on `codex exec`, and the fallback to `codex exec` without app-server.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { OfficeRun, approvalsFolder, listRuns } from './engine.ts';
@@ -18,14 +18,16 @@ function options(project: string, extra: Partial<RunOptions>): RunOptions {
   return {
     project, runtime: join(project, 'runtime'), engine: 'codex', workflow: 'egm-review', args: '', model: 'gpt-oss',
     language: 'French', maxParallel: 8, leadTimeoutMs: 20_000, goldfishTimeoutMs: 20_000, maxTurns: 6,
-    answer: async ({ gate }) => gate?.options[0] ?? 'ok', commands: 'ask', approvalsRoot: join(project, 'private'),
+    answer: async ({ gate }) => gate?.options[0] ?? 'ok', commands: 'ask', approvalsRoot: join(project, '..', 'private'),
     bin: process.execPath, binArgs: [fake], ...extra,
   };
 }
 
 function withProject(body: (project: string) => Promise<void>): Promise<void> {
-  const project = mkdtempSync(join(tmpdir(), 'egm-office-codex-server-'));
-  return body(project).finally(() => rmSync(project, { recursive: true, force: true }));
+  const dir = mkdtempSync(join(tmpdir(), 'egm-office-codex-server-'));
+  const project = join(dir, 'project');
+  mkdirSync(project);
+  return body(project).finally(() => rmSync(dir, { recursive: true, force: true }));
 }
 
 /** Runs `body` with the fake app-server in a given state (missing, old). */
@@ -259,7 +261,7 @@ test('« Always allow for this action » lets the next commands of the Codex Ele
     assert.deepEqual(asked.map((e) => (e.type === 'approval' ? [e.id, !!e.auto] : [])), [['call_1', false], ['call_2', true]]);
     const end = events.find((e) => e.type === 'lead.turn.end');
     assert.equal(end && end.type === 'lead.turn.end' ? end.output : '', 'Commandes : accept accept\nEGM-OFFICE: DONE');
-    assert.ok(existsSync(join(approvalsFolder(run.runDir, join(project, 'private')), 'allow-all')));
+    assert.ok(existsSync(join(approvalsFolder(run.runDir, join(project, '..', 'private')), 'allow-all')));
   })));
 
 test('a command of the Codex Elephant still waiting when the action stops is refused, never run', () =>
