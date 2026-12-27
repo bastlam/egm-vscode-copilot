@@ -22,6 +22,8 @@
 - Le cadre d'accord montre la destination d'un fichier déplacé, l'accès réseau ou les permissions demandés.
   Une commande très longue ne fige plus EGM Office.
 - Les lectures entre apostrophes (`cat 'docs/a.md'`) et `rg --max-count=5` ne sont plus demandées avec Codex.
+- Le bureau n'annonce plus une étape de revue que l'éléphant ne fait que citer avant de commencer
+  (« Étape 9 » au début d'une revue sans plan d'implémentation).
 
 ## 0.58.0 — 2026-12-27
 
