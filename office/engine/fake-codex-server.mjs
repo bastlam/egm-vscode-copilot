@@ -65,7 +65,7 @@ export async function serve(argv) {
     notify('turn/started', { threadId: thread, turn: { id: turnId, items: [], status: 'inProgress' } });
     item('item/completed', { type: 'reasoning', id: 'rs_1', summary: [], content: ['Je réfléchis.'] }, turnId);
     const args = /Workflow arguments from the person: (.*)/.exec(prompt)?.[1] ?? '';
-    const wrapped = (script) => (process.platform === 'win32' ? `"C:\\Program Files\\PowerShell\\7\\pwsh.exe" -Command ${script}` : `/bin/bash -lc '${script}'`);
+    const wrapped = (script) => (process.platform === 'win32' ? `"C:\\WINDOWS\\system32\\cmd.exe" /c '${script}'` : `/bin/bash -lc '${script}'`);
     if (prompt.includes('Run the EGM workflow') && args.startsWith('FAKE-')) {
       if (!prompt.startsWith('# Codex note')) fail('the Codex lead misses its note');
       if (!prompt.includes('any other command is first shown to the person') || !prompt.includes('## Commands\n\nYou have a shell')) fail('the guide does not say commands are asked');

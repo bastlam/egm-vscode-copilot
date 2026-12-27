@@ -2,7 +2,7 @@
 // with the Goldfish still on `codex exec`, and the fallback to `codex exec` without app-server.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { OfficeRun, approvalsFolder, listRuns } from './engine.ts';
@@ -75,6 +75,24 @@ test('plain reads inside the project need no person, whatever Codex says of the 
   }
   assert.ok(free('rg -n needle "*.md"', 'search'));
 });
+
+test('read operands and command action paths cannot escape through symlinks', { skip: process.platform === 'win32' }, () =>
+  withProject(async (project) => {
+    const external = join(project, '..', 'external');
+    mkdirSync(external);
+    writeFileSync(join(external, 'secret.md'), 'x');
+    symlinkSync(external, join(project, 'outside'));
+    assert.ok(!freeCommand(
+      [{ type: 'read', path: 'outside/secret.md' }],
+      `/bin/bash -lc 'cat outside/secret.md'`,
+      project, [project], 'linux',
+    ));
+    assert.ok(!freeCommand(
+      [{ type: 'read', path: join(external, 'secret.md') }],
+      `/bin/bash -lc 'cat ${join(external, 'secret.md')}'`,
+      project, [project], 'linux',
+    ));
+  }));
 
 test('the command shown to the person drops the shell Codex wraps it in', () => {
   assert.equal(shownCommand('"C:\\\\Users\\\\x\\\\WindowsApps\\\\pwsh.exe" -Command npm test', [], 'win32'), '"C:\\\\Users\\\\x\\\\WindowsApps\\\\pwsh.exe" -Command npm test');

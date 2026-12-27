@@ -13,7 +13,7 @@
 // added to the turn (turn/steer). When Codex only offers `cancel` (which ends its turn), the
 // refusal is given as a new prompt of the same thread, as with Copilot CLI (see acp.ts).
 import { spawn } from 'node:child_process';
-import { readdirSync } from 'node:fs';
+import { lstatSync, readdirSync, realpathSync } from 'node:fs';
 import native, { posix, relative, resolve, win32 } from 'node:path';
 import { type Activity, ACTIVITY_MAX, lineReader, toolSummary } from './activity.ts';
 import { type ApprovalAnswer, type ApprovalRequest, refusalPrompt } from './acp.ts';
@@ -72,6 +72,42 @@ const inside = (path: string, roots: string[], lib: PathLib = native): boolean =
   return rel === '' || (!rel.startsWith('..') && !lib.isAbsolute(rel));
 });
 
+function physicalPath(path: string, lib: PathLib = native): string {
+  const absolute = lib.resolve(path);
+  try {
+    return realpathSync(absolute);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+    try {
+      lstatSync(absolute);
+      throw new Error(`Cannot resolve path: ${absolute}`);
+    } catch (missing) {
+      if ((missing as NodeJS.ErrnoException).code !== 'ENOENT') throw missing;
+    }
+    const parent = lib.dirname(absolute);
+    if (parent === absolute) throw error;
+    return lib.join(physicalPath(parent, lib), lib.basename(absolute));
+  }
+}
+
+function physicallyInside(path: string, cwd: string, roots: string[], lib: PathLib): boolean {
+  // Cross-platform test fixtures use Windows syntax on Linux; real Windows hosts use win32 below.
+  if (lib === win32 && process.platform !== 'win32') {
+    return inside(lib.resolve(cwd, path), roots, lib);
+  }
+  try {
+    const absolute = lib.resolve(cwd, path);
+    const physical = physicalPath(absolute, lib);
+    return roots.some((root) => {
+      const physicalRoot = physicalPath(root, lib);
+      const rel = lib.relative(physicalRoot, physical);
+      return rel === '' || (!rel.startsWith('..') && !lib.isAbsolute(rel));
+    });
+  } catch {
+    return false;
+  }
+}
+
 /**
  * True when a command needs no person: Codex understood every part of it as reading, listing or
  * searching files (its `commandActions`), and the command itself is a plain read (plainRead).
@@ -81,6 +117,11 @@ const inside = (path: string, roots: string[], lib: PathLib = native): boolean =
 export function freeCommand(actions: unknown, command: string, cwd: string, roots: string[], platform: string = process.platform): boolean {
   if (!Array.isArray(actions) || actions.length === 0) return false;
   return actions.every((action) => ['read', 'listFiles', 'search'].includes(String((action as { type?: unknown } | null)?.type)))
+    && actions.every((action) => {
+      const path = (action as { path?: unknown } | null)?.path;
+      if (path === undefined) return true;
+      return typeof path === 'string' && path !== '' && physicallyInside(path, cwd, roots, platform === 'win32' ? win32 : posix);
+    })
     && plainRead(command, cwd, roots, platform);
 }
 
@@ -140,7 +181,7 @@ function plainRead(command: string, cwd: string, roots: string[], platform: stri
   const windows = platform === 'win32';
   const lib = windows ? win32 : posix;
   const { shown, shells } = unwrap(command, roots, platform, cwd);
-  if (!inside(cwd, roots, lib) || !PLAIN_COMMAND.test(shown)) return false;
+  if (!inside(cwd, roots, lib) || !physicallyInside(cwd, cwd, roots, lib) || !PLAIN_COMMAND.test(shown)) return false;
   if (!windows && shown.includes('\\')) return false; // an escape in bash
   const [program, ...words] = shown.match(/"[^"]*"|\S+/g) ?? [];
   if (!(windows ? WINDOWS_READS : POSIX_READS).test(program)) return false;
@@ -161,7 +202,8 @@ function plainRead(command: string, cwd: string, roots: string[], platform: stri
     if (windows && /^(dir|findstr)$/i.test(program) && /^\/[a-z?]{1,2}$/i.test(value)) return true; // an option (/b)
     if (value.replace(windows ? /^[A-Za-z]:(?=[\\/])/ : '', '').includes(':')) return false; // C:relative, Env:, a stream
     // A pattern, or a name in the working directory; what looks like a path stays inside the roots.
-    return !/[\\/.:]/.test(value) || inside(lib.resolve(cwd, value), roots, lib);
+    return (!/[\\/.:]/.test(value) || inside(lib.resolve(cwd, value), roots, lib))
+      && physicallyInside(value, cwd, roots, lib);
   });
 }
 

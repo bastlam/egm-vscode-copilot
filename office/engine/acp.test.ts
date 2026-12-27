@@ -56,6 +56,16 @@ test('approval storage cannot reach a writable root through a symlink', { skip: 
     }
   }));
 
+test('permission auto-grants cannot escape a writable root through a symlink', { skip: process.platform === 'win32' }, () =>
+  withProject(async (project) => {
+    const external = join(project, '..', 'external');
+    mkdirSync(external);
+    writeFileSync(join(external, 'a.md'), 'x');
+    symlinkSync(external, join(project, 'outside'));
+    const at = (path: string) => [{ path }];
+    assert.ok(!freePermission({ kind: 'edit', locations: at(join(project, 'outside', 'a.md')) }, [project]));
+  }));
+
 test('with commands asked, the Copilot lead runs through ACP: edits free, the shell asked, the Goldfish unchanged', () => {
   const flags = copilotAcpLeadFlags(['/egm']);
   assert.ok(flags.includes('--allow-tool=write') && flags.includes('--allow-tool=read') && flags.includes('--no-ask-user'));
