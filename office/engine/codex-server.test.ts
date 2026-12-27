@@ -95,7 +95,8 @@ test('read operands and command action paths cannot escape through symlinks', { 
   }));
 
 test('the command shown to the person drops the shell Codex wraps it in', () => {
-  assert.equal(shownCommand('"C:\\\\Users\\\\x\\\\WindowsApps\\\\pwsh.exe" -Command npm test', [], 'win32'), '"C:\\\\Users\\\\x\\\\WindowsApps\\\\pwsh.exe" -Command npm test');
+  const elsewhere = '"C:\\\\Users\\\\x\\\\WindowsApps\\\\pwsh.exe" -Command npm test';
+  assert.equal(shownCommand(elsewhere, [], 'win32'), elsewhere, 'not where Windows keeps it: shown');
   assert.equal(shownCommand('"C:\\WINDOWS\\system32\\cmd.exe" /c dir', [], 'win32'), 'dir');
   assert.equal(shownCommand("/bin/bash -lc 'git status --short'", [], 'linux'), 'git status --short');
   assert.equal(shownCommand("/bin/bash -lc 'git status --short'", [], 'win32'), "/bin/bash -lc 'git status --short'");
@@ -104,8 +105,63 @@ test('the command shown to the person drops the shell Codex wraps it in', () => 
   assert.equal(shownCommand('python dump.py'), 'python dump.py');
   // Seen with Codex 0.175 on Windows: cmd.exe, a quoted script, and cmd /c again inside.
   assert.equal(shownCommand('"C:\\WINDOWS\\system32\\cmd.exe" /c \'rg -n Bonjour notes.txt\'', [], 'win32'), 'rg -n Bonjour notes.txt');
-  const ambiguous = '"C:\\WINDOWS\\system32\\cmd.exe" /c "cmd /c \\"type .github\\\\x\\\\SKILL.md\\""';
-  assert.equal(shownCommand(ambiguous, [], 'win32'), ambiguous);
+  const nested = '"C:\\WINDOWS\\system32\\cmd.exe" /c "cmd /c \\"type .github\\\\x\\\\SKILL.md\\""';
+  assert.equal(shownCommand(nested, [], 'win32'), 'type .github\\x\\SKILL.md');
+});
+
+// The shells of Codex on Windows, as its app-server sends them: words joined as in a POSIX shell,
+// so a path with `\\` is between double quotes, each `\\` doubled.
+const WINDOWS_SHELLS = [
+  'C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe',
+  'C:\\Program Files\\PowerShell\\7\\pwsh.exe',
+  'C:\\Users\\x\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe',
+  'C:\\WINDOWS\\system32\\cmd.exe',
+];
+const word = (text: string) => (/['\\]/.test(text) ? `"${text.replace(/(["$`\\])/g, '\\$1')}"` : `'${text}'`);
+const sent = (shell: string, script: string) => `${word(shell)} ${shell.endsWith('cmd.exe') ? '/c' : '-Command'} ${word(script)}`;
+
+test('on Windows, the real shells of Codex are unwrapped: reads are free, the rest is asked and shown bare', () => {
+  const project = 'C:\\work\\project';
+  const free = (command: string, roots = [project]) => freeWindowsRead(command, project, roots, 'win32');
+  assert.equal(sent(WINDOWS_SHELLS[0], 'cat a.md'), '"C:\\\\WINDOWS\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe" -Command \'cat a.md\'');
+  for (const shell of WINDOWS_SHELLS) {
+    for (const script of ['cat .github/egm-copilot/runtime/skills/egm-review/SKILL.md', 'type docs\\a.md', 'rg -n TODO "docs\\a b.md"', 'cmd /c type "docs\\a.md"', 'cmd /c "type docs\\a.md"']) {
+      assert.ok(free(sent(shell, script)), `${shell} ${script}`);
+    }
+    assert.equal(shownCommand(sent(shell, 'npm test'), [project], 'win32', project), 'npm test');
+    assert.equal(shownCommand(sent(shell, 'cmd /c "type docs\\a.md"'), [project], 'win32', project), 'type docs\\a.md');
+    for (const script of ['npm test', 'type C:\\Users\\x\\secret.txt', 'type ..\\secret.txt', 'cat a.md | Set-Content b.md', 'cmd /c "type a.md & del a.md"', 'cmd /c "type a.md" "x"', 'rg -fsecret .', 'rg -nL x .', 'rg --follow x .', 'dir (Remove-Item a.md)', 'cat "$(whoami)"']) {
+      assert.ok(!free(sent(shell, script)), `${shell} ${script}`);
+    }
+    // The same shell inside a folder the Elephant writes in is a program of the project.
+    const inside = sent(shell, 'cat a.md');
+    assert.ok(!free(inside, [project, 'C:\\']));
+    assert.equal(shownCommand(inside, ['C:\\'], 'win32'), inside);
+  }
+  for (const shell of ['C:\\Program Files\\PowerShell\\7\\x\\pwsh.exe', 'C:\\Temp\\WindowsPowerShell\\v1.0\\powershell.exe', 'C:\\Windows\\System32\\..\\cmd.exe', 'C:\\Users\\x\\y\\AppData\\Local\\Microsoft\\WindowsApps\\pwsh.exe']) {
+    const command = sent(shell, 'cat a.md');
+    assert.ok(!free(command), shell);
+    assert.equal(shownCommand(command, [project], 'win32'), command);
+  }
+});
+
+test('the empty pattern of rg (every line of a file) needs no person; an empty word elsewhere is asked', () => {
+  const project = 'C:\\work\\project';
+  const windows = (script: string) => freeWindowsRead(sent(WINDOWS_SHELLS[0], script), project, [project], 'win32');
+  const linux = (script: string) => freeCommand([{ type: 'search', path: null }], `/bin/bash -lc '${script}'`, '/work/project', ['/work/project'], 'linux');
+  // Seen in real actions, with Windows PowerShell.
+  for (const script of ['rg -n "" .github/egm-copilot/runtime/skills/egm-review/SKILL.md', 'rg -n -c "" "egm_lite_checklist.md"', 'rg -c "" "docs\\a.md"', 'cmd /c rg -n "" a.md']) assert.ok(windows(script), script);
+  assert.ok(linux('rg -n "" docs/a.md'));
+  for (const script of ['rg -n "" C:\\Users\\x\\secret.txt', 'rg "" ..\\secret.txt', 'rg "" --pre evil', 'rg "" -fsecret', 'rg "" a.md | Set-Content b.md', 'rg ""--pre evil', 'cat ""', 'dir "" /b', '"" a.md']) assert.ok(!windows(script), script);
+  assert.ok(!linux('rg "" /etc') && !linux('cat ""'));
+});
+
+test('a listing or a search Codex gives no path for (absent or null) is judged on the command', () => {
+  const free = (action: object, script: string) => freeCommand([action], `/bin/bash -lc '${script}'`, '/work/project', ['/work/project'], 'linux');
+  assert.ok(free({ type: 'listFiles' }, 'ls -la') && free({ type: 'listFiles', path: null }, 'ls -la'));
+  assert.ok(free({ type: 'search', query: 'x', path: null }, 'rg -n x'));
+  assert.ok(!free({ type: 'listFiles', path: null }, 'ls /etc') && !free({ type: 'listFiles', path: null }, 'find . -delete'));
+  assert.ok(!free({ type: 'listFiles', path: '' }, 'ls') && !free({ type: 'listFiles', path: 3 }, 'ls'));
 });
 
 test('untrusted absolute shell executables remain visible in approval and activity', () => {
@@ -184,6 +240,13 @@ test('a program of the working directory, which cmd.exe would run first, is aske
   writeFileSync(join(project, 'rg x.bat'), 'x');
   assert.ok(!free('"rg x"'));
   assert.ok(!free('cmd.exe /c "rg x"'));
+  // Whatever the quotes were: cmd.exe gets `rg x` as one word.
+  rmSync(join(project, 'rg.md'));
+  for (const command of [`cmd.exe /c 'rg x'`, sent(WINDOWS_SHELLS[3], 'rg x'), sent(WINDOWS_SHELLS[0], 'cmd /c "rg x"')]) {
+    assert.ok(!free(command), command);
+    assert.match(shownCommand(command, [project], 'win32', project), /cmd(\.exe)?"? \/c ["']rg x["']$/, 'the quotes stay on the card');
+  }
+  assert.ok(free(sent(WINDOWS_SHELLS[3], 'rg y')));
   writeFileSync(join(project, 'CMD.bat'), 'x');
   assert.ok(!free('cmd.exe /c dir /b'));
 }));
