@@ -259,14 +259,24 @@ politique d'approbation, le relecteur et le bac à sable vont avec le fil
   sans caractère spécial pour un shell, des options connues pour `rg`, des chemins du projet ou du
   paquet EGM. `commandActions` ne suffit pas : Codex classe `find . -delete` en liste et raccourcit
   les chemins pour l'affichage. Les commandes que Codex juge sûres lui-même (`cat`, `ls`, `grep`…, où
-  que soit le fichier) ne passent pas par cette demande : EGM Office ne les filtre pas. Sinon
+  que soit le fichier) ne passent pas par cette demande : EGM Office ne les filtre pas. Une demande
+  répétée ou portant un `approvalId` (relance sans bac à sable), le réseau, des permissions ou une autre
+  sorte (`kind`) n'est jamais une simple lecture. Un chemin hors du projet et du paquet EGM n'est jamais
+  consulté sur le disque avant la réponse : `\\serveur\partage` contacterait ce serveur. Les options
+  qui suivent les liens, attendent sans fin ou lisent une liste sont demandées,
+  comme les mots entre guillemets que `cmd` ou un second shell redécouperait. Sinon
   événement `approval`, commande montrée sans l'enveloppe du terminal
   (`shownCommand`), raison de Codex en description. Seuls les shells du système sont retirés, à leur
   emplacement habituel (`SYSTEM_SHELLS`) : un autre, ou `cmd /c "rg x"` quand le projet a un
   `rg x.bat`, reste affiché et demandé. `item/fileChange/requestApproval` : accordée
-  dans le projet, demandée ailleurs (`tool: edit`) ; `item/permissions/requestApproval` :
+  dans le projet, liens suivis et destination d'un déplacement comprise (`freeEdit`), demandée ailleurs,
+  dans `.git`, `.vscode`, `.idea`, `.codex`, `.claude`, `.husky`, `.mcp.json`, ou si une entrée est illisible (`tool: edit`) ; `item/permissions/requestApproval` :
   demandée (`tool: permissions`). Les autres demandes (question à la personne, élicitation
   MCP) reçoivent une erreur.
+- **Bac à sable** : il ne rattrape pas un accord donné à tort. Sous `untrusted`, une commande
+  accordée qu'il bloque est relancée sans lui, sans nouvelle demande avant Codex 0.179 ; depuis, elle est
+  redemandée (`unsandboxed` dans l'événement `approval`). Une modification de fichier accordée est relancée
+  ainsi dans toutes les versions lues (0.175 à 0.180, `core/src/tools/orchestrator.rs`).
 - **Refus** : `decline` quand Codex le propose (il continue son tour sans la commande), les mots
   de la personne étant ajoutés au tour par `turn/steer` ; sinon `cancel`, qui arrête le tour,
   et le client relance le fil avec la raison (`refusalPrompt`), comme pour Copilot. Avec

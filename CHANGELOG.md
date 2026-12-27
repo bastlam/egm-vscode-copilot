@@ -1,5 +1,28 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- Sécurité des commandes de l'éléphant avec Codex CLI. Le bac à sable de Codex ne protège pas de ce qui
+  est accepté : une commande ou une modification qu'il bloque peut être relancée sans lui. EGM Office
+  acceptait à tort, sans vous demander :
+  - sous Windows, une commande affichée `rg x` qui pouvait lancer un fichier du projet nommé `'rg.bat` ;
+  - un fichier déplacé ou écrit hors du projet, y compris à travers un lien ou une jonction ;
+  - la relance d'une lecture sans le bac à sable. Toute relance vous est maintenant demandée, et le cadre
+    le dit ;
+  - sous Windows, une recherche `rg "x --pre programme"` passée par deux shells ou par `cmd`, qui perd
+    ses guillemets et lance ce programme ;
+  - des lectures qui pouvaient sortir du projet par un lien (`gc *\x.md`, `gc lien.\x.md`, `dir /s`, `grep -R`) ou ne
+    jamais finir (`type con`, `tail -f`).
+- Sous Windows, une commande citant un partage `\\serveur\…` ne fait plus contacter ce serveur avant
+  votre réponse (depuis la 0.58.0).
+- Avec Codex CLI, les modifications dans `.git`, `.vscode`, `.idea`, `.codex`, `.claude`, `.husky` et
+  `.mcp.json` sont demandées.
+- Le cadre d'accord montre la destination d'un fichier déplacé, l'accès réseau ou les permissions demandés.
+  Une commande très longue ne fige plus EGM Office.
+- Les lectures entre apostrophes (`cat 'docs/a.md'`) et `rg --max-count=5` ne sont plus demandées avec Codex.
+
 ## 0.58.0 — 2026-12-27
 
 ### EGM Office (extension 0.58.0)

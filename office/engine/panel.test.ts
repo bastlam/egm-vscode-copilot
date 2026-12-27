@@ -42,3 +42,15 @@ test('a double click cannot answer the next approval after the buttons are re-en
     assert.equal(sent[1].id, 'second');
   }
 });
+
+test('the approval card says that a command would run without the sandbox, and what else is asked', () => {
+  const source = readFileSync(resolve(import.meta.dirname, '..', 'media', 'panel.js'), 'utf8');
+  const start = source.indexOf('  const approvalText = ');
+  const end = source.indexOf('  /** Past this many characters', start);
+  assert.ok(start >= 0 && end > start);
+  const card = (input: object) => JSON.parse(vm.runInNewContext(`${source.slice(start, end)}
+    JSON.stringify({ text: approvalText(item), details: approvalDetails(item) })`, { item: { input }, t: (key: string) => key }));
+  assert.deepEqual(card({ command: 'npm test', unsandboxed: true, cwd: '/x' }), { text: 'npm test', details: ['p.approvalUnsandboxed', 'p.approvalFolder'] });
+  assert.deepEqual(card({ command: 'npm test', network: { host: 'example.invalid' } }).details, ['network: {"host":"example.invalid"}']);
+  assert.match(card({ network: { host: 'example.invalid' } }).text, /example\.invalid/);
+});

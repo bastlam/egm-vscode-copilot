@@ -966,12 +966,16 @@ Avec `"egmOffice.engine": "codex"`, l'éléphant et les goldfish tournent avec
   lui-même, sans rien demander, les commandes de lecture qu'il juge sûres (`cat`, `ls`, `grep`…),
   y compris sur des fichiers hors du projet. Pour celles qu'il soumet, EGM Office n'accepte sans
   vous qu'une simple lecture, seule et sans ambiguïté, de fichiers du projet ou du paquet EGM, comme
-  les modifications de fichiers du projet ; sous Windows, où Codex ne reconnaît aucune commande
+  les modifications de fichiers du projet, sauf dans `.git`, `.vscode`, `.idea`, `.codex`, `.claude`, `.husky` et `.mcp.json` ; sous Windows, où Codex ne reconnaît aucune commande
   passée par `cmd.exe` ou PowerShell, EGM Office laisse passer de même un `type`, `Get-Content`, `dir`, `ls`, `findstr` ou `rg`
   seul (sans `&`, `|`, redirection, variable, parenthèse ni `~`)
   sur des fichiers du projet ou du paquet EGM ; les autres s'affichent sans l'enveloppe du
-  terminal (`pwsh -Command`, `cmd /c`). Le bac à sable `workspace-write` reste : une commande
-  autorisée n'écrit rien hors du projet et n'a pas de réseau. Un refus laisse Codex continuer
+  terminal (`pwsh -Command`, `cmd /c`). Les lectures qui
+  parcourent aussi les sous-dossiers (`dir /s`, `-Recurse`) sont demandées : elles peuvent suivre un
+  lien hors du projet. **Le bac à sable `workspace-write` ne protège pas de ce que vous autorisez** :
+  quand il bloque une commande autorisée (écriture hors du projet, réseau…), Codex la relance sans
+  lui, sans rien demander avant sa version 0.179 ; depuis, il redemande, et le cadre le dit. Une
+  modification de fichier autorisée est relancée ainsi dans toutes ces versions. Un refus laisse Codex continuer
   son tour sans la commande, votre raison lui étant transmise ; si Codex n'offre que
   « annuler », son tour s'arrête et EGM Office le relance avec votre raison. Sans app-server
   utilisable (Codex trop ancien), l'éléphant reste en `codex exec`, sans commande approuvée.

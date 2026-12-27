@@ -184,10 +184,10 @@
   };
   /** What else the person should know of a command: its folder when it is not the project's, its other options. */
   const approvalDetails = (item) => {
-    const { command, description, cwd, ...rest } = item.input || {};
+    const { command, description, cwd, unsandboxed, ...rest } = item.input || {};
     if (typeof command !== 'string') return []; // all of it is in approvalText
     const value = (v) => (typeof v === 'string' ? v : JSON.stringify(v));
-    return [...(cwd ? [t('p.approvalFolder', { folder: value(cwd) })] : []), ...Object.entries(rest).map(([k, v]) => `${k}: ${value(v)}`)];
+    return [...(unsandboxed ? [t('p.approvalUnsandboxed')] : []), ...(cwd ? [t('p.approvalFolder', { folder: value(cwd) })] : []), ...Object.entries(rest).map(([k, v]) => `${k}: ${value(v)}`)];
   };
   /** Past this many characters, a command is folded in the journal, its beginning in the entry. */
   const COMMAND_SHOWN = 100;
