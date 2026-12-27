@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.58.0 — 2026-12-27
 
-### EGM Office
+### EGM Office (extension 0.58.0)
 
 - **Dessin vectoriel du bureau (expérimental)** : le réglage `egmOffice.renderer`, aussi dans la roue
   dentée (« Style de dessin »), dessine les bureaux classique, moderne et tamisé en formes lisses,
