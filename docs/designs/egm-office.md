@@ -397,7 +397,8 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   nommer : la carte a déjà le bouton).
   Le panneau l'affiche dans `#flow` (`renderFlow()`), à la place de l'ancienne pastille d'étape :
   pour une revue, l'étape annoncée par l'éléphant (5 à 9, événement `stage`) donne les points et
-  le nom ; sinon le document dont part l'étape en cours. La démo envoie sa propre frise.
+  le nom (avant l'envoi du premier relecteur, seule la question posée compte : l'éléphant explique
+  alors les étapes qu'il fera ou non) ; sinon le document dont part l'étape en cours. La démo envoie sa propre frise.
 - **Et ensuite ?** : à la fin d'une action terminée (statut `done`), et quand le panneau
   réaffiche une action terminée (`restoredTranscript()`, à la réouverture de VS Code ou par
   « consulter »), l'extension envoie au panneau un message `next`

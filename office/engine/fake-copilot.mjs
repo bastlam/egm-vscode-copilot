@@ -83,6 +83,12 @@ if (prompt.startsWith('You are an EGM Goldfish reviewer')) {
 
 if (prompt.includes('Run the EGM workflow')) {
   if (!has('--session-id=')) fail('first lead turn must start a session');
+  // Explains the stages before any reviewer runs; what follows ASK is its question.
+  const explains = /: EXPLAINS ASK (.*)/.exec(prompt)?.[1];
+  if (explains) {
+    process.stdout.write(`L’étape 9 n’a rien à relire.\n\n\`\`\`egm-gate\n${JSON.stringify({ question: explains, options: ['Passer à l’étape 8'] })}\n\`\`\`\n`);
+    process.exit(0);
+  }
   const runDir = /into (.+?)[\\/]dispatch[\\/]/.exec(prompt)?.[1];
   if (!runDir) fail('no dispatch directory in the guide');
   const dispatch = join(runDir, 'dispatch');

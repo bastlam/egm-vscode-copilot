@@ -50,6 +50,17 @@ test('a run dispatches, retries a failing Goldfish once, holds back an early que
     assert.deepEqual(deliverables.map((e) => (e.type === 'deliverable' ? [e.path, e.turn] : [])), [[join(project, 'synthesis_report.md'), 2]]);
   }));
 
+test('before any reviewer runs, only the question of the lead sets the stage', () =>
+  withProject(async (project) => {
+    for (const [question, expected] of [['Comment poursuivre ?', []], ['Étape 5 : commencer ?', ['5']]] as const) {
+      const stages: string[] = [];
+      const run = new OfficeRun(options(project, { args: `EXPLAINS ASK ${question}` }));
+      run.on('event', (event: OfficeEvent) => { if (event.type === 'stage') stages.push(event.stage); });
+      assert.equal(await run.start(), 'done');
+      assert.deepEqual(stages, expected);
+    }
+  }));
+
 test('each lead turn and each Goldfish attempt records what it consumed', () =>
   withProject(async (project) => {
     const events: OfficeEvent[] = [];

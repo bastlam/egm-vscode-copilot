@@ -708,9 +708,12 @@ export class OfficeRun extends EventEmitter {
         this.emitEvent({ type: 'deliverable', path: file.path, turn });
       }
       // Options of a gate name the next stage ("Proceed to Stage 8"): only the question counts.
-      this.trackStage(result.stdout.replace(/```egm-gate[\s\S]*$/, '') + (end.kind === 'gate' ? `\n${end.gate.question}` : ''));
-      if (end.kind === 'done') return this.finish('done', turn);
+      // Before any reviewer ran, no more than the question: the lead explains there which stages it
+      // will run or skip ("Stage 9 has nothing to review").
       const dispatches = readDispatches(join(this.runDir, 'dispatch'), this.handled);
+      const reviewing = this.handled.size > 0 || dispatches.length > 0;
+      this.trackStage((reviewing ? result.stdout.replace(/```egm-gate[\s\S]*$/, '') : '') + (end.kind === 'gate' ? `\n${end.gate.question}` : ''));
+      if (end.kind === 'done') return this.finish('done', turn);
       if (dispatches.length > 0) {
         // Reviewers run before any question: the lead must not ask while they are pending.
         const lines = await this.runWave(dispatches);
