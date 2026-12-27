@@ -27,7 +27,7 @@ class OfficePackagingTests(unittest.TestCase):
             types = archive.read("[Content_Types].xml").decode("utf-8")
         for required in ("extension/package.json", "extension/extension.cjs", "extension/engine/engine.ts",
                          "extension/engine/protocol.ts", "extension/engine/copilot.ts", "extension/media/office.html",
-                         "extension/media/scene.js", "extension/media/sprites.js", "extension/media/themes/kit.js", "extension/media/themes/modern.js", "extension/media/themes/dim.js", "extension/media/i18n.js", "extension/media/panel.js"):
+                         "extension/media/scene.js", "extension/media/vector.js", "extension/media/vector-sprites.js", "extension/media/themes/vector/modern.js", "extension/media/themes/vector/dim.js", "extension/media/sprites.js", "extension/media/themes/kit.js", "extension/media/themes/modern.js", "extension/media/themes/dim.js", "extension/media/i18n.js", "extension/media/panel.js"):
             self.assertIn(required, names)
         self.assertFalse([n for n in names if n.startswith("extension/dev/") or n.endswith(".test.ts")])
         self.assertFalse([n for n in names if n.startswith("extension/engine/fake-")], "no fake CLI of the tests")
@@ -67,10 +67,10 @@ class OfficePackagingTests(unittest.TestCase):
     def test_engine_and_media_references_resolve_inside_the_package(self):
         files = office.office_files()
         html = files["media/office.html"].decode("utf-8")
-        for placeholder in ("{{style}}", "{{locales}}", "{{i18n}}", "{{sprites}}", "{{themes}}", "{{scene}}", "{{panel}}", "{{markdown}}", "{{recognise}}", "{{demo}}", "{{csp}}", "{{nonce}}"):
+        for placeholder in ("{{style}}", "{{locales}}", "{{i18n}}", "{{sprites}}", "{{themes}}", "{{scene}}", "{{vectorSprites}}", "{{vectorThemes}}", "{{vector}}", "{{panel}}", "{{markdown}}", "{{recognise}}", "{{demo}}", "{{csp}}", "{{nonce}}"):
             self.assertIn(placeholder, html)
         extension = files["extension.cjs"].decode("utf-8")
-        for name in ("office.css", "i18n.js", "sprites.js", "scene.js", "panel.js", "markdown.js", "recognise.js", "demo.js", "office.html", "icon.svg"):
+        for name in ("office.css", "i18n.js", "sprites.js", "scene.js", "vector-sprites.js", "vector.js", "panel.js", "markdown.js", "recognise.js", "demo.js", "office.html", "icon.svg"):
             self.assertIn(f"media/{name}", files)
             self.assertIn(name, extension)
         self.assertIn("'engine', 'engine.ts'", extension)
@@ -82,6 +82,9 @@ class OfficePackagingTests(unittest.TestCase):
         # The room themes: media/themes/, the shared kit first, read by the extension.
         self.assertIn("media/themes/kit.js", files)
         self.assertIn("'media', 'themes'", extension)
+        # Their vector versions, in media/themes/vector/.
+        self.assertIn("media/themes/vector/modern.js", files)
+        self.assertIn("'media', 'themes', 'vector'", extension)
 
     def test_install_uses_the_code_cli_with_a_built_vsix(self):
         calls = []
@@ -117,6 +120,20 @@ class OfficePackagingTests(unittest.TestCase):
             path.write_text("[1]", encoding="utf-8")
             with self.assertRaises(ValueError):
                 office.set_setting(path, "egmOffice.engine", "claude")
+
+    def test_set_setting_only_edits_root_even_with_nested_or_escaped_keys(self):
+        path = self.base / "settings.json"
+        nested = '"[python]": {"egmOffice.engine": "nested", "other": ["}", "{"]}'
+        for before, after in (
+            ('{' + nested + ', "egmOffice\\u002eengine" /* keep */ : "copilot",}',
+             '{' + nested + ', "egmOffice\\u002eengine" /* keep */ : "claude",}'),
+            ('{' + nested + '}', '{\n  "egmOffice.engine": "claude",' + nested + '}'),
+            ('{/* keep */}', '{\n  "egmOffice.engine": "claude"/* keep */}'),
+        ):
+            with self.subTest(before=before):
+                path.write_text(before, encoding="utf-8")
+                office.set_setting(path, "egmOffice.engine", "claude")
+                self.assertEqual(path.read_text(encoding="utf-8"), after)
 
     def test_write_atomic_leaves_the_old_file_on_failure_and_follows_a_link(self):
         with tempfile.TemporaryDirectory() as temporary:

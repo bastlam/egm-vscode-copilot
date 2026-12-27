@@ -18,6 +18,7 @@
     <label>Vitesse <select id="speed"><option value="40">×40</option><option value="10" selected>×10</option><option value="3">×3</option></select></label>
     <label>Langue <select id="lang"></select></label>
     <label>Thème <select id="theme"><option value="classic" selected>Bureau classique</option><option value="modern">Bureau moderne</option><option value="dim">Bureau tamisé</option><option value="random">Aléatoire</option><option value="none">Aucun thème</option></select></label>
+    <label>Rendu <select id="renderer"><option value="pixel" selected>Pixel art</option><option value="vector">Vectoriel</option></select></label>
     <span id="dev-state"></span>
   </div>
   <!-- Same body as media/office.html -->
@@ -102,7 +103,8 @@
         </div>
         <p id="approval-what" class="approval-what"></p>
         <pre id="approval-command" class="approval-command"></pre>
-        <p class="approval-hint muted" data-i18n="html.approvalHint"></p>
+        <p id="approval-details" class="approval-details" hidden></p>
+        <p id="approval-hint" class="approval-hint muted" data-i18n="html.approvalHint"></p>
         <div class="gate-form">
           <textarea id="approval-text" rows="2" data-i18n-placeholder="html.approvalReason"></textarea>
           <div class="gate-form-buttons">
@@ -244,6 +246,11 @@
           <button id="settings-themes" class="link-button" type="button" hidden data-i18n="theme.more" data-i18n-title="theme.moreDetail"></button>
         </div>
         <div class="settings-field">
+          <label for="set-renderer" data-i18n="settings.renderer"></label>
+          <select id="set-renderer" aria-describedby="set-renderer-note"></select>
+          <span id="set-renderer-note" class="muted" data-i18n="settings.rendererNote"></span>
+        </div>
+        <div class="settings-field">
           <label for="set-fontSize" data-i18n="settings.fontSize"></label>
           <input id="set-fontSize" type="number" min="9" max="24" step="1">
           <span class="muted" data-i18n="settings.fontSizeNote"></span>
@@ -319,6 +326,11 @@
   <script src="../media/themes/dim.js"></script>
   <script src="../media/themes/modern.js"></script>
   <script src="../media/scene.js"></script>
+  <script src="../media/vector-sprites.js"></script>
+  <!-- media/themes/vector/: the vector versions (add a new one here too). -->
+  <script src="../media/themes/vector/dim.js"></script>
+  <script src="../media/themes/vector/modern.js"></script>
+  <script src="../media/vector.js"></script>
   <script src="../media/markdown.js"></script>
   <script src="../media/recognise.js"></script>
   <script src="../media/demo.js"></script>
@@ -364,14 +376,18 @@
     const theme = document.getElementById('theme');
     const themeAsked = new URLSearchParams(location.search).get('theme');
     if (themeAsked) theme.value = themeAsked;
-    const applyLang = () => window.postMessage({ type: 'config', fontSize: 13, lang: lang.value, theme: theme.value }, '*');
+    // Drawing of the room, as the extension sends it (egmOffice.renderer); ?renderer=vector also works.
+    const renderer = document.getElementById('renderer');
+    if (new URLSearchParams(location.search).get('renderer') === 'vector') renderer.value = 'vector';
+    const applyLang = () => window.postMessage({ type: 'config', fontSize: 13, lang: lang.value, theme: theme.value, renderer: renderer.value }, '*');
+    renderer.addEventListener('change', applyLang);
     lang.addEventListener('change', applyLang);
     theme.addEventListener('change', applyLang);
     applyLang();
     // ?welcome: the first start, with the settings the extension would send and save.
     if (new URLSearchParams(location.search).has('welcome')) {
       const settings = {
-        type: 'settings', uiLanguage: 'auto', language: 'ask', theme: theme.value, fontSize: 13, notifications: true, share: false, moreThemes: true,
+        type: 'settings', uiLanguage: 'auto', language: 'ask', theme: theme.value, renderer: renderer.value, renderers: ['pixel', 'vector'], fontSize: 13, notifications: true, share: false, moreThemes: true,
         languages: window.EGMLocales.meta.documents.map(({ id, name }) => ({ id, label: name })),
         themes: ['none', 'random', 'classic', 'modern', 'dim'],
         extensionThemes: [],
@@ -380,7 +396,7 @@
         if (e.detail.type !== 'setting') return;
         settings[e.detail.key === 'notifications.system' ? 'notifications' : e.detail.key] = e.detail.value;
         const shown = settings.uiLanguage === 'auto' ? lang.value : settings.uiLanguage;
-        window.postMessage({ type: 'config', fontSize: settings.fontSize, lang: shown, theme: settings.theme }, '*');
+        window.postMessage({ type: 'config', fontSize: settings.fontSize, lang: shown, theme: settings.theme, renderer: settings.renderer }, '*');
         window.postMessage(settings, '*');
       });
       window.postMessage(settings, '*');

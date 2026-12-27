@@ -19,6 +19,8 @@
   const brainstormName = (key) => (t(`lens.bs.${key}`) !== `lens.bs.${key}` ? t(`lens.bs.${key}`) : undefined);
   const lensName = (key) => (LENSES.includes(key) ? (brainstormLenses.has(key) && brainstormName(key)) || t(`lens.${key}`) : undefined);
   const scene = new window.EGMScene($('scene'));
+  /** The vector drawing of the classic office, over the pixel art (egmOffice.renderer). */
+  const vector = window.EGMVector.attach(scene, $('scene'), $('now-icon'));
   /** Goldfish of the current wave only (emptied when a new wave starts): id -> item. */
   const roster = new Map();
   /** Every finished Goldfish report of the action, kept across waves: path -> item. */
@@ -180,6 +182,13 @@
     const input = item.input || {};
     return typeof input.command === 'string' ? input.command : JSON.stringify(input, null, 2);
   };
+  /** What else the person should know of a command: its folder when it is not the project's, its other options. */
+  const approvalDetails = (item) => {
+    const { command, description, cwd, ...rest } = item.input || {};
+    if (typeof command !== 'string') return []; // all of it is in approvalText
+    const value = (v) => (typeof v === 'string' ? v : JSON.stringify(v));
+    return [...(cwd ? [t('p.approvalFolder', { folder: value(cwd) })] : []), ...Object.entries(rest).map(([k, v]) => `${k}: ${value(v)}`)];
+  };
   /** Past this many characters, a command is folded in the journal, its beginning in the entry. */
   const COMMAND_SHOWN = 100;
   /**
@@ -188,15 +197,28 @@
    * PowerShell script on one line), as events.jsonl keeps it.
    */
   function logCommand(kind, key, item) {
-    const text = approvalText(item).replace(/\s+$/, '');
+    const text = [approvalText(item).replace(/\s+$/, ''), ...approvalDetails(item)].join('\n');
     const first = text.split('\n')[0];
     const shown = first.length > COMMAND_SHOWN ? first.slice(0, COMMAND_SHOWN).replace(/\s+$/, '') : first;
     const folded = shown !== text;
     log(kind, t(key, { command: folded ? `${shown} …` : text }), folded ? text : undefined);
   }
+  /** The request on screen, the one a click answers; its buttons wait a little. */
+  let shownApproval;
+  let approvalTimer;
+  const APPROVAL_WAIT_MS = 700;
+  const approvalButtons = ['approval-allow', 'approval-always', 'approval-deny'].map($);
   function renderApproval() {
     const item = running ? approvals[0] : undefined;
     $('approval').hidden = !item;
+    if (item?.id !== shownApproval) {
+      // Another command takes its place: neither the click nor the words meant for the last one count.
+      shownApproval = item?.id;
+      $('approval-text').value = '';
+      clearTimeout(approvalTimer);
+      for (const button of approvalButtons) button.disabled = true;
+      approvalTimer = setTimeout(() => { for (const button of approvalButtons) button.disabled = false; }, APPROVAL_WAIT_MS);
+    }
     if (!item) return;
     setLogRoomy(false);
     const input = item.input || {};
@@ -204,17 +226,22 @@
     $('approval-what').textContent = what;
     $('approval-what').hidden = !what;
     $('approval-command').textContent = approvalText(item);
+    const details = approvalDetails(item);
+    $('approval-details').textContent = details.join('\n');
+    $('approval-details').hidden = !details.length;
+    const hint = typeof input.command === 'string' && input.cwd ? 'html.approvalHintFolder' : 'html.approvalHint';
+    $('approval-hint').dataset.i18n = hint;
+    $('approval-hint').textContent = t(hint);
     $('approval-queue').textContent = approvals.length > 1 ? t('p.approvalQueue', { n: approvals.length - 1 }) : '';
     setStatus('p.state.waiting', 'ask');
   }
-  function answerApproval(allow, always = false) {
-    const item = approvals[0];
+  function answerApproval(event, allow, always = false) {
+    if (event.detail > 1) return;
+    const item = approvals.find((one) => one.id === shownApproval);
     if (!item) return;
     send({ type: 'approval', id: item.id, allow, always, message: allow ? '' : $('approval-text').value.trim() });
-    $('approval-text').value = '';
-    // « Always allow »: the engine allows the commands already waiting too.
-    if (always) approvals.length = 0;
-    else approvals.shift();
+    // « Always allow »: the engine allows the commands already waiting too, and says so (approval.done).
+    approvals.splice(approvals.indexOf(item), 1);
     if (!approvals.length) setStatus('p.state.working', 'run');
     renderApproval();
   }
@@ -226,9 +253,9 @@
     if (at >= 0 && !approvals.length && $('gate').hidden && status.key === 'p.state.waiting') setStatus('p.state.working', 'run');
     renderApproval();
   }
-  $('approval-allow').addEventListener('click', () => answerApproval(true));
-  $('approval-deny').addEventListener('click', () => answerApproval(false));
-  $('approval-always').addEventListener('click', () => answerApproval(true, true));
+  $('approval-allow').addEventListener('click', (event) => answerApproval(event, true));
+  $('approval-deny').addEventListener('click', (event) => answerApproval(event, false));
+  $('approval-always').addEventListener('click', (event) => answerApproval(event, true, true));
 
   /** Text with clickable Markdown file paths (opened in the editor by the extension). */
   function linkify(parent, text) {
@@ -906,8 +933,10 @@
           logCommand('lead', 'p.approvalAuto', event);
           break;
         }
-        if (!approvals.some((item) => item.id === event.id)) approvals.push(event);
         logCommand('ask', 'p.approvalAsked', event);
+        // The history of a resumed action: nobody waits for that answer any more.
+        if (replay) break;
+        if (!approvals.some((item) => item.id === event.id)) approvals.push(event);
         renderApproval();
         break;
       case 'approval.done':
@@ -2318,13 +2347,14 @@
     brought.append(...settings.extensionThemes.map(option));
     fill($('set-theme'), settings.theme, ...settings.themes.map((id) => option({ id, label: t(`theme.${id}`) })), ...(settings.extensionThemes.length ? [brought] : []));
     $('settings-themes').hidden = !settings.moreThemes;
+    fill($('set-renderer'), settings.renderer, ...settings.renderers.map((id) => option({ id, label: t(`renderer.${id}`) })));
     $('set-notifications').checked = !!settings.notifications;
     $('settings-share').hidden = typeof settings.share !== 'boolean';
     $('set-share').checked = !!settings.share;
     // Not under the person's fingers: the answer to an earlier step would undo the next one.
     if (force || document.activeElement !== $('set-fontSize')) $('set-fontSize').value = settings.fontSize;
   }
-  for (const key of ['uiLanguage', 'language', 'theme']) {
+  for (const key of ['uiLanguage', 'language', 'theme', 'renderer']) {
     $(`set-${key}`).addEventListener('change', (e) => send({ type: 'setting', key, value: e.target.value }));
   }
   $('set-fontSize').addEventListener('change', (e) => {
@@ -3104,6 +3134,8 @@
         window.EGMSprites.setTheme(none ? 'classic' : data.theme === 'random' ? randomTheme() : data.theme);
         fitLog();
       }
+      // egmOffice.renderer: pixel art, unless « vector » is asked for.
+      if (data.renderer) vector.use(data.renderer === 'vector');
       if (data.lang && data.lang !== t.lang) {
         t = window.EGMI18n.translator(data.lang);
         applyLanguage();
@@ -3441,6 +3473,7 @@
     goldfish: ['goldfish', null, 'thinking'], done: ['elephant', 'happy', 'cup'], stopped: ['elephant', 'idle', 'stop'], error: ['elephant', 'upset', 'bad'],
   };
   let nowShown = '';
+  let nowColor = '';
   /** The status icon stands for the office without a theme, and while an enlarged question hides it. */
   function nowInstead() {
     const body = document.body.classList;
@@ -3453,6 +3486,7 @@
     const time = performance.now();
     const canvas = $('now-icon');
     const ctx = canvas.getContext('2d');
+    canvas.classList.toggle('smooth', vector.drawsIcon());
     ctx.imageSmoothingEnabled = false;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const S = window.EGMSprites;
@@ -3461,14 +3495,16 @@
     else if (who === 'dunce') S.dunce(ctx, 11, 18, 'down', false, false, time);
     else S.elephant(ctx, 11, 17, mode, time);
     S.bubble(ctx, 29, 13, who === 'dunce' && scene.helper() === 'thinking' ? 'thinking' : bubble, time);
-    $('now').style.setProperty('--now-color', color);
+    if (color !== nowColor) $('now').style.setProperty('--now-color', nowColor = color);
     // The label again when the state or the interface language changes.
     if (`${state}|${t.lang}` !== nowShown) {
       nowShown = `${state}|${t.lang}`;
       $('now-label').textContent = t(`p.now.${state}`);
     }
   }
-  setInterval(drawNow, 150);
+  // At each frame, as the scene: smooth moves, and the right character as soon as the state changes.
+  const nowLoop = () => { drawNow(); requestAnimationFrame(nowLoop); };
+  requestAnimationFrame(nowLoop);
 
   // What sits above or beside the journal can change size (gate shown, wider panel, font size).
   const fitObserver = new ResizeObserver(() => fitLog());
@@ -3511,5 +3547,5 @@
 
   applyLanguage();
   send({ type: 'ready' });
-  window.EGMPanel = { onEvent, scene };
+  window.EGMPanel = { onEvent, scene, vector };
 }());

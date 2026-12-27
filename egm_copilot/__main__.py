@@ -572,10 +572,13 @@ def main(argv=None):
                 if status["installed"] != status["available"]:
                     raise ValueError("EGM Office is missing or outdated; rerun the installation with --with-office.")
         elif args.command == "uninstall":
-            uninstall(root)
-            print(f"EGM Copilot removed: {root}")
-            if args.scope == "project" and (ignore := update_gitignore(args.project, add=False)):
-                print(f"EGM entries removed from {ignore}.")
+            if not args.with_office or (root / "manifest.json").exists():
+                uninstall(root)
+                print(f"EGM Copilot removed: {root}")
+                if args.scope == "project" and (ignore := update_gitignore(args.project, add=False)):
+                    print(f"EGM entries removed from {ignore}.")
+            else:
+                print(f"No EGM Copilot installation found at {root}; removing only the VS Code extension.")
             if args.with_office:
                 print(f"EGM Office removed: {office.uninstall_office()}")
         else:

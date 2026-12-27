@@ -1,10 +1,10 @@
 // The Claude Code engine: same runs, reviewers and resume as Copilot CLI, with Claude Code's argv.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, readFileSync, existsSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, readFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
-import { OfficeRun, listRuns } from './engine.ts';
+import { OfficeRun, approvalsFolder, listRuns } from './engine.ts';
 import type { OfficeEvent, RunOptions } from './engine.ts';
 import {
   claudeArgs, claudeLeadFlags, claudeGoldfishFlags, copilotArgs, engineArgs, leadFlags, goldfishFlags,
@@ -19,14 +19,16 @@ function options(project: string, extra: Partial<RunOptions>): RunOptions {
   return {
     project, runtime: join(project, 'runtime'), engine: 'claude', workflow: 'egm-review', args: '', model: 'sonnet',
     language: 'French', maxParallel: 8, leadTimeoutMs: 20_000, goldfishTimeoutMs: 20_000, maxTurns: 6,
-    answer: async ({ gate }) => gate?.options[0] ?? 'ok',
+    answer: async ({ gate }) => gate?.options[0] ?? 'ok', approvalsRoot: join(project, '..', 'private'),
     bin: process.execPath, binArgs: [fake], ...extra,
   };
 }
 
 function withProject(body: (project: string) => Promise<void>): Promise<void> {
-  const project = mkdtempSync(join(tmpdir(), 'egm-office-claude-'));
-  return body(project).finally(() => rmSync(project, { recursive: true, force: true }));
+  const dir = mkdtempSync(join(tmpdir(), 'egm-office-claude-'));
+  const project = join(dir, 'project');
+  mkdirSync(project);
+  return body(project).finally(() => rmSync(dir, { recursive: true, force: true }));
 }
 
 test('Claude arguments: prompt first, auto leaves the model to Claude Code, session then resume, flags last', () => {
@@ -195,8 +197,8 @@ for (const allow of [true, false]) {
       assert.ok(end && end.type === 'lead.turn.end');
       if (allow) assert.match(String(end.output), /^Commande : allow/);
       else assert.match(String(end.output), /^Commande : deny \(The person refused this command in EGM Office and says: pas de script/);
-      const config = JSON.parse(readFileSync(join(run.runDir, 'approval-mcp.json'), 'utf8')).mcpServers.egm_office;
-      assert.equal(config.env.EGM_OFFICE_APPROVALS, join(run.runDir, 'approvals'));
+      const config = JSON.parse(readFileSync(join(approvalsFolder(run.runDir, join(project, '..', 'private')), 'approval-mcp.json'), 'utf8')).mcpServers.egm_office;
+      assert.equal(config.env.EGM_OFFICE_APPROVALS, approvalsFolder(run.runDir, join(project, '..', 'private')));
     }));
 }
 
@@ -211,7 +213,7 @@ test('a command still waiting when the action stops is refused, never run', () =
     assert.equal(await run.start(), 'stopped');
     assert.ok(events.some((e) => e.type === 'approval.done' && !e.allow && e.stopped));
     const id = (events.find((e) => e.type === 'approval') as { id: string }).id;
-    assert.deepEqual(JSON.parse(readFileSync(join(run.runDir, 'approvals', `${id}.answer.json`), 'utf8')), { allow: false });
+    assert.deepEqual(JSON.parse(readFileSync(join(approvalsFolder(run.runDir, join(project, '..', 'private')), `${id}.answer.json`), 'utf8')), { allow: false });
   }));
 
 test('« always allow » runs the later commands of the action without asking, and a resumed action keeps it', () =>
@@ -229,7 +231,7 @@ test('« always allow » runs the later commands of the action without asking, a
     assert.deepEqual(done.map((e) => e.type === 'approval.done' && [e.allow, Boolean(e.always), Boolean(e.auto)]), [[true, true, false], [true, false, true]]);
     const end = events.find((e) => e.type === 'lead.turn.end');
     assert.match(String(end && end.type === 'lead.turn.end' ? end.output : ''), /^Commande : allow \/ allow/);
-    assert.ok(existsSync(join(run.runDir, 'approvals', 'allow-all')), 'kept in the run folder for a resume');
+    assert.ok(existsSync(join(approvalsFolder(run.runDir, join(project, '..', 'private')), 'allow-all')), 'kept for a resume');
   }));
 
 test('the reasoning effort reaches each CLI in its own form, auto and unknown levels pass none', () => {

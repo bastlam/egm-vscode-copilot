@@ -170,17 +170,21 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Compare the pinned EGM revision with upstream.")
     parser.add_argument("--target", default="latest", help="latest (default), head or a full commit SHA.")
     parser.add_argument("--output", type=Path, help="Also write the Markdown report to this file.")
-    parser.add_argument("--json", action="store_true", help="Print the report as JSON.")
+    parser.add_argument("--json", action="store_true", help="Print the result as JSON, even when already up to date.")
     args = parser.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     try:
         label, sha = resolve_target(args.target)
+        target = {"target": label, "sha": sha}
         if sha == REVISION:
-            print(f"EGM est à jour : {label} = révision épinglée {REVISION}.")
+            if args.json:
+                print(json.dumps({**target, "update_available": False}, indent=2, ensure_ascii=False))
+            else:
+                print(f"EGM est à jour : {label} = révision épinglée {REVISION}.")
             return 0
         report = compare(REVISION, sha)
-        text = json.dumps({"target": label, "sha": sha, **report}, indent=2, ensure_ascii=False) if args.json \
+        text = json.dumps({**target, **report}, indent=2, ensure_ascii=False) if args.json \
             else render(report, label, REVISION, sha)
         if args.output:
             args.output.write_text(render(report, label, REVISION, sha) + "\n", encoding="utf-8")

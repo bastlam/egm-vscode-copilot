@@ -4,6 +4,12 @@
 
 ### EGM Office
 
+- **Dessin vectoriel du bureau (expérimental)** : le réglage `egmOffice.renderer`, aussi dans la roue
+  dentée (« Style de dessin »), dessine les bureaux classique, moderne et tamisé en formes lisses,
+  nettes à toutes les tailles, avec les mêmes personnages, costumes et déplacements. Le pixel art
+  reste le dessin par défaut, et celui des thèmes sans version vectorielle. Un thème d'une
+  autre extension (le pack de thèmes, un thème d'entreprise) peut apporter la sienne, dans un
+  second fichier déclaré à côté du premier (`vector`).
 - Les textes de l'interface sont sortis du code : un fichier JSON par langue dans
   `office/media/locales/ui/`, `documents/` pour les avis demandés et `demo/` pour la démo, avec un
   guide pour les traduire. Aucun de ces textes ne change.
@@ -19,6 +25,32 @@
     « Autre » permet encore de les demander, et un réglage déjà enregistré reste suivi, avec les titres
     des avis en anglais. Les réponses des avis déjà écrits dans ces langues ne sont plus reconnues dans
     le visualiseur ; leurs fichiers restent tels quels.
+- Sécurité des commandes de l'éléphant :
+  - « Toujours autoriser pour cette action » et les réponses données à Claude Code ne sont plus gardés
+    dans le dossier de l'action, où l'éléphant peut écrire, mais dans l'espace de stockage de
+    l'extension. Une action commencée avec une version précédente redemande donc votre accord ;
+    « Annuler la reprise » l'oublie aussi ;
+  - quand Codex CLI demande un accord, EGM Office ne le donne de lui-même que pour une simple lecture,
+    seule, sur des fichiers du projet ou du paquet EGM. Des commandes comme `find . -delete` ou, sous
+    Windows, `dir (Remove-Item …)` pouvaient passer. En cas de doute, il vous demande : attendez-vous
+    à quelques demandes de plus. Sous Windows, les lectures passées par PowerShell ou `cmd.exe`, comme
+    Codex les envoie, restent sans demande, et la commande s'affiche sans cet habillage ;
+  - la demande d'accord et le journal montrent le dossier où la commande s'exécuterait quand ce n'est
+    pas celui du projet, et ses autres options ;
+  - un projet ne peut plus fixer `egmOffice.elephantCommands`, les chemins des CLI (`copilotPath`,
+    `claudePath`, `codexPath`) ni les réglages `egmOffice.notifications.apprise.*` : ils se règlent
+    dans vos réglages utilisateur, et une valeur dans `.vscode/settings.json` est ignorée.
+- Correction : un double clic sur « Autoriser » pouvait autoriser aussi la commande suivante. Les
+  boutons attendent un court instant quand une autre commande s'affiche, et le mot écrit pour la
+  précédente est effacé.
+- Correction : à la reprise d'une action interrompue, une ancienne demande d'accord restait affichée
+  alors que plus rien ne l'attendait.
+
+### Installateur
+
+- `--office-engine` modifie uniquement le réglage à la racine de `settings.json`, pas les réglages imbriqués.
+- `uninstall --with-office` peut être relancé si VS Code n'a pas pu retirer l'extension après la suppression des fichiers EGM.
+- La vérification de l'amont avec `--json` renvoie aussi du JSON quand EGM est déjà à jour.
 
 ## 0.57.2 — 2026-12-23
 

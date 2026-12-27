@@ -63,8 +63,9 @@ correction et ne l'applique qu'après accord : ajouter au `PATH` utilisateur le
 dossier `bin` d'un VS Code déjà installé (Windows), installer VS Code
 (`winget`, Homebrew ou snap) ou Copilot CLI (`winget install GitHub.Copilot` ou
 `npm install -g @github/copilot`). `--yes` applique les corrections sans
-demander, `--no-fix` se contente de les afficher ; sans terminal interactif,
-rien n'est modifié. Avec `--with-office`, l'installation s'arrête avant toute
+demander, `--no-fix` se contente de les afficher. Sans terminal interactif,
+les correctifs de prérequis ne sont pas appliqués, sauf avec `--yes`.
+Avec `--with-office`, l'installation s'arrête avant toute
 écriture si `code` reste introuvable ; sans, elle signale seulement les manques.
 La vérification seule se lance avec :
 
@@ -345,7 +346,7 @@ quand une action se termine, EGM Office peut vous prévenir hors de VS Code :
   caractères au plus), et à la fin le nom de l'action et du projet. Une commande peut contenir
   des chemins, des paramètres ou un secret passé en argument : il passe alors par le serveur
   Apprise et par chaque canal (Slack, e-mail…). N'activez Apprise que vers un serveur et des
-  canaux à qui vous confieriez ce contenu.
+  canaux à qui vous confieriez ce contenu. Ces réglages ne se fixent pas par projet.
 - `egmOffice.notifications.onlyWhenUnfocused` (activé par défaut) : rien tant que VS Code est
   au premier plan, puisque le bureau montre déjà la question.
 
@@ -408,7 +409,11 @@ leur sortie standard. L'éléphant n'a pas de sous-agent caché ; ses commandes 
   lance aussi les suivantes de l'action (reprise comprise) sans redemander ; chacune reste
   notée dans le journal. Lire et écrire des fichiers du projet ou
   du paquet EGM ne demande pas d'accord ; une adresse web, un outil MCP ou un fichier ailleurs,
-  si. Rien ne s'exécute sans réponse, et une demande encore en attente à l'arrêt de l'action
+  si. Le cadre indique le dossier de la commande quand ce n'est pas celui du projet. L'accord
+  « pour cette action » est gardé par VS Code, hors du projet : l'éléphant ne peut pas se le donner.
+  Si ce stockage se trouve dans le projet ou le paquet EGM, le mode `ask` refuse de démarrer ;
+  choisissez un projet qui ne l'englobe pas, ou utilisez `never`.
+  Rien ne s'exécute sans réponse, et une demande encore en attente à l'arrêt de l'action
   est refusée. Copilot CLI ne pouvant rien demander en mode `-p`, l'éléphant tourne alors avec
   `copilot --acp` (Agent Client Protocol), sur la même session que `copilot -p` reprendrait.
   Un refus arrête le tour de Copilot : EGM Office lui redonne la main avec votre raison, ce qui
@@ -604,6 +609,13 @@ La commande **EGM Office: Changer le thème du bureau** (palette) propose « Auc
 réglage `egmOffice.theme` (de l'espace de travail s'il y est déjà fixé, sinon de
 l'utilisateur). Le dé discret en haut à gauche de la scène tire lui aussi une autre pièce, pour
 ce panneau seulement : le réglage ne change pas.
+
+**Style de dessin (expérimental).** Le réglage `egmOffice.renderer`, aussi dans la roue dentée du
+bureau, choisit entre `pixel` (**Pixel art**, par défaut) et `vector` (**Vectoriel**), qui dessine les
+trois bureaux (`classic`, `modern`, `dim`) en formes lisses, nettes à toutes les tailles. Les
+personnages, leurs costumes, leurs déplacements et les clics sont les mêmes. Un thème d'une autre
+extension (le pack de thèmes, un thème d'entreprise) est dessiné en vectoriel s'il en apporte une
+version vectorielle ; tout autre thème, tiré par « Aléatoire » ou choisi, reste en pixel art.
 
 **Thèmes d'entreprise.** Une autre extension VS Code peut apporter ses propres pièces, par
 exemple aux couleurs d'une entreprise. Une fois installée, elle ne change rien d'elle-même :
@@ -831,10 +843,13 @@ lumières et les réglages.
 
 Réglages plus rares, dans les réglages de VS Code : `egmOffice.maxParallel` (goldfish au travail
 en même temps, 8 par défaut) et `egmOffice.copilotPath` (chemin de Copilot CLI quand `copilot`
-n'est pas trouvé).
+n'est pas trouvé). Les chemins des CLI, `egmOffice.elephantCommands` et les réglages d'Apprise se
+fixent dans vos réglages utilisateur (ou ceux de la machine distante) : VS Code ignore ceux d'un
+projet, qui pourrait sinon choisir le programme lancé.
 
 `status --with-office` vérifie la version installée ; `uninstall --with-office`
-retire aussi l'extension.
+retire aussi l'extension. Si VS Code échoue après la suppression des fichiers EGM,
+relancez la même commande : en l'absence de manifeste, elle ne retire que l'extension.
 
 ### Choisir le moteur
 
@@ -947,11 +962,14 @@ Avec `"egmOffice.engine": "codex"`, l'éléphant et les goldfish tournent avec
   `codex app-server` (expérimental chez Codex, version 0.175 ou plus), un processus par tour,
   sur le même fil, « Reprendre » compris, même pour une action commencée avec `codex exec`.
   Le fil tourne avec la politique d'approbation `untrusted`, revue par vous et jamais par le
-  relecteur automatique de Codex. Les commandes que Codex reconnaît comme de simples lectures
-  (lire, lister, chercher) de fichiers du projet ou du paquet EGM passent sans accord, comme
+  relecteur automatique de Codex. Codex lance de
+  lui-même, sans rien demander, les commandes de lecture qu'il juge sûres (`cat`, `ls`, `grep`…),
+  y compris sur des fichiers hors du projet. Pour celles qu'il soumet, EGM Office n'accepte sans
+  vous qu'une simple lecture, seule et sans ambiguïté, de fichiers du projet ou du paquet EGM, comme
   les modifications de fichiers du projet ; sous Windows, où Codex ne reconnaît aucune commande
   passée par `cmd.exe`, EGM Office laisse passer de même un `type`, `Get-Content`, `dir`, `ls`, `findstr` ou `rg`
-  seul (sans `&`, `|`, redirection ni variable) sur des fichiers du projet ou du paquet EGM ; les autres s'affichent sans l'enveloppe du
+  seul (sans `&`, `|`, redirection, variable, parenthèse ni `~`)
+  sur des fichiers du projet ou du paquet EGM ; les autres s'affichent sans l'enveloppe du
   terminal (`pwsh -Command`, `cmd /c`). Le bac à sable `workspace-write` reste : une commande
   autorisée n'écrit rien hors du projet et n'a pas de réseau. Un refus laisse Codex continuer
   son tour sans la commande, votre raison lui étant transmise ; si Codex n'offre que
@@ -1129,8 +1147,9 @@ Le code de sortie vaut 0 si la révision épinglée est la dernière version, 10
 Dans ce cas, le rapport liste les skills et personas ajoutés ou retirés (bloquants
 pour l'installation), les normes de documents modifiées, les fichiers amont dont
 dépendent le guide d'adaptation et EGM Office, et les actions EGM Office à
-ajouter. `--target head` compare avec la branche `main` de l'amont, `--json`
-produit un rapport exploitable par un outil.
+ajouter. `--target head` compare avec la branche `main` de l'amont. `--json`
+affiche le rapport au format JSON ou, si EGM est à jour, un objet contenant
+`target`, `sha` et `update_available: false`.
 
 La procédure complète (adapter, mettre à jour l'épinglage et le README, vérifier,
 livrer sur une branche) est décrite dans la skill

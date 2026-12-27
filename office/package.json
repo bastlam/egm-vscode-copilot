@@ -186,6 +186,7 @@
         },
         "egmOffice.elephantCommands": {
           "order": 6,
+          "scope": "machine",
           "type": "string",
           "enum": ["ask", "never"],
           "enumDescriptions": ["%config.elephantCommands.ask%", "%config.elephantCommands.never%"],
@@ -194,12 +195,14 @@
         },
         "egmOffice.copilotPath": {
           "order": 7,
+          "scope": "machine",
           "type": "string",
           "default": "copilot",
           "description": "%config.copilotPath%"
         },
         "egmOffice.claudePath": {
           "order": 8,
+          "scope": "machine",
           "type": "string",
           "default": "claude",
           "markdownDescription": "%config.claudePath%"
@@ -212,6 +215,7 @@
         },
         "egmOffice.codexPath": {
           "order": 9,
+          "scope": "machine",
           "type": "string",
           "default": "codex",
           "markdownDescription": "%config.codexPath%"
@@ -238,30 +242,35 @@
         },
         "egmOffice.notifications.apprise.enabled": {
           "order": 16,
+          "scope": "machine",
           "type": "boolean",
           "default": false,
           "markdownDescription": "%config.notifications.apprise.enabled%"
         },
         "egmOffice.notifications.apprise.server": {
           "order": 17,
+          "scope": "machine",
           "type": "string",
           "default": "",
           "markdownDescription": "%config.notifications.apprise.server%"
         },
         "egmOffice.notifications.apprise.key": {
           "order": 18,
+          "scope": "machine",
           "type": "string",
           "default": "",
           "markdownDescription": "%config.notifications.apprise.key%"
         },
         "egmOffice.notifications.apprise.urls": {
           "order": 19,
+          "scope": "machine",
           "type": "string",
           "default": "",
           "markdownDescription": "%config.notifications.apprise.urls%"
         },
         "egmOffice.notifications.apprise.tag": {
           "order": 20,
+          "scope": "machine",
           "type": "string",
           "default": "",
           "markdownDescription": "%config.notifications.apprise.tag%"
@@ -299,6 +308,20 @@
           "type": "string",
           "default": "",
           "markdownDescription": "%config.extensionTheme%"
+        },
+        "egmOffice.renderer": {
+          "order": 13,
+          "type": "string",
+          "default": "pixel",
+          "enum": [
+            "pixel",
+            "vector"
+          ],
+          "enumItemLabels": [
+            "%config.renderer.pixel%",
+            "%config.renderer.vector%"
+          ],
+          "markdownDescription": "%config.renderer%"
         }
       }
     }

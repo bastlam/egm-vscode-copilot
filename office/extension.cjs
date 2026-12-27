@@ -1159,6 +1159,11 @@ function themeFiles(extensionPath) {
   return ['kit.js', ...files];
 }
 
+/** The vector versions of these themes: the scripts of media/themes/vector/, by name. */
+function vectorThemeFiles(extensionPath) {
+  return fs.readdirSync(path.join(extensionPath, 'media', 'themes', 'vector')).filter((f) => f.endsWith('.js')).sort();
+}
+
 /** The texts of the panel's demo (media/demo.js), by interface language. */
 const demoTexts = () => Object.fromEntries(i18n.META.demo.map((id) => [id, require(`./media/locales/demo/${id}.json`)]));
 
@@ -1185,6 +1190,18 @@ function html(context, webview) {
       `  <script nonce="${nonce}">window.EGMThemeSource = undefined;</script>`,
     ].join('\n'))
     .replaceAll('{{scene}}', String(media('scene.js')))
+    .replaceAll('{{vectorSprites}}', String(media('vector-sprites.js')))
+    // The vector versions of the room themes: media/themes/vector/, then those that themes of other
+    // extensions bring, filed under their id like their pixel rooms (V.addTheme reads EGMThemeSource).
+    .replaceAll('{{vectorThemes}}', [
+      ...vectorThemeFiles(context.extensionPath).map((file) => `  <script nonce="${nonce}" src="${media(`themes/vector/${file}`)}"></script>`),
+      ...extensionThemes().filter((theme) => theme.vector).flatMap((theme) => [
+        `  <script nonce="${nonce}">window.EGMThemeSource = ${JSON.stringify(theme.source).replace(/</g, '\\u003c')};</script>`,
+        `  <script nonce="${nonce}" src="${webview.asWebviewUri(vscode.Uri.file(theme.vector))}"></script>`,
+      ]),
+      `  <script nonce="${nonce}">window.EGMThemeSource = undefined;</script>`,
+    ].join('\n'))
+    .replaceAll('{{vector}}', String(media('vector.js')))
     .replaceAll('{{markdown}}', String(media('markdown.js')))
     .replaceAll('{{recognise}}', String(media('recognise.js')))
     .replaceAll('{{demo}}', String(media('demo.js')))
@@ -1356,7 +1373,7 @@ function panelHintMessage() {
 
 function panelConfig() {
   const config = vscode.workspace.getConfiguration('egmOffice');
-  return { type: 'config', fontSize: fontSize(config.get('fontSize', 13)), lang: uiLanguage(), theme: officeTheme() };
+  return { type: 'config', fontSize: fontSize(config.get('fontSize', 13)), lang: uiLanguage(), theme: officeTheme(), renderer: config.get('renderer', 'pixel') };
 }
 
 /** The values package.json allows for a setting that lists them. */
@@ -1377,6 +1394,8 @@ function settingsMessage(context) {
     extensionThemes: brought.map((theme) => ({ id: theme.id, label: themeLabel(theme, uiLanguage()), extension: theme.extension })),
     // The theme pack is not installed: offered beside the list.
     moreThemes: !vscode.extensions.getExtension(THEME_PACK),
+    renderer: config.get('renderer', 'pixel'),
+    renderers: settingEnum(context, 'renderer'),
     fontSize: fontSize(config.get('fontSize', 13)),
     notifications: config.get('notifications.system', true),
     // Of the project, not of VS Code; undefined (not offered) outside git.
@@ -1421,7 +1440,7 @@ async function shareActions(context, on) {
 
 /** A setting changed on the welcome screen: saved where it already applies (workspace), else for the user. */
 async function saveSetting(context, key, value) {
-  const enums = Object.fromEntries(['uiLanguage', 'language', 'theme'].map((k) => [k, settingEnum(context, k)]));
+  const enums = Object.fromEntries(['uiLanguage', 'language', 'theme', 'renderer'].map((k) => [k, settingEnum(context, k)]));
   const updates = settingUpdates(key, value, { enums, themes: extensionThemes() });
   if (!updates) return;
   const config = vscode.workspace.getConfiguration('egmOffice');
@@ -2065,6 +2084,11 @@ async function loadEngine(context) {
   }
 }
 
+/** Where the person's approvals are kept: VS Code's storage, out of the project the Elephant writes in. */
+function approvalsRoot(context) {
+  return path.join(context.globalStorageUri.fsPath, 'approvals');
+}
+
 /**
  * Starts a new run, or continues one when `resume` is set (same lead session, same folder, same
  * engine). Returns undefined when the engine's executable cannot be found.
@@ -2092,6 +2116,7 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
     maxParallel: settings.get('maxParallel', 8),
     // Claude Code, Copilot CLI and Codex CLI: the Elephant's shell commands, each one allowed or refused in the panel.
     commands: settings.get('elephantCommands', 'ask') === 'never' ? 'never' : 'ask',
+    approvalsRoot: approvalsRoot(context),
     leadTimeoutMs: 20 * 60_000,
     goldfishTimeoutMs: goldfishTimeoutMs(settings),
     maxTurns: 60,
@@ -2373,8 +2398,12 @@ async function undoResumeOf(context, runDir, folder) {
     stop();
     await running.done;
   }
+  const mod = await loadEngine(context);
+  if (!mod) return;
   try {
     if (!undoResume(runDir)) return;
+    // What the resume was allowed to run goes with it: the action asks again.
+    mod.forgetApprovals(runDir, approvalsRoot(context));
   } catch (error) {
     vscode.window.showErrorMessage(t('ext.undoFailed', { error: String(error?.message ?? error) }));
     return;
@@ -2427,8 +2456,8 @@ function activate(context) {
     vscode.workspace.onDidChangeConfiguration((e) => {
       if (e.affectsConfiguration('egmOffice.engine') || e.affectsConfiguration('egmOffice.uiLanguage')) button.tooltip = tooltip();
       if (e.affectsConfiguration('egmOffice.engine')) checkEngineAfterChange();
-      if (['fontSize', 'uiLanguage', 'theme', 'extensionTheme'].some((key) => e.affectsConfiguration(`egmOffice.${key}`))) panel?.webview.postMessage(panelConfig());
-      if (['fontSize', 'uiLanguage', 'language', 'theme', 'extensionTheme', 'notifications.system'].some((key) => e.affectsConfiguration(`egmOffice.${key}`))) panel?.webview.postMessage(settingsMessage(context));
+      if (['fontSize', 'uiLanguage', 'theme', 'extensionTheme', 'renderer'].some((key) => e.affectsConfiguration(`egmOffice.${key}`))) panel?.webview.postMessage(panelConfig());
+      if (['fontSize', 'uiLanguage', 'language', 'theme', 'extensionTheme', 'renderer', 'notifications.system'].some((key) => e.affectsConfiguration(`egmOffice.${key}`))) panel?.webview.postMessage(settingsMessage(context));
       if (e.affectsConfiguration('egmOffice.panelHint')) panel?.webview.postMessage(panelHintMessage());
     }),
     // An extension bringing room themes installed, removed or updated: the open office reloads

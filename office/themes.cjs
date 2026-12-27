@@ -25,7 +25,8 @@ const NAME = /^[a-z0-9][a-z0-9-]{0,39}$/;
 
 /**
  * Themes declared by the extensions given (vscode.extensions.all: { id, extensionPath,
- * packageJSON }), each { id: '<extension id>/<name>', source, name, file, root, label, extension }.
+ * packageJSON }), each { id: '<extension id>/<name>', source, name, file, vector, root, label, extension }.
+ * `vector` is the optional vector version of the room (a script of the extension), else undefined.
  * `skipped` lists the declarations left out, with the reason, for the log.
  */
 function discoverThemes(extensions, exists = fs.existsSync) {
@@ -44,16 +45,26 @@ function discoverThemes(extensions, exists = fs.existsSync) {
         skipped.push({ extension: ext.id, reason: `invalid theme ${JSON.stringify(name)}` });
         continue;
       }
-      // The file must be a script inside the extension's own folder.
+      // The files must be scripts inside the extension's own folder.
       const root = path.resolve(ext.extensionPath);
-      const file = path.resolve(root, theme.file);
-      if (!file.startsWith(root + path.sep) || path.extname(file) !== '.js' || !exists(file)) {
+      const script = (name) => {
+        const resolved = path.resolve(root, name);
+        return resolved.startsWith(root + path.sep) && path.extname(resolved) === '.js' && exists(resolved) ? resolved : undefined;
+      };
+      const file = script(theme.file);
+      if (!file) {
         skipped.push({ extension: ext.id, reason: `theme « ${name} »: file not found in the extension (${theme.file})` });
         continue;
       }
       const id = `${ext.id}/${name}`;
       if (themes.some((t) => t.id === id)) continue;
-      themes.push({ id, source: ext.id, name, file, root, label: theme.label, extension: ext.packageJSON.displayName || ext.id });
+      // The vector version is optional: a bad one is left out, the pixel room stays.
+      let vector;
+      if (theme.vector !== undefined) {
+        vector = typeof theme.vector === 'string' ? script(theme.vector) : undefined;
+        if (!vector) skipped.push({ extension: ext.id, reason: `theme « ${name} »: vector file not found in the extension (${theme.vector}), pixel art only` });
+      }
+      themes.push({ id, source: ext.id, name, file, vector, root, label: theme.label, extension: ext.packageJSON.displayName || ext.id });
     }
   }
   return { themes, skipped };

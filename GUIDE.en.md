@@ -329,7 +329,7 @@ action ends, EGM Office can tell you outside VS Code:
   (240 characters at most), and at the end the action's and project's names. A command may hold
   paths, parameters or a secret passed as an argument: it then goes through the Apprise server
   and every channel (Slack, e-mail…). Only enable Apprise towards a server and channels you
-  would trust with that content.
+  would trust with that content. These settings cannot be set per project.
 - `egmOffice.notifications.onlyWhenUnfocused` (on by default): nothing while VS Code is in
   front, since the office already shows the question.
 
@@ -378,7 +378,11 @@ The lead has no hidden subagent; its commands depend on `egmOffice.elephantComma
   instead); "Always allow for this action" also runs the later ones of the action (resume
   included) without asking, each one still showing in the journal. Reading
   and writing files of the project or the EGM package needs no approval; a
-  URL, an MCP tool or a file elsewhere does. Nothing runs without an answer, and a request
+  URL, an MCP tool or a file elsewhere does. The box names the command's folder when it is not
+  the project's. The approval "for this action" is kept by VS Code, outside the project: the
+  elephant cannot give it to itself. If that storage is inside the project or EGM package, `ask`
+  refuses to start; choose a project that does not contain it, or use `never`.
+  Nothing runs without an answer, and a request
   still waiting when the action stops is refused. As Copilot CLI cannot ask anything in `-p`
   mode, the lead then runs with `copilot --acp` (Agent Client Protocol), on the same session
   `copilot -p` would resume. A refusal ends Copilot's turn: EGM Office hands it back with your
@@ -532,6 +536,13 @@ the workspace if it is already set there, otherwise in the user settings). The f
 the top-left corner of the scene also draws another room, for this panel only: the setting
 stays.
 
+**Drawing (experimental).** The `egmOffice.renderer` setting, also under the office's gear, is
+`pixel` (**Pixel art**, the default) or `vector` (**Vector**), which draws the three offices
+(`classic`, `modern`, `dim`) with smooth shapes, sharp at any size. The characters, their clothes,
+their moves and the clicks are the same. A theme of another extension (the theme pack, a company
+theme) is drawn in vector when it brings a vector version; any other theme, picked or drawn by
+Random, stays in pixel art.
+
 **Company themes.** Another VS Code extension can bring rooms of its own, in a company's colours
 for instance. Installing it changes nothing by itself: its themes join the **Change the office
 theme** command, under "Themes from extensions", with the extension that brings them, and
@@ -643,7 +654,9 @@ the repository, and an EGM update respects it.
 Rarer settings, in VS Code's settings: `egmOffice.fontSize` (the same text size, 9 to 24 px),
 `egmOffice.maxParallel` (goldfish working at the same time, 8 by default), and
 `egmOffice.copilotPath`, `egmOffice.claudePath`, `egmOffice.codexPath` (the path of an engine's
-CLI when it is not found).
+CLI when it is not found). The CLI paths, `egmOffice.elephantCommands` and the Apprise settings are
+set in your user settings (or the remote machine's): VS Code ignores a project's, which could
+otherwise choose the program run.
 
 **Getting out of EGM Lite reviews**: EGM Lite only approves the checklist (before
 implementing) or the code (after) on a review with no finding at all, and a fresh goldfish
@@ -787,10 +800,13 @@ With `egmOffice.engine = "codex"`, the elephant and goldfish run with
   command" box ("Allow", "Refuse" with an optional word, "Always allow for this action").
   As `codex exec` cannot ask anything, the elephant then runs through `codex app-server`
   (experimental in Codex, version 0.175 or later), on the same thread, resume included, even
-  for an action started with `codex exec`. Commands Codex recognises as plain reads of
-  project or EGM package files run without approval; edits inside the project too. On
+  for an action started with `codex exec`. Codex runs the reading
+  commands it deems safe (`cat`, `ls`, `grep`…) by itself, without asking, even on files outside the
+  project. Of those it submits, EGM Office only accepts without you a plain read, alone and
+  unambiguous, of project or EGM package files; edits inside the project run without approval too. On
   Windows, where Codex recognises no command run through `cmd.exe` or PowerShell, a lone `type`, `Get-Content`, `dir`, `ls`,
-  `findstr` or `rg` (no `&`, `|`, redirection or variable) on such files runs without approval
+  `findstr` or `rg` (no `&`, `|`, redirection, variable, parenthesis or `~`)
+  on such files runs without approval
   as well. The
   workspace-write sandbox stays: nothing written outside the project, no network. A refusal
   lets Codex go on with its turn, and your reason is passed to it. Without a usable
@@ -917,6 +933,9 @@ before retrying. There is no forced-overwrite option.
 `status` reports modified or missing managed files. It exits with code 1 when managed
 files are modified or missing.
 
+`uninstall --with-office` also removes the extension. If VS Code fails after the EGM files
+are removed, run the same command again: when the manifest is missing, it only removes the extension.
+
 For offline installation from a complete, trusted copy of EGM:
 
 ```bash
@@ -935,6 +954,8 @@ python3 -m egm_copilot.upstream --target latest
 Exit code 0 means the pinned revision is current; code 10 means a newer revision is
 available. The report identifies skills or personas added or removed, document-format
 changes, upstream files used by the adapter and EGM Office, and Office actions to add.
+`--json` prints the report as JSON or, when EGM is already current, an object
+containing `target`, `sha`, and `update_available: false`.
 
 The maintainer procedure is documented in
 [`egm-upstream-update`](.claude/skills/egm-upstream-update/SKILL.md).

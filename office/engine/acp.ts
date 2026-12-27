@@ -8,9 +8,9 @@
 // A refusal ends Copilot's turn (as « No » does in a terminal): the person's reason is then given
 // to the Elephant as a new prompt of the same session, so the turn goes on without the command.
 import { spawn } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { lstatSync, readFileSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { isAbsolute, join, relative, resolve } from 'node:path';
+import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { activityLines, copilotActivity, followFile, lineReader } from './activity.ts';
 import { copilotSessionsDir, effortArgs, fileModel, watchingModel, type CopilotResult, type CopilotRun, type Usage } from './copilot.ts';
 import { groupOptions, killTree } from './kill.ts';
@@ -58,6 +58,34 @@ const inside = (path: string, roots: string[]): boolean => roots.some((root) => 
   return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
 });
 
+function physicalPath(path: string): string {
+  const absolute = resolve(path);
+  try {
+    return realpathSync(absolute);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+    try {
+      lstatSync(absolute);
+      throw new Error(`Cannot resolve path: ${absolute}`);
+    } catch (missing) {
+      if ((missing as NodeJS.ErrnoException).code !== 'ENOENT') throw missing;
+    }
+    const parent = dirname(absolute);
+    if (parent === absolute) throw error;
+    return join(physicalPath(parent), basename(absolute));
+  }
+}
+
+function physicallyInside(path: string, roots: string[]): boolean {
+  try {
+    const absolute = resolve(path);
+    const physical = physicalPath(absolute);
+    return roots.some((root) => inside(physical, [physicalPath(root)]));
+  } catch {
+    return false;
+  }
+}
+
 /**
  * True when a permission needs no person: reading, searching or editing files that all lie in
  * the project or the EGM package (Claude Code's acceptEdits). Commands, URLs, MCP tools and files
@@ -66,7 +94,8 @@ const inside = (path: string, roots: string[]): boolean => roots.some((root) => 
 export function freePermission(toolCall: { kind?: unknown; locations?: unknown }, roots: string[]): boolean {
   if (!['read', 'edit', 'search'].includes(String(toolCall.kind))) return false;
   const paths = Array.isArray(toolCall.locations) ? toolCall.locations.map((l) => (l && typeof l === 'object' ? (l as { path?: unknown }).path : undefined)) : [];
-  return paths.length > 0 && paths.every((path) => typeof path === 'string' && path !== '' && inside(path, roots));
+  return paths.length > 0 && paths.every((path) =>
+    typeof path === 'string' && path !== '' && inside(path, roots) && physicallyInside(path, roots));
 }
 
 /**

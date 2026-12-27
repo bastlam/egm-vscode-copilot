@@ -89,7 +89,8 @@
         </div>
         <p id="approval-what" class="approval-what"></p>
         <pre id="approval-command" class="approval-command"></pre>
-        <p class="approval-hint muted" data-i18n="html.approvalHint"></p>
+        <p id="approval-details" class="approval-details" hidden></p>
+        <p id="approval-hint" class="approval-hint muted" data-i18n="html.approvalHint"></p>
         <div class="gate-form">
           <textarea id="approval-text" rows="2" data-i18n-placeholder="html.approvalReason"></textarea>
           <div class="gate-form-buttons">
@@ -231,6 +232,11 @@
           <button id="settings-themes" class="link-button" type="button" hidden data-i18n="theme.more" data-i18n-title="theme.moreDetail"></button>
         </div>
         <div class="settings-field">
+          <label for="set-renderer" data-i18n="settings.renderer"></label>
+          <select id="set-renderer" aria-describedby="set-renderer-note"></select>
+          <span id="set-renderer-note" class="muted" data-i18n="settings.rendererNote"></span>
+        </div>
+        <div class="settings-field">
           <label for="set-fontSize" data-i18n="settings.fontSize"></label>
           <input id="set-fontSize" type="number" min="9" max="24" step="1">
           <span class="muted" data-i18n="settings.fontSizeNote"></span>
@@ -290,6 +296,9 @@
   <script nonce="{{nonce}}" src="{{sprites}}"></script>
 {{themes}}
   <script nonce="{{nonce}}" src="{{scene}}"></script>
+  <script nonce="{{nonce}}" src="{{vectorSprites}}"></script>
+{{vectorThemes}}
+  <script nonce="{{nonce}}" src="{{vector}}"></script>
   <script nonce="{{nonce}}" src="{{markdown}}"></script>
   <script nonce="{{nonce}}" src="{{recognise}}"></script>
   <script nonce="{{nonce}}" src="{{demo}}"></script>

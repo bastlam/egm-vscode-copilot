@@ -81,6 +81,27 @@ font in the file, as an array of strings per glyph, works well at this scale). K
 README's rules: the same layout and footprints, the lens colour visible on the Goldfish, no
 `Math.random`, `globalAlpha` restored, a report of its own on the desks.
 
+## A vector version (optional)
+
+The setting `egmOffice.renderer` on `vector` draws the room with smooth shapes. A theme of an
+extension may bring a vector version of its room, in a second file declared beside the first:
+
+```json
+{ "id": "acme", "file": "themes/acme.js", "vector": "vector/acme.js", "label": { "en": "Acme" } }
+```
+
+The pixel file stays required: it is the default drawing, and what shows when the vector file is
+missing, fails to load or fails to draw. The vector file calls `window.EGMVectorSprites.addTheme`
+with the same name as its pixel theme; EGM Office files it under `<extension id>/<name>` too. How
+to write it: [README.md](README.md#the-vector-version-of-a-theme-optional-for-the-themes-of-this-folder)
+(the keys of `V.addTheme`, the costumes, the rules). Within `themesApi: 1`, what such a file may
+rely on is what that section names: `V.addTheme` and its keys (the costumes of `wear`, Willy's
+`draw` and `drawFallen` included), the shared colours `V.C`, the shape helpers (`V.at`, `V.oval`,
+`V.box`, `V.shape`, `V.line`, `V.down`, `V.soft`, `V.shadow`), the pieces it offers (`V.tank`,
+`V.plant`, `V.lampGlow`, `V.woodDesk`, `V.keyboard`, `V.monitor`, `V.chair`, `V.envelope`,
+`V.report`, `V.cap`, `V.coffeeCup`, `V.legs`, `V.blinks`) and the classic room (`V.THEMES.classic`).
+The rest of `window.EGMVectorSprites` is internal.
+
 ## The contract (`themesApi: 1`)
 
 What a theme of another extension may rely on, and what EGM Office keeps stable within a
