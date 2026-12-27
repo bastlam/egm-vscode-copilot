@@ -7,7 +7,7 @@ import vm from 'node:vm';
 test('a double click cannot answer the next approval after the buttons are re-enabled', () => {
   const source = readFileSync(resolve(import.meta.dirname, '..', 'media', 'panel.js'), 'utf8');
   const start = source.indexOf('  const approvals = [];');
-  const end = source.indexOf('\n\n  /** Text with clickable Markdown', start);
+  const end = source.indexOf('  /** Text with clickable Markdown', start);
   assert.ok(start >= 0 && end > start);
 
   for (const button of ['approval-allow', 'approval-deny', 'approval-always']) {

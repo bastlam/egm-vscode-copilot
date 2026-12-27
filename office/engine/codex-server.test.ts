@@ -97,7 +97,8 @@ test('read operands and command action paths cannot escape through symlinks', { 
 test('the command shown to the person drops the shell Codex wraps it in', () => {
   assert.equal(shownCommand('"C:\\\\Users\\\\x\\\\WindowsApps\\\\pwsh.exe" -Command npm test', [], 'win32'), '"C:\\\\Users\\\\x\\\\WindowsApps\\\\pwsh.exe" -Command npm test');
   assert.equal(shownCommand('"C:\\WINDOWS\\system32\\cmd.exe" /c dir', [], 'win32'), 'dir');
-  assert.equal(shownCommand("/bin/bash -lc 'git status --short'"), 'git status --short');
+  assert.equal(shownCommand("/bin/bash -lc 'git status --short'", [], 'linux'), 'git status --short');
+  assert.equal(shownCommand("/bin/bash -lc 'git status --short'", [], 'win32'), "/bin/bash -lc 'git status --short'");
   assert.equal(shownCommand('./bash -c "ls"'), './bash -c "ls"', 'a file of the project is not a shell: shown');
   assert.equal(shownCommand("bash -lc 'echo '\\''x'\\'''"), "'echo '\\''x'\\'''", 'quotes inside: shown as Codex runs it');
   assert.equal(shownCommand('python dump.py'), 'python dump.py');
@@ -190,7 +191,8 @@ test('a program of the working directory, which cmd.exe would run first, is aske
 test('the activity of the app-server: thoughts, commands, their output, edits and messages', () => {
   const item = (method: string, value: object) => codexServerActivity({ method, params: { item: value } });
   assert.deepEqual(item('item/completed', { type: 'reasoning', summary: [], content: ['Je lis.'] }), [{ kind: 'thought', text: 'Je lis.' }]);
-  assert.deepEqual(item('item/started', { type: 'commandExecution', command: '/bin/bash -lc \'npm test\'' }), [{ kind: 'tool', tool: 'shell', text: 'npm test' }]);
+  const command = process.platform === 'win32' ? '"C:\\WINDOWS\\system32\\cmd.exe" /c \'npm test\'' : "/bin/bash -lc 'npm test'";
+  assert.deepEqual(item('item/started', { type: 'commandExecution', command }), [{ kind: 'tool', tool: 'shell', text: 'npm test' }]);
   assert.deepEqual(item('item/completed', { type: 'commandExecution', aggregatedOutput: 'boom\n', exitCode: 1 }), [{ kind: 'output', text: 'boom', error: true }]);
   assert.deepEqual(item('item/completed', { type: 'commandExecution', status: 'declined', aggregatedOutput: null }), [{ kind: 'output', text: '', error: true }]);
   assert.deepEqual(item('item/completed', { type: 'fileChange', changes: [{ path: 'a.md', kind: { type: 'update' } }] }), [{ kind: 'tool', tool: 'edit', text: 'update a.md' }]);
