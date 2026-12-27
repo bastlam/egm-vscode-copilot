@@ -4,6 +4,7 @@ import { mkdirSync, writeFileSync, appendFileSync, existsSync, readdirSync, read
 import { basename, join, resolve } from 'node:path';
 import { randomUUID, createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+import { homedir } from 'node:os';
 import { readEvents, localRecord } from '../history.cjs';
 import { runCopilot, leadFlagsFor, goldfishFlagsFor, forgetCopilotSession, copilotSessionsDir, goldfishCopilotHome, copilotAcpLeadFlags } from './copilot.ts';
 import { runCopilotAcp } from './acp.ts';
@@ -64,6 +65,25 @@ export interface RunOptions {
    * Codex CLI's through `codex app-server` (when it is there and recent enough, else as 'never').
    */
   commands?: 'ask' | 'never';
+  /**
+   * Where the person's approvals are kept (see approvalsFolder): never in the project, where the
+   * Elephant writes freely and could answer for the person. EGM Office gives VS Code's own storage.
+   */
+  approvalsRoot?: string;
+}
+
+/**
+ * The private folder of an action's approvals: « always allow », and Claude Code's requests and
+ * answers. Named after the action's whole path, two projects having actions of the same name.
+ */
+export function approvalsFolder(runDir: string, root = join(homedir(), '.egm-office', 'approvals')): string {
+  const dir = resolve(runDir);
+  return join(root, `${basename(dir)}-${createHash('sha256').update(dir).digest('hex').slice(0, 16)}`);
+}
+
+/** Forgets what the person allowed for an action: it asks again. */
+export function forgetApprovals(runDir: string, root?: string): void {
+  rmSync(approvalsFolder(runDir, root), { recursive: true, force: true });
 }
 
 export type RunStatus = 'done' | 'failed' | 'max-turns' | 'stopped';
@@ -458,18 +478,19 @@ export class OfficeRun extends EventEmitter {
   }
 
   private get approvalDir(): string {
-    return join(this.runDir, 'approvals');
+    return approvalsFolder(this.runDir, this.options.approvalsRoot);
   }
 
   /**
    * The MCP config of the approval server (approval-mcp.mjs) when the Elephant may run commands
-   * (Claude Code, `commands: 'ask'`); undefined otherwise. Written in the run folder.
+   * (Claude Code, `commands: 'ask'`); undefined otherwise. Written beside its
+   * answers, out of the project.
    */
   private approvalConfig(): string | undefined {
     const o = this.options;
     if (o.engine !== 'claude' || o.commands !== 'ask') return undefined;
-    mkdirSync(this.approvalDir, { recursive: true });
-    const file = join(this.runDir, 'approval-mcp.json');
+    mkdirSync(this.approvalDir, { recursive: true, mode: 0o700 });
+    const file = join(this.approvalDir, 'approval-mcp.json');
     // The Node of VS Code (or of the CLI) runs the server: ELECTRON_RUN_AS_NODE makes VS Code's
     // executable a plain Node.
     const server = { command: process.execPath, args: [join(import.meta.dirname, 'approval-mcp.mjs')], env: { EGM_OFFICE_APPROVALS: this.approvalDir, ELECTRON_RUN_AS_NODE: '1' } };
@@ -478,14 +499,24 @@ export class OfficeRun extends EventEmitter {
   }
 
   /**
-   * « Always allow for this action »: a marker in the run folder, so a resumed action keeps it.
-   * The Elephant's later commands then run without asking (they still show in the journal).
+   * « Always allow for this action »: the Elephant's later commands run without asking (they still
+   * show in the journal). Kept in memory, and in a marker only read when the action is resumed.
    */
+  private allowAll = false;
   private get allowAllFile(): string {
     return join(this.approvalDir, 'allow-all');
   }
-  private get allowAll(): boolean {
-    return existsSync(this.allowAllFile);
+
+  /** A new action starts with nothing allowed; a resumed one keeps « always allow », not its old requests. */
+  private openApprovals(): void {
+    this.allowAll = !!this.options.resume && existsSync(this.allowAllFile);
+    forgetApprovals(this.runDir, this.options.approvalsRoot);
+    if (this.allowAll) this.keepAllowAll();
+  }
+
+  private keepAllowAll(): void {
+    mkdirSync(this.approvalDir, { recursive: true, mode: 0o700 });
+    writeFileSync(this.allowAllFile, `${new Date().toISOString()}\n`);
   }
 
   /**
@@ -495,9 +526,8 @@ export class OfficeRun extends EventEmitter {
   answerApproval(id: string, allow: boolean, message?: string, always = false, auto = false): void {
     if (this.approvals.get(id) !== 'asked') return;
     if (allow && always && !this.allowAll) {
-      mkdirSync(this.approvalDir, { recursive: true });
-      writeFileSync(this.allowAllFile, `${new Date().toISOString()}
-`);
+      this.allowAll = true;
+      this.keepAllowAll();
     }
     // A refusal with the person's words: the Elephant reads why (the server's default otherwise).
     const said = !allow && message ? `The person refused this command in EGM Office and says: ${message}\nDo not run it again as is.` : undefined;
@@ -538,7 +568,7 @@ export class OfficeRun extends EventEmitter {
       const waiter = this.approvalWaiters.get(id);
       this.approvalWaiters.delete(id);
       if (waiter) waiter({ allow: false });
-      else try { writeAtomic(join(this.approvalDir, `${id}.answer.json`), JSON.stringify({ allow: false })); } catch { /* run folder gone */ }
+      else try { writeAtomic(join(this.approvalDir, `${id}.answer.json`), JSON.stringify({ allow: false })); } catch { /* folder gone */ }
       this.approvals.set(id, 'done');
       this.emitEvent({ type: 'approval.done', id, allow: false, stopped: true });
     }
@@ -582,6 +612,7 @@ export class OfficeRun extends EventEmitter {
     const o = this.options;
     const interrupted = o.resume && !o.resume.pending ? interruptedAnswer(this.runDir) : undefined;
     ignoreWorkFolder(o.project);
+    this.openApprovals();
     if (o.engine === 'codex' && o.commands === 'ask') {
       // Codex asks for approvals only through its app-server (experimental): without it, or when
       // it is older than EGM Office knows, the lead stays on `codex exec` with a read-only shell.

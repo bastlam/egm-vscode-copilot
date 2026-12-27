@@ -153,8 +153,7 @@ reçoit les échanges écrits dans `help/NN.md`.
 statut, tours, `commands` : commandes de l'éléphant demandées ou non), `events.jsonl` (journal des événements `OfficeEvent`), `lead-turn-NN.md`,
 `dispatch/`, `results/`, `help/NN.md` (une conversation avec Willy par fichier,
 avec sa session), `opinions/` (documents pour l'avis de quelqu'un, `NN-<question>.md`, et leur
-contrôle, `NN.json`), `approvals/` (commandes de l'éléphant, voir 3.5 : `allow-all`, et sous Claude
-Code les demandes et réponses du serveur d'autorisation), `approval-mcp.json` (Claude Code). [`listRuns()`](../../office/engine/engine.ts) les liste pour la reprise.
+contrôle, `NN.json`). Les accords de la personne n'y sont pas (voir 3.5). [`listRuns()`](../../office/engine/engine.ts) les liste pour la reprise.
 
 L'activité en direct (pensées, outils, résultats, messages) n'y est jamais écrite :
 [`runCopilot()`](../../office/engine/copilot.ts) la lit pendant l'appel (`onActivity`), dans
@@ -180,9 +179,16 @@ Commun aux trois moteurs ([`engine.ts`](../../office/engine/engine.ts)) :
   `description` pour une commande) ; la réponse de la personne, `approval.done` (`allow`,
   `always`, `auto`, `stopped`). Le panneau les affiche (voir 5) ; `answerApproval()` règle la
   demande, avec les mots de la personne pour un refus.
-- **« Toujours autoriser pour cette action »** écrit `approvals/allow-all` : les demandes
-  suivantes de l'action, reprise comprise, sont autorisées dès leur arrivée (`approval` puis
-  `approval.done` avec `auto`), et restent dans le journal.
+- **« Toujours autoriser pour cette action »** vaut pour les demandes suivantes de
+  l'action, reprise comprise : autorisées dès leur arrivée (`approval` puis `approval.done` avec
+  `auto`), elles restent dans le journal. Le choix est en mémoire pendant l'action ; `allow-all` ne
+  sert qu'à la reprise.
+- **Dossier des accords** (`approvalsFolder()`) : un par action, hors du projet, où l'éléphant écrit
+  sans demander et pourrait répondre à la place de la personne. L'extension donne
+  `globalStorageUri/approvals` (`approvalsRoot`) ; la CLI de développement, `~/.egm-office/approvals`.
+  Il contient `allow-all` et, sous Claude Code, `approval-mcp.json`, demandes et réponses. Un
+  `approvals/` laissé dans le projet par une version précédente est ignoré. `forgetApprovals()`
+  vide le dossier des accords au début d'une nouvelle action et à « Annuler la reprise ».
 - **Délais** : le temps d'attente de la personne ne compte pas dans le délai du tour
   (`paused`). À la fin du tour ou à l'arrêt, une demande sans réponse est refusée
   (`closeApprovals()`, `approval.done` avec `stopped`) : rien ne s'exécute sans réponse.
@@ -193,7 +199,7 @@ Commun aux trois moteurs ([`engine.ts`](../../office/engine/engine.ts)) :
 Claude Code ([`approval-mcp.mjs`](../../office/engine/approval-mcp.mjs)) : `--permission-mode
 acceptEdits` laisse passer lectures et écritures de fichiers, et `--permission-prompt-tool`
 confie toute autre demande de permission à ce serveur MCP, lancé par le Node de VS Code
-(`ELECTRON_RUN_AS_NODE`). Il écrit `approvals/<id>.request.json` et attend
+(`ELECTRON_RUN_AS_NODE`). Il écrit `<id>.request.json` dans le dossier des accords et attend
 `<id>.answer.json` ; le moteur relève les demandes (`watchApprovals()`) et écrit les réponses.
 `MCP_TOOL_TIMEOUT` laisse un jour à la personne.
 
@@ -247,10 +253,13 @@ politique d'approbation, le relecteur et le bac à sable vont avec le fil
 - **Permissions** : `approvalPolicy: untrusted` (seules les commandes que Codex sait inoffensives
   passent sans demander) et `approvalsReviewer: user` (jamais le relecteur automatique de
   Codex). `item/commandExecution/requestApproval` : accordée sans demander si chaque
-  `commandActions` est une lecture, une liste ou une recherche dans le projet ou le paquet EGM
-  (`freeCommand`), ou, sous Windows où Codex classe `unknown` toute commande passée par
-  `cmd.exe`, si c'est un `type`, `Get-Content`, `dir`, `ls`, `findstr` ou `rg` seul, sans opérateur, redirection,
-  variable ni `rg --pre`, sur des chemins du projet ou du paquet EGM (`freeWindowsRead`) ; sinon
+  `commandActions` est une lecture, une liste ou une recherche (`freeCommand`), ou sous Windows, où
+  Codex classe `unknown` toute commande passée par `cmd.exe` (`freeWindowsRead`), et dans les deux cas
+  si la commande elle-même est une simple lecture (`plainRead`) : un seul programme connu, des mots
+  sans caractère spécial pour un shell, des options connues pour `rg`, des chemins du projet ou du
+  paquet EGM. `commandActions` ne suffit pas : Codex classe `find . -delete` en liste et raccourcit
+  les chemins pour l'affichage. Les commandes que Codex juge sûres lui-même (`cat`, `ls`, `grep`…, où
+  que soit le fichier) ne passent pas par cette demande : EGM Office ne les filtre pas. Sinon
   événement `approval`, commande montrée sans l'enveloppe du terminal
   (`shownCommand`), raison de Codex en description. `item/fileChange/requestApproval` : accordée
   dans le projet, demandée ailleurs (`tool: edit`) ; `item/permissions/requestApproval` :

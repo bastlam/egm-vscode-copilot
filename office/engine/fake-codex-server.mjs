@@ -65,26 +65,26 @@ export async function serve(argv) {
     notify('turn/started', { threadId: thread, turn: { id: turnId, items: [], status: 'inProgress' } });
     item('item/completed', { type: 'reasoning', id: 'rs_1', summary: [], content: ['Je réfléchis.'] }, turnId);
     const args = /Workflow arguments from the person: (.*)/.exec(prompt)?.[1] ?? '';
-    const pwsh = (script) => `"C:\\Program Files\\PowerShell\\7\\pwsh.exe" -Command ${script}`;
+    const wrapped = (script) => (process.platform === 'win32' ? `"C:\\Program Files\\PowerShell\\7\\pwsh.exe" -Command ${script}` : `/bin/bash -lc '${script}'`);
     if (prompt.includes('Run the EGM workflow') && args.startsWith('FAKE-')) {
       if (!prompt.startsWith('# Codex note')) fail('the Codex lead misses its note');
       if (!prompt.includes('any other command is first shown to the person') || !prompt.includes('## Commands\n\nYou have a shell')) fail('the guide does not say commands are asked');
       // A read inside the project: allowed without the person.
-      if (await command(turnId, 0, pwsh('rg -n TODO README.md'), [{ type: 'search', command: 'rg -n TODO README.md', query: 'TODO', path: 'README.md' }]) !== 'accept') fail('a read was not allowed');
+      if (await command(turnId, 0, wrapped('rg -n TODO README.md'), [{ type: 'search', command: 'rg -n TODO README.md', query: 'TODO', path: 'README.md' }]) !== 'accept') fail('a read was not allowed');
       if (args === 'FAKE-TWO-COMMANDS') {
-        const first = await command(turnId, 1, pwsh('npm test'), [{ type: 'unknown', command: 'npm test' }]);
-        const second = await command(turnId, 2, pwsh('npm run lint'), [{ type: 'unknown', command: 'npm run lint' }]);
+        const first = await command(turnId, 1, wrapped('npm test'), [{ type: 'unknown', command: 'npm test' }]);
+        const second = await command(turnId, 2, wrapped('npm run lint'), [{ type: 'unknown', command: 'npm run lint' }]);
         say(turnId, `Commandes : ${first} ${second}\nEGM-OFFICE: DONE`);
         return end(turnId);
       }
       if (args === 'FAKE-CANCEL') {
         // Codex 0.175 under `untrusted` may offer only accept or cancel (cancel ends the turn).
-        const decision = await command(turnId, 1, pwsh('npm test'), [{ type: 'unknown', command: 'npm test' }], ['accept', 'cancel']);
+        const decision = await command(turnId, 1, wrapped('npm test'), [{ type: 'unknown', command: 'npm test' }], ['accept', 'cancel']);
         if (decision === 'cancel') return end(turnId, 'interrupted');
         say(turnId, `Commande : ${decision}\nEGM-OFFICE: DONE`);
         return end(turnId);
       }
-      const decision = await command(turnId, 1, pwsh('npm test'), [{ type: 'unknown', command: 'npm test' }], undefined, 'Lancer les tests');
+      const decision = await command(turnId, 1, wrapped('npm test'), [{ type: 'unknown', command: 'npm test' }], undefined, 'Lancer les tests');
       if (decision === 'decline' && args === 'FAKE-COMMAND') {
         // The person's words come as a steer of the same turn.
         if (steered.length === 0) await new Promise((settle) => { steerWaiter = settle; setTimeout(settle, 3000); });

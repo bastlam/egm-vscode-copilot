@@ -329,7 +329,7 @@ action ends, EGM Office can tell you outside VS Code:
   (240 characters at most), and at the end the action's and project's names. A command may hold
   paths, parameters or a secret passed as an argument: it then goes through the Apprise server
   and every channel (Slack, e-mail…). Only enable Apprise towards a server and channels you
-  would trust with that content.
+  would trust with that content. These settings cannot be set per project.
 - `egmOffice.notifications.onlyWhenUnfocused` (on by default): nothing while VS Code is in
   front, since the office already shows the question.
 
@@ -378,7 +378,9 @@ The lead has no hidden subagent; its commands depend on `egmOffice.elephantComma
   instead); "Always allow for this action" also runs the later ones of the action (resume
   included) without asking, each one still showing in the journal. Reading
   and writing files of the project or the EGM package needs no approval; a
-  URL, an MCP tool or a file elsewhere does. Nothing runs without an answer, and a request
+  URL, an MCP tool or a file elsewhere does. The box names the command's folder when it is not
+  the project's. The approval "for this action" is kept by VS Code, outside the project: the
+  elephant cannot give it to itself. Nothing runs without an answer, and a request
   still waiting when the action stops is refused. As Copilot CLI cannot ask anything in `-p`
   mode, the lead then runs with `copilot --acp` (Agent Client Protocol), on the same session
   `copilot -p` would resume. A refusal ends Copilot's turn: EGM Office hands it back with your
@@ -650,7 +652,9 @@ the repository, and an EGM update respects it.
 Rarer settings, in VS Code's settings: `egmOffice.fontSize` (the same text size, 9 to 24 px),
 `egmOffice.maxParallel` (goldfish working at the same time, 8 by default), and
 `egmOffice.copilotPath`, `egmOffice.claudePath`, `egmOffice.codexPath` (the path of an engine's
-CLI when it is not found).
+CLI when it is not found). The CLI paths, `egmOffice.elephantCommands` and the Apprise settings are
+set in your user settings (or the remote machine's): VS Code ignores a project's, which could
+otherwise choose the program run.
 
 **Getting out of EGM Lite reviews**: EGM Lite only approves the checklist (before
 implementing) or the code (after) on a review with no finding at all, and a fresh goldfish
@@ -794,10 +798,13 @@ With `egmOffice.engine = "codex"`, the elephant and goldfish run with
   command" box ("Allow", "Refuse" with an optional word, "Always allow for this action").
   As `codex exec` cannot ask anything, the elephant then runs through `codex app-server`
   (experimental in Codex, version 0.175 or later), on the same thread, resume included, even
-  for an action started with `codex exec`. Commands Codex recognises as plain reads of
-  project or EGM package files run without approval; edits inside the project too. On
+  for an action started with `codex exec`. Codex runs the reading
+  commands it deems safe (`cat`, `ls`, `grep`…) by itself, without asking, even on files outside the
+  project. Of those it submits, EGM Office only accepts without you a plain read, alone and
+  unambiguous, of project or EGM package files; edits inside the project run without approval too. On
   Windows, where Codex recognises no command run through `cmd.exe` or PowerShell, a lone `type`, `Get-Content`, `dir`, `ls`,
-  `findstr` or `rg` (no `&`, `|`, redirection or variable) on such files runs without approval
+  `findstr` or `rg` (no `&`, `|`, redirection, variable, parenthesis or `~`)
+  on such files runs without approval
   as well. The
   workspace-write sandbox stays: nothing written outside the project, no network. A refusal
   lets Codex go on with its turn, and your reason is passed to it. Without a usable

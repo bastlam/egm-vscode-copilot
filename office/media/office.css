@@ -203,6 +203,8 @@ body.roomy:not(.no-scene):has(#gate:not([hidden])) .stage, body.roomy:not(.no-sc
 /* The Elephant's command waiting for approval: shown as it will run, never shortened. */
 .approval .approval-what { margin: 6px 0 4px; }
 .approval-command { margin: 4px 0 8px; padding: 8px; border-radius: 4px; background: var(--vscode-textCodeBlock-background, rgba(127, 127, 127, 0.15)); font-family: var(--vscode-editor-font-family, monospace); font-size: 12px; white-space: pre-wrap; word-break: break-all; max-height: 40vh; overflow: auto; flex: 0 1 auto; }
+/* Its folder when it is not the project's, and its other options. */
+.approval-details { margin: 0 0 8px; font-size: 12px; font-weight: 600; white-space: pre-wrap; word-break: break-all; max-height: 20vh; overflow: auto; }
 .approval-hint { margin: 0 0 8px; font-size: 12px; }
 .gate-options { flex: 0 0 auto; display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
 .gate-options button { text-align: left; }

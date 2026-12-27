@@ -13,7 +13,8 @@
 // added to the turn (turn/steer). When Codex only offers `cancel` (which ends its turn), the
 // refusal is given as a new prompt of the same thread, as with Copilot CLI (see acp.ts).
 import { spawn } from 'node:child_process';
-import { isAbsolute, relative, resolve } from 'node:path';
+import { readdirSync } from 'node:fs';
+import native, { posix, relative, resolve, win32 } from 'node:path';
 import { type Activity, ACTIVITY_MAX, lineReader, toolSummary } from './activity.ts';
 import { type ApprovalAnswer, type ApprovalRequest, refusalPrompt } from './acp.ts';
 import { type CopilotResult, type CopilotRun, type Usage, codexEnv, codexSessionFile, effortOf, fileModel } from './copilot.ts';
@@ -64,24 +65,43 @@ export function codexThreadSettings(run: { cwd: string; model: string }): Record
   };
 }
 
-const inside = (path: string, roots: string[]): boolean => roots.some((root) => {
-  const rel = relative(resolve(root), resolve(path));
-  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
+type PathLib = typeof posix;
+
+const inside = (path: string, roots: string[], lib: PathLib = native): boolean => roots.some((root) => {
+  const rel = lib.relative(lib.resolve(root), lib.resolve(path));
+  return rel === '' || (!rel.startsWith('..') && !lib.isAbsolute(rel));
 });
 
 /**
  * True when a command needs no person: Codex understood every part of it as reading, listing or
- * searching files (its `commandActions`), and those files lie in the project or the EGM package.
- * A command Codex could not read (`unknown`) is always asked.
+ * searching files (its `commandActions`), and the command itself is a plain read (plainRead).
+ * Codex's word is not enough: it classes `find . -delete` as a listing, and shortens the paths of
+ * listings and searches for display (`/etc/ssh` becomes `ssh`).
  */
-export function freeCommand(actions: unknown, cwd: string, roots: string[]): boolean {
+export function freeCommand(actions: unknown, command: string, cwd: string, roots: string[], platform: string = process.platform): boolean {
   if (!Array.isArray(actions) || actions.length === 0) return false;
-  return actions.every((action) => {
-    const a = (action ?? {}) as { type?: unknown; path?: unknown };
-    if (!['read', 'listFiles', 'search'].includes(String(a.type))) return false;
-    if (a.path === undefined || a.path === null || a.path === '') return a.type !== 'read' && inside(cwd, roots);
-    return typeof a.path === 'string' && inside(resolve(cwd, a.path), roots);
-  });
+  return actions.every((action) => ['read', 'listFiles', 'search'].includes(String((action as { type?: unknown } | null)?.type)))
+    && plainRead(command, cwd, roots, platform);
+}
+
+/** The command without the shells Codex wraps it in, and those shells, outermost first. */
+function unwrap(command: string): { shown: string; shells: string[] } {
+  const shells: string[] = [];
+  let shown = command.trim();
+  for (let depth = 0; depth < 4; depth += 1) {
+    const match = /^(?:"([^"]*[\\/])?|([^\s"]*[\\/])?)((?:pwsh|powershell|cmd|bash|zsh|sh)(?:\.exe)?)"?\s+(?:-NoProfile\s+)?(?:-Command|-lc|-c|\/c)\s+([\s\S]+)$/i.exec(shown);
+    const folder = match?.[1] ?? match?.[2] ?? '';
+    // `./bash -c …` is a file of the project, not a shell of the machine: the person sees it.
+    const wrapped = match && (folder === '' || win32.isAbsolute(folder));
+    if (wrapped) shells.push(folder + match[3]);
+    let inner = wrapped ? match[4].trim() : shown;
+    // A quoted script ('…', or "…" with \" inside) is shown without its quotes.
+    if (/^'[^']*'$/.test(inner)) inner = inner.slice(1, -1);
+    else if (/^"(?:[^"\\]|\\.)*"$/.test(inner)) inner = inner.slice(1, -1).replace(/\\(["\\])/g, '$1');
+    if (inner === shown) break;
+    shown = inner.trim();
+  }
+  return { shown, shells };
 }
 
 /**
@@ -89,38 +109,69 @@ export function freeCommand(actions: unknown, cwd: string, roots: string[]): boo
  * `cmd.exe /c`, `bash -lc`, sometimes nested), which are the same for every command.
  */
 export function shownCommand(command: string): string {
-  let shown = command.trim();
-  for (let depth = 0; depth < 4; depth += 1) {
-    const match = /^(?:"[^"]*[\\/])?(?:[^\s"]*[\\/])?(?:pwsh|powershell|cmd|bash|zsh|sh)(?:\.exe)?"?\s+(?:-NoProfile\s+)?(?:-Command|-lc|-c|\/c)\s+([\s\S]+)$/i.exec(shown);
-    let inner = match ? match[1].trim() : shown;
-    // A quoted script ('…', or "…" with \" inside) is shown without its quotes.
-    if (/^'[^']*'$/.test(inner)) inner = inner.slice(1, -1);
-    else if (/^"(?:[^"\\]|\\.)*"$/.test(inner)) inner = inner.slice(1, -1).replace(/\\(["\\])/g, '$1');
-    if (inner === shown) break;
-    shown = inner.trim();
+  return unwrap(command).shown;
+}
+
+const WINDOWS_READS = /^(type|cat|gc|Get-Content|dir|ls|gci|Get-ChildItem|findstr|rg)$/i;
+const POSIX_READS = /^(cat|head|tail|nl|wc|ls|du|grep|egrep|fgrep|rg)$/;
+
+/** Options of `rg` that only choose what is searched and shown: others run a program (--pre, --hostname-bin, -z). */
+const RG_OPTIONS = /^(-[A-Za-y0-9]+|--(files|files-with-matches|files-without-match|line-number|no-line-number|ignore-case|smart-case|case-sensitive|fixed-strings|word-regexp|line-regexp|invert-match|only-matching|count|count-matches|hidden|no-ignore|glob|iglob|type|type-not|type-list|regexp|multiline|context|after-context|before-context|max-count|max-depth|max-columns|heading|no-heading|with-filename|no-filename|no-messages|column|color|sort|sortr|stats|json|trim|vimgrep))$/;
+
+// A word, bare or whole in double quotes, of characters no shell gives a meaning to: no operator,
+// variable, escape, sub-expression, home folder (~) nor single or typographic quote. `:` is only
+// for a drive (checked below).
+const PLAIN = String.raw`\p{Ll}\p{Lu}\p{Lo}\p{M}\p{Nd}\\/._\-*?:`;
+const PLAIN_COMMAND = new RegExp(`^(?:[${PLAIN}]+|"[${PLAIN} ]+")(?: +(?:[${PLAIN}]+|"[${PLAIN} ]+"))*$`, 'u');
+
+/**
+ * True for one known reading command alone, with plain words only, on paths in the project or the
+ * EGM package. What it cannot vouch for is asked: a doubt costs a click, never a surprise.
+ */
+function plainRead(command: string, cwd: string, roots: string[], platform: string): boolean {
+  const windows = platform === 'win32';
+  const lib = windows ? win32 : posix;
+  const { shown, shells } = unwrap(command);
+  if (!inside(cwd, roots, lib) || !PLAIN_COMMAND.test(shown)) return false;
+  if (!windows && shown.includes('\\')) return false; // an escape in bash
+  const [program, ...words] = shown.match(/"[^"]*"|\S+/g) ?? [];
+  if (!(windows ? WINDOWS_READS : POSIX_READS).test(program)) return false;
+  for (const shell of shells) {
+    // On Windows, bash would read `\` as an escape, not as the separator checked here.
+    if (windows && /(^|[\\/])(bash|zsh|sh)(\.exe)?$/i.test(shell)) return false;
+    if (/[\\/]/.test(shell) && inside(shell, roots, lib)) return false;
   }
-  return shown;
+  if (windows && shadowed([program, ...shells], cwd)) return false;
+  return words.every((word) => {
+    const value = word.replace(/^"|"$/g, '');
+    // A `\` before the closing quote escapes it for the program: its words are not those read here.
+    if (value !== value.trim() || (word !== value && value.endsWith('\\'))) return false;
+    // `.?` and `.*` match `..` in bash.
+    if (value.includes('..') || /(^|[\\/])\.[^\\/]*[*?]/.test(value)) return false;
+    if (value.startsWith('-')) return (program.toLowerCase() === 'rg' ? RG_OPTIONS : /^-{1,2}[A-Za-z0-9][A-Za-z0-9-]*$|^-{1,2}$/).test(value);
+    if (windows && /^(dir|findstr)$/i.test(program) && /^\/[a-z?]{1,2}$/i.test(value)) return true; // an option (/b)
+    if (value.replace(windows ? /^[A-Za-z]:(?=[\\/])/ : '', '').includes(':')) return false; // C:relative, Env:, a stream
+    // A pattern, or a name in the working directory; what looks like a path stays inside the roots.
+    return !/[\\/.:]/.test(value) || inside(lib.resolve(cwd, value), roots, lib);
+  });
+}
+
+/** cmd.exe looks for a program in the working directory first: true when a file there would run instead (rg.bat). */
+function shadowed(programs: string[], cwd: string): boolean {
+  let files: string[];
+  try { files = readdirSync(cwd); } catch { return false; }
+  const stem = (name: string): string => win32.basename(name).replace(/\.[^.]*$/, '').toLowerCase();
+  const names = new Set(programs.map(stem));
+  return files.some((file) => /\.[^.]+$/.test(file) && names.has(stem(file)));
 }
 
 /**
  * True for a simple read on Windows, where Codex reads no command run through cmd.exe or
  * PowerShell (every one is `unknown`): `type`, `Get-Content` (cat, gc), `dir`, `ls`
- * (Get-ChildItem, gci), `findstr` or `rg` alone (no operator, redirection, variable or
- * `rg --pre`, which runs a program), on paths in the project or the EGM package.
+ * (Get-ChildItem, gci), `findstr` or `rg` alone, checked by plainRead.
  */
-export function freeWindowsRead(command: string, cwd: string, roots: string[]): boolean {
-  const shown = shownCommand(command);
-  if (/[&|<>^%!`$;\n\r]/.test(shown)) return false;
-  const words = shown.match(/"[^"]*"|\S+/g) ?? [];
-  if (!/^(type|cat|gc|Get-Content|dir|ls|gci|Get-ChildItem|findstr|rg)$/i.test(words[0] ?? '')) return false;
-  if (words.some((word) => /^--pre(=|-glob|$)/i.test(word))) return false;
-  return words.slice(1).every((word) => {
-    const value = word.replace(/^"|"$/g, '');
-    if (/^-{1,2}[\w-]+$/.test(value) || /^\/[a-z?]{1,2}$/i.test(value)) return true; // an option (-n, /b)
-    if (!/[\\/.:]/.test(value)) return true; // a pattern, or a name in the working directory
-    // Anything that looks like a path (a pattern with a dot too) must stay inside the roots.
-    return inside(resolve(cwd, value), roots);
-  });
+export function freeWindowsRead(command: string, cwd: string, roots: string[], platform: string = process.platform): boolean {
+  return platform === 'win32' && plainRead(command, cwd, roots, platform);
 }
 
 const clip = (text: string, max = ACTIVITY_MAX): string => (text.length > max ? `${text.slice(0, max)}…` : text);
@@ -259,12 +310,13 @@ export function runCodexServer(run: CodexServerRun): Promise<CopilotResult> {
       const decisions: unknown[] = Array.isArray(p.availableDecisions) ? p.availableDecisions : ['accept', 'decline'];
       const can = (decision: string): boolean => decisions.includes(decision);
       const cwd = typeof p.cwd === 'string' && p.cwd ? p.cwd : run.cwd;
-      if (freeCommand(p.commandActions, cwd, run.roots) || freeWindowsRead(String(p.command ?? ''), cwd, run.roots)) {
+      const asSent = String(p.command ?? '');
+      if (freeCommand(p.commandActions, asSent, cwd, run.roots) || freeWindowsRead(asSent, cwd, run.roots)) {
         asked.delete(message.id!);
         write({ id: message.id, result: { decision: 'accept' } });
         return;
       }
-      const command = shownCommand(String(p.command ?? ''));
+      const command = shownCommand(asSent);
       const input: Record<string, unknown> = {
         command,
         ...(typeof p.reason === 'string' && p.reason ? { description: p.reason } : {}),

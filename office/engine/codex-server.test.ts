@@ -2,10 +2,10 @@
 // with the Goldfish still on `codex exec`, and the fallback to `codex exec` without app-server.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
-import { OfficeRun, listRuns } from './engine.ts';
+import { OfficeRun, approvalsFolder, listRuns } from './engine.ts';
 import type { OfficeEvent, RunOptions } from './engine.ts';
 import {
   codexServerActivity, codexServerArgs, codexServerProbe, codexServerSupported, codexServerVersion, codexThreadSettings, freeCommand, freeWindowsRead, shownCommand,
@@ -18,7 +18,7 @@ function options(project: string, extra: Partial<RunOptions>): RunOptions {
   return {
     project, runtime: join(project, 'runtime'), engine: 'codex', workflow: 'egm-review', args: '', model: 'gpt-oss',
     language: 'French', maxParallel: 8, leadTimeoutMs: 20_000, goldfishTimeoutMs: 20_000, maxTurns: 6,
-    answer: async ({ gate }) => gate?.options[0] ?? 'ok', commands: 'ask',
+    answer: async ({ gate }) => gate?.options[0] ?? 'ok', commands: 'ask', approvalsRoot: join(project, 'private'),
     bin: process.execPath, binArgs: [fake], ...extra,
   };
 }
@@ -55,22 +55,26 @@ test('the app-server lead asks its commands to the person, in the workspace sand
   assert.equal(codexThreadSettings({ cwd: '/p', model: 'gpt-5.5' }).model, 'gpt-5.5');
 });
 
-test('reads, lists and searches inside the project need no person; anything Codex cannot read is asked', () => {
-  const project = resolve('/work/project');
-  const roots = [project, resolve('/egm')];
-  assert.ok(freeCommand([{ type: 'read', path: 'a.md' }], project, roots));
-  assert.ok(freeCommand([{ type: 'search', query: 'x' }, { type: 'listFiles' }], project, roots), 'no path: the working directory');
-  assert.ok(freeCommand([{ type: 'read', path: resolve('/egm/skills/x.md') }], project, roots));
-  assert.ok(!freeCommand([{ type: 'read', path: resolve('/etc/passwd') }], project, roots));
-  assert.ok(!freeCommand([{ type: 'read', path: 'a.md' }, { type: 'unknown', command: 'rm a.md' }], project, roots));
-  assert.ok(!freeCommand([], project, roots) && !freeCommand(undefined, project, roots));
-  assert.ok(!freeCommand([{ type: 'listFiles' }], resolve('/elsewhere'), roots));
+test('plain reads inside the project need no person, whatever Codex says of the others', () => {
+  const project = '/work/project';
+  const roots = [project, '/egm'];
+  const free = (command: string, type = 'read', cwd = project) => freeCommand([{ type, path: 'a.md' }], `/bin/bash -lc '${command}'`, cwd, roots, 'linux');
+  assert.ok(free('cat a.md docs/b.md') && free('ls -la', 'listFiles') && free('rg -n TODO "docs/a b.md"', 'search'));
+  assert.ok(free('cat /egm/skills/x.md'));
+  assert.ok(!free('cat /etc/passwd') && !free('ls', 'listFiles', '/elsewhere'));
+  assert.ok(!free('cat a.md', 'unknown'));
+  assert.ok(!freeCommand([], 'cat a.md', project, roots, 'linux') && !freeCommand(undefined, 'cat a.md', project, roots, 'linux'));
+  // Codex classes these as a listing, a search or a read, with a path shortened for display.
+  for (const command of ['find . -delete', 'rg TODO /etc/ssh', 'ls ~/.ssh', 'cat .?/secret', 'cat .\\./secret', 'cat a.md | awk "BEGIN{system(0)}"', 'fd -x rm', 'rg --pre evil x', 'cat $HOME/x', 'grep --file=/etc/passwd x']) {
+    assert.ok(!free(command, 'listFiles'), command);
+  }
 });
 
 test('the command shown to the person drops the shell Codex wraps it in', () => {
   assert.equal(shownCommand('"C:\\\\Users\\\\x\\\\WindowsApps\\\\pwsh.exe" -Command npm test'), 'npm test');
   assert.equal(shownCommand('"C:\\WINDOWS\\system32\\cmd.exe" /c dir'), 'dir');
   assert.equal(shownCommand("/bin/bash -lc 'git status --short'"), 'git status --short');
+  assert.equal(shownCommand('./bash -c "ls"'), './bash -c "ls"', 'a file of the project is not a shell: shown');
   assert.equal(shownCommand("bash -lc 'echo '\\''x'\\'''"), "'echo '\\''x'\\'''", 'quotes inside: shown as Codex runs it');
   assert.equal(shownCommand('python dump.py'), 'python dump.py');
   // Seen with Codex 0.175 on Windows: cmd.exe, a quoted script, and cmd /c again inside.
@@ -79,25 +83,47 @@ test('the command shown to the person drops the shell Codex wraps it in', () => 
 });
 
 test('on Windows, simple reads through cmd.exe (which Codex cannot read) need no person', () => {
-  const project = resolve('/work/project');
-  const roots = [project, resolve('/egm')];
+  const project = 'C:\\work\\project';
+  const roots = [project, 'C:\\egm'];
+  const free = (command: string, cwd = project) => freeWindowsRead(command, cwd, roots, 'win32');
   const cmd = (script: string) => `"C:\\WINDOWS\\system32\\cmd.exe" /c '${script}'`;
-  assert.ok(freeWindowsRead(cmd('rg -n Bonjour notes.txt'), project, roots));
-  assert.ok(freeWindowsRead(cmd('type docs\\a.md'), project, roots));
-  assert.ok(freeWindowsRead(cmd('dir /b'), project, roots));
-  assert.ok(freeWindowsRead('ls "' + resolve('/egm/agents') + '"', project, roots), 'a PowerShell listing');
+  assert.ok(free(cmd('rg -n Bonjour notes.txt')));
+  assert.ok(free(cmd('type docs\\a.md')));
+  assert.ok(free(cmd('dir /b')));
+  assert.ok(free('ls "C:\\egm\\agents"'), 'a PowerShell listing');
   // Seen in VS Code with gpt-oss-20b: a PowerShell read of the EGM skill.
-  assert.ok(freeWindowsRead('Get-Content .github/egm-copilot/runtime/skills/egm-review/SKILL.md', project, [project]));
-  assert.ok(!freeWindowsRead('Get-Content a.md | Set-Content b.md', project, roots));
-  assert.ok(freeWindowsRead(cmd(`type "${resolve('/egm/skills/x.md')}"`), project, roots));
-  assert.ok(!freeWindowsRead(cmd('type ..\\secret.txt'), project, roots), 'outside the project');
-  assert.ok(!freeWindowsRead(cmd(`type ${resolve('/etc/passwd')}`), project, roots));
-  assert.ok(!freeWindowsRead(cmd('type a.md > b.md'), project, roots), 'a redirection writes');
-  assert.ok(!freeWindowsRead(cmd('dir & del a.md'), project, roots));
-  assert.ok(!freeWindowsRead(cmd('rg --pre ./run.bat x'), project, roots), 'rg --pre runs a program');
-  assert.ok(!freeWindowsRead(cmd('type %USERPROFILE%\\x'), project, roots));
-  assert.ok(!freeWindowsRead(cmd('python dump.py'), project, roots));
+  assert.ok(free('Get-Content .github/egm-copilot/runtime/skills/egm-review/SKILL.md'));
+  assert.ok(!free('Get-Content a.md | Set-Content b.md'));
+  assert.ok(free(cmd('type "C:\\egm\\skills\\x.md"')));
+  assert.ok(!free(cmd('type ..\\secret.txt')), 'outside the project');
+  assert.ok(!free(cmd('type C:\\Users\\x\\secret.txt')));
+  assert.ok(!free(cmd('type a.md > b.md')), 'a redirection writes');
+  assert.ok(!free(cmd('dir & del a.md')));
+  assert.ok(!free(cmd('rg --pre ./run.bat x')), 'rg --pre runs a program');
+  assert.ok(!free(cmd('type %USERPROFILE%\\x')));
+  assert.ok(!free(cmd('python dump.py')));
+  assert.ok(!freeWindowsRead('ls docs', project, roots, 'linux'), 'the rule is for Windows only');
+  assert.ok(!free('dir /b', 'C:\\Users\\x'), 'a listing of another folder');
 });
+
+test('on Windows, a read that hides something else is asked', () => {
+  const project = 'C:\\work\\project';
+  for (const command of [
+    'dir (Remove-Item a.md)', 'gc (iex foo)', 'cat @(whoami)', 'cat a.md,C:\\secret', "gc 'C:\\secret'", 'gc “C:\\secret”',
+    'cat ~/.ssh/id_rsa', 'cat Env:GITHUB_TOKEN', 'cat HKCU:\\Software', 'type C:secret', 'type a.md:stream', 'type \\\\server\\share\\x', 'type docs\\..\\..\\x',
+    'findstr /f:C:\\list x', 'rg --hostname-bin evil x', 'rg -z x', 'rg -f/etc/x y', 'rg "docs\\" " --pre evil"', 'rg --file=C:\\x y',
+    './bash -c "ls"', 'bash -c "cat .\\./secret"', 'C:\\work\\project\\pwsh.exe -Command ls', '.\\rg.exe x',
+  ]) assert.ok(!freeWindowsRead(command, project, [project], 'win32'), command);
+});
+
+test('a program of the working directory, which cmd.exe would run first, is asked', () => withProject(async (project) => {
+  // On another system than Windows, the path of the project is not a Windows one: only its files matter.
+  const free = (command: string) => freeWindowsRead(command, project, [project], 'win32');
+  writeFileSync(join(project, 'rg.md'), 'x');
+  assert.ok(free('cmd.exe /c dir /b') && !free('cmd.exe /c rg x'));
+  writeFileSync(join(project, 'CMD.bat'), 'x');
+  assert.ok(!free('cmd.exe /c dir /b'));
+}));
 
 test('the activity of the app-server: thoughts, commands, their output, edits and messages', () => {
   const item = (method: string, value: object) => codexServerActivity({ method, params: { item: value } });
@@ -191,7 +217,7 @@ test('« Always allow for this action » lets the next commands of the Codex Ele
     assert.deepEqual(asked.map((e) => (e.type === 'approval' ? [e.id, !!e.auto] : [])), [['call_1', false], ['call_2', true]]);
     const end = events.find((e) => e.type === 'lead.turn.end');
     assert.equal(end && end.type === 'lead.turn.end' ? end.output : '', 'Commandes : accept accept\nEGM-OFFICE: DONE');
-    assert.ok(existsSync(join(run.runDir, 'approvals', 'allow-all')));
+    assert.ok(existsSync(join(approvalsFolder(run.runDir, join(project, 'private')), 'allow-all')));
   })));
 
 test('a command of the Codex Elephant still waiting when the action stops is refused, never run', () =>
