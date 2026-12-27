@@ -421,6 +421,8 @@
           scene.advance(Math.max(0, Math.floor(scene.now() - scene.last)));
           scene.draw(scene.last);
         }, 100);
+        // The brainstorm's demo waits for its idea to be sent.
+        setTimeout(() => { if (!document.getElementById('ask').hidden) document.getElementById('ask-send').click(); }, 1000);
       }
       if (params.has('report')) setTimeout(() => document.querySelector('.note')?.click(), Number(params.get('report')) || 14000);
     }

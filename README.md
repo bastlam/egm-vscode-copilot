@@ -15,7 +15,7 @@ dans votre projet et montre le travail dans un bureau animé : l'éléphant mèn
 goldfish relisent, et vous validez les étapes en un clic. Elle ne contient pas de modèle
 d'IA : elle s'appuie sur GitHub Copilot CLI, Claude Code ou Codex CLI.
 
-![Démo d'EGM Office, revue : l'éléphant attend la validation de l'étape 7, les goldfish ont laissé leurs constats et leurs enveloppes](docs/images/egm-office-review.png)
+![Démo d'EGM Office, revue : l'éléphant attend la validation de l'étape 7, les goldfish sont repartis en laissant leurs enveloppes](docs/images/egm-office-review.png)
 
 <details>
 <summary>Le bureau pendant un brainstorm : les goldfish au travail, l'éléphant qui fait le tour</summary>

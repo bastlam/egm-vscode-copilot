@@ -15,7 +15,7 @@ and shows the work in an animated office: the elephant leads the action, the gol
 review, and you approve the steps with one click. It does not contain an AI model: it relies
 on GitHub Copilot CLI, Claude Code, or Codex CLI.
 
-![EGM Office demo, review: the elephant waits for step 7 approval while the goldfish have left their findings and envelopes](docs/images/egm-office-review.png)
+![EGM Office demo, review: the elephant waits for step 7 approval and the goldfish have gone, leaving their envelopes](docs/images/egm-office-review.png)
 
 <details>
 <summary>The office during a brainstorm: the goldfish at work, the elephant walking around</summary>

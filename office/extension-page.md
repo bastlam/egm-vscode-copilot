@@ -13,7 +13,7 @@ have it reviewed:
 EGM Office contains no AI model: it relies on **GitHub Copilot CLI**, **Claude Code** or
 **Codex CLI**, with your own account.
 
-![EGM Office: the elephant waits for an approval while the goldfish have left their findings](https://raw.githubusercontent.com/bastlam/egm-vscode-copilot/main/docs/images/egm-office-review.png)
+![EGM Office: the elephant waits for an approval and the goldfish have gone, leaving their envelopes](https://raw.githubusercontent.com/bastlam/egm-vscode-copilot/main/docs/images/egm-office-review.png)
 
 ## Getting started
 

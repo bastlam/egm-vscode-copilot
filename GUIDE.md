@@ -17,7 +17,7 @@ par des sous-agents disposant de nouveaux contextes. Ce package installe les
 workflows officiels, un agent `egm` et huit profils de revue en lecture seule.
 Il ne contient pas de modèle d'IA.
 
-![Démo d'EGM Office, revue : l'éléphant attend la validation de l'étape 7, les goldfish ont laissé leurs constats et leurs enveloppes](docs/images/egm-office-review.png)
+![Démo d'EGM Office, revue : l'éléphant attend la validation de l'étape 7, les goldfish sont repartis en laissant leurs enveloppes](docs/images/egm-office-review.png)
 
 > **Guide détaillé.** Pour démarrer en quelques minutes, voir le [démarrage rapide](README.md).
 

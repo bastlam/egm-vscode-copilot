@@ -16,7 +16,7 @@ EGM helps explore an idea, write a specification, and send it for review to suba
 receive fresh contexts. This package installs the upstream workflows, an `egm` agent, and
 eight read-only review profiles. It does not contain an AI model.
 
-![EGM Office demo, review: the elephant waits for step 7 approval while the goldfish have left their findings and envelopes](docs/images/egm-office-review.png)
+![EGM Office demo, review: the elephant waits for step 7 approval and the goldfish have gone, leaving their envelopes](docs/images/egm-office-review.png)
 
 > **Detailed guide.** To get started in a few minutes, see the [quickstart](README.en.md).
 
