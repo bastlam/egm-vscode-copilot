@@ -203,7 +203,7 @@
     const folded = shown !== text;
     log(kind, t(key, { command: folded ? `${shown} …` : text }), folded ? text : undefined);
   }
-  /** The request on screen, the one a click answers; its buttons wait a little (longer than a double click). */
+  /** The request on screen, the one a click answers; its buttons wait a little. */
   let shownApproval;
   let approvalTimer;
   const APPROVAL_WAIT_MS = 700;
@@ -235,7 +235,8 @@
     $('approval-queue').textContent = approvals.length > 1 ? t('p.approvalQueue', { n: approvals.length - 1 }) : '';
     setStatus('p.state.waiting', 'ask');
   }
-  function answerApproval(allow, always = false) {
+  function answerApproval(event, allow, always = false) {
+    if (event.detail > 1) return;
     const item = approvals.find((one) => one.id === shownApproval);
     if (!item) return;
     send({ type: 'approval', id: item.id, allow, always, message: allow ? '' : $('approval-text').value.trim() });
@@ -252,9 +253,9 @@
     if (at >= 0 && !approvals.length && $('gate').hidden && status.key === 'p.state.waiting') setStatus('p.state.working', 'run');
     renderApproval();
   }
-  $('approval-allow').addEventListener('click', () => answerApproval(true));
-  $('approval-deny').addEventListener('click', () => answerApproval(false));
-  $('approval-always').addEventListener('click', () => answerApproval(true, true));
+  $('approval-allow').addEventListener('click', (event) => answerApproval(event, true));
+  $('approval-deny').addEventListener('click', (event) => answerApproval(event, false));
+  $('approval-always').addEventListener('click', (event) => answerApproval(event, true, true));
 
   /** Text with clickable Markdown file paths (opened in the editor by the extension). */
   function linkify(parent, text) {
