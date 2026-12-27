@@ -68,6 +68,10 @@ test('plain reads inside the project need no person, whatever Codex says of the 
   for (const command of ['find . -delete', 'rg TODO /etc/ssh', 'ls ~/.ssh', 'cat .?/secret', 'cat .\\./secret', 'cat a.md | awk "BEGIN{system(0)}"', 'fd -x rm', 'rg --pre evil x', 'cat $HOME/x', 'grep --file=/etc/passwd x']) {
     assert.ok(!free(command, 'listFiles'), command);
   }
+  for (const command of ['rg -n needle *', 'rg -n needle docs/*.md', 'cat file?.md']) {
+    assert.ok(!free(command, 'search'), command);
+  }
+  assert.ok(free('rg -n needle "*.md"', 'search'));
 });
 
 test('the command shown to the person drops the shell Codex wraps it in', () => {
@@ -82,6 +86,25 @@ test('the command shown to the person drops the shell Codex wraps it in', () => 
   assert.equal(shownCommand('"C:\\WINDOWS\\system32\\cmd.exe" /c "cmd /c \\"type .github\\\\x\\\\SKILL.md\\""'), 'type .github\\x\\SKILL.md');
 });
 
+test('shell paths containing expansions or ambiguous quoting stay visible and need approval', () => {
+  const project = '/work/project';
+  for (const command of [
+    '"/bin/$(touch /work/project/marker)/bash" -c "ls"',
+    '"/bin/`touch marker`/bash" -c "ls"',
+    '/bin/*/bash -c "ls"',
+    '"C:\\%SHELL_DIR%\\cmd.exe" /c dir',
+    '"C:\\!SHELL_DIR!\\cmd.exe" /c dir',
+    '"/bin/bash -c "ls"',
+  ]) {
+    assert.equal(shownCommand(command), command);
+    assert.ok(!freeCommand([{ type: 'listFiles' }], command, project, [project], 'linux'), command);
+    assert.ok(!freeWindowsRead(command, 'C:\\work\\project', ['C:\\work\\project'], 'win32'), command);
+  }
+  const nested = `bash -c '"/bin/$(touch /work/project/marker)/bash" -c "ls"'`;
+  assert.equal(shownCommand(nested), '"/bin/$(touch /work/project/marker)/bash" -c "ls"');
+  assert.ok(!freeCommand([{ type: 'listFiles' }], nested, project, [project], 'linux'));
+});
+
 test('on Windows, simple reads through cmd.exe (which Codex cannot read) need no person', () => {
   const project = 'C:\\work\\project';
   const roots = [project, 'C:\\egm'];
@@ -90,6 +113,7 @@ test('on Windows, simple reads through cmd.exe (which Codex cannot read) need no
   assert.ok(free(cmd('rg -n Bonjour notes.txt')));
   assert.ok(free(cmd('type docs\\a.md')));
   assert.ok(free(cmd('dir /b')));
+  assert.ok(free(cmd('dir *.md')));
   assert.ok(free('ls "C:\\egm\\agents"'), 'a PowerShell listing');
   // Seen in VS Code with gpt-oss-20b: a PowerShell read of the EGM skill.
   assert.ok(free('Get-Content .github/egm-copilot/runtime/skills/egm-review/SKILL.md'));

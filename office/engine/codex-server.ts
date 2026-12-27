@@ -89,11 +89,12 @@ function unwrap(command: string): { shown: string; shells: string[] } {
   const shells: string[] = [];
   let shown = command.trim();
   for (let depth = 0; depth < 4; depth += 1) {
-    const match = /^(?:"([^"]*[\\/])?|([^\s"]*[\\/])?)((?:pwsh|powershell|cmd|bash|zsh|sh)(?:\.exe)?)"?\s+(?:-NoProfile\s+)?(?:-Command|-lc|-c|\/c)\s+([\s\S]+)$/i.exec(shown);
-    const folder = match?.[1] ?? match?.[2] ?? '';
+    const match = /^(?:"((?:[\p{L}\p{M}\p{N}\\/._: -]*[\\/])?(?:pwsh|powershell|cmd|bash|zsh|sh)(?:\.exe)?)"|([\p{L}\p{M}\p{N}\\/._:-]*[\\/])?((?:pwsh|powershell|cmd|bash|zsh|sh)(?:\.exe)?))\s+(?:-NoProfile\s+)?(?:-Command|-lc|-c|\/c)\s+([\s\S]+)$/iu.exec(shown);
+    const shell = match?.[1] ?? `${match?.[2] ?? ''}${match?.[3] ?? ''}`;
+    const folder = shell.slice(0, Math.max(shell.lastIndexOf('/'), shell.lastIndexOf('\\')) + 1);
     // `./bash -c …` is a file of the project, not a shell of the machine: the person sees it.
     const wrapped = match && (folder === '' || win32.isAbsolute(folder));
-    if (wrapped) shells.push(folder + match[3]);
+    if (wrapped) shells.push(shell);
     let inner = wrapped ? match[4].trim() : shown;
     // A quoted script ('…', or "…" with \" inside) is shown without its quotes.
     if (/^'[^']*'$/.test(inner)) inner = inner.slice(1, -1);
@@ -144,6 +145,7 @@ function plainRead(command: string, cwd: string, roots: string[], platform: stri
   if (windows && shadowed([program, ...shells], cwd)) return false;
   return words.every((word) => {
     const value = word.replace(/^"|"$/g, '');
+    if (!windows && word === value && /[*?]/.test(value)) return false;
     // A `\` before the closing quote escapes it for the program: its words are not those read here.
     if (value !== value.trim() || (word !== value && value.endsWith('\\'))) return false;
     // `.?` and `.*` match `..` in bash.
