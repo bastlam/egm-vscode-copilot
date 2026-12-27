@@ -85,17 +85,24 @@ export function freeCommand(actions: unknown, command: string, cwd: string, root
 }
 
 /** The command without the shells Codex wraps it in, and those shells, outermost first. */
-function unwrap(command: string): { shown: string; shells: string[] } {
+function unwrap(command: string, roots: string[] = [], platform: string = process.platform, cwd = ''): { shown: string; shells: string[] } {
   const shells: string[] = [];
   let shown = command.trim();
+  const lib = platform === 'win32' ? win32 : posix;
   for (let depth = 0; depth < 4; depth += 1) {
     const match = /^(?:"((?:[\p{L}\p{M}\p{N}\\/._: -]*[\\/])?(?:pwsh|powershell|cmd|bash|zsh|sh)(?:\.exe)?)"|([\p{L}\p{M}\p{N}\\/._:-]*[\\/])?((?:pwsh|powershell|cmd|bash|zsh|sh)(?:\.exe)?))\s+(?:-NoProfile\s+)?(?:-Command|-lc|-c|\/c)\s+([\s\S]+)$/iu.exec(shown);
     const shell = match?.[1] ?? `${match?.[2] ?? ''}${match?.[3] ?? ''}`;
     const folder = shell.slice(0, Math.max(shell.lastIndexOf('/'), shell.lastIndexOf('\\')) + 1);
     // `./bash -c …` is a file of the project, not a shell of the machine: the person sees it.
-    const wrapped = match && (folder === '' || win32.isAbsolute(folder));
+    const systemShell = platform === 'win32'
+      ? /^[a-z]:\\windows\\system32\\(?:cmd|powershell|pwsh)(?:\.exe)?$/i.test(shell)
+      : /^\/(?:usr\/)?bin\/(?:bash|zsh|sh)$/.test(shell);
+    const wrapped = match && (folder === '' || (systemShell && !inside(shell, roots, lib)))
+      && !(platform === 'win32' && cwd && shadowed([shell], cwd))
+      && !(platform === 'win32' && /^"(?:[^"\\]|\\.)*"$/.test(match[4].trim()));
+    if (!wrapped) break;
     if (wrapped) shells.push(shell);
-    let inner = wrapped ? match[4].trim() : shown;
+    let inner = match[4].trim();
     // A quoted script ('…', or "…" with \" inside) is shown without its quotes.
     if (/^'[^']*'$/.test(inner)) inner = inner.slice(1, -1);
     else if (/^"(?:[^"\\]|\\.)*"$/.test(inner)) inner = inner.slice(1, -1).replace(/\\(["\\])/g, '$1');
@@ -109,8 +116,8 @@ function unwrap(command: string): { shown: string; shells: string[] } {
  * The command as the person reads it: without the shells Codex wraps it in (`"…\pwsh.exe" -Command`,
  * `cmd.exe /c`, `bash -lc`, sometimes nested), which are the same for every command.
  */
-export function shownCommand(command: string): string {
-  return unwrap(command).shown;
+export function shownCommand(command: string, roots: string[] = [], platform: string = process.platform, cwd = ''): string {
+  return unwrap(command, roots, platform, cwd).shown;
 }
 
 const WINDOWS_READS = /^(type|cat|gc|Get-Content|dir|ls|gci|Get-ChildItem|findstr|rg)$/i;
@@ -132,7 +139,7 @@ const PLAIN_COMMAND = new RegExp(`^(?:[${PLAIN}]+|"[${PLAIN} ]+")(?: +(?:[${PLAI
 function plainRead(command: string, cwd: string, roots: string[], platform: string): boolean {
   const windows = platform === 'win32';
   const lib = windows ? win32 : posix;
-  const { shown, shells } = unwrap(command);
+  const { shown, shells } = unwrap(command, roots, platform, cwd);
   if (!inside(cwd, roots, lib) || !PLAIN_COMMAND.test(shown)) return false;
   if (!windows && shown.includes('\\')) return false; // an escape in bash
   const [program, ...words] = shown.match(/"[^"]*"|\S+/g) ?? [];
@@ -180,7 +187,7 @@ const clip = (text: string, max = ACTIVITY_MAX): string => (text.length > max ? 
 const str = (value: unknown): string => (typeof value === 'string' ? value : '');
 
 /** What one app-server notification shows of the agent's work (items started and completed). */
-export function codexServerActivity(message: { method?: string; params?: any }): Activity[] {
+export function codexServerActivity(message: { method?: string; params?: any }, roots: string[] = [], cwd = ''): Activity[] {
   const done = message.method === 'item/completed';
   if (!done && message.method !== 'item/started') return [];
   const item = (message.params?.item ?? {}) as Record<string, unknown>;
@@ -195,7 +202,7 @@ export function codexServerActivity(message: { method?: string; params?: any }):
       return done && text ? [{ kind: 'text', text: clip(text) }] : [];
     }
     case 'commandExecution':
-      if (!done) return [{ kind: 'tool', tool: 'shell', text: clip(shownCommand(str(item.command)), 600) }];
+      if (!done) return [{ kind: 'tool', tool: 'shell', text: clip(shownCommand(str(item.command), roots, process.platform, cwd), 600) }];
       return [{
         kind: 'output', text: clip(str(item.aggregatedOutput).trim()),
         ...((typeof item.exitCode === 'number' && item.exitCode !== 0) || item.status === 'failed' || item.status === 'declined' ? { error: true } : {}),
@@ -318,7 +325,7 @@ export function runCodexServer(run: CodexServerRun): Promise<CopilotResult> {
         write({ id: message.id, result: { decision: 'accept' } });
         return;
       }
-      const command = shownCommand(asSent);
+      const command = shownCommand(asSent, run.roots, process.platform, cwd);
       const input: Record<string, unknown> = {
         command,
         ...(typeof p.reason === 'string' && p.reason ? { description: p.reason } : {}),
@@ -381,7 +388,7 @@ export function runCodexServer(run: CodexServerRun): Promise<CopilotResult> {
         return;
       }
       if (threadId && p.threadId !== undefined && p.threadId !== threadId) return;
-      for (const activity of codexServerActivity(message)) safe(activity);
+      for (const activity of codexServerActivity(message, run.roots, run.cwd)) safe(activity);
       switch (message.method) {
         case 'turn/started': turnStarted = true; break;
         case 'thread/tokenUsage/updated': {

@@ -75,15 +75,30 @@ test('plain reads inside the project need no person, whatever Codex says of the 
 });
 
 test('the command shown to the person drops the shell Codex wraps it in', () => {
-  assert.equal(shownCommand('"C:\\\\Users\\\\x\\\\WindowsApps\\\\pwsh.exe" -Command npm test'), 'npm test');
-  assert.equal(shownCommand('"C:\\WINDOWS\\system32\\cmd.exe" /c dir'), 'dir');
+  assert.equal(shownCommand('"C:\\\\Users\\\\x\\\\WindowsApps\\\\pwsh.exe" -Command npm test', [], 'win32'), '"C:\\\\Users\\\\x\\\\WindowsApps\\\\pwsh.exe" -Command npm test');
+  assert.equal(shownCommand('"C:\\WINDOWS\\system32\\cmd.exe" /c dir', [], 'win32'), 'dir');
   assert.equal(shownCommand("/bin/bash -lc 'git status --short'"), 'git status --short');
   assert.equal(shownCommand('./bash -c "ls"'), './bash -c "ls"', 'a file of the project is not a shell: shown');
   assert.equal(shownCommand("bash -lc 'echo '\\''x'\\'''"), "'echo '\\''x'\\'''", 'quotes inside: shown as Codex runs it');
   assert.equal(shownCommand('python dump.py'), 'python dump.py');
   // Seen with Codex 0.175 on Windows: cmd.exe, a quoted script, and cmd /c again inside.
-  assert.equal(shownCommand('"C:\\WINDOWS\\system32\\cmd.exe" /c \'rg -n Bonjour notes.txt\''), 'rg -n Bonjour notes.txt');
-  assert.equal(shownCommand('"C:\\WINDOWS\\system32\\cmd.exe" /c "cmd /c \\"type .github\\\\x\\\\SKILL.md\\""'), 'type .github\\x\\SKILL.md');
+  assert.equal(shownCommand('"C:\\WINDOWS\\system32\\cmd.exe" /c \'rg -n Bonjour notes.txt\'', [], 'win32'), 'rg -n Bonjour notes.txt');
+  const ambiguous = '"C:\\WINDOWS\\system32\\cmd.exe" /c "cmd /c \\"type .github\\\\x\\\\SKILL.md\\""';
+  assert.equal(shownCommand(ambiguous, [], 'win32'), ambiguous);
+});
+
+test('untrusted absolute shell executables remain visible in approval and activity', () => {
+  for (const [command, root, platform] of [
+    ['/work/project/bash -c "ls"', '/work/project', 'linux'],
+    ['/egm/sh -c "ls"', '/egm', 'linux'],
+    ['C:\\work\\project\\pwsh.exe -Command ls', 'C:\\work\\project', 'win32'],
+    ['/bin/bash -c "ls"', '/', 'linux'],
+  ]) {
+    assert.equal(shownCommand(command, [root], platform), command);
+    assert.ok(!freeCommand([{ type: 'listFiles' }], command, root, [root], platform));
+  }
+  const command = '/work/project/bash -c "ls"';
+  assert.equal(codexServerActivity({ method: 'item/started', params: { item: { type: 'commandExecution', command } } }, ['/work/project'])[0].text, command);
 });
 
 test('shell paths containing expansions or ambiguous quoting stay visible and need approval', () => {
@@ -145,6 +160,9 @@ test('a program of the working directory, which cmd.exe would run first, is aske
   const free = (command: string) => freeWindowsRead(command, project, [project], 'win32');
   writeFileSync(join(project, 'rg.md'), 'x');
   assert.ok(free('cmd.exe /c dir /b') && !free('cmd.exe /c rg x'));
+  writeFileSync(join(project, 'rg x.bat'), 'x');
+  assert.ok(!free('"rg x"'));
+  assert.ok(!free('cmd.exe /c "rg x"'));
   writeFileSync(join(project, 'CMD.bat'), 'x');
   assert.ok(!free('cmd.exe /c dir /b'));
 }));
