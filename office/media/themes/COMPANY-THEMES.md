@@ -90,7 +90,7 @@ extension may bring a vector version of its room, in a second file declared besi
 { "id": "acme", "file": "themes/acme.js", "vector": "vector/acme.js", "label": { "en": "Acme" } }
 ```
 
-The pixel file stays required: it is the default drawing, and what shows when the vector file is
+The pixel file stays required: it is the drawing in pixel art, and what shows when the vector file is
 missing, fails to load or fails to draw. The vector file calls `window.EGMVectorSprites.addTheme`
 with the same name as its pixel theme; EGM Office files it under `<extension id>/<name>` too. How
 to write it: [README.md](README.md#the-vector-version-of-a-theme-optional-for-the-themes-of-this-folder)

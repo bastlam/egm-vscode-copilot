@@ -19,7 +19,7 @@
   const brainstormName = (key) => (t(`lens.bs.${key}`) !== `lens.bs.${key}` ? t(`lens.bs.${key}`) : undefined);
   const lensName = (key) => (LENSES.includes(key) ? (brainstormLenses.has(key) && brainstormName(key)) || t(`lens.${key}`) : undefined);
   const scene = new window.EGMScene($('scene'));
-  /** The vector drawing of the classic office, over the pixel art (egmOffice.renderer). */
+  /** The vector drawing of the room, over the pixel art (egmOffice.renderer). */
   const vector = window.EGMVector.attach(scene, $('scene'), $('now-icon'));
   /** Goldfish of the current wave only (emptied when a new wave starts): id -> item. */
   const roster = new Map();
@@ -3134,7 +3134,7 @@
         window.EGMSprites.setTheme(none ? 'classic' : data.theme === 'random' ? randomTheme() : data.theme);
         fitLog();
       }
-      // egmOffice.renderer: pixel art, unless « vector » is asked for.
+      // egmOffice.renderer: « vector » (the default) or pixel art.
       if (data.renderer) vector.use(data.renderer === 'vector');
       if (data.lang && data.lang !== t.lang) {
         t = window.EGMI18n.translator(data.lang);

@@ -1373,7 +1373,7 @@ function panelHintMessage() {
 
 function panelConfig() {
   const config = vscode.workspace.getConfiguration('egmOffice');
-  return { type: 'config', fontSize: fontSize(config.get('fontSize', 13)), lang: uiLanguage(), theme: officeTheme(), renderer: config.get('renderer', 'pixel') };
+  return { type: 'config', fontSize: fontSize(config.get('fontSize', 13)), lang: uiLanguage(), theme: officeTheme(), renderer: config.get('renderer', 'vector') };
 }
 
 /** The values package.json allows for a setting that lists them. */
@@ -1394,7 +1394,7 @@ function settingsMessage(context) {
     extensionThemes: brought.map((theme) => ({ id: theme.id, label: themeLabel(theme, uiLanguage()), extension: theme.extension })),
     // The theme pack is not installed: offered beside the list.
     moreThemes: !vscode.extensions.getExtension(THEME_PACK),
-    renderer: config.get('renderer', 'pixel'),
+    renderer: config.get('renderer', 'vector'),
     renderers: settingEnum(context, 'renderer'),
     fontSize: fontSize(config.get('fontSize', 13)),
     notifications: config.get('notifications.system', true),

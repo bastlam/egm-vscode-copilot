@@ -312,7 +312,7 @@
         "egmOffice.renderer": {
           "order": 13,
           "type": "string",
-          "default": "pixel",
+          "default": "vector",
           "enum": [
             "pixel",
             "vector"

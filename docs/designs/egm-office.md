@@ -540,7 +540,7 @@ existe (`storePowerShell()`), la note Codex demande `cmd.exe` comme terminal.
   encore une pièce déplacée prend celle du pack s'il est installé, sinon Aléatoire et un
   message qui propose de l'installer) ; « Plus de thèmes… » l'installe depuis sa dernière
   release, VSIX vérifié par `SHA256SUMS` comme une mise à jour (`findThemePack()`).
-- **Dessin vectoriel** (`egmOffice.renderer` : `pixel` par défaut, `vector` expérimental) :
+- **Dessin vectoriel** (`egmOffice.renderer` : `vector` par défaut, `pixel` pour le pixel art) :
   [`vector.js`](../../office/media/vector.js) pose un second canvas, à la résolution réelle de
   l'écran, sur celui de la scène, qui devient transparent mais garde sa taille, ses clics et
   l'ancrage des notes. Il lit l'état de `scene.js` sans le changer et dessine avec
