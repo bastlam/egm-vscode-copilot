@@ -33,7 +33,8 @@
   - quand Codex CLI demande un accord, EGM Office ne le donne de lui-même que pour une simple lecture,
     seule, sur des fichiers du projet ou du paquet EGM. Des commandes comme `find . -delete` ou, sous
     Windows, `dir (Remove-Item …)` pouvaient passer. En cas de doute, il vous demande : attendez-vous
-    à quelques demandes de plus ;
+    à quelques demandes de plus. Sous Windows, les lectures passées par PowerShell ou `cmd.exe`, comme
+    Codex les envoie, restent sans demande, et la commande s'affiche sans cet habillage ;
   - la demande d'accord et le journal montrent le dossier où la commande s'exécuterait quand ce n'est
     pas celui du projet, et ses autres options ;
   - un projet ne peut plus fixer `egmOffice.elephantCommands`, les chemins des CLI (`copilotPath`,
