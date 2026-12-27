@@ -29,6 +29,12 @@ test('the notifications check box saves a yes or no, nothing else', () => {
   assert.equal(updates('notifications.apprise.enabled', true), undefined);
 });
 
+test('a project cannot choose the programs run, the commands allowed or where notifications are sent', () => {
+  const keys = Object.keys(properties).filter((key) => /Path$|elephantCommands$|\.apprise\./.test(key));
+  assert.equal(keys.length, 9);
+  for (const key of keys) assert.equal(properties[key].scope, 'machine', key);
+});
+
 test('the text size stays within the bounds of the setting', () => {
   const setting = properties['egmOffice.fontSize'];
   assert.deepEqual(FONT_SIZE, { min: setting.minimum, max: setting.maximum, default: setting.default });

@@ -2084,6 +2084,11 @@ async function loadEngine(context) {
   }
 }
 
+/** Where the person's approvals are kept: VS Code's storage, out of the project the Elephant writes in. */
+function approvalsRoot(context) {
+  return path.join(context.globalStorageUri.fsPath, 'approvals');
+}
+
 /**
  * Starts a new run, or continues one when `resume` is set (same lead session, same folder, same
  * engine). Returns undefined when the engine's executable cannot be found.
@@ -2111,6 +2116,7 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
     maxParallel: settings.get('maxParallel', 8),
     // Claude Code, Copilot CLI and Codex CLI: the Elephant's shell commands, each one allowed or refused in the panel.
     commands: settings.get('elephantCommands', 'ask') === 'never' ? 'never' : 'ask',
+    approvalsRoot: approvalsRoot(context),
     leadTimeoutMs: 20 * 60_000,
     goldfishTimeoutMs: goldfishTimeoutMs(settings),
     maxTurns: 60,
@@ -2392,8 +2398,12 @@ async function undoResumeOf(context, runDir, folder) {
     stop();
     await running.done;
   }
+  const mod = await loadEngine(context);
+  if (!mod) return;
   try {
     if (!undoResume(runDir)) return;
+    // What the resume was allowed to run goes with it: the action asks again.
+    mod.forgetApprovals(runDir, approvalsRoot(context));
   } catch (error) {
     vscode.window.showErrorMessage(t('ext.undoFailed', { error: String(error?.message ?? error) }));
     return;

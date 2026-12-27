@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { tmpdir } from 'node:os';
-import { OfficeRun, listRuns } from './engine.ts';
+import { homedir, tmpdir } from 'node:os';
+import { OfficeRun, approvalsFolder, forgetApprovals, listRuns } from './engine.ts';
 import type { OfficeEvent, RunOptions } from './engine.ts';
 import { copilotAcpArgs, copilotSessionTotals, freePermission, refusalPrompt, REFUSED } from './acp.ts';
 import { copilotAcpLeadFlags, goldfishFlagsFor, leadFlags, leadFlagsFor } from './copilot.ts';
@@ -15,15 +15,56 @@ function options(project: string, extra: Partial<RunOptions>): RunOptions {
   return {
     project, runtime: join(project, 'runtime'), workflow: 'egm-review', args: '', model: 'test-model',
     language: 'French', maxParallel: 8, leadTimeoutMs: 20_000, goldfishTimeoutMs: 20_000, maxTurns: 6,
-    answer: async ({ gate }) => gate?.options[0] ?? 'ok', commands: 'ask',
+    answer: async ({ gate }) => gate?.options[0] ?? 'ok', commands: 'ask', approvalsRoot: join(project, '..', 'private'),
     bin: process.execPath, binArgs: [fake], ...extra,
   };
 }
 
 function withProject(body: (project: string) => Promise<void>): Promise<void> {
-  const project = mkdtempSync(join(tmpdir(), 'egm-office-acp-'));
-  return body(project).finally(() => rmSync(project, { recursive: true, force: true }));
+  const dir = mkdtempSync(join(tmpdir(), 'egm-office-acp-'));
+  const project = join(dir, 'project');
+  mkdirSync(project);
+  return body(project).finally(() => rmSync(dir, { recursive: true, force: true }));
 }
+
+test('asked commands require approval storage outside writable roots before a run starts', () =>
+  withProject(async (project) => {
+    const runtime = join(project, '..', 'runtime');
+    mkdirSync(runtime);
+    for (const extra of [
+      { approvalsRoot: join(project, 'private') },
+      { approvalsRoot: project },
+      { runtime, approvalsRoot: join(runtime, 'private') },
+      { project: homedir(), approvalsRoot: undefined },
+    ]) {
+      const run = new OfficeRun(options(project, extra));
+      await assert.rejects(run.start(), /storage must be outside/);
+      assert.ok(!existsSync(run.runDir), 'the engine has not started');
+    }
+  }));
+
+test('approval storage cannot reach a writable root through a symlink', { skip: process.platform === 'win32' }, () =>
+  withProject(async (project) => {
+    const alias = join(project, '..', 'alias');
+    symlinkSync(project, alias);
+    for (const extra of [
+      { approvalsRoot: join(alias, 'private') },
+      { project: alias, approvalsRoot: join(project, 'private') },
+    ]) {
+      const run = new OfficeRun(options(project, extra));
+      await assert.rejects(run.start(), /storage must be outside/);
+    }
+  }));
+
+test('permission auto-grants cannot escape a writable root through a symlink', { skip: process.platform === 'win32' }, () =>
+  withProject(async (project) => {
+    const external = join(project, '..', 'external');
+    mkdirSync(external);
+    writeFileSync(join(external, 'a.md'), 'x');
+    symlinkSync(external, join(project, 'outside'));
+    const at = (path: string) => [{ path }];
+    assert.ok(!freePermission({ kind: 'edit', locations: at(join(project, 'outside', 'a.md')) }, [project]));
+  }));
 
 test('with commands asked, the Copilot lead runs through ACP: edits free, the shell asked, the Goldfish unchanged', () => {
   const flags = copilotAcpLeadFlags(['/egm']);
@@ -117,7 +158,34 @@ test('« Always allow for this action » lets the next commands of the Copilot E
     assert.ok(events.some((e) => e.type === 'approval.done' && e.id === 'toolu_two2' && e.allow && e.auto));
     const end = events.find((e) => e.type === 'lead.turn.end');
     assert.equal(end && end.type === 'lead.turn.end' ? end.output : '', 'Commandes : allow_once allow_once\nEGM-OFFICE: DONE');
-    assert.ok(existsSync(join(run.runDir, 'approvals', 'allow-all')), 'kept for a resumed action');
+    assert.ok(existsSync(join(approvalsFolder(run.runDir, join(project, '..', 'private')), 'allow-all')), 'kept for a resumed action');
+  }));
+
+test('« always allow » is the choice of the person only: not a file of the project, and kept by a resume', () =>
+  withProject(async (project) => {
+    // Whether each command was allowed by itself; `always`: the answer given to those that ask.
+    const play = async (extra: Partial<RunOptions>, always: boolean) => {
+      const auto: boolean[] = [];
+      const run = new OfficeRun(options(project, extra));
+      run.on('event', (event: OfficeEvent) => {
+        if (event.type === 'run.start') {
+          // What the Elephant could write by itself, its run folder being in the project.
+          mkdirSync(join(run.runDir, 'approvals'), { recursive: true });
+          writeFileSync(join(run.runDir, 'approvals', 'allow-all'), 'x');
+        }
+        if (event.type !== 'approval') return;
+        auto.push(!!event.auto);
+        if (!event.auto) setTimeout(() => run.answerApproval(event.id, true, undefined, always), 50);
+      });
+      assert.equal(await run.start(), 'done');
+      return { auto, resume: { runDir: run.runDir, sessionId: run.sessionId, message: 'FAKE-TWO-COMMANDS' } };
+    };
+    const { auto, resume } = await play({ args: 'FAKE-TWO-COMMANDS' }, false);
+    assert.deepEqual(auto, [false, false]);
+    assert.deepEqual((await play({ resume }, true)).auto, [false, true]);
+    assert.deepEqual((await play({ resume }, true)).auto, [true, true], 'kept by the next resume');
+    forgetApprovals(resume.runDir, join(project, '..', 'private'));
+    assert.deepEqual((await play({ resume }, false)).auto, [false, false], 'forgotten (« Undo the resume »)');
   }));
 
 test('a command of the Copilot Elephant still waiting when the action stops is refused, never run', () =>

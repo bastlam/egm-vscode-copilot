@@ -182,6 +182,13 @@
     const input = item.input || {};
     return typeof input.command === 'string' ? input.command : JSON.stringify(input, null, 2);
   };
+  /** What else the person should know of a command: its folder when it is not the project's, its other options. */
+  const approvalDetails = (item) => {
+    const { command, description, cwd, ...rest } = item.input || {};
+    if (typeof command !== 'string') return []; // all of it is in approvalText
+    const value = (v) => (typeof v === 'string' ? v : JSON.stringify(v));
+    return [...(cwd ? [t('p.approvalFolder', { folder: value(cwd) })] : []), ...Object.entries(rest).map(([k, v]) => `${k}: ${value(v)}`)];
+  };
   /** Past this many characters, a command is folded in the journal, its beginning in the entry. */
   const COMMAND_SHOWN = 100;
   /**
@@ -190,15 +197,28 @@
    * PowerShell script on one line), as events.jsonl keeps it.
    */
   function logCommand(kind, key, item) {
-    const text = approvalText(item).replace(/\s+$/, '');
+    const text = [approvalText(item).replace(/\s+$/, ''), ...approvalDetails(item)].join('\n');
     const first = text.split('\n')[0];
     const shown = first.length > COMMAND_SHOWN ? first.slice(0, COMMAND_SHOWN).replace(/\s+$/, '') : first;
     const folded = shown !== text;
     log(kind, t(key, { command: folded ? `${shown} …` : text }), folded ? text : undefined);
   }
+  /** The request on screen, the one a click answers; its buttons wait a little. */
+  let shownApproval;
+  let approvalTimer;
+  const APPROVAL_WAIT_MS = 700;
+  const approvalButtons = ['approval-allow', 'approval-always', 'approval-deny'].map($);
   function renderApproval() {
     const item = running ? approvals[0] : undefined;
     $('approval').hidden = !item;
+    if (item?.id !== shownApproval) {
+      // Another command takes its place: neither the click nor the words meant for the last one count.
+      shownApproval = item?.id;
+      $('approval-text').value = '';
+      clearTimeout(approvalTimer);
+      for (const button of approvalButtons) button.disabled = true;
+      approvalTimer = setTimeout(() => { for (const button of approvalButtons) button.disabled = false; }, APPROVAL_WAIT_MS);
+    }
     if (!item) return;
     setLogRoomy(false);
     const input = item.input || {};
@@ -206,17 +226,22 @@
     $('approval-what').textContent = what;
     $('approval-what').hidden = !what;
     $('approval-command').textContent = approvalText(item);
+    const details = approvalDetails(item);
+    $('approval-details').textContent = details.join('\n');
+    $('approval-details').hidden = !details.length;
+    const hint = typeof input.command === 'string' && input.cwd ? 'html.approvalHintFolder' : 'html.approvalHint';
+    $('approval-hint').dataset.i18n = hint;
+    $('approval-hint').textContent = t(hint);
     $('approval-queue').textContent = approvals.length > 1 ? t('p.approvalQueue', { n: approvals.length - 1 }) : '';
     setStatus('p.state.waiting', 'ask');
   }
-  function answerApproval(allow, always = false) {
-    const item = approvals[0];
+  function answerApproval(event, allow, always = false) {
+    if (event.detail > 1) return;
+    const item = approvals.find((one) => one.id === shownApproval);
     if (!item) return;
     send({ type: 'approval', id: item.id, allow, always, message: allow ? '' : $('approval-text').value.trim() });
-    $('approval-text').value = '';
-    // « Always allow »: the engine allows the commands already waiting too.
-    if (always) approvals.length = 0;
-    else approvals.shift();
+    // « Always allow »: the engine allows the commands already waiting too, and says so (approval.done).
+    approvals.splice(approvals.indexOf(item), 1);
     if (!approvals.length) setStatus('p.state.working', 'run');
     renderApproval();
   }
@@ -228,9 +253,9 @@
     if (at >= 0 && !approvals.length && $('gate').hidden && status.key === 'p.state.waiting') setStatus('p.state.working', 'run');
     renderApproval();
   }
-  $('approval-allow').addEventListener('click', () => answerApproval(true));
-  $('approval-deny').addEventListener('click', () => answerApproval(false));
-  $('approval-always').addEventListener('click', () => answerApproval(true, true));
+  $('approval-allow').addEventListener('click', (event) => answerApproval(event, true));
+  $('approval-deny').addEventListener('click', (event) => answerApproval(event, false));
+  $('approval-always').addEventListener('click', (event) => answerApproval(event, true, true));
 
   /** Text with clickable Markdown file paths (opened in the editor by the extension). */
   function linkify(parent, text) {
@@ -908,8 +933,10 @@
           logCommand('lead', 'p.approvalAuto', event);
           break;
         }
-        if (!approvals.some((item) => item.id === event.id)) approvals.push(event);
         logCommand('ask', 'p.approvalAsked', event);
+        // The history of a resumed action: nobody waits for that answer any more.
+        if (replay) break;
+        if (!approvals.some((item) => item.id === event.id)) approvals.push(event);
         renderApproval();
         break;
       case 'approval.done':
