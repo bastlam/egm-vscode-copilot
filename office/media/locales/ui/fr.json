@@ -739,7 +739,7 @@
     "",
     "      <h3>Réglages et fichiers</h3>",
     "      <ul>",
-    "        <li>La roue dentée à droite d’« Aide » ouvre les réglages les plus utiles : langues de l’interface et de travail, thème du bureau, taille du texte, notifications, partage des actions du projet dans Git. Les autres sont dans les réglages de VS Code :</li>",
+    "        <li>La roue dentée à droite d’« Aide » ouvre les réglages les plus utiles : langues de l’interface et de travail, thème du bureau, style de dessin, taille du texte, notifications, partage des actions du projet dans Git. Les autres sont dans les réglages de VS Code :</li>",
     "        <li><code>egmOffice.uiLanguage</code> : langue de cette interface (anglais, français, ou celle de VS Code).</li>",
     "        <li><code>egmOffice.language</code> : langue des échanges et des livrables, ou « Demander à chaque action » (par défaut).</li>",
     "        <li><code>egmOffice.engine</code> : moteur de l’éléphant et des goldfish : GitHub Copilot CLI (par défaut), Claude Code ou Codex CLI (OpenAI, ou un modèle local réglé dans <code>~/.codex/config.toml</code>). Une action reprise garde son moteur.</li>",

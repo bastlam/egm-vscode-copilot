@@ -739,7 +739,7 @@
     "",
     "      <h3>Settings and files</h3>",
     "      <ul>",
-    "        <li>The gear to the right of “Help” opens the most useful settings: interface and working languages, office theme, text size, notifications, sharing the project’s actions in Git. The others are in VS Code’s settings:</li>",
+    "        <li>The gear to the right of “Help” opens the most useful settings: interface and working languages, office theme, drawing style, text size, notifications, sharing the project’s actions in Git. The others are in VS Code’s settings:</li>",
     "        <li><code>egmOffice.uiLanguage</code>: language of this interface (English, French, or VS Code’s).</li>",
     "        <li><code>egmOffice.language</code>: language of the exchanges and deliverables, or “Ask for each action” (the default).</li>",
     "        <li><code>egmOffice.engine</code>: engine of the elephant and the goldfish: GitHub Copilot CLI (default), Claude Code or Codex CLI (OpenAI, or a local model set in <code>~/.codex/config.toml</code>). A resumed action keeps its engine.</li>",

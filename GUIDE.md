@@ -967,7 +967,7 @@ Avec `"egmOffice.engine": "codex"`, l'éléphant et les goldfish tournent avec
   y compris sur des fichiers hors du projet. Pour celles qu'il soumet, EGM Office n'accepte sans
   vous qu'une simple lecture, seule et sans ambiguïté, de fichiers du projet ou du paquet EGM, comme
   les modifications de fichiers du projet ; sous Windows, où Codex ne reconnaît aucune commande
-  passée par `cmd.exe`, EGM Office laisse passer de même un `type`, `Get-Content`, `dir`, `ls`, `findstr` ou `rg`
+  passée par `cmd.exe` ou PowerShell, EGM Office laisse passer de même un `type`, `Get-Content`, `dir`, `ls`, `findstr` ou `rg`
   seul (sans `&`, `|`, redirection, variable, parenthèse ni `~`)
   sur des fichiers du projet ou du paquet EGM ; les autres s'affichent sans l'enveloppe du
   terminal (`pwsh -Command`, `cmd /c`). Le bac à sable `workspace-write` reste : une commande

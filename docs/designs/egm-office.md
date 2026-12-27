@@ -254,14 +254,16 @@ politique d'approbation, le relecteur et le bac à sable vont avec le fil
   passent sans demander) et `approvalsReviewer: user` (jamais le relecteur automatique de
   Codex). `item/commandExecution/requestApproval` : accordée sans demander si chaque
   `commandActions` est une lecture, une liste ou une recherche (`freeCommand`), ou sous Windows, où
-  Codex classe `unknown` toute commande passée par `cmd.exe` (`freeWindowsRead`), et dans les deux cas
+  Codex classe `unknown` toute commande passée par `cmd.exe` ou PowerShell (`freeWindowsRead`), et dans les deux cas
   si la commande elle-même est une simple lecture (`plainRead`) : un seul programme connu, des mots
   sans caractère spécial pour un shell, des options connues pour `rg`, des chemins du projet ou du
   paquet EGM. `commandActions` ne suffit pas : Codex classe `find . -delete` en liste et raccourcit
   les chemins pour l'affichage. Les commandes que Codex juge sûres lui-même (`cat`, `ls`, `grep`…, où
   que soit le fichier) ne passent pas par cette demande : EGM Office ne les filtre pas. Sinon
   événement `approval`, commande montrée sans l'enveloppe du terminal
-  (`shownCommand`), raison de Codex en description. `item/fileChange/requestApproval` : accordée
+  (`shownCommand`), raison de Codex en description. Seuls les shells du système sont retirés, à leur
+  emplacement habituel (`SYSTEM_SHELLS`) : un autre, ou `cmd /c "rg x"` quand le projet a un
+  `rg x.bat`, reste affiché et demandé. `item/fileChange/requestApproval` : accordée
   dans le projet, demandée ailleurs (`tool: edit`) ; `item/permissions/requestApproval` :
   demandée (`tool: permissions`). Les autres demandes (question à la personne, élicitation
   MCP) reçoivent une erreur.
