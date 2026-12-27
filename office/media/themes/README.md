@@ -9,6 +9,7 @@ or change one.
 | --- | --- |
 | [`kit.js`](kit.js) | Helpers shared by the themes, exposed as `window.EGMThemeKit`. |
 | `<name>.js` | One theme: its palette, decor, costumes, report on the desks, then one `S.addTheme('<name>', {...})`. |
+| [`vector/`](vector/) | The vector versions of these themes, one file each (optional). |
 
 A theme for one company (its brand, its premises) does not go here: it ships in its own
 extension, which EGM Office finds when both are installed. See
@@ -155,7 +156,7 @@ company themes) can bring one too, declared in their `package.json`: see
 | File | Contents |
 | --- | --- |
 | [`../vector-sprites.js`](../vector-sprites.js) | `window.EGMVectorSprites` (`V`): the characters, the bubbles, the classic office, the shape helpers, `V.addTheme`. |
-| `../vector-<name>.js` | One vector room. Models: [`../vector-modern.js`](../vector-modern.js), [`../vector-dim.js`](../vector-dim.js). |
+| `vector/<name>.js` | One vector room, named after its pixel theme. Models: [`vector/modern.js`](vector/modern.js), [`vector/dim.js`](vector/dim.js). |
 | [`../vector.js`](../vector.js) | Shows the running scene with the vector room of the current theme. Not to be changed for a theme. |
 
 `V.addTheme('<name>', {...})` takes the same name as the pixel theme. What it leaves out is drawn as
@@ -208,13 +209,12 @@ Rules, besides those below:
 - Every pose must read at the real size: look at the characters from the four sides, seated,
   asleep, angry and fallen.
 
-To add one: the file, then its `<script>` in [`../office.html`](../office.html) and
-[`../../dev/preview.html`](../../dev/preview.html), after `vector-sprites.js` and before
-`vector.js`; its placeholder in `../../extension.cjs`; its name in
-[`../../../tests/test_office.py`](../../../tests/test_office.py) and in the lists of
-[`../../engine/vector.test.ts`](../../engine/vector.test.ts) (files loaded, rooms, themes drawn in
-every pose); and the texts that name the three offices (`settings.rendererNote` and the help in
-`../locales/ui/`, `config.renderer` in `package.nls*.json`, both guides, the design document).
+To add one: `vector/<name>.js`, named after its pixel theme (the extension reads the folder: no list
+to update there), and its `<script>` line in [`../../dev/preview.html`](../../dev/preview.html), among
+those of `themes/vector/`. [`../../engine/vector.test.ts`](../../engine/vector.test.ts) loads every
+file of the folder; add the name to its lists of rooms (rooms drawn anew, every pose). Then the texts
+that name the three offices (`settings.rendererNote` and the help in `../locales/ui/`,
+`config.renderer` in `package.nls*.json`, both guides, the design document).
 Check it in the preview with « Rendu » on « Vectoriel », or `?renderer=vector`.
 
 ## Rules
