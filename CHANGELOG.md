@@ -1,8 +1,8 @@
 # Journal des modifications
 
-## Non publié
+## 0.58.1 — 2026-12-27
 
-### EGM Office
+### EGM Office (extension 0.58.1)
 
 - Sécurité des commandes de l'éléphant avec Codex CLI. Le bac à sable de Codex ne protège pas de ce qui
   est accepté : une commande ou une modification qu'il bloque peut être relancée sans lui. EGM Office
