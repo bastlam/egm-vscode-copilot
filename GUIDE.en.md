@@ -945,6 +945,8 @@ python3 -m egm_copilot.upstream --target latest
 Exit code 0 means the pinned revision is current; code 10 means a newer revision is
 available. The report identifies skills or personas added or removed, document-format
 changes, upstream files used by the adapter and EGM Office, and Office actions to add.
+`--json` prints the report as JSON or, when EGM is already current, an object
+containing `target`, `sha`, and `update_available: false`.
 
 The maintainer procedure is documented in
 [`egm-upstream-update`](.claude/skills/egm-upstream-update/SKILL.md).

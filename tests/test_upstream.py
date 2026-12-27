@@ -1,3 +1,6 @@
+from contextlib import redirect_stdout
+import io
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -87,6 +90,14 @@ class UpstreamTargetTests(unittest.TestCase):
         with patch("egm_copilot.upstream.resolve_target", return_value=("v9.0.0", "f" * 40)), \
                 patch("egm_copilot.upstream.compare", return_value=report):
             self.assertEqual(upstream.main(["--target", "latest"]), upstream.UPDATE_AVAILABLE)
+
+    def test_json_reports_current_revision_without_comparing(self):
+        with patch.object(upstream, "compare") as compare, redirect_stdout(io.StringIO()) as output:
+            self.assertEqual(upstream.main(["--target", upstream.REVISION, "--json"]), 0)
+        self.assertEqual(json.loads(output.getvalue()), {
+            "target": upstream.REVISION[:12], "sha": upstream.REVISION, "update_available": False,
+        })
+        compare.assert_not_called()
 
 
 if __name__ == "__main__":
