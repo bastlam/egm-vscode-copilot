@@ -42,7 +42,6 @@
   .btn small { display:block; color:var(--muted); font-size:12px; margin-top:2px; } .btn.p small { color:#dbe9f7; }
   .tabs { flex:none; display:flex; border-top:1px solid var(--border); background:var(--card); padding:6px 0 18px; }
   .tabs div { flex:1; text-align:center; font-size:11px; color:var(--muted); } .tabs div span { display:block; font-size:20px; } .tabs .on { color:var(--link); }
-  .tabs .off { opacity:.35; }
   .tabs .badge { position:relative; } .tabs .badge::after { content:"1"; position:absolute; top:-2px; left:calc(50% + 8px); background:var(--wait); color:#2b2000; border-radius:99px; font-size:10px; font-weight:700; padding:0 5px; }
   .full { padding:0; gap:0; }
   .sheetbar { flex:none; display:flex; align-items:center; gap:10px; padding:10px 14px; border-bottom:1px solid var(--border); background:var(--card); }
@@ -105,7 +104,7 @@
     <div class="card"><div class="row"><span>📄</span><span class="sp">Dernier livrable : <code>brief.md</code></span><span class="link">Lire</span></div></div>
     <button class="btn s" style="margin-top:auto">⏹ Arrêter l'action</button>
   </div>
-  <div class="tabs"><div class="on"><span>🏢</span>Suivi</div><div class="off"><span>🧑‍🎓</span>Willy</div><div><span>▶️</span>Lancer</div><div><span>⚙️</span>Réglages</div></div>
+  <div class="tabs"><div class="on"><span>🏢</span>Suivi</div><div><span>▶️</span>Lancer</div><div><span>⚙️</span>Réglages</div></div>
 </div><figcaption><b>1 · Suivi.</b> La scène réelle en haut (touchez ⛶ pour la plein écran), puis l'étape, les goldfish et le dernier livrable. Arrêt de l'action en bas.</figcaption></figure>
 
 <!-- 2 Suivi, question en attente -->
@@ -120,7 +119,7 @@
     <div class="flowtxt"><span>Étape 5 sur 6</span><span>Validation</span></div>
     <div class="card"><div class="row"><span class="dot ok"></span><span class="sp">Goldfish · 4 rapports reçus</span><small>lire</small></div><div class="row"><span>📄</span><span class="sp"><code>discussion_summary.md</code></span><span class="link">Lire</span></div></div>
   </div>
-  <div class="tabs"><div class="on badge"><span>🏢</span>Suivi</div><div><span>🧑‍🎓</span>Willy</div><div><span>▶️</span>Lancer</div><div><span>⚙️</span>Réglages</div></div>
+  <div class="tabs"><div class="on badge"><span>🏢</span>Suivi</div><div><span>▶️</span>Lancer</div><div><span>⚙️</span>Réglages</div></div>
 </div><figcaption><b>2 · Suivi avec question.</b> Même écran, l'éléphant attend : une carte jaune mène à la question en plein écran. Notification push équivalente, neutre par défaut.</figcaption></figure>
 
 <!-- 3 Scène plein écran paysage -->
@@ -238,7 +237,7 @@
     <button class="btn">📝 Rédiger<small>Écrire une spécification</small></button>
     <button class="btn">🔍 Revue · 🔁 Boucle de revue<small>Choisir un document proposé</small></button>
   </div>
-  <div class="tabs"><div><span>🏢</span>Suivi</div><div class="off"><span>🧑‍🎓</span>Willy</div><div class="on"><span>▶️</span>Lancer</div><div><span>⚙️</span>Réglages</div></div>
+  <div class="tabs"><div><span>🏢</span>Suivi</div><div class="on"><span>▶️</span>Lancer</div><div><span>⚙️</span>Réglages</div></div>
 </div><figcaption><b>10 · Lancer.</b> Les suites calculées par « Et maintenant ? » en premier, puis les actions. La scène au repos (goldfish endormis) reste visible.</figcaption></figure>
 
 <!-- 11 Confirmation de lancement -->
@@ -263,7 +262,7 @@
     <div class="card"><div class="row"><span class="dot ok"></span><span class="sp">Dernière étape connue</span><small>Relecture</small></div><div class="row"><span class="dot"></span><span class="sp">Question en attente ?</span><small>inconnu</small></div></div>
     <span class="muted">Vous serez prévenu dès que le poste se reconnecte.</span>
   </div>
-  <div class="tabs"><div class="on"><span>🏢</span>Suivi</div><div class="off"><span>🧑‍🎓</span>Willy</div><div><span>▶️</span>Lancer</div><div><span>⚙️</span>Réglages</div></div>
+  <div class="tabs"><div class="on"><span>🏢</span>Suivi</div><div><span>▶️</span>Lancer</div><div><span>⚙️</span>Réglages</div></div>
 </div><figcaption><b>12 · Poste hors ligne.</b> Dernier état grisé, heure indiquée, commandes désactivées : le téléphone n'invente rien.</figcaption></figure>
 
 <!-- 13 Appairage -->
