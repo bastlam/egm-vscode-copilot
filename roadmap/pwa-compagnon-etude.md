@@ -38,7 +38,7 @@ droits). Le téléphone n'est qu'une télécommande et un écran.
 
 | Élément | Où | Ce que ça apporte au compagnon |
 | --- | --- | --- |
-| Événements du moteur | [`engine.ts`](../office/engine/engine.ts) (`emitEvent`, type `EgmEvent`), `events.jsonl` du run | Flux déjà structuré : `run.start`, `gate`, `question`, `approval`, `goldfish.*`, `deliverable`, `run.end`… C'est la matière du suivi. |
+| Événements du moteur | [`engine.ts`](../office/engine/engine.ts) (`emitEvent`, type `OfficeEvent`), `events.jsonl` du run | Flux déjà structuré : `run.start`, `gate`, `question`, `approval`, `goldfish.*`, `deliverable`, `run.end`… C'est la matière du suivi. |
 | Pont panneau | [`extension.cjs`](../office/extension.cjs) : `post()`, `onMessage()`, `current`, `transcript`, `pendingAsk` | Le panneau n'est qu'**un client** de messages (`event`, `restore`, `ask`, `askDone`, `answered`). Un second client est naturel. |
 | Messages du panneau vers l'extension | `answer`, `approval`, `stop`, `resume`, `next.start`, `start`, `help.*`, `read`, `open` | Les « commandes » que le téléphone devra émettre existent déjà. |
 | Reprise d'affichage | message `ready` → `restore` + `activity` + `pendingAsk` | Modèle exact de ce que le téléphone doit recevoir à la connexion. |
@@ -169,7 +169,7 @@ Règles d'écran retenues :
 Réutiliser le vocabulaire existant plutôt que d'en inventer un :
 
 - **poste vers téléphone** : `state` (instantané, équivalent de `restore`), `event` (événement projeté), `ask` / `askDone`, `approval`, `help.models`, `help.reply`, `next`, `actions` ;
-- **téléphone vers poste** : `answer`, `approval`, `help.ask`, `start`, `next.start`, `stop`, `read`.
+- **téléphone vers poste** : `answer`, `approval`, `help.open`, `help.send`, `help.stop`, `help.close`, `start`, `next.start`, `stop`, `read`.
 
 Chaque commande porte un `id` unique et un identifiant de la **question visée** : une réponse à une question déjà close est refusée (idempotence et protection contre la double réponse).
 
@@ -194,7 +194,7 @@ Le compagnon ajoute un **accès distant à un poste qui exécute un agent avec d
 | Relais curieux ou compromis, avec client intact | Lecture des questions, extraits de documents ; envoi de fausses commandes | Chiffrement de bout en bout ; commandes signées par le téléphone et vérifiées par l'extension |
 | Distribution de la PWA compromise | Code malveillant accédant aux données déchiffrées et aux commandes sur le téléphone | Hébergement et distribution du client de confiance, mises à jour comprises ; le chiffrement des échanges ne protège pas contre un client compromis |
 | Téléphone perdu ou volé | Réponses, autorisations, lancement d'actions | Appairage révocable depuis le poste ; verrouillage de la PWA ; durée de session limitée |
-| Appairage détourné (code deviné, hameçonnage) | Un tiers pilote le poste | Code à usage unique, court, expirant en quelques minutes ; confirmation sur le poste |
+| Appairage détourné (QR intercepté, hameçonnage) | Un tiers pilote le poste | QR à secret aléatoire, à usage unique et expirant en 5 minutes ; confirmation sur le poste |
 | Autorisation de commande à distance | **Exécution de code sur le poste** | Droit **séparé et désactivé par défaut** ; jamais de « toujours autoriser » depuis le téléphone ; détail complet de la commande |
 | Lancement d'action à distance | Consommation de requêtes, écritures dans le projet | Droit séparé ; liste blanche des actions ; confirmation avec coût ; plafond d'actions par heure |
 | Rejeu d'une commande | Double réponse ou double lancement | `id` unique, question visée, horodatage borné |
@@ -203,10 +203,10 @@ Le compagnon ajoute un **accès distant à un poste qui exécute un agent avec d
 
 ### 6.2 Appairage
 
-1. Sur le poste : **EGM Office : Appairer un téléphone** affiche un QR code et un code à six chiffres, valables 5 minutes.
+1. Sur le poste : **EGM Office : Appairer un téléphone** affiche un QR code à usage unique, valable 5 minutes.
 2. Le téléphone l'ouvre : il génère une paire de clés (WebCrypto) et envoie sa clé publique.
 3. Le poste **affiche le nom du téléphone et demande confirmation** (VS Code) avant d'accepter.
-4. Un secret partagé de chiffrement est dérivé et transmis **dans le fragment de l'URL** du QR (`#…`), jamais envoyé au serveur.
+4. Le secret aléatoire de chiffrement est inclus **dans le fragment de l'URL** encodée par le QR (`#…`), qui n'est jamais envoyé au serveur.
 5. Révocation : commande **EGM Office : Gérer les téléphones**, effet immédiat côté extension (elle ignore les commandes de la clé révoquée).
 
 ### 6.3 Droits
@@ -245,7 +245,7 @@ Le coût est réel (clés, perte de l'appairage, pas de recherche côté serveur
 - Un **numéro de protocole** distinct de la version de l'extension. Le serveur refuse un poste ou une PWA trop anciens avec un message clair, plutôt que de mal interpréter.
 - La PWA est servie par le serveur : elle se met à jour avec lui (le service worker vérifie la version à chaque ouverture).
 - **Releases :** l'image Docker est construite et publiée par le workflow Release, avec la même attestation que le VSIX. À intégrer au skill `egm-release`.
-- **Suivi d'EGM amont :** un nouveau type d'événement ou d'action doit être connu du compagnon ; l'ajouter à la liste de contrôle de `egm-upstream-update`. Le piège habituel (lecture par texte, voir [`roadmap-decoupage.md`](roadmap-decoupage.md)) vaut aussi ici : un test doit comparer les types d'événements projetés à `EgmEvent`.
+- **Suivi d'EGM amont :** un nouveau type d'événement ou d'action doit être connu du compagnon ; l'ajouter à la liste de contrôle de `egm-upstream-update`. Le piège habituel (lecture par texte, voir [`roadmap-decoupage.md`](roadmap-decoupage.md)) vaut aussi ici : un test doit comparer les types d'événements projetés à `OfficeEvent`.
 - **Lien avec le découpage de `extension.cjs` :** le module `companion.cjs` doit se brancher sur un point d'entrée unique des événements. Si le lot de découpage touchant `post()` est en cours, **le faire d'abord** ou s'y accrocher, pour ne pas multiplier les points d'accroche.
 
 ## 9. Tests

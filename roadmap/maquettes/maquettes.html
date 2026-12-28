@@ -68,7 +68,6 @@
   .md table { border-collapse:collapse; width:100%; font-size:13px; } .md th, .md td { border:1px solid var(--border); padding:5px 7px; text-align:left; } .md th { background:var(--card2); }
   code { background:var(--card2); padding:1px 5px; border-radius:5px; font-size:13px; }
   .pre { background:#15141a; border:1px solid var(--border); border-radius:10px; padding:10px; font:12px/1.5 ui-monospace, monospace; white-space:pre-wrap; }
-  .comment { border-left:3px solid #6a9955; background:#1d2a1d; padding:6px 10px; border-radius:0 8px 8px 0; color:#b9d8a8; font-size:13px; }
   .cost { font-size:12px; color:var(--muted); display:flex; gap:8px; align-items:center; }
   .chip { background:var(--card2); border:1px solid var(--border); border-radius:99px; padding:3px 10px; font-size:12px; color:var(--fg); white-space:nowrap; }
   .sheet { position:absolute; left:0; right:0; bottom:0; background:var(--card); border-top:1px solid var(--border); border-radius:20px 20px 0 0; padding:16px 16px 26px; display:flex; flex-direction:column; gap:10px; box-shadow:0 -10px 30px #000a; }
@@ -186,15 +185,14 @@
     <p class="muted">Écrit par l'éléphant · il y a 3 min · 2 140 mots</p>
     <h3>Périmètre de la v1</h3>
     <ul><li>Paiement par carte (3-D Secure)</li><li>Remboursement total ou partiel</li><li>Webhooks signés</li></ul>
-    <div class="comment">💬 Votre commentaire : préciser les devises acceptées.</div>
     <h3>Risques</h3>
     <table><tr><th>Risque</th><th>Impact</th></tr><tr><td>Clés d'API exposées</td><td>Élevé</td></tr><tr><td>Latence des webhooks</td><td>Moyen</td></tr></table>
     <h3>Exemple d'appel</h3>
     <div class="pre">POST /v1/payments
 { "amount": 1990, "currency": "eur" }</div>
   </div>
-  <div class="foot" style="flex-direction:row"><button class="btn s" style="flex:1">💬 Commenter</button><button class="btn s" style="flex:1">🧑‍🎓 Demander à Willy</button></div>
-</div><figcaption><b>7 · Document plein écran.</b> Rapports et livrables en lecture seule (Markdown assaini), commentaires <code>&lt;!-- --&gt;</code> destinés à l'éléphant, accès direct à Willy. Hors du projet : jamais envoyé.</figcaption></figure>
+  <div class="foot"><button class="btn s">🧑‍🎓 Demander à Willy</button></div>
+</div><figcaption><b>7 · Document plein écran.</b> Rapports et livrables en lecture seule (Markdown assaini), accès direct à Willy. Hors du projet : jamais envoyé.</figcaption></figure>
 
 <!-- 8 Liste des documents -->
 <figure><div class="phone" id="s08">
@@ -270,14 +268,14 @@
   <div class="status"><span>9:30</span><span>●●● 5G ▮</span></div>
   <div class="sheetbar"><span class="x">←</span><span class="grow">Appairer ce téléphone</span></div>
   <div class="content" style="gap:12px;align-items:stretch">
-    <p>Sur l'ordinateur, lancez <b>EGM Office : Appairer un téléphone</b>, puis scannez le code.</p>
+    <p>Sur l'ordinateur, lancez <b>EGM Office : Appairer un téléphone</b>, puis scannez le QR code.</p>
     <div class="qr" id="qr"></div>
-    <div class="card" style="text-align:center"><span class="muted">ou saisissez le code</span><div style="font-size:28px;letter-spacing:6px;font-weight:700">482 913</div><span class="muted">valable 5 minutes</span></div>
+    <div class="card" style="text-align:center"><span class="muted">QR à usage unique · valable 5 minutes</span></div>
     <div class="input">Nom de ce téléphone : Pixel de Marie</div>
     <span class="muted">Le poste vous demandera de confirmer. Le contenu des échanges est chiffré : le serveur ne le lit pas.</span>
   </div>
   <div class="foot"><button class="btn p">Scanner le QR code</button></div>
-</div><figcaption><b>13 · Appairage.</b> QR code ou code à six chiffres à usage unique, nom du téléphone, confirmation côté VS Code.</figcaption></figure>
+</div><figcaption><b>13 · Appairage.</b> QR code à usage unique et temporaire, nom du téléphone, confirmation côté VS Code.</figcaption></figure>
 
 <!-- 14 Réglages -->
 <figure><div class="phone" id="s14">
