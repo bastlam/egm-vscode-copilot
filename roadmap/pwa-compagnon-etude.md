@@ -172,6 +172,16 @@ Réutiliser le vocabulaire existant plutôt que d'en inventer un :
 
 Chaque commande porte un `id` unique et un identifiant de la **question visée** : une réponse à une question déjà close est refusée (idempotence et protection contre la double réponse).
 
+### 5.2 Thèmes
+
+Oui, c'est prévu, avec les mêmes thèmes que l'extension (`office/media/themes/` : bureau classique, moderne, tamisé, aléatoire, **aucun thème**) et les deux rendus (vectoriel, pixel art) :
+
+- **Le thème suit celui du poste** : il est envoyé dans l'état (`config`) et appliqué à la scène ; la personne peut en choisir un autre dans les réglages de la PWA (écran 14), mémorisé sur le téléphone.
+- **Sans thème, pas de scène** : la PWA fait comme l'extension et affiche l'icône d'état (personnage de face, bulle, cadre coloré) à la place de la pièce, avec la même règle pour les questions plein écran.
+- **Couleurs de l'interface** : clair/sombre selon le téléphone (`prefers-color-scheme`), avec les mêmes variables que le panneau.
+- **Thèmes d'entreprise** ([`COMPANY-THEMES.md`](../office/media/themes/COMPANY-THEMES.md)) : à servir par le serveur seulement s'ils sont embarqués dans l'état ; question ouverte à trancher au lot 0.
+- Coût à surveiller : le rendu vectoriel est plus gourmand que le pixel art ; pause quand l'écran est masqué ou en économie d'énergie.
+
 ## 6. Sécurité (le sujet central)
 
 Le compagnon ajoute un **accès distant à un poste qui exécute un agent avec des droits d'écriture**. C'est la partie la plus risquée de l'étude.
