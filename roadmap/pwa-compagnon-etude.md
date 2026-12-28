@@ -91,15 +91,15 @@ Un petit service, **dans ce dépôt** (`companion/`), sans état critique :
 - **Fichiers statiques** de la PWA ;
 - **Stockage** : SQLite (volume Docker) pour appairages, abonnements push et clés publiques ; **aucun contenu en clair** de questions ou de documents.
 
-Image publiée avec les releases (GHCR), versionnée avec le protocole (section 8).
+Image publiée manuellement sur GHCR, avec sa propre version et son propre tag ; compatibilité du protocole suivie séparément (section 8).
 
 ### 4.3 PWA (téléphone)
 
 HTML/JS sans framework ni bundler, comme le panneau, pour rester dans l'esprit du dépôt :
 
-- `manifest.webmanifest`, icône du goldfish ([`icon.png`](../office/media/icon.png)), `display: standalone` ;
+- `manifest.webmanifest`, copie de l'icône du goldfish ([`icon.png`](../office/media/icon.png)), `display: standalone` ;
 - **service worker** : coque hors-ligne, réception des notifications push, mise en cache du dernier état ;
-- **réutilise** [`markdown.js`](../office/media/markdown.js), les textes [`locales/ui`](../office/media/locales/ui) et les thèmes de couleurs ; la **scène du bureau reste visible** (section 5.1) : elle est un canvas autonome ([`scene.js`](../office/media/scene.js), sprites, thèmes), à reprendre tel quel.
+- reprend par copie dans `companion/` [`markdown.js`](../office/media/markdown.js), les textes [`locales/ui`](../office/media/locales/ui) et les thèmes de couleurs ; la **scène du bureau reste visible** (section 5.1) : son canvas autonome ([`scene.js`](../office/media/scene.js), sprites, thèmes) est également copié. Ces copies sont maintenues indépendamment, sans dépendance de construction ou d'exécution à `office/` ; les corrections, notamment de sécurité, doivent être reportées dans chaque copie concernée.
 
 ### 4.4 Réglages de l'extension
 
@@ -199,7 +199,7 @@ Le compagnon ajoute un **accès distant à un poste qui exécute un agent avec d
 | Lancement d'action à distance | Consommation de requêtes, écritures dans le projet | Droit séparé ; liste blanche des actions ; confirmation avec coût ; plafond d'actions par heure |
 | Rejeu d'une commande | Double réponse ou double lancement | `id` unique, question visée, horodatage borné |
 | Fuite par les notifications push | Texte de question sur l'écran verrouillé | Notification **neutre par défaut** (« l'éléphant attend ») ; contenu seulement si la personne le demande |
-| Contenu hostile dans un document lu | Injection dans la PWA | Markdown assaini (celui de `markdown.js`), CSP stricte, pas de HTML brut |
+| Contenu hostile dans un document lu | Injection dans la PWA | Markdown assaini (copie de `markdown.js`), CSP stricte, pas de HTML brut |
 
 ### 6.2 Appairage
 
@@ -244,7 +244,7 @@ Le coût est réel (clés, perte de l'appairage, pas de recherche côté serveur
 
 - Un **numéro de protocole** distinct de la version de l'extension. Le serveur refuse un poste ou une PWA trop anciens avec un message clair, plutôt que de mal interpréter.
 - La PWA est servie par le serveur : elle se met à jour avec lui (le service worker vérifie la version à chaque ouverture).
-- **Releases :** l'image Docker est construite et publiée par le workflow Release, avec la même attestation que le VSIX. À intégrer au skill `egm-release`.
+- **Livraison :** l'image Docker est construite et publiée manuellement sur GHCR, avec une version et un préfixe de tag propres. Le workflow Release (`release.yml`) et le skill `egm-release` restent inchangés ; licence et attestation de l'image restent à trancher (section 11, question 10).
 - **Suivi d'EGM amont :** un nouveau type d'événement ou d'action doit être connu du compagnon ; l'ajouter à la liste de contrôle de `egm-upstream-update`. Le piège habituel (lecture par texte, voir [`roadmap-decoupage.md`](roadmap-decoupage.md)) vaut aussi ici : un test doit comparer les types d'événements projetés à `OfficeEvent`.
 - **Lien avec le découpage de `extension.cjs` :** le module `companion.cjs` doit se brancher sur un point d'entrée unique des événements. Si le lot de découpage touchant `post()` est en cours, **le faire d'abord** ou s'y accrocher, pour ne pas multiplier les points d'accroche.
 
@@ -279,9 +279,9 @@ Ordre indicatif : 0, 1, 2 forment le **minimum utile**. 3 et 5 sont les plus sen
 ## 11. Questions à trancher
 
 1. **Chiffrement de bout en bout dès le départ ?** Recommandé : **oui** (section 6.4).
-2. **Où vit le serveur ? (tranché)** Dans ce dépôt, sous `companion/`, **isolé de l'extension** : `package.json` et lockfile propres (dépendances serveur incluses), aucune dépendance ajoutée à `office/package.json`, `companion/` exclu du VSIX et du paquet Python, CI à filtres de chemins, image Docker, version et préfixe de tag propres. Seule la spec du protocole est partagée. L'image Docker est publiée manuellement : le skill `egm-release` et `release.yml` restent inchangés (le serveur garde son tag et sa version propres). Extraction vers un dépôt séparé possible plus tard si les cadences divergent.
+2. **Où vit le serveur ? (tranché)** Dans ce dépôt, sous `companion/`, **isolé de l'extension** : `package.json` et lockfile propres (dépendances serveur incluses), aucune dépendance ajoutée à `office/package.json`, `companion/` exclu du VSIX et du paquet Python, CI à filtres de chemins, image Docker, version et préfixe de tag propres. Seule la spec du protocole est partagée ; les ressources PWA issues d'EGM Office sont copiées et maintenues indépendamment (section 4.3). L'image Docker est publiée manuellement : le skill `egm-release` et `release.yml` restent inchangés (le serveur garde son tag et sa version propres). Extraction vers un dépôt séparé possible plus tard si les cadences divergent.
 3. **Transport poste vers serveur :** SSE + `POST` (sans dépendance, recommandé) ou WebSocket ?
-4. **Langage du serveur :** Node (même langage que l'extension, partage de `markdown.js` et des locales, recommandé) ou Python (comme l'installateur) ?
+4. **Langage du serveur :** Node (même langage que l'extension, recommandé) ou Python (comme l'installateur) ? La PWA reprend `markdown.js` et les locales par copie dans les deux cas (section 4.3).
 5. **Authentification de la personne côté serveur :** appairage seul (recommandé) ou aussi un compte du fournisseur d'identité de l'hébergement existant ? Dépend de ce que l'infrastructure propose déjà.
 6. **Scène sur le téléphone :** reprise du vrai canvas (`scene.js`) comme sur les maquettes (recommandé) ; reste à mesurer le coût en batterie et à prévoir une pause quand l'écran est masqué ou en économie d'énergie.
 7. **Plusieurs postes ou projets par téléphone ?** Recommandé : oui dès le lot 1, c'est peu coûteux et change le modèle de données.
@@ -298,7 +298,7 @@ Ordre indicatif : 0, 1, 2 forment le **minimum utile**. 3 et 5 sont les plus sen
 | Web Push peu fiable sur iOS | Moyenne | Documenter l'ajout à l'écran d'accueil ; repli sur ouverture manuelle et Apprise |
 | Dérive entre les événements du moteur et la projection | Moyenne | Test de couverture des types d'événements, suivi dans la mise à jour amont |
 | Croissance de `extension.cjs` | Moyenne | Module `companion.cjs` isolé, point d'entrée unique des événements, lot de découpage en amont |
-| Coût d'entretien d'un troisième artefact | Moyenne | Image minimale, publication automatique, protocole versionné |
+| Coût d'entretien d'un troisième artefact | Moyenne | Image minimale, procédure de publication manuelle documentée, protocole versionné |
 
 ## 13. Recommandation
 
