@@ -171,7 +171,7 @@ Réutiliser le vocabulaire existant plutôt que d'en inventer un :
 - **poste vers téléphone** : `state` (instantané, équivalent de `restore`), `event` (événement projeté), `ask` / `askDone`, `approval`, `help.models`, `help.reply`, `next`, `actions`. Le message `answered` du panneau est converti en `askDone` mobile, avec l'identifiant de la question et la réponse retenue ;
 - **téléphone vers poste** : `answer`, `approval`, `help.open`, `help.send`, `help.stop`, `help.close`, `start`, `next.start`, `stop`, `read`.
 
-Chaque commande porte un `id` unique. Seules celles qui ciblent une question portent aussi son identifiant : les commandes indépendantes (`start`, `next.start`, `stop`, `read`) n'en exigent pas. Une réponse à une question déjà close est refusée (idempotence et protection contre la double réponse).
+Chaque commande porte un `id` unique. Seules celles qui ciblent une question portent aussi son identifiant : les commandes indépendantes (`start`, `next.start`, `read`) n'en exigent pas. La commande `stop` porte en plus le `runId` de l'action visée ; l'extension refuse l'arrêt si aucun `runId` courant ne correspond à cette cible. Une réponse à une question déjà close est refusée (idempotence et protection contre la double réponse).
 
 ### 5.2 Thèmes
 
