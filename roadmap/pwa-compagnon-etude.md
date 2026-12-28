@@ -276,6 +276,20 @@ Un lot = une branche = une PR livrable seule. Chacun laisse l'extension inchang�
 
 Ordre indicatif : 0, 1, 2 forment le **minimum utile**. 3 et 5 sont les plus sensibles ; ne les livrer qu'après le durcissement des bases (revue de sécurité à la fin du lot 2 et du lot 7).
 
+### 10.1 Lien avec le découpage de `extension.cjs` et `panel.js`
+
+Voir [`roadmap-decoupage.md`](roadmap-decoupage.md). Le compagnon n'a besoin que d'une partie du découpage, et seulement de façon progressive.
+
+| Étape du compagnon | Découpage conseillé avant | Pourquoi |
+| --- | --- | --- |
+| Lot 0 (cadrage) | Aucun, en parallèle de **lot 0 du découpage** (garde-fous) | Aucune ligne de code touchée ; les garde-fous rendent la suite sûre |
+| Lots 1 et 2 (socle, réponses) | **A3** (`panel-host.cjs`) conseillé, pas obligatoire | `post()` devient le point d'entrée unique des événements. Sans A3, brancher `companion.cjs` sur l'actuel `post()` avec une seule fonction `emit(event)`, et rebrancher à la fin d'A3 |
+| Lots 3 et 5 (autorisations, lancement) | **A5** (`runs.cjs`, risque élevé) **obligatoire** | Ils pilotent `start`, `stop`, `launch` et l'état de l'exécution ; des tests de non-régression y sont indispensables |
+| Lot 4 (Willy) | **A4** (`willy.cjs`, `opinions.cjs`) conseillé | Le flux `help.*` y est isolé |
+| Tout le reste (A1, A2, partie B) | Indépendant | La PWA a sa propre interface ; avant ou après sans gêne |
+
+Si le découpage n'est pas fait avant les lots 1 et 2 : **un seul point d'accroche** (`emit(event)` appelé depuis `post()`), toute la logique dans `companion.cjs` avec une interface étroite (`onEvent`, `onCommand`), et ne rien disperser dans `extension.cjs`. Le coût est une réécriture de l'accroche plus tard et des conflits de fusion sur `extension.cjs`.
+
 ## 11. Questions à trancher
 
 1. **Chiffrement de bout en bout dès le départ ?** Recommandé : **oui** (section 6.4).
