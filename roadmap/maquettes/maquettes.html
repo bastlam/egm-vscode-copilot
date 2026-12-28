@@ -51,6 +51,7 @@
   .wchar { position:relative; flex:none; width:calc(100px * var(--k)); height:calc(120px * var(--k)); background:url(img/scene-work.png) no-repeat; background-size:calc(1057px * var(--k)) auto; background-position:calc(-488px * var(--k)) calc(-185px * var(--k)); border-radius:8px; }
   .wchar.hd { --k:.55; }
   .wchar::after { content:"?"; position:absolute; right:-4px; top:-6px; width:22px; height:22px; border-radius:50%; background:#fff; color:#d9a400; font:700 15px/22px system-ui; text-align:center; box-shadow:0 1px 4px #0006; }
+  .stage { display:flex; flex-direction:column; align-items:center; gap:4px; } .stage img { width:230px; border-radius:10px; } .stage.sm img { width:150px; } .stage small { color:var(--muted); font-size:12px; }
   .asker { display:flex; align-items:center; gap:12px; }
   .asker .char { --k:.85; }
   .asker b { display:block; font-size:16px; } .asker small { color:var(--muted); font-size:12px; }
@@ -132,7 +133,7 @@
   <div class="status"><span>9:47</span><span>●●● 5G ▮</span></div>
   <div class="sheetbar"><span class="x">←</span><span class="grow">Question de l'éléphant</span></div>
   <div class="content md">
-    <div class="asker"><span class="char"></span><div><b>L'éléphant vous pose une question</b><small>Brainstorm · étape 5 sur 6</small></div></div>
+    <div class="stage"><img src="img/now-question.png" alt="L'éléphant pose une question"><small>Brainstorm · étape 5 sur 6</small></div>
     <h2>Valider le périmètre de la v1 ?</h2>
     <p>Les goldfish s'accordent sur trois blocs : <b>paiement par carte</b>, <b>remboursement</b> et <b>webhooks</b>. Le <b>paiement récurrent</b> est reporté en v2.</p>
     <ul><li>Quatre rapports reçus, aucun désaccord bloquant</li><li>Un risque : la gestion des clés d'API</li></ul>
@@ -143,14 +144,14 @@
     <button class="btn">C · Autre réponse…</button>
   </div>
   <div class="foot"><button class="btn s">🧑‍🎓 Demander de l'aide à Willy</button></div>
-</div><figcaption><b>4 · Question en plein écran (options).</b> L'énoncé en Markdown, les options en larges boutons, un accès aux documents, l'aide de Willy. Seul l'éléphant, avec sa bulle « ? », reste affiché, comme dans l'extension ; un tap rouvre la scène.</figcaption></figure>
+</div><figcaption><b>4 · Question en plein écran (options).</b> L'énoncé en Markdown, les options en larges boutons, un accès aux documents, l'aide de Willy. Comme dans l'extension, la scène laisse la place au seul personnage, de face, en grand, sans décor, avec sa bulle « ? » ; un tap rouvre la scène.</figcaption></figure>
 
 <!-- 5 Question ouverte avec confirmation -->
 <figure><div class="phone" id="s05">
   <div class="status"><span>9:48</span><span>●●● 5G ▮</span></div>
   <div class="sheetbar"><span class="x">←</span><span class="grow">Question de l'éléphant</span></div>
   <div class="content md">
-    <div class="asker"><span class="char"></span><div><b>L'éléphant vous pose une question</b><small>Brainstorm · question ouverte</small></div></div>
+    <div class="stage"><img src="img/now-question.png" alt="L'éléphant pose une question"><small>Brainstorm · question ouverte</small></div>
     <h2>Quel public vise la v1 ?</h2>
     <p>Décrivez en quelques phrases les utilisateurs et leur principal besoin.</p>
     <textarea style="min-height:190px">Des développeurs de petites boutiques en ligne qui veulent encaisser par carte sans gérer la conformité…</textarea>
@@ -164,8 +165,9 @@
 <!-- 6 Willy -->
 <figure><div class="phone" id="s06">
   <div class="status"><span>9:49</span><span>●●● 5G ▮</span></div>
-  <div class="sheetbar"><span class="x">←</span><span class="grow">Willy, votre aide</span><span class="wchar hd"></span></div>
+  <div class="sheetbar"><span class="x">←</span><span class="grow">Willy, votre aide</span></div>
   <div class="content">
+    <div class="stage sm"><img src="img/now-willy.png" alt="Willy aide à répondre"></div>
     <div class="card" style="padding:8px 12px"><div class="row" style="border:0"><span class="sp"><small>Question de l'éléphant</small><br>Valider le périmètre de la v1 ?</span><span class="link">Voir ▾</span></div></div>
     <div class="bubble me">Le paiement récurrent est-il vraiment hors périmètre ? Qu'en disent les goldfish ?</div>
     <div class="bubble willy"><div class="who">Willy · lecture seule</div>Deux goldfish sur quatre le mentionnent, mais comme <b>amélioration</b> : le rapport « exemples » le range en v2, car il exige un stockage des cartes.<br><br>Je te conseille l'option <b>A</b>, avec une note sur la v2.</div>
@@ -173,7 +175,7 @@
     <div class="bubble willy"><div class="who">Willy · en train d'écrire…</div>Dans <code>goldfish_exemples.md</code>, section « Limites » ▍</div>
   </div>
   <div class="foot"><div class="cost"><span class="chip">claude-sonnet</span><span>1 requête par message</span><span class="link" style="margin-left:auto">changer</span></div><div class="input">Poser une question à Willy… <span style="margin-left:auto;color:var(--link)">➤</span></div><span class="muted" style="text-align:center">Willy conseille, c'est vous qui répondez à l'éléphant.</span></div>
-</div><figcaption><b>6 · Willy.</b> Conversation avec modèle et coût visibles avant envoi, question de l'éléphant repliable, vignette de la scène où Willy se lève. Les réponses arrivent en flux.</figcaption></figure>
+</div><figcaption><b>6 · Willy.</b> Conversation avec modèle et coût visibles avant envoi, question de l'éléphant repliable, Willy, de face et sans décor, à la place de l'éléphant. Les réponses arrivent en flux.</figcaption></figure>
 
 <!-- 7 Document -->
 <figure><div class="phone" id="s07">

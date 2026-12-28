@@ -122,7 +122,7 @@ Les maquettes sont dans [`maquettes/`](maquettes/) (source : [`maquettes.html`](
 
 Règles d'écran retenues :
 
-- **La scène reste visible** sur le suivi, la question en attente, le lancement et l'état hors ligne (grisée). Un tap sur ⛶ l'ouvre en **plein écran paysage**. Dans les écrans plein écran (question, Willy), **seul le personnage concerné reste affiché**, comme dans l'extension : l'éléphant avec sa bulle « ? » pour une question, **Willy** quand c'est lui qui répond. Pas de scène entière ; un tap la rouvre.
+- **La scène reste visible** sur le suivi, la question en attente, le lancement et l'état hors ligne (grisée). Un tap sur ⛶ l'ouvre en **plein écran paysage**. Dans les écrans plein écran (question, Willy), **seul le personnage concerné reste affiché**, comme dans l'extension : de face, en grand, **sans décor**, dans un cadre jaune avec sa bulle « ? » et une légende (l'éléphant pour une question, **Willy** quand c'est lui qui répond). Pas de scène entière ; un tap la rouvre.
 - **Les questions sont en plein écran**, options en larges boutons, avec confirmation pour une réponse libre.
 - **Les documents sont en plein écran** (lecteur et liste), en lecture seule.
 - Les **feuilles** (autorisation, confirmation) recouvrent l'écran sans le quitter.
