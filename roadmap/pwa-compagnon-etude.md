@@ -168,10 +168,10 @@ Règles d'écran retenues :
 
 Réutiliser le vocabulaire existant plutôt que d'en inventer un :
 
-- **poste vers téléphone** : `state` (instantané, équivalent de `restore`), `event` (événement projeté), `ask` / `askDone`, `approval`, `help.models`, `help.reply`, `next`, `actions` ;
+- **poste vers téléphone** : `state` (instantané, équivalent de `restore`), `event` (événement projeté), `ask` / `askDone`, `approval`, `help.models`, `help.reply`, `next`, `actions`. Le message `answered` du panneau est converti en `askDone` mobile, avec l'identifiant de la question et la réponse retenue ;
 - **téléphone vers poste** : `answer`, `approval`, `help.open`, `help.send`, `help.stop`, `help.close`, `start`, `next.start`, `stop`, `read`.
 
-Chaque commande porte un `id` unique et un identifiant de la **question visée** : une réponse à une question déjà close est refusée (idempotence et protection contre la double réponse).
+Chaque commande porte un `id` unique. Seules celles qui ciblent une question portent aussi son identifiant : les commandes indépendantes (`start`, `next.start`, `stop`, `read`) n'en exigent pas. Une réponse à une question déjà close est refusée (idempotence et protection contre la double réponse).
 
 ### 5.2 Thèmes
 
@@ -204,9 +204,9 @@ Le compagnon ajoute un **accès distant à un poste qui exécute un agent avec d
 ### 6.2 Appairage
 
 1. Sur le poste : **EGM Office : Appairer un téléphone** affiche un QR code à usage unique, valable 5 minutes.
-2. Le téléphone l'ouvre : il génère une paire de clés (WebCrypto) et envoie sa clé publique.
-3. Le poste **affiche le nom du téléphone et demande confirmation** (VS Code) avant d'accepter.
-4. Le secret aléatoire de chiffrement est inclus **dans le fragment de l'URL** encodée par le QR (`#…`), qui n'est jamais envoyé au serveur.
+2. Le téléphone l'ouvre : il génère une paire de clés (WebCrypto), puis envoie l'identifiant d'appairage, son nom, sa clé publique et une preuve HMAC-SHA-256 sur ces trois valeurs (encodage canonique et préfixe de domaine), avec une clé dédiée dérivée du secret du QR par HKDF-SHA-256.
+3. Le relais transmet la demande sans connaître le secret. L'extension vérifie la preuve et l'expiration de l'identifiant d'appairage ; seulement après validation, elle **affiche le nom et l'empreinte de la clé publique du téléphone et demande confirmation** (VS Code).
+4. Le secret aléatoire d'appairage est inclus **dans le fragment de l'URL** encodée par le QR (`#…`), qui n'est jamais envoyé au serveur ; dériver des clés distinctes pour l'authentification et le chiffrement.
 5. Révocation : commande **EGM Office : Gérer les téléphones**, effet immédiat côté extension (elle ignore les commandes de la clé révoquée).
 
 ### 6.3 Droits
@@ -269,8 +269,8 @@ Un lot = une branche = une PR livrable seule. Chacun laisse l'extension inchang�
 | **1. Socle** | Réglages `egmOffice.companion.enabled` (défaut `false`) et `egmOffice.companion.serverUrl`, serveur minimal (Docker), appairage confirmé et révocable immédiatement depuis le poste, expiration des codes d'appairage et des sessions, canal sortant de l'extension, **suivi en lecture seule** : accueil et suivi, état hors ligne | Voir l'avancement d'une vraie action sur un téléphone ; un téléphone révoqué ou une session expirée perd l'accès |
 | **2. Notifications et réponses** | Web Push ; écran Question ; réponse ; gestion de la double réponse ; expiration des commandes en attente et contrôle de leur fraîcheur par l'extension, même après reconnexion | Répondre à une validation depuis le téléphone ; une réponse expirée ou issue d'un téléphone révoqué est refusée |
 | **3. Autorisations** | Écran Autorisation, droit séparé, journal des décisions | Autoriser une commande à distance (option activée) |
-| **4. Willy** | Conversation, modèle, coût, flux | Poser une question à Willy depuis le téléphone |
-| **5. Lancer** | Actions, suites « Et maintenant ? », confirmation, plafond | Lancer un brainstorm ou une revue depuis le téléphone |
+| **4. Willy** | Conversation, modèle, coût, flux ; faire évoluer le moteur et le protocole `help.reply` pour transmettre les fragments de réponse au fil de l'eau | Poser une question à Willy depuis le téléphone et recevoir sa réponse en flux |
+| **5. Lancer** | Actions, suites « Et maintenant ? », confirmation, plafond ; séparer la collecte locale des paramètres (sélecteurs VS Code) de l'entrée de lancement commune, puis transmettre à celle-ci les paramètres mobiles validés | Lancer un brainstorm ou une revue depuis le téléphone sans interaction supplémentaire sur le poste |
 | **6. Lecture** | Rapports et livrables en lecture seule | Lire un rapport sur le téléphone |
 | **7. Durcissement** | Limites de débit, audit de sécurité et durcissement complémentaires, documentation, publication de l'image | Prêt à publier |
 
