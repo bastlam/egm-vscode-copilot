@@ -144,6 +144,7 @@ Règles d'écran retenues :
 - **La scène reste visible** sur le suivi, la question en attente, le lancement et l'état hors ligne (grisée). Un tap sur ⛶ l'ouvre en **plein écran paysage**. Dans les écrans plein écran (question, Willy), **seul le personnage concerné reste affiché**, comme dans l'extension : de face, en grand, **sans décor**, dans un cadre jaune avec sa bulle « ? » et une légende (l'éléphant pour une question, **Willy** quand c'est lui qui répond). Pas de scène entière ; un tap la rouvre.
 - **Les questions sont en plein écran**, options en larges boutons, avec confirmation pour une réponse libre.
 - **Les documents sont en plein écran** (lecteur et liste), en lecture seule.
+- **Barre d'onglets : Suivi, Willy, Lancer, Réglages.** L'onglet **Willy** ouvre la conversation d'aide (écran 6). Comme dans l'extension, Willy n'aide que **pendant une question** de l'éléphant (action à l'arrêt) : sans question en attente, l'onglet est **grisé** (un tap explique « Willy aide quand l'éléphant pose une question ») ; avec une question, il est actif, et le bouton « Demander de l'aide à Willy » des écrans 4 et 5 mène au même endroit. Il n'y a pas de conversation libre avec Willy hors question (hors périmètre de l'étude de Willy).
 - Les **feuilles** (autorisation, confirmation) recouvrent l'écran sans le quitter.
 
 | Maquette | Écran |
