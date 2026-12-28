@@ -46,6 +46,11 @@
   .full { padding:0; gap:0; }
   .sheetbar { flex:none; display:flex; align-items:center; gap:10px; padding:10px 14px; border-bottom:1px solid var(--border); background:var(--card); }
   .sheetbar .x { font-size:20px; width:32px; } .sheetbar .grow { flex:1; font-weight:600; }
+  .char { flex:none; width:calc(92px * var(--k)); height:calc(135px * var(--k)); background:url(img/scene-question.png) no-repeat; background-size:calc(704px * var(--k)) auto; background-position:calc(-302px * var(--k)) calc(-40px * var(--k)); image-rendering:auto; border-radius:12px; }
+  .char.hd { --k:.42; border-radius:8px; }
+  .asker { display:flex; align-items:center; gap:12px; }
+  .asker .char { --k:.85; }
+  .asker b { display:block; font-size:16px; } .asker small { color:var(--muted); font-size:12px; }
   .thumb { width:84px; border-radius:8px; overflow:hidden; border:1px solid var(--border); position:relative; flex:none; } .thumb img { width:100%; display:block; }
   .content { flex:1; overflow:hidden; padding:14px 16px; display:flex; flex-direction:column; gap:12px; }
   .content h2 { margin:0; font-size:18px; } .content p { margin:0; } .muted { color:var(--muted); font-size:13px; }
@@ -122,9 +127,9 @@
 <!-- 4 Question plein écran -->
 <figure><div class="phone" id="s04">
   <div class="status"><span>9:47</span><span>●●● 5G ▮</span></div>
-  <div class="sheetbar"><span class="x">←</span><span class="grow">Question de l'éléphant</span><div class="thumb"><img src="img/scene-wait.png" alt=""></div></div>
+  <div class="sheetbar"><span class="x">←</span><span class="grow">Question de l'éléphant</span></div>
   <div class="content md">
-    <span class="muted">Brainstorm · étape 5 sur 6</span>
+    <div class="asker"><span class="char"></span><div><b>L'éléphant vous pose une question</b><small>Brainstorm · étape 5 sur 6</small></div></div>
     <h2>Valider le périmètre de la v1 ?</h2>
     <p>Les goldfish s'accordent sur trois blocs : <b>paiement par carte</b>, <b>remboursement</b> et <b>webhooks</b>. Le <b>paiement récurrent</b> est reporté en v2.</p>
     <ul><li>Quatre rapports reçus, aucun désaccord bloquant</li><li>Un risque : la gestion des clés d'API</li></ul>
@@ -135,14 +140,14 @@
     <button class="btn">C · Autre réponse…</button>
   </div>
   <div class="foot"><button class="btn s">🧑‍🎓 Demander de l'aide à Willy</button></div>
-</div><figcaption><b>4 · Question en plein écran (options).</b> L'énoncé en Markdown, les options en larges boutons, un accès aux documents, l'aide de Willy. La scène se réduit à une vignette ; un tap la rouvre.</figcaption></figure>
+</div><figcaption><b>4 · Question en plein écran (options).</b> L'énoncé en Markdown, les options en larges boutons, un accès aux documents, l'aide de Willy. Seul l'éléphant, avec sa bulle « ? », reste affiché, comme dans l'extension ; un tap rouvre la scène.</figcaption></figure>
 
 <!-- 5 Question ouverte avec confirmation -->
 <figure><div class="phone" id="s05">
   <div class="status"><span>9:48</span><span>●●● 5G ▮</span></div>
-  <div class="sheetbar"><span class="x">←</span><span class="grow">Question de l'éléphant</span><div class="thumb"><img src="img/scene-wait.png" alt=""></div></div>
+  <div class="sheetbar"><span class="x">←</span><span class="grow">Question de l'éléphant</span></div>
   <div class="content md">
-    <span class="muted">Brainstorm · question ouverte</span>
+    <div class="asker"><span class="char"></span><div><b>L'éléphant vous pose une question</b><small>Brainstorm · question ouverte</small></div></div>
     <h2>Quel public vise la v1 ?</h2>
     <p>Décrivez en quelques phrases les utilisateurs et leur principal besoin.</p>
     <textarea style="min-height:190px">Des développeurs de petites boutiques en ligne qui veulent encaisser par carte sans gérer la conformité…</textarea>
@@ -156,7 +161,7 @@
 <!-- 6 Willy -->
 <figure><div class="phone" id="s06">
   <div class="status"><span>9:49</span><span>●●● 5G ▮</span></div>
-  <div class="sheetbar"><span class="x">←</span><span class="grow">Willy, votre aide</span><div class="thumb"><img src="img/scene-work.png" alt=""></div></div>
+  <div class="sheetbar"><span class="x">←</span><span class="grow">Willy, votre aide</span><span class="char hd"></span></div>
   <div class="content">
     <div class="card" style="padding:8px 12px"><div class="row" style="border:0"><span class="sp"><small>Question de l'éléphant</small><br>Valider le périmètre de la v1 ?</span><span class="link">Voir ▾</span></div></div>
     <div class="bubble me">Le paiement récurrent est-il vraiment hors périmètre ? Qu'en disent les goldfish ?</div>
