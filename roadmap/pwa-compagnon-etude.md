@@ -180,7 +180,8 @@ Le compagnon ajoute un **accès distant à un poste qui exécute un agent avec d
 
 | Menace | Conséquence | Parade |
 | --- | --- | --- |
-| Serveur compromis ou curieux | Lecture des questions, extraits de documents ; envoi de fausses commandes | Chiffrement de bout en bout ; commandes signées par le téléphone et vérifiées par l'extension |
+| Relais curieux ou compromis, avec client intact | Lecture des questions, extraits de documents ; envoi de fausses commandes | Chiffrement de bout en bout ; commandes signées par le téléphone et vérifiées par l'extension |
+| Distribution de la PWA compromise | Code malveillant accédant aux données déchiffrées et aux commandes sur le téléphone | Hébergement et distribution du client de confiance, mises à jour comprises ; le chiffrement des échanges ne protège pas contre un client compromis |
 | Téléphone perdu ou volé | Réponses, autorisations, lancement d'actions | Appairage révocable depuis le poste ; verrouillage de la PWA ; durée de session limitée |
 | Appairage détourné (code deviné, hameçonnage) | Un tiers pilote le poste | Code à usage unique, court, expirant en quelques minutes ; confirmation sur le poste |
 | Autorisation de commande à distance | **Exécution de code sur le poste** | Droit **séparé et désactivé par défaut** ; jamais de « toujours autoriser » depuis le téléphone ; détail complet de la commande |
@@ -213,7 +214,7 @@ Réglages proposés (tous dans `egmOffice.companion.*`) :
 
 ### 6.4 Chiffrement de bout en bout : option par défaut ou renoncer ?
 
-Le coût est réel (clés, perte de l'appairage, pas de recherche côté serveur, débogage plus dur). En contrepartie, il retire au serveur toute connaissance du contenu : on peut alors héberger sans confiance particulière. **Recommandation : l'avoir dès le lot 1**, car l'ajouter après casse le protocole. Voir question 1.
+Le coût est réel (clés, perte de l'appairage, pas de recherche côté serveur, débogage plus dur). En contrepartie, le relais ne voit pas le contenu en clair tant que les clients restent intacts. Mais le même serveur distribue la PWA et ses mises à jour : s'il est compromis, il peut servir un code malveillant qui lit les données après déchiffrement ou agit avec les droits du téléphone. Le chiffrement ne supprime donc pas la nécessité de faire confiance à l'hébergement et à la distribution du client. **Recommandation : l'avoir dès le lot 1**, car l'ajouter après casse le protocole. Voir question 1.
 
 ## 7. Cas limites
 
@@ -224,7 +225,7 @@ Le coût est réel (clés, perte de l'appairage, pas de recherche côté serveur
 - **Question relayée au chat (`askInChat`) :** non visible dans le compagnon (le chat est l'aide naturelle) ; l'indiquer clairement.
 - **VS Code distant (Remote SSH, Codespaces, WSL) :** l'extension s'exécute sur la machine distante ; la connexion sortante part de là, ce qui convient. Vérifier le `extensionKind`.
 - **Journal très long :** le téléphone ne reçoit qu'un résumé et les N derniers événements ; l'historique complet reste sur le poste.
-- **Documents volumineux :** lecture paginée ou tronquée, plafond de taille ; jamais d'envoi de fichiers hors du projet (même contrôle que `allowedFile`).
+- **Documents volumineux :** lecture paginée ou tronquée, plafond de taille ; jamais d'envoi de fichiers hors du projet. Pour la lecture distante, résoudre les chemins réels du projet et du fichier, puis vérifier que le fichier est contenu dans le projet réel, liens symboliques compris ; ne pas reprendre tel quel `allowedFile`, qui ne résout pas les liens. Éviter aussi qu'un lien soit remplacé entre la vérification et la lecture.
 - **Version du protocole différente entre poste, serveur et PWA :** voir section 8.
 - **iOS :** les notifications push exigent une PWA **ajoutée à l'écran d'accueil** (iOS 16.4 et plus) ; à documenter dans l'appairage.
 
@@ -242,7 +243,7 @@ Dans l'esprit des `fake-*.mjs` du dépôt :
 
 - **Projection :** événements enregistrés (`events.jsonl`) vers modèle mobile ; table de correspondance complète ; un type inconnu est ignoré sans casse.
 - **Serveur :** un faux poste et un faux téléphone qui parlent à un vrai serveur : appairage, relais, expiration, révocation, rejeu refusé.
-- **Extension :** `companion.cjs` testé avec un faux serveur ; commandes refusées sans le droit correspondant ; reconnexion ; file bornée.
+- **Extension :** `companion.cjs` testé avec un faux serveur ; révocation immédiate et expirations vérifiées côté poste, y compris après reconnexion ; commandes refusées sans le droit correspondant ; file bornée. Pour la lecture distante, refuser notamment un lien symbolique vers un fichier hors projet.
 - **Chiffrement :** vecteurs de test, enveloppe falsifiée refusée.
 - **PWA :** mêmes méthodes que `panel.test.ts` (DOM factice écrit à la main, ou `jsdom` en dépendance de développement seulement, à décider avec le lot 0 du découpage).
 - **Manuel :** parcours sur un vrai téléphone (iOS et Android), poste mis en veille, réseau coupé.
@@ -254,13 +255,13 @@ Un lot = une branche = une PR livrable seule. Chacun laisse l'extension inchang�
 | Lot | Contenu | Résultat vérifiable |
 | --- | --- | --- |
 | **0. Cadrage** | Trancher la section 11 ; modèle de menaces relu (agent relecteur et personne) ; choix du transport ; maquettes | Décisions consignées dans ce fichier |
-| **1. Socle** | Réglages `egmOffice.companion.enabled` (défaut `false`) et `egmOffice.companion.serverUrl`, serveur minimal (Docker), appairage, canal sortant de l'extension, **suivi en lecture seule** : accueil et suivi, état hors ligne | Voir l'avancement d'une vraie action sur un téléphone |
-| **2. Notifications et réponses** | Web Push ; écran Question ; réponse ; gestion de la double réponse | Répondre à une validation depuis le téléphone |
+| **1. Socle** | Réglages `egmOffice.companion.enabled` (défaut `false`) et `egmOffice.companion.serverUrl`, serveur minimal (Docker), appairage confirmé et révocable immédiatement depuis le poste, expiration des codes d'appairage et des sessions, canal sortant de l'extension, **suivi en lecture seule** : accueil et suivi, état hors ligne | Voir l'avancement d'une vraie action sur un téléphone ; un téléphone révoqué ou une session expirée perd l'accès |
+| **2. Notifications et réponses** | Web Push ; écran Question ; réponse ; gestion de la double réponse ; expiration des commandes en attente et contrôle de leur fraîcheur par l'extension, même après reconnexion | Répondre à une validation depuis le téléphone ; une réponse expirée ou issue d'un téléphone révoqué est refusée |
 | **3. Autorisations** | Écran Autorisation, droit séparé, journal des décisions | Autoriser une commande à distance (option activée) |
 | **4. Willy** | Conversation, modèle, coût, flux | Poser une question à Willy depuis le téléphone |
 | **5. Lancer** | Actions, suites « Et maintenant ? », confirmation, plafond | Lancer un brainstorm ou une revue depuis le téléphone |
 | **6. Lecture** | Rapports et livrables en lecture seule | Lire un rapport sur le téléphone |
-| **7. Durcissement** | Révocation, expirations, limites de débit, audit de sécurité, documentation, publication de l'image | Prêt à publier |
+| **7. Durcissement** | Limites de débit, audit de sécurité et durcissement complémentaires, documentation, publication de l'image | Prêt à publier |
 
 Ordre indicatif : 0, 1, 2 forment le **minimum utile**. 3 et 5 sont les plus sensibles ; ne les livrer qu'après le durcissement des bases (revue de sécurité à la fin du lot 2 et du lot 7).
 
@@ -290,4 +291,4 @@ Ordre indicatif : 0, 1, 2 forment le **minimum utile**. 3 et 5 sont les plus sen
 
 ## 13. Recommandation
 
-Commencer par le **lot 0**, puis livrer **1 et 2** : suivre et répondre depuis le téléphone, avec chiffrement de bout en bout, appairage confirmé sur le poste et notifications neutres. C'est le besoin le plus fréquent, le moins risqué, et il valide l'architecture (canal sortant, relais, projection). Willy (lot 4) suit naturellement. Les **autorisations de commandes et le lancement d'actions** (lots 3 et 5) ne viennent qu'ensuite, derrière des droits désactivés par défaut et après une revue de sécurité.
+Commencer par le **lot 0**, puis livrer **1 et 2** : suivre et répondre depuis le téléphone, avec chiffrement de bout en bout, appairage confirmé et révocable sur le poste, expiration des sessions et des commandes, et notifications neutres. C'est le besoin le plus fréquent, le moins risqué, et il valide l'architecture (canal sortant, relais, projection). Willy (lot 4) suit naturellement. Les **autorisations de commandes et le lancement d'actions** (lots 3 et 5) ne viennent qu'ensuite, derrière des droits désactivés par défaut et après une revue de sécurité.
