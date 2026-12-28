@@ -57,7 +57,7 @@ Deux contraintes de fond :
 
 1. **L'ordinateur reste l'autorité.** Le serveur n'exécute rien ; il relaie et mémorise le minimum. Toute commande est revalidée par l'extension avant d'agir.
 2. **Sortant uniquement.** L'extension ouvre la connexion vers le serveur ; aucun port ouvert sur le poste.
-3. **Désactivé par défaut, opt-in explicite.** Sans appairage, l'extension ne se connecte à rien et se comporte comme aujourd'hui.
+3. **Désactivé par défaut, opt-in explicite.** Le mode compagnon est un **réglage de l'extension, éteint par défaut** (section 4.4) : tant qu'il n'est pas activé et que l'URL du serveur n'est pas renseignée, l'extension ne se connecte à rien et se comporte comme aujourd'hui.
 4. **Le moins de pouvoir possible.** Chaque capacité du téléphone (répondre, autoriser une commande, lancer une action) est un droit à part, réglable, révocable.
 5. **Le serveur ne doit pas pouvoir lire le projet.** Chiffrement de bout en bout du contenu (section 6) ; le serveur ne voit que des enveloppes.
 6. **Dégradation propre.** Poste éteint, extension fermée ou réseau coupé : le téléphone l'affiche clairement et n'invente rien.
@@ -100,6 +100,25 @@ HTML/JS sans framework ni bundler, comme le panneau, pour rester dans l'esprit d
 - `manifest.webmanifest`, icône du goldfish ([`icon.png`](../office/media/icon.png)), `display: standalone` ;
 - **service worker** : coque hors-ligne, réception des notifications push, mise en cache du dernier état ;
 - **réutilise** [`markdown.js`](../office/media/markdown.js), les textes [`locales/ui`](../office/media/locales/ui) et les thèmes de couleurs ; la **scène du bureau reste visible** (section 5.1) : elle est un canvas autonome ([`scene.js`](../office/media/scene.js), sprites, thèmes), à reprendre tel quel.
+
+### 4.4 Réglages de l'extension
+
+Le compagnon se pilote depuis les paramètres de VS Code, comme les autres réglages `egmOffice.*` :
+
+| Réglage | Type | Défaut | Rôle |
+| --- | --- | --- | --- |
+| `egmOffice.companion.enabled` | booléen | `false` | Active le mode compagnon. À `false`, aucun module n'est chargé, aucune connexion n'est ouverte, aucun écran n'apparaît. |
+| `egmOffice.companion.serverUrl` | chaîne | vide | URL du serveur compagnon (relais et PWA), par exemple `https://compagnon.example.org`. Obligatoirement en `https` (le `http` n'est accepté que pour `localhost`, en développement). |
+
+Règles :
+
+- **Les deux sont nécessaires** : activé mais sans URL valide, l'extension n'ouvre rien et le dit (message dans le panneau et dans les réglages).
+- **Effet immédiat, sans rechargement** : activer ouvre la connexion sortante ; désactiver la ferme proprement et prévient les téléphones appairés (« poste indisponible »). Les appairages sont conservés, pas supprimés.
+- **Changer l'URL** invalide les appairages existants (clé et poste liés à un serveur) : une confirmation le précise, et les téléphones doivent être appairés de nouveau.
+- Les droits par téléphone (section 6) restent réglés à part, depuis VS Code ; les activer suppose que le compagnon soit activé.
+- Le réglage est **propre à l'utilisateur** (portée `machine`, non synchronisé), car il décrit un poste et non un projet ; il ne doit pas être posé dans un `.vscode/settings.json` partagé, qui pourrait rediriger vers un serveur tiers.
+- Aucun secret dans ces réglages : la clé d'appairage vit dans le stockage secret de VS Code (`SecretStorage`).
+- Le serveur n'est pas une valeur sûre par défaut : aucune URL préremplie.
 
 ## 5. Écrans et parcours
 
@@ -235,7 +254,7 @@ Un lot = une branche = une PR livrable seule. Chacun laisse l'extension inchang�
 | Lot | Contenu | Résultat vérifiable |
 | --- | --- | --- |
 | **0. Cadrage** | Trancher la section 11 ; modèle de menaces relu (agent relecteur et personne) ; choix du transport ; maquettes | Décisions consignées dans ce fichier |
-| **1. Socle** | Serveur minimal (Docker), appairage, canal sortant de l'extension, **suivi en lecture seule** : accueil et suivi, état hors ligne | Voir l'avancement d'une vraie action sur un téléphone |
+| **1. Socle** | Réglages `egmOffice.companion.enabled` (défaut `false`) et `egmOffice.companion.serverUrl`, serveur minimal (Docker), appairage, canal sortant de l'extension, **suivi en lecture seule** : accueil et suivi, état hors ligne | Voir l'avancement d'une vraie action sur un téléphone |
 | **2. Notifications et réponses** | Web Push ; écran Question ; réponse ; gestion de la double réponse | Répondre à une validation depuis le téléphone |
 | **3. Autorisations** | Écran Autorisation, droit séparé, journal des décisions | Autoriser une commande à distance (option activée) |
 | **4. Willy** | Conversation, modèle, coût, flux | Poser une question à Willy depuis le téléphone |
