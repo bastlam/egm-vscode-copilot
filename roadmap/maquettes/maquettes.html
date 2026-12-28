@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquettes : EGM Office compagnon</title>
+<style>
+  :root { --bg:#1e1e24; --card:#25242c; --card2:#2d2c36; --fg:#e6e3ea; --muted:#a39fb0; --border:#3a3844; --accent:#3b82c4; --link:#6cb6ff; --ok:#3fbf6f; --bad:#e5484d; --wait:#f5b83d; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:32px; background:#0f0f13; color:var(--fg); font:15px/1.4 system-ui, sans-serif; }
+  h1 { font-size:20px; margin:0 0 4px; } .lead { color:var(--muted); margin:0 0 28px; }
+  .grid { display:flex; flex-wrap:wrap; gap:36px; }
+  figure { margin:0; } figcaption { margin-top:10px; width:390px; color:var(--muted); font-size:13px; }
+  figcaption b { color:var(--fg); }
+  .phone { width:390px; height:844px; background:var(--bg); border-radius:38px; border:8px solid #050507; position:relative; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 8px 30px #0008; }
+  .phone.land { width:844px; height:390px; flex-direction:row; }
+  .status { height:30px; flex:none; display:flex; justify-content:space-between; align-items:center; padding:0 22px; font-size:12px; font-weight:600; }
+  .top { flex:none; display:flex; align-items:center; gap:10px; padding:8px 14px; border-bottom:1px solid var(--border); background:var(--card); }
+  .top img { width:28px; height:28px; border-radius:6px; }
+  .top .t { flex:1; min-width:0; } .top strong { display:block; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .top small { color:var(--muted); font-size:12px; }
+  .pill { font-size:11px; font-weight:700; padding:3px 9px; border-radius:99px; background:#3a3844; white-space:nowrap; }
+  .pill.wait { background:var(--wait); color:#2b2000; } .pill.run { background:#245b3b; color:#b8f2cf; } .pill.off { background:#4a2b2d; color:#ffb4b6; }
+  .body { flex:1; overflow:hidden; padding:12px 14px; display:flex; flex-direction:column; gap:12px; position:relative; }
+  .scene { position:relative; border-radius:12px; overflow:hidden; border:1px solid var(--border); flex:none; }
+  .scene img { display:block; width:100%; }
+  .scene .tag { position:absolute; right:8px; bottom:8px; background:#000a; color:#fff; font-size:11px; padding:3px 8px; border-radius:99px; }
+  .scene .expand { position:absolute; left:8px; top:8px; background:#000a; border-radius:8px; width:30px; height:30px; display:grid; place-items:center; font-size:15px; }
+  .now { display:flex; align-items:center; gap:8px; color:var(--muted); font-size:13px; }
+  .flow { display:flex; align-items:center; gap:4px; flex:none; }
+  .flow i { flex:1; height:6px; border-radius:3px; background:#3a3844; } .flow i.done { background:var(--ok); } .flow i.cur { background:var(--wait); }
+  .flowtxt { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-top:-6px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:10px 12px; }
+  .row { display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:1px solid var(--border); font-size:14px; } .row:last-child { border:0; }
+  .row .dot { width:10px; height:10px; border-radius:50%; background:var(--muted); flex:none; } .dot.ok { background:var(--ok); } .dot.run { background:var(--wait); } .dot.bad { background:var(--bad); }
+  .row .sp { flex:1; } .row small { color:var(--muted); }
+  .alert { background:#3a2f12; border:1px solid var(--wait); border-radius:12px; padding:12px; display:flex; gap:10px; align-items:center; }
+  .alert b { display:block; } .alert small { color:#e8d9a8; }
+  .btn { border:1px solid var(--border); background:var(--card2); color:var(--fg); border-radius:12px; padding:13px 14px; font-size:15px; text-align:left; width:100%; display:block; }
+  .btn.p { background:var(--accent); border-color:var(--accent); color:#fff; text-align:center; font-weight:600; }
+  .btn.d { background:#4a2b2d; border-color:var(--bad); color:#ffd2d3; text-align:center; font-weight:600; }
+  .btn.s { text-align:center; }
+  .btn small { display:block; color:var(--muted); font-size:12px; margin-top:2px; } .btn.p small { color:#dbe9f7; }
+  .tabs { flex:none; display:flex; border-top:1px solid var(--border); background:var(--card); padding:6px 0 18px; }
+  .tabs div { flex:1; text-align:center; font-size:11px; color:var(--muted); } .tabs div span { display:block; font-size:20px; } .tabs .on { color:var(--link); }
+  .tabs .badge { position:relative; } .tabs .badge::after { content:"1"; position:absolute; top:-2px; left:calc(50% + 8px); background:var(--wait); color:#2b2000; border-radius:99px; font-size:10px; font-weight:700; padding:0 5px; }
+  .full { padding:0; gap:0; }
+  .sheetbar { flex:none; display:flex; align-items:center; gap:10px; padding:10px 14px; border-bottom:1px solid var(--border); background:var(--card); }
+  .sheetbar .x { font-size:20px; width:32px; } .sheetbar .grow { flex:1; font-weight:600; }
+  .thumb { width:84px; border-radius:8px; overflow:hidden; border:1px solid var(--border); position:relative; flex:none; } .thumb img { width:100%; display:block; }
+  .content { flex:1; overflow:hidden; padding:14px 16px; display:flex; flex-direction:column; gap:12px; }
+  .content h2 { margin:0; font-size:18px; } .content p { margin:0; } .muted { color:var(--muted); font-size:13px; }
+  .foot { flex:none; padding:10px 14px 22px; border-top:1px solid var(--border); background:var(--card); display:flex; flex-direction:column; gap:8px; }
+  textarea, .input { width:100%; background:var(--bg); border:1px solid var(--border); border-radius:12px; color:var(--fg); padding:10px 12px; font:inherit; min-height:74px; }
+  .input { min-height:0; display:flex; align-items:center; gap:8px; color:var(--muted); }
+  .link { color:var(--link); font-size:14px; }
+  .bubble { max-width:84%; padding:9px 12px; border-radius:14px; font-size:14px; } .me { align-self:flex-end; background:var(--accent); } .willy { align-self:flex-start; background:var(--card2); border:1px solid var(--border); }
+  .who { font-size:11px; color:var(--muted); margin-bottom:2px; }
+  .md h3 { margin:6px 0 2px; font-size:16px; } .md ul { margin:4px 0; padding-left:20px; } .md li { margin:2px 0; }
+  .md table { border-collapse:collapse; width:100%; font-size:13px; } .md th, .md td { border:1px solid var(--border); padding:5px 7px; text-align:left; } .md th { background:var(--card2); }
+  code { background:var(--card2); padding:1px 5px; border-radius:5px; font-size:13px; }
+  .pre { background:#15141a; border:1px solid var(--border); border-radius:10px; padding:10px; font:12px/1.5 ui-monospace, monospace; white-space:pre-wrap; }
+  .comment { border-left:3px solid #6a9955; background:#1d2a1d; padding:6px 10px; border-radius:0 8px 8px 0; color:#b9d8a8; font-size:13px; }
+  .cost { font-size:12px; color:var(--muted); display:flex; gap:8px; align-items:center; }
+  .chip { background:var(--card2); border:1px solid var(--border); border-radius:99px; padding:3px 10px; font-size:12px; color:var(--fg); white-space:nowrap; }
+  .sheet { position:absolute; left:0; right:0; bottom:0; background:var(--card); border-top:1px solid var(--border); border-radius:20px 20px 0 0; padding:16px 16px 26px; display:flex; flex-direction:column; gap:10px; box-shadow:0 -10px 30px #000a; }
+  .dim { position:absolute; inset:0; background:#000a; }
+  .switch { width:40px; height:24px; border-radius:99px; background:#3a3844; position:relative; flex:none; } .switch::after { content:""; position:absolute; left:3px; top:3px; width:18px; height:18px; border-radius:50%; background:#fff; } .switch.on { background:var(--ok); } .switch.on::after { left:19px; }
+  .qr { width:150px; height:150px; background:#fff; margin:0 auto; border-radius:10px; padding:10px; display:grid; grid-template-columns:repeat(15,1fr); gap:0; }
+  .qr i { background:#111; } .qr i.w { background:#fff; }
+  .landnav { width:120px; flex:none; background:var(--card); border-left:1px solid var(--border); padding:14px 10px; display:flex; flex-direction:column; gap:10px; font-size:12px; }
+  .grow1 { flex:1; display:flex; align-items:center; background:#000; }
+</style>
+</head>
+<body>
+<h1>EGM Office compagnon : maquettes</h1>
+<p class="lead">Téléphone 390 × 844. La scène réelle d'EGM Office (captures du bureau) reste visible sur le suivi ; les questions et les documents s'ouvrent en plein écran.</p>
+
+<div class="grid">
+
+<!-- 1 Suivi -->
+<figure><div class="phone" id="s01">
+  <div class="status"><span>9:41</span><span>●●● 5G ▮</span></div>
+  <div class="top"><img src="img/icon.png" alt=""><div class="t"><strong>Revue · docs/designs/api.md</strong><small>mon-projet · poste « Portable-Pro »</small></div><span class="pill run">au travail</span></div>
+  <div class="body">
+    <div class="scene"><img src="img/scene-fish.png" alt=""><span class="expand">⛶</span><span class="tag">en direct</span></div>
+    <div class="now">🐟 3 goldfish relisent le document · 02:14</div>
+    <div class="flow"><i class="done"></i><i class="done"></i><i class="cur"></i><i></i><i></i></div>
+    <div class="flowtxt"><span>Étape 3 sur 5</span><span>Relecture</span></div>
+    <div class="card">
+      <div class="row"><span class="dot ok"></span><span class="sp">Goldfish 1 · cadrage</span><small>terminé</small></div>
+      <div class="row"><span class="dot run"></span><span class="sp">Goldfish 2 · sécurité</span><small>1 min 40</small></div>
+      <div class="row"><span class="dot run"></span><span class="sp">Goldfish 3 · exemples</span><small>1 min 12</small></div>
+      <div class="row"><span class="dot"></span><span class="sp">Goldfish 4 · tests</span><small>en attente</small></div>
+    </div>
+    <div class="card"><div class="row"><span>📄</span><span class="sp">Dernier livrable : <code>brief.md</code></span><span class="link">Lire</span></div></div>
+    <button class="btn s" style="margin-top:auto">⏹ Arrêter l'action</button>
+  </div>
+  <div class="tabs"><div class="on"><span>🏢</span>Suivi</div><div><span>🧑‍🎓</span>Willy</div><div><span>▶️</span>Lancer</div><div><span>⚙️</span>Réglages</div></div>
+</div><figcaption><b>1 · Suivi.</b> La scène réelle en haut (touchez ⛶ pour la plein écran), puis l'étape, les goldfish et le dernier livrable. Arrêt de l'action en bas.</figcaption></figure>
+
+<!-- 2 Suivi, question en attente -->
+<figure><div class="phone" id="s02">
+  <div class="status"><span>9:47</span><span>●●● 5G ▮</span></div>
+  <div class="top"><img src="img/icon.png" alt=""><div class="t"><strong>Brainstorm · API de paiement</strong><small>mon-projet · poste « Portable-Pro »</small></div><span class="pill wait">votre réponse</span></div>
+  <div class="body">
+    <div class="scene"><img src="img/scene-wait.png" alt=""><span class="expand">⛶</span><span class="tag">l'éléphant attend</span></div>
+    <div class="alert"><span style="font-size:26px">❓</span><div><b>L'éléphant vous pose une question</b><small>Valider le périmètre de la v1 ?</small></div></div>
+    <button class="btn p">Répondre en plein écran</button>
+    <div class="flow"><i class="done"></i><i class="done"></i><i class="done"></i><i class="done"></i><i class="cur"></i></div>
+    <div class="flowtxt"><span>Étape 5 sur 6</span><span>Validation</span></div>
+    <div class="card"><div class="row"><span class="dot ok"></span><span class="sp">Goldfish · 4 rapports reçus</span><small>lire</small></div><div class="row"><span>📄</span><span class="sp"><code>discussion_summary.md</code></span><span class="link">Lire</span></div></div>
+  </div>
+  <div class="tabs"><div class="on badge"><span>🏢</span>Suivi</div><div><span>🧑‍🎓</span>Willy</div><div><span>▶️</span>Lancer</div><div><span>⚙️</span>Réglages</div></div>
+</div><figcaption><b>2 · Suivi avec question.</b> Même écran, l'éléphant attend : une carte jaune mène à la question en plein écran. Notification push équivalente, neutre par défaut.</figcaption></figure>
+
+<!-- 3 Scène plein écran paysage -->
+<figure><div class="phone land" id="s03" style="width:844px;height:390px">
+  <div class="grow1"><div class="scene" style="border:0;border-radius:0;width:100%;height:100%;display:flex;align-items:center;"><img src="img/scene-fish.png" alt=""></div></div>
+  <div class="landnav"><span class="pill run">au travail</span><b>Revue</b><span class="muted">Étape 3 sur 5<br>02:14</span><span class="chip">🐟 2 / 4 terminés</span><span style="margin-top:auto" class="link">✕ Fermer</span></div>
+</div><figcaption style="width:844px"><b>3 · Scène plein écran (paysage).</b> Touchez ⛶ sur le suivi : la scène occupe tout l'écran, avec un bandeau d'état minimal. Surtout pour le plaisir de regarder, sans commande.</figcaption></figure>
+
+<!-- 4 Question plein écran -->
+<figure><div class="phone" id="s04">
+  <div class="status"><span>9:47</span><span>●●● 5G ▮</span></div>
+  <div class="sheetbar"><span class="x">←</span><span class="grow">Question de l'éléphant</span><div class="thumb"><img src="img/scene-wait.png" alt=""></div></div>
+  <div class="content md">
+    <span class="muted">Brainstorm · étape 5 sur 6</span>
+    <h2>Valider le périmètre de la v1 ?</h2>
+    <p>Les goldfish s'accordent sur trois blocs : <b>paiement par carte</b>, <b>remboursement</b> et <b>webhooks</b>. Le <b>paiement récurrent</b> est reporté en v2.</p>
+    <ul><li>Quatre rapports reçus, aucun désaccord bloquant</li><li>Un risque : la gestion des clés d'API</li></ul>
+    <span class="link">Lire le résumé de discussion ›</span>
+    <span style="margin-top:6px;font-weight:600">Votre choix</span>
+    <button class="btn">A · Valider tel quel<small>Passer à la rédaction</small></button>
+    <button class="btn">B · Ajouter le paiement récurrent<small>Relancer une vague de goldfish</small></button>
+    <button class="btn">C · Autre réponse…</button>
+  </div>
+  <div class="foot"><button class="btn s">🧑‍🎓 Demander de l'aide à Willy</button></div>
+</div><figcaption><b>4 · Question en plein écran (options).</b> L'énoncé en Markdown, les options en larges boutons, un accès aux documents, l'aide de Willy. La scène se réduit à une vignette ; un tap la rouvre.</figcaption></figure>
+
+<!-- 5 Question ouverte avec confirmation -->
+<figure><div class="phone" id="s05">
+  <div class="status"><span>9:48</span><span>●●● 5G ▮</span></div>
+  <div class="sheetbar"><span class="x">←</span><span class="grow">Question de l'éléphant</span><div class="thumb"><img src="img/scene-wait.png" alt=""></div></div>
+  <div class="content md">
+    <span class="muted">Brainstorm · question ouverte</span>
+    <h2>Quel public vise la v1 ?</h2>
+    <p>Décrivez en quelques phrases les utilisateurs et leur principal besoin.</p>
+    <textarea style="min-height:190px">Des développeurs de petites boutiques en ligne qui veulent encaisser par carte sans gérer la conformité…</textarea>
+    <span class="muted">Ma réponse est en commentaires dans le document</span>
+  </div>
+  <div class="foot"><span class="cost">🧑‍🎓 <span class="link">Demander de l'aide à Willy</span></span><button class="btn p">Envoyer la réponse</button></div>
+  <div class="dim"></div>
+  <div class="sheet"><b>Envoyer cette réponse à l'éléphant ?</b><span class="muted">« Des développeurs de petites boutiques en ligne… »<br>Elle sera appliquée sur le poste « Portable-Pro ».</span><button class="btn p">Confirmer et envoyer</button><button class="btn s">Modifier</button></div>
+</div><figcaption><b>5 · Réponse libre, avec confirmation.</b> Une feuille de confirmation évite l'envoi par erreur et rappelle le poste cible. Si la réponse a déjà été donnée sur le poste, l'écran l'indique.</figcaption></figure>
+
+<!-- 6 Willy -->
+<figure><div class="phone" id="s06">
+  <div class="status"><span>9:49</span><span>●●● 5G ▮</span></div>
+  <div class="sheetbar"><span class="x">←</span><span class="grow">Willy, votre aide</span><div class="thumb"><img src="img/scene-work.png" alt=""></div></div>
+  <div class="content">
+    <div class="card" style="padding:8px 12px"><div class="row" style="border:0"><span class="sp"><small>Question de l'éléphant</small><br>Valider le périmètre de la v1 ?</span><span class="link">Voir ▾</span></div></div>
+    <div class="bubble me">Le paiement récurrent est-il vraiment hors périmètre ? Qu'en disent les goldfish ?</div>
+    <div class="bubble willy"><div class="who">Willy · lecture seule</div>Deux goldfish sur quatre le mentionnent, mais comme <b>amélioration</b> : le rapport « exemples » le range en v2, car il exige un stockage des cartes.<br><br>Je te conseille l'option <b>A</b>, avec une note sur la v2.</div>
+    <div class="bubble me">Montre-moi le passage dans le rapport.</div>
+    <div class="bubble willy"><div class="who">Willy · en train d'écrire…</div>Dans <code>goldfish_exemples.md</code>, section « Limites » ▍</div>
+  </div>
+  <div class="foot"><div class="cost"><span class="chip">claude-sonnet</span><span>1 requête par message</span><span class="link" style="margin-left:auto">changer</span></div><div class="input">Poser une question à Willy… <span style="margin-left:auto;color:var(--link)">➤</span></div><span class="muted" style="text-align:center">Willy conseille, c'est vous qui répondez à l'éléphant.</span></div>
+</div><figcaption><b>6 · Willy.</b> Conversation avec modèle et coût visibles avant envoi, question de l'éléphant repliable, vignette de la scène où Willy se lève. Les réponses arrivent en flux.</figcaption></figure>
+
+<!-- 7 Document -->
+<figure><div class="phone" id="s07">
+  <div class="status"><span>9:50</span><span>●●● 5G ▮</span></div>
+  <div class="sheetbar"><span class="x">←</span><span class="grow">discussion_summary.md</span><span class="chip">lecture seule</span></div>
+  <div class="content md" style="gap:8px">
+    <h3 style="font-size:20px;margin-top:0">Résumé de discussion</h3>
+    <p class="muted">Écrit par l'éléphant · il y a 3 min · 2 140 mots</p>
+    <h3>Périmètre de la v1</h3>
+    <ul><li>Paiement par carte (3-D Secure)</li><li>Remboursement total ou partiel</li><li>Webhooks signés</li></ul>
+    <div class="comment">💬 Votre commentaire : préciser les devises acceptées.</div>
+    <h3>Risques</h3>
+    <table><tr><th>Risque</th><th>Impact</th></tr><tr><td>Clés d'API exposées</td><td>Élevé</td></tr><tr><td>Latence des webhooks</td><td>Moyen</td></tr></table>
+    <h3>Exemple d'appel</h3>
+    <div class="pre">POST /v1/payments
+{ "amount": 1990, "currency": "eur" }</div>
+  </div>
+  <div class="foot" style="flex-direction:row"><button class="btn s" style="flex:1">💬 Commenter</button><button class="btn s" style="flex:1">🧑‍🎓 Demander à Willy</button></div>
+</div><figcaption><b>7 · Document plein écran.</b> Rapports et livrables en lecture seule (Markdown assaini), commentaires <code>&lt;!-- --&gt;</code> destinés à l'éléphant, accès direct à Willy. Hors du projet : jamais envoyé.</figcaption></figure>
+
+<!-- 8 Liste des documents -->
+<figure><div class="phone" id="s08">
+  <div class="status"><span>9:50</span><span>●●● 5G ▮</span></div>
+  <div class="sheetbar"><span class="x">←</span><span class="grow">Documents de l'action</span></div>
+  <div class="content" style="gap:10px">
+    <span class="muted">Livrables de l'éléphant</span>
+    <div class="card"><div class="row"><span>📄</span><span class="sp">discussion_summary.md<br><small>il y a 3 min · à lire</small></span><span class="pill wait">nouveau</span></div><div class="row"><span>📄</span><span class="sp">brief.md<br><small>il y a 12 min</small></span><span>›</span></div></div>
+    <span class="muted">Rapports des goldfish</span>
+    <div class="card"><div class="row"><span>✉️</span><span class="sp">cadrage<br><small>terminé</small></span><span>›</span></div><div class="row"><span>✉️</span><span class="sp">sécurité<br><small>terminé</small></span><span>›</span></div><div class="row"><span>✉️</span><span class="sp">exemples<br><small>terminé</small></span><span>›</span></div><div class="row"><span>✉️</span><span class="sp">tests<br><small>terminé</small></span><span>›</span></div></div>
+  </div>
+</div><figcaption><b>8 · Documents de l'action.</b> Les enveloppes des goldfish et les livrables de l'éléphant, comme dans le bureau. Chaque ligne ouvre le lecteur plein écran.</figcaption></figure>
+
+<!-- 9 Autorisation -->
+<figure><div class="phone" id="s09">
+  <div class="status"><span>10:12</span><span>●●● 5G ▮</span></div>
+  <div class="top"><img src="img/icon.png" alt=""><div class="t"><strong>Résolution · api.md</strong><small>mon-projet</small></div><span class="pill wait">autorisation</span></div>
+  <div class="body"><div class="scene"><img src="img/scene-wait.png" alt=""></div><div class="card"><div class="row"><span class="dot run"></span><span class="sp">L'éléphant écrit les correctifs</span></div></div></div>
+  <div class="dim"></div>
+  <div class="sheet" style="gap:12px">
+    <b style="font-size:17px">⚠️ L'éléphant demande à exécuter une commande</b>
+    <div class="pre">npm test -- --run payments</div>
+    <span class="muted">Dans <code>mon-projet</code> sur « Portable-Pro ». Cette commande s'exécutera sur votre ordinateur.</span>
+    <button class="btn p">Autoriser cette fois</button>
+    <button class="btn d">Refuser</button>
+    <span class="muted" style="text-align:center">« Toujours autoriser » n'existe que sur le poste.</span>
+  </div>
+</div><figcaption><b>9 · Autorisation de commande.</b> Droit désactivé par défaut. Commande toujours détaillée, pas de « toujours autoriser » depuis le téléphone.</figcaption></figure>
+
+<!-- 10 Lancer -->
+<figure><div class="phone" id="s10">
+  <div class="status"><span>10:30</span><span>●●● 5G ▮</span></div>
+  <div class="top"><img src="img/icon.png" alt=""><div class="t"><strong>Lancer une action</strong><small>mon-projet · poste « Portable-Pro »</small></div><span class="pill">au repos</span></div>
+  <div class="body" style="gap:10px">
+    <div class="scene"><img src="img/scene-wait.png" alt=""></div>
+    <span class="muted">Et maintenant ? · suites proposées</span>
+    <button class="btn p">Relire <code>docs/designs/api.md</code><small>Revue par les goldfish · suite du brainstorm</small></button>
+    <span class="muted">Toutes les actions</span>
+    <button class="btn">🧠 Brainstorm<small>Explorer une idée</small></button>
+    <button class="btn">📝 Rédiger<small>Écrire une spécification</small></button>
+    <button class="btn">🔍 Revue · 🔁 Boucle de revue<small>Choisir un document proposé</small></button>
+  </div>
+  <div class="tabs"><div><span>🏢</span>Suivi</div><div><span>🧑‍🎓</span>Willy</div><div class="on"><span>▶️</span>Lancer</div><div><span>⚙️</span>Réglages</div></div>
+</div><figcaption><b>10 · Lancer.</b> Les suites calculées par « Et maintenant ? » en premier, puis les actions. La scène au repos (goldfish endormis) reste visible.</figcaption></figure>
+
+<!-- 11 Confirmation de lancement -->
+<figure><div class="phone" id="s11">
+  <div class="status"><span>10:31</span><span>●●● 5G ▮</span></div>
+  <div class="sheetbar"><span class="x">←</span><span class="grow">Revue · confirmer</span></div>
+  <div class="content" style="gap:10px">
+    <div class="card"><div class="row"><span class="sp"><small>Cible</small><br><code>docs/designs/api.md</code></span><span class="link">Changer</span></div><div class="row"><span class="sp"><small>Éléphant</small><br>claude-opus</span><span class="link">Changer</span></div><div class="row"><span class="sp"><small>Goldfish</small><br>claude-sonnet · 4 en parallèle</span><span class="link">Changer</span></div><div class="row"><span class="sp"><small>Langue</small><br>Français</span></div></div>
+    <div class="alert"><span style="font-size:22px">💸</span><div><b>Cette action consomme des requêtes</b><small>Environ 1 + 4 requêtes par tour, plus la relecture.</small></div></div>
+    <span class="muted">Sera lancée sur « Portable-Pro » ; vous pourrez suivre et répondre ici.</span>
+  </div>
+  <div class="foot"><button class="btn p">Lancer la revue</button><button class="btn s">Annuler</button></div>
+</div><figcaption><b>11 · Confirmation de lancement.</b> Obligatoire : cible, modèles, langue et coût avant le départ. Droit désactivé par défaut.</figcaption></figure>
+
+<!-- 12 Hors ligne -->
+<figure><div class="phone" id="s12">
+  <div class="status"><span>11:02</span><span>●●● 5G ▮</span></div>
+  <div class="top"><img src="img/icon.png" alt=""><div class="t"><strong>Revue · docs/designs/api.md</strong><small>mon-projet</small></div><span class="pill off">poste hors ligne</span></div>
+  <div class="body">
+    <div class="alert" style="background:#3a2224;border-color:var(--bad)"><span style="font-size:24px">💤</span><div><b>« Portable-Pro » est hors ligne depuis 10:41</b><small style="color:#f0c2c4">Ordinateur en veille ou VS Code fermé. Les commandes sont désactivées.</small></div></div>
+    <div class="scene" style="filter:grayscale(1) brightness(.6)"><img src="img/scene-fish.png" alt=""><span class="tag">dernier état · 10:41</span></div>
+    <div class="card"><div class="row"><span class="dot ok"></span><span class="sp">Dernière étape connue</span><small>Relecture</small></div><div class="row"><span class="dot"></span><span class="sp">Question en attente ?</span><small>inconnu</small></div></div>
+    <span class="muted">Vous serez prévenu dès que le poste se reconnecte.</span>
+  </div>
+  <div class="tabs"><div class="on"><span>🏢</span>Suivi</div><div><span>🧑‍🎓</span>Willy</div><div><span>▶️</span>Lancer</div><div><span>⚙️</span>Réglages</div></div>
+</div><figcaption><b>12 · Poste hors ligne.</b> Dernier état grisé, heure indiquée, commandes désactivées : le téléphone n'invente rien.</figcaption></figure>
+
+<!-- 13 Appairage -->
+<figure><div class="phone" id="s13">
+  <div class="status"><span>9:30</span><span>●●● 5G ▮</span></div>
+  <div class="sheetbar"><span class="x">←</span><span class="grow">Appairer ce téléphone</span></div>
+  <div class="content" style="gap:12px;align-items:stretch">
+    <p>Sur l'ordinateur, lancez <b>EGM Office : Appairer un téléphone</b>, puis scannez le code.</p>
+    <div class="qr" id="qr"></div>
+    <div class="card" style="text-align:center"><span class="muted">ou saisissez le code</span><div style="font-size:28px;letter-spacing:6px;font-weight:700">482 913</div><span class="muted">valable 5 minutes</span></div>
+    <div class="input">Nom de ce téléphone : Pixel de Marie</div>
+    <span class="muted">Le poste vous demandera de confirmer. Le contenu des échanges est chiffré : le serveur ne le lit pas.</span>
+  </div>
+  <div class="foot"><button class="btn p">Scanner le QR code</button></div>
+</div><figcaption><b>13 · Appairage.</b> QR code ou code à six chiffres à usage unique, nom du téléphone, confirmation côté VS Code.</figcaption></figure>
+
+<!-- 14 Réglages -->
+<figure><div class="phone" id="s14">
+  <div class="status"><span>9:32</span><span>●●● 5G ▮</span></div>
+  <div class="sheetbar"><span class="x">←</span><span class="grow">Réglages</span></div>
+  <div class="content" style="gap:10px">
+    <span class="muted">Ce téléphone peut…</span>
+    <div class="card">
+      <div class="row"><span class="sp">Suivre l'action et lire les documents</span><span class="switch on"></span></div>
+      <div class="row"><span class="sp">Répondre aux questions</span><span class="switch on"></span></div>
+      <div class="row"><span class="sp">Demander de l'aide à Willy</span><span class="switch on"></span></div>
+      <div class="row"><span class="sp">Autoriser des commandes<br><small>Droit sensible, activé depuis le poste</small></span><span class="switch"></span></div>
+      <div class="row"><span class="sp">Lancer des actions<br><small>Droit sensible, activé depuis le poste</small></span><span class="switch"></span></div>
+    </div>
+    <span class="muted">Notifications</span>
+    <div class="card"><div class="row"><span class="sp">Alerte question et fin d'action</span><span class="switch on"></span></div><div class="row"><span class="sp">Afficher le texte de la question<br><small>Visible sur l'écran verrouillé</small></span><span class="switch"></span></div></div>
+    <span class="muted">Postes appairés</span>
+    <div class="card"><div class="row"><span class="dot ok"></span><span class="sp">Portable-Pro<br><small>mon-projet · connecté</small></span><span class="link">Révoquer</span></div></div>
+  </div>
+</div><figcaption><b>14 · Réglages.</b> Droits par téléphone, notifications neutres par défaut, révocation d'un poste. Les droits sensibles ne s'activent que depuis VS Code.</figcaption></figure>
+
+</div>
+<script>
+  const qr = document.getElementById('qr'); let s = 7;
+  for (let y = 0; y < 15; y++) for (let x = 0; x < 15; x++) {
+    const finder = (x < 5 && y < 5) || (x > 9 && y < 5) || (x < 5 && y > 9);
+    let on; if (finder) { const fx = x % 10, fy = y % 10; on = fx === 0 || fx === 4 || fy === 0 || fy === 4 || (fx > 1 && fx < 3 && fy > 1 && fy < 3) || (fx === 2 && fy === 2); }
+    else { s = (s * 1103515245 + 12345) & 0x7fffffff; on = (s >> 8) % 2 === 0; }
+    const i = document.createElement('i'); if (!on) i.className = 'w'; qr.appendChild(i);
+  }
+</script>
+</body>
+</html>

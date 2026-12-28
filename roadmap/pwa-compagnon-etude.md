@@ -99,7 +99,7 @@ HTML/JS sans framework ni bundler, comme le panneau, pour rester dans l'esprit d
 
 - `manifest.webmanifest`, icône du goldfish ([`icon.png`](../office/media/icon.png)), `display: standalone` ;
 - **service worker** : coque hors-ligne, réception des notifications push, mise en cache du dernier état ;
-- **réutilise** [`markdown.js`](../office/media/markdown.js), les textes [`locales/ui`](../office/media/locales/ui) et les thèmes de couleurs ; l'**animation du bureau n'est pas reprise** (trop lourde pour l'utilité : voir section 11, question 6).
+- **réutilise** [`markdown.js`](../office/media/markdown.js), les textes [`locales/ui`](../office/media/locales/ui) et les thèmes de couleurs ; la **scène du bureau reste visible** (section 5.1) : elle est un canvas autonome ([`scene.js`](../office/media/scene.js), sprites, thèmes), à reprendre tel quel.
 
 ## 5. Écrans et parcours
 
@@ -115,6 +115,34 @@ HTML/JS sans framework ni bundler, comme le panneau, pour rester dans l'esprit d
 | **Appairage** | Scanner ou saisir le code, nommer le téléphone, révoquer | section 6 |
 
 Parcours type : notification « L'éléphant attend votre accord » → ouverture sur l'écran **Question** → lecture → un tap sur une option → confirmation → l'action reprend sur le poste, le téléphone repasse sur **Suivi**.
+
+### 5.1 Maquettes
+
+Les maquettes sont dans [`maquettes/`](maquettes/) (source : [`maquettes.html`](maquettes/maquettes.html)). La scène y est la **vraie scène d'EGM Office**, capturée depuis la prévisualisation du dépôt.
+
+Règles d'écran retenues :
+
+- **La scène reste visible** sur le suivi, la question en attente, le lancement et l'état hors ligne (grisée). Un tap sur ⛶ l'ouvre en **plein écran paysage**. Elle se réduit à une **vignette** dans les écrans plein écran (question, Willy), et un tap la rouvre.
+- **Les questions sont en plein écran**, options en larges boutons, avec confirmation pour une réponse libre.
+- **Les documents sont en plein écran** (lecteur et liste), en lecture seule.
+- Les **feuilles** (autorisation, confirmation) recouvrent l'écran sans le quitter.
+
+| Maquette | Écran |
+| --- | --- |
+| <img src="maquettes/01-suivi.png" width="160" alt="Suivi : scène en direct, étape, goldfish, dernier livrable"> | **1.** Suivi : scène en direct, étape, goldfish, dernier livrable |
+| <img src="maquettes/02-suivi-question.png" width="160" alt="Suivi avec question en attente"> | **2.** Suivi avec question en attente |
+| <img src="maquettes/03-scene-plein-ecran.png" width="160" alt="Scène plein écran (paysage)"> | **3.** Scène plein écran (paysage) |
+| <img src="maquettes/04-question.png" width="160" alt="Question plein écran, options"> | **4.** Question plein écran, options |
+| <img src="maquettes/05-reponse-confirmation.png" width="160" alt="Réponse libre et confirmation"> | **5.** Réponse libre et confirmation |
+| <img src="maquettes/06-willy.png" width="160" alt="Willy"> | **6.** Willy |
+| <img src="maquettes/07-document.png" width="160" alt="Document plein écran"> | **7.** Document plein écran |
+| <img src="maquettes/08-documents.png" width="160" alt="Documents de l'action"> | **8.** Documents de l'action |
+| <img src="maquettes/09-autorisation.png" width="160" alt="Autorisation de commande"> | **9.** Autorisation de commande |
+| <img src="maquettes/10-lancer.png" width="160" alt="Lancer une action"> | **10.** Lancer une action |
+| <img src="maquettes/11-confirmation-lancement.png" width="160" alt="Confirmation de lancement"> | **11.** Confirmation de lancement |
+| <img src="maquettes/12-hors-ligne.png" width="160" alt="Poste hors ligne"> | **12.** Poste hors ligne |
+| <img src="maquettes/13-appairage.png" width="160" alt="Appairage"> | **13.** Appairage |
+| <img src="maquettes/14-reglages.png" width="160" alt="Réglages et droits"> | **14.** Réglages et droits |
 
 ### Modèle de messages
 
@@ -224,7 +252,7 @@ Ordre indicatif : 0, 1, 2 forment le **minimum utile**. 3 et 5 sont les plus sen
 3. **Transport poste vers serveur :** SSE + `POST` (sans dépendance, recommandé) ou WebSocket ?
 4. **Langage du serveur :** Node (même langage que l'extension, partage de `markdown.js` et des locales, recommandé) ou Python (comme l'installateur) ?
 5. **Authentification de la personne côté serveur :** appairage seul (recommandé) ou aussi un compte du fournisseur d'identité de l'hébergement existant ? Dépend de ce que l'infrastructure propose déjà.
-6. **Interface :** écrans utilitaires (recommandé) ou un « mini-bureau » animé fidèle à l'extension ?
+6. **Scène sur le téléphone :** reprise du vrai canvas (`scene.js`) comme sur les maquettes (recommandé) ; reste à mesurer le coût en batterie et à prévoir une pause quand l'écran est masqué ou en économie d'énergie.
 7. **Plusieurs postes ou projets par téléphone ?** Recommandé : oui dès le lot 1, c'est peu coûteux et change le modèle de données.
 8. **Autoriser des commandes à distance : le faire du tout ?** Le risque est réel. Option : livrer le lot 3 plus tard, ou seulement pour des commandes déjà listées comme sûres.
 9. **Notifications :** Web Push (VAPID, géré par le serveur) en remplacement ou en complément d'Apprise ? Recommandé : complément, Apprise restant pour qui l'utilise déjà.
