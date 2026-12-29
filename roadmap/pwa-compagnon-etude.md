@@ -1,6 +1,6 @@
 # Étude : une PWA « compagnon » pour piloter EGM Office depuis le téléphone
 
-> **Statut :** étude, aucun code. Décisions du 29 décembre 2026 consignées en section 11 ; les questions encore ouvertes y sont à trancher au lot 0.
+> **Statut :** étude, aucun code. Décisions du 29 décembre 2026 consignées en section 11 ; le lot 0 est clos, sauf un essai du canal au bureau.
 >
 > **Base :** EGM Office 0.58.1 (`main`, 28 décembre 2026). Les références de fichiers valent pour cette révision : les revérifier avant de commencer un lot.
 >
@@ -21,6 +21,10 @@ validation. Aujourd'hui, il faut rester devant l'ordinateur ou revenir y voir. L
 L'extension continue de tourner **sur l'ordinateur** (elle seule a le projet, le moteur et les
 droits). Le téléphone n'est qu'une télécommande et un écran.
 
+### Usage visé
+
+Le compagnon sert **quand la personne doit quitter son poste**. Il suit **un seul projet à la fois**, relié à un seul téléphone par un QR code (ou un lien à coller). Elle l'active et le désactive à la demande. Relier un autre projet détruit le premier lien : pour y revenir, il faut le recréer.
+
 ### Cadre donné
 
 - Un serveur (PWA + API) tourne dans **un conteneur Docker**. L'hébergement existe : hors étude.
@@ -33,6 +37,7 @@ droits). Le téléphone n'est qu'une télécommande et un écran.
 - Éditer le projet depuis le téléphone (pas d'éditeur de fichiers).
 - Une application native (iOS, Android) ; la PWA suffit.
 - Plusieurs personnes sur un même poste, ou un travail collaboratif.
+- Suivre plusieurs projets, ou relier plusieurs téléphones, en même temps.
 
 ## 2. Ce qui existe aujourd'hui
 
@@ -58,7 +63,7 @@ Deux contraintes de fond :
 1. **L'ordinateur reste l'autorité.** Le serveur n'exécute rien ; il relaie et mémorise le minimum. Toute commande est revalidée par l'extension avant d'agir.
 2. **Sortant uniquement.** L'extension ouvre la connexion vers le serveur ; aucun port ouvert sur le poste.
 3. **Désactivé par défaut, opt-in explicite.** Le mode compagnon est un **réglage de l'extension, éteint par défaut** (section 4.4) : tant qu'il n'est pas activé et que l'URL du serveur n'est pas renseignée, l'extension ne se connecte à rien et se comporte comme aujourd'hui.
-4. **Le moins de pouvoir possible.** Chaque capacité du téléphone (répondre, autoriser une commande, lancer une action) est un droit à part, réglable, révocable.
+4. **Le moins de pouvoir possible.** Chaque capacité du téléphone (répondre, autoriser une commande, lancer une action) est un droit à part, choisi à la création du lien et perdu avec lui.
 5. **Le serveur ne doit pas pouvoir lire le projet.** Chiffrement de bout en bout du contenu (section 6) ; le serveur ne voit que des enveloppes.
 6. **Dégradation propre.** Poste éteint, extension fermée ou réseau coupé : le téléphone l'affiche clairement et n'invente rien.
 7. **Une seule vérité par question.** Panneau et téléphone voient la même question ; la première réponse gagne, l'autre client est informé (`question.done`). Chaque question porte un identifiant : une réponse tardive ne vaut jamais pour la suivante.
@@ -86,11 +91,11 @@ Transport sans dépendance : **SSE sur `fetch`** pour le sens serveur vers poste
 
 Un petit service, **dans ce dépôt** (`companion/`), sans état critique :
 
-- **API** : appairage, sessions de téléphones, envoi d'événements, canal de commandes, abonnement Web Push ;
+- **API** : appairage, sessions, envoi d'événements, canal de commandes, abonnement Web Push ;
 - **Limites de débit** dès le lot 1 sur tous les points d'accès publics, l'appairage étant la seule authentification ;
-- **Relais** : une file par connexion fenêtre–téléphone, mémoire bornée et durée de vie courte (une commande non lue depuis 2 minutes expire) ;
+- **Relais** : une file par lien, mémoire bornée et durée de vie courte. Aucune commande n'est gardée pour un poste absent ;
 - **Fichiers statiques** de la PWA ;
-- **Stockage** : SQLite (volume Docker) pour appairages, abonnements push et clés publiques ; **aucun contenu en clair** de questions ou de documents.
+- **Stockage** : SQLite (volume Docker) pour les identifiants, les empreintes des jetons d'accès et les abonnements push ; ni clé des appareils, ni **aucun contenu en clair** de questions ou de documents.
 
 Image publiée manuellement sur GHCR, avec sa propre version et son propre tag ; compatibilité du protocole suivie séparément (section 8).
 
@@ -114,11 +119,12 @@ Le compagnon se pilote depuis les paramètres de VS Code, comme les autres régl
 Règles :
 
 - **Les deux sont nécessaires** : activé mais sans URL valide, l'extension n'ouvre rien et le dit (message dans le panneau et dans les réglages).
-- **Effet immédiat, sans rechargement** : activer ouvre la connexion sortante ; désactiver la ferme proprement et prévient les téléphones appairés (« poste indisponible »). Les appairages sont conservés, pas supprimés.
-- **Changer l'URL** invalide les appairages existants (clé et poste liés à un serveur) : une confirmation le précise, et les téléphones doivent être appairés de nouveau.
-- Les droits sont propres à **chaque téléphone** (section 6.3) et réglés à part, par la commande **EGM Office : Gérer les téléphones**, pas dans les paramètres ; les activer suppose que le compagnon soit activé.
+- **Le réglage rend le compagnon disponible ; il n'ouvre aucune connexion.** Celle-ci s'ouvre quand la personne lance **EGM Office : Activer le compagnon**, qui affiche le QR code du projet ouvert. **EGM Office : Désactiver le compagnon** la ferme et détruit le lien.
+- **Toujours visible :** tant qu'un lien existe, la barre d'état de VS Code l'indique avec le nom du projet, et un clic permet de le désactiver.
+- **Effet immédiat, sans rechargement.** Désactiver le réglage ou changer l'URL détruit aussi le lien, même si le changement a eu lieu pendant que VS Code était fermé.
+- Les droits (section 6.3) sont choisis **à la création du lien**, pas dans les paramètres.
 - Le réglage est **propre à l'utilisateur** (portée `machine`, non synchronisé), car il décrit un poste et non un projet ; il ne doit pas être posé dans un `.vscode/settings.json` partagé, qui pourrait rediriger vers un serveur tiers.
-- Aucun secret dans ces réglages : les clés du poste et des appairages vivent dans le stockage secret de VS Code (`SecretStorage`).
+- Aucun secret dans ces réglages : la clé privée du poste vit dans le stockage secret de VS Code (`SecretStorage`). Le lien est décrit dans un fichier authentifié, sans secret ([protocole des clés](pwa-compagnon-cles.md), section 4).
 - Le serveur n'est pas une valeur sûre par défaut : aucune URL préremplie.
 
 ### 4.5 Empêcher la mise en veille pendant une action
@@ -129,7 +135,7 @@ Un poste en veille interrompt l'action et coupe le compagnon. Une option de l'ex
 | --- | --- | --- | --- |
 | `egmOffice.preventSleep` | booléen | `false` | Empêche la mise en veille automatique du poste tant qu'une action est en cours, **y compris quand l'éléphant attend une réponse ou un accord**. |
 
-- **Indépendante du compagnon :** utile aussi à qui laisse travailler l'éléphant sans téléphone. Elle a sa propre PR, dans le lot 1. L'appairage propose de l'activer.
+- **Indépendante du compagnon :** utile aussi à qui laisse travailler l'éléphant sans téléphone. Elle a sa propre PR, dans le lot 1. L'activation du compagnon propose de l'activer.
 - **Portée limitée :** active au lancement ou à la reprise, levée à la fin, à l'arrêt, en cas d'échec et à la fermeture de VS Code. Si VS Code s'arrête brutalement, le blocage doit tomber avec lui. L'écran peut s'éteindre et la session se verrouiller.
 - **Sans dépendance**, par un processus auxiliaire comme le fait déjà [`notify.cjs`](../office/notify.cjs) : `SetThreadExecutionState` via PowerShell sous Windows, `caffeinate` sous macOS, `systemd-inhibit` sous Linux. Si le système refuse, l'extension le dit une fois et l'action continue.
 - **Limites à documenter :** elle n'empêche ni la veille demandée par la personne, ni en général celle de la fermeture du capot, ni celle qu'imposent la batterie ou une règle d'entreprise. Hors action, le poste peut s'endormir : on ne peut alors rien lancer depuis le téléphone (lot 5).
@@ -146,7 +152,7 @@ Un poste en veille interrompt l'action et coupe le compagnon. Une option de l'ex
 | **Willy** | Conversation, choix du modèle, **coût affiché avant l'envoi**, réponses en flux | `help.models`, `help.reply` |
 | **Lecture** | Rapport ou livrable en lecture seule, taille plafonnée | `read` / `sendFile` |
 | **Lancer** | Actions (`ACTIONS`), suites proposées (`next.cjs`), modèle, langue, texte de la cible ; **confirmation obligatoire** | `start`, `next.start` |
-| **Appairage** | Scanner ou saisir le code, nommer le téléphone, révoquer | section 6 |
+| **Appairage** | Scanner ou coller le lien, comparer le code, nommer le téléphone | section 6 |
 
 Parcours type : notification « L'éléphant attend votre accord » → ouverture sur l'écran **Question** → lecture → un tap sur une option → confirmation → l'action reprend sur le poste, le téléphone repasse sur **Suivi**.
 
@@ -179,7 +185,7 @@ Règles d'écran retenues :
 | <img src="maquettes/13-appairage.png" width="160" alt="Appairage"> | **13.** Appairage |
 | <img src="maquettes/14-reglages.png" width="160" alt="Réglages et droits"> | **14.** Réglages et droits |
 
-Écarts connus des maquettes, à reprendre avec le lot concerné : l'écran 13 montre un QR code sur le téléphone, alors qu'il s'affiche **sur l'ordinateur** (le téléphone n'a que le viseur) ; l'écran 14 ne montre pas le droit d'arrêter une action (section 6.3).
+Écarts connus des maquettes, à reprendre avec le lot concerné : l'écran 13 montre un QR code sur le téléphone, alors qu'il s'affiche **sur l'ordinateur** (le téléphone n'a que le viseur) ; l'écran 14 ne montre pas le droit d'arrêter une action (section 6.3), et les droits s'y règlent désormais sur le poste. Tout écran qui liste plusieurs projets est à ramener à un seul.
 
 ### Modèle de messages
 
@@ -195,7 +201,7 @@ Chaque commande porte un `id` unique. Seules celles qui ciblent une question por
 **Validité d'une réponse envoyée.** Il s'agit du temps laissé à une réponse **déjà envoyée** pour atteindre le poste, pas du temps laissé à la personne pour répondre : **la question, elle, n'expire jamais**. Exemple : à 10 h 00, la personne choisit « Valider » alors que le poste est injoignable.
 
 - Le poste revient à 10 h 01 : la réponse est appliquée, si la question attend toujours.
-- Le poste revient à 11 h 00 : la réponse est abandonnée. Le téléphone affiche « Réponse non transmise », garde le texte saisi et propose de la renvoyer si la question attend encore.
+- Le poste revient à 11 h 00 : la réponse est abandonnée. Le téléphone affiche « Réponse non transmise », garde le texte saisi et propose de la renvoyer si la question attend encore. Si la réponse est partie sans accusé de réception, il affiche « Résultat inconnu » et attend l'état du poste.
 
 Sans cette limite, un choix oublié s'appliquerait des heures plus tard, sans que la personne s'y attende. La règle vaut pour toutes les commandes du téléphone, et surtout pour l'autorisation d'une commande. Le téléphone affiche « envoyée » puis « reçue par le poste », pour qu'on sache où elle en est. Durée retenue : **2 minutes** (question 15), vérifiée par l'extension à la réception.
 
@@ -217,56 +223,41 @@ Le compagnon ajoute un **accès distant à un poste qui exécute un agent avec d
 
 | Menace | Conséquence | Parade |
 | --- | --- | --- |
-| Relais curieux ou compromis, avec client intact | Lecture des questions, extraits de documents ; envoi de fausses commandes | Chiffrement de bout en bout ; commandes signées par le téléphone et vérifiées par l'extension |
+| Relais curieux ou compromis, avec client intact | Lecture des questions, extraits de documents ; envoi de fausses commandes | Chiffrement de bout en bout ; commandes authentifiées par la session et vérifiées par l'extension |
 | Distribution de la PWA compromise | Code malveillant accédant aux données déchiffrées et aux commandes sur le téléphone | Hébergement et distribution du client de confiance, mises à jour comprises ; le chiffrement des échanges ne protège pas contre un client compromis |
-| Faux poste présenté par le relais | Le téléphone envoie ses réponses à un tiers ou affiche de fausses questions | Empreinte de la clé du poste dans le QR, vérifiée par le téléphone (section 6.2) |
+| Faux poste présenté par le relais | Le téléphone envoie ses réponses à un tiers ou affiche de fausses questions | Clé publique du poste dans le QR (section 6.2) |
 | Appels abusifs au serveur public | Saturation, essais d'appairage en masse | Limites de débit dès le lot 1, identifiants aléatoires longs, expiration |
-| Téléphone perdu ou volé | Réponses, autorisations, lancement d'actions | Appairage révocable depuis le poste ; verrouillage de la PWA ; durée de session limitée |
-| Appairage détourné (QR intercepté, hameçonnage) | Un tiers pilote le poste | QR à secret aléatoire, à usage unique et expirant en 5 minutes ; confirmation sur le poste |
+| Téléphone perdu ou volé | Réponses, autorisations, lancement d'actions | Verrouillage du téléphone lui-même ; compagnon actif seulement pendant l'absence, désactivable depuis le poste ; nouvelle vérification avant d'autoriser une commande (lot 2b) |
+| Appairage détourné (QR intercepté, hameçonnage) | Un tiers pilote le poste | QR à secret aléatoire, à usage unique et expirant en 5 minutes ; code à six chiffres comparé, puis confirmation sur le poste |
 | Autorisation de commande à distance | **Exécution de code sur le poste** | Droit **séparé et désactivé par défaut** ; jamais de « toujours autoriser » depuis le téléphone ; détail complet de la commande |
 | Lancement d'action à distance | Consommation de requêtes, écritures dans le projet | Droit séparé ; liste blanche des actions ; confirmation avec coût ; plafond d'actions par heure |
-| Rejeu d'une commande | Double réponse ou double lancement | `id` unique, question visée, horodatage borné |
+| Rejeu d'une commande | Double réponse ou double lancement | `id` unique, question visée, validité de 2 minutes |
 | Fuite par les notifications push | Texte de question sur l'écran verrouillé | Notification **neutre par défaut** (« l'éléphant attend ») ; contenu seulement si la personne le demande |
 | Contenu hostile dans un document lu | Injection dans la PWA | Markdown assaini (copie de `markdown.js`), CSP stricte, pas de HTML brut |
 
 ### 6.2 Appairage et clés
 
-**Le poste est la machine** (plus exactement l'hôte où s'exécute l'extension), pas la fenêtre. On appaire un téléphone une fois par poste ; chaque fenêtre VS Code ouvre ensuite sa propre connexion, avec un `windowId` aléatoire et le nom de son projet.
+**Un lien relie un téléphone à un projet**, et il n'en existe qu'un à la fois. Il survit au rechargement de VS Code, mais pas à la désactivation ni à la création d'un autre lien.
 
-**Clés durables :**
+**Protocole détaillé : [`pwa-compagnon-cles.md`](pwa-compagnon-cles.md)** (choix validés). L'essentiel :
 
-| Détenteur | Clés | Où |
-| --- | --- | --- |
-| Poste | Une paire pour signer, une paire pour l'échange de clés, communes à toutes les fenêtres | `SecretStorage` |
-| Téléphone | Une paire pour signer, une paire pour l'échange de clés, propres à chaque poste | IndexedDB, clés privées non exportables (WebCrypto) |
+- **Clés :** une paire X25519 par appareil, créée pour ce lien et effacée avec lui. Côté poste, la clé privée est dans `SecretStorage` ; côté téléphone, dans IndexedDB et non exportable. Pas de clé de signature : l'échange de clés authentifie les deux côtés.
+- **Création du lien (appairage) :** poignée de main Noise `IKpsk1`. Le QR code, valable 5 minutes et à usage unique, porte dans le fragment de l'adresse (`#…`, jamais envoyé au serveur) un secret et la clé publique du poste. Les deux écrans affichent ensuite **le même code à six chiffres**, et la personne confirme dans VS Code.
+- **Sessions :** poignée de main Noise `KK`, avec de nouvelles clés à chaque fois. Contenu en AES-256-GCM ; version, lien, fenêtre, sens et numéro du message sont authentifiés. Une session perdue ne se reprend pas : le poste renvoie un `state` complet.
+- **Validité de 2 minutes :** vérifiée par le poste sans comparer les horloges, grâce à un jalon qu'il envoie régulièrement.
+- **Fin du lien :** à la désactivation, ou dès qu'un lien est créé pour un autre projet. La fenêtre vérifie que son lien existe toujours avant d'exécuter une commande et avant d'envoyer. Cela n'efface pas ce que le téléphone a déjà lu, sauf s'il est connecté à ce moment.
 
-**Appairage :**
-
-1. Sur le poste : **EGM Office : Appairer un téléphone** affiche un QR code à usage unique, valable 5 minutes. Il encode l'URL du serveur et, **dans le fragment** (`#…`, jamais envoyé au serveur), l'identifiant d'appairage, un secret aléatoire et l'**empreinte des clés publiques du poste**.
-2. Le téléphone l'ouvre, génère ses clés, puis envoie l'identifiant d'appairage, son nom, ses deux clés publiques et une preuve HMAC-SHA-256 sur l'ensemble (encodage canonique et préfixe de domaine), avec une clé dédiée dérivée du secret du QR par HKDF-SHA-256.
-3. Le relais transmet la demande sans connaître le secret. L'extension vérifie la preuve et l'expiration ; seulement après validation, elle **affiche le nom et l'empreinte des clés du téléphone et demande confirmation** (VS Code).
-4. Le poste renvoie ses clés publiques, avec une preuve de même forme. Le téléphone les compare à l'empreinte lue dans le QR : **chacun a authentifié l'autre**, sans se fier au relais. Le secret du QR est alors effacé des deux côtés et ne sert à aucun chiffrement ultérieur.
-
-**Échanges :**
-
-- **Une session par connexion fenêtre–téléphone.** Ses clés, une par sens, viennent d'un échange de clés éphémère authentifié par les clés durables. Deux fenêtres ne partagent donc jamais une clé ni un compteur.
-- **Contenu chiffré et authentifié** (AES-256-GCM), nonce jamais réutilisé. La version du protocole, le poste, la fenêtre, le téléphone, le sens et le numéro du message sont authentifiés avec lui.
-- **Un chiffrement par téléphone :** pas de clé de groupe. Un message destiné à deux téléphones est chiffré deux fois.
-- Une session perdue ne se reprend pas : on en ouvre une nouvelle, et le poste renvoie un `state` complet.
-
-**Révocation :** commande **EGM Office : Gérer les téléphones**. Le poste supprime les clés du téléphone, ferme ses sessions et refuse aussitôt ses commandes. Les autres téléphones ne changent pas de clés. Toutes les fenêtres doivent l'appliquer : chacune relit la liste des appairages avant d'exécuter une commande. La révocation n'efface pas ce que le téléphone a déjà lu. Remplacer les clés du poste oblige à appairer de nouveau tous les téléphones.
-
-**À valider au lot 0 :** le protocole exact d'échange, en préférant un schéma publié et relu à un assemblage maison ; les algorithmes, selon ce qu'offrent WebCrypto sur les versions d'Android visées et `node:crypto`. L'extension n'ayant aucune dépendance d'exécution, il faut aussi écrire ou embarquer un **générateur de QR code** ; le serveur ne doit pas le produire, il verrait le secret.
+L'extension n'ayant aucune dépendance d'exécution, il faut aussi écrire ou embarquer un **générateur de QR code** ; le serveur ne doit pas le produire, il verrait le secret.
 
 ### 6.3 Droits
 
-`egmOffice.companion.*` ne contient que l'activation et l'URL (section 4.4). Les droits ci-dessous appartiennent à **chaque téléphone** ; ils sont conservés avec son appairage, se modifient seulement depuis VS Code et sont vérifiés par l'extension à chaque commande :
+`egmOffice.companion.*` ne contient que l'activation et l'URL (section 4.4). Les droits ci-dessous appartiennent **au lien** : ils sont choisis dans VS Code à sa création et vérifiés par l'extension à chaque commande. Pour en changer, on recrée le lien :
 
 | Droit | Par défaut |
 | --- | --- |
-| Suivre l'action, lire les rapports | oui, une fois appairé |
+| Suivre l'action, lire les rapports | oui |
 | Répondre aux questions | oui |
-| Arrêter l'action en cours | oui, avec confirmation (proposé, question 14) |
+| Arrêter l'action en cours | oui, avec confirmation |
 | Demander de l'aide à Willy | oui |
 | Décider des commandes de l'éléphant (autoriser **ou** refuser, à chaque demande) | **non** |
 | Lancer ou reprendre une action | **non** |
@@ -285,21 +276,22 @@ Le coût est réel (clés, perte de l'appairage, pas de recherche côté serveur
 - **Poste en veille ou extension fermée :** le téléphone affiche « poste hors ligne depuis HH:MM » et grise les commandes ; les commandes en attente expirent au lieu de s'exécuter plus tard par surprise.
 - **Ordinateur qui se met en veille pendant une action :** l'action s'interrompt avec lui, et le téléphone n'y peut rien. L'option `egmOffice.preventSleep` l'évite dans la plupart des cas (section 4.5).
 - **Fenêtre VS Code rechargée :** l'extension se reconnecte et renvoie un `state` complet. Le compagnon doit charger lui-même la dernière action, sans attendre l'ouverture du panneau.
-- **Plusieurs fenêtres VS Code (plusieurs projets) :** un seul poste, plusieurs connexions (`windowId`) ; le téléphone liste les projets connectés, et chaque commande vise une fenêtre. La notification nomme le projet seulement si le contenu y est autorisé.
+- **Plusieurs fenêtres VS Code (plusieurs projets) :** seule celle du projet relié parle au téléphone. Activer le compagnon dans une autre prévient que le premier lien sera perdu, puis le détruit à la confirmation.
+- **Compagnon oublié au retour :** il reste actif, bien visible dans la barre d'état. Sans aucune session pendant 30 jours, il se désactive.
 - **Réponse simultanée panneau et téléphone :** la première gagne ; l'autre reçoit `question.done`, et le téléphone affiche la réponse retenue.
 - **Commande en attente d'un accord :** par défaut, chaque commande de l'éléphant attend la personne (`egmOffice.elephantCommands` à `ask`). Sans le droit d'autoriser, le téléphone le montre et précise qu'il faut revenir au poste. Cette attente ne compte pas dans le délai du tour de l'éléphant.
 - **Action arrêtée ou en échec :** la reprise à distance (`resume`) arrive au lot 5. Avant, le téléphone indique qu'elle se fait sur le poste.
-- **VS Code distant (Remote SSH, Codespaces, WSL) :** l'extension s'exécute sur la machine distante ; la connexion sortante part de là, ce qui convient ; cette machine est un poste distinct, à appairer à part. Vérifier le `extensionKind`.
+- **VS Code distant (Remote SSH, Codespaces, WSL) :** l'extension s'exécute sur la machine distante ; la connexion sortante part de là, ce qui convient ; le lien vaut pour le projet distant, et remplace celui d'un projet local. Vérifier le `extensionKind`.
 - **Journal très long :** le téléphone ne reçoit qu'un résumé et les N derniers événements ; l'historique complet reste sur le poste.
 - **Documents volumineux :** lecture paginée ou tronquée, plafond de taille ; jamais d'envoi de fichiers hors du projet. Pour la lecture distante, résoudre les chemins réels du projet et du fichier, puis vérifier que le fichier est contenu dans le projet réel, liens symboliques compris ; ne pas reprendre tel quel `allowedFile`, qui ne résout pas les liens. Éviter aussi qu'un lien soit remplacé entre la vérification et la lecture.
 - **Version du protocole différente entre poste, serveur et PWA :** voir section 8.
-- **iOS : hors de la première version** (section 11, question 13). Une PWA ajoutée à l'écran d'accueil n'y partage pas le stockage de Safari : un appairage fait dans Safari par le QR serait perdu dans l'application installée. Il faudra installer d'abord, puis appairer dans l'application (scanner intégré ou code à saisir). Les notifications push y exigent aussi l'ajout à l'écran d'accueil (iOS 16.4 et plus).
+- **iOS : hors de la première version** (section 11, question 13). Une PWA ajoutée à l'écran d'accueil n'y partage pas le stockage de Safari : un appairage fait dans Safari par le QR serait perdu dans l'application installée. Il faudra installer d'abord, puis appairer dans l'application (scanner intégré ou lien à coller). Les notifications push y exigent aussi l'ajout à l'écran d'accueil (iOS 16.4 et plus).
 
 ## 8. Versions, livraison et maintenance
 
 - Un **numéro de protocole** distinct de la version de l'extension. Le serveur refuse un poste ou une PWA trop anciens avec un message clair, plutôt que de mal interpréter.
 - La PWA est servie par le serveur : elle se met à jour avec lui (le service worker vérifie la version à chaque ouverture).
-- **Livraison :** l'image Docker est construite et publiée manuellement sur GHCR, avec une version et un préfixe de tag propres. Le workflow Release (`release.yml`) et le skill `egm-release` restent inchangés ; licence et attestation de l'image restent à trancher (section 11, question 10).
+- **Livraison :** l'image Docker est construite et publiée manuellement sur GHCR, avec une version et un préfixe de tag propres. Le workflow Release (`release.yml`) et le skill `egm-release` restent inchangés ; licence et attestation de l'image suivent celles du VSIX (section 11, question 10).
 - **Suivi d'EGM amont :** un nouveau type d'événement ou d'action doit être connu du compagnon ; l'ajouter à la liste de contrôle de `egm-upstream-update`. Le piège habituel (lecture par texte, voir [`roadmap-decoupage.md`](roadmap-decoupage.md)) vaut aussi ici : un test doit comparer les types d'événements projetés à `OfficeEvent`.
 - **Lien avec le découpage de `extension.cjs` :** `companion.cjs` s'abonne au journal (`journal.cjs`, lot **A3a** du découpage), seul point d'entrée des événements, plutôt que de s'accrocher à plusieurs endroits (section 10.1).
 
@@ -308,11 +300,11 @@ Le coût est réel (clés, perte de l'appairage, pas de recherche côté serveur
 Dans l'esprit des `fake-*.mjs` du dépôt :
 
 - **Projection :** événements enregistrés (`events.jsonl`) vers modèle mobile ; table de correspondance complète ; un type inconnu est ignoré sans casse.
-- **Serveur :** un faux poste et un faux téléphone qui parlent à un vrai serveur : appairage, relais, expiration, révocation, rejeu refusé.
-- **Extension :** `companion.cjs` testé avec un faux serveur ; révocation immédiate et expirations vérifiées côté poste, y compris après reconnexion ; commandes refusées sans le droit correspondant ; file bornée. Pour la lecture distante, refuser notamment un lien symbolique vers un fichier hors projet.
+- **Serveur :** un faux poste et un faux téléphone qui parlent à un vrai serveur : création du lien, relais, expiration, désactivation, rejeu refusé.
+- **Extension :** `companion.cjs` testé avec un faux serveur ; désactivation immédiate et expirations vérifiées côté poste, y compris après reconnexion ; commandes refusées sans le droit correspondant ; file bornée. Pour la lecture distante, refuser notamment un lien symbolique vers un fichier hors projet.
 - **Questions :** une réponse portant l'identifiant d'une question close est refusée, même si une autre question attend ; un `always` venu du téléphone est refusé.
 - **Veille :** blocage posé au lancement, gardé pendant une question, levé à la fin, à l'arrêt, en cas d'échec et si VS Code s'arrête brutalement.
-- **Chiffrement :** vecteurs de test, enveloppe falsifiée ou rejouée refusée, clés du poste ne correspondant pas au QR refusées, deux fenêtres ouvertes ensemble, révocation vue par toutes les fenêtres.
+- **Chiffrement :** vecteurs publiés de Noise, enveloppe falsifiée ou rejouée refusée, clé du poste ne correspondant pas au QR refusée, deux fenêtres ouvertes ensemble, lien détruit par une autre fenêtre.
 - **PWA :** mêmes méthodes que `panel.test.ts` (DOM factice écrit à la main, ou `jsdom` en dépendance de développement seulement, à décider avec le lot 0 du découpage).
 - **Manuel :** parcours sur un vrai téléphone Android, poste mis en veille, réseau coupé.
 
@@ -323,8 +315,8 @@ Un lot = une branche = une PR livrable seule. Chacun laisse l'extension inchang�
 | Lot | Contenu | Résultat vérifiable |
 | --- | --- | --- |
 | **0. Cadrage** | Trancher les questions ouvertes de la section 11 ; **protocole des clés** spécifié (section 6.2) ; essai du canal SSE + `POST` depuis le réseau réel du poste ; modèle de menaces relu (agent relecteur et personne) | Décisions consignées dans ce fichier ; canal essayé avec un faux poste |
-| **1. Socle** | Réglages `egmOffice.companion.enabled` (défaut `false`) et `egmOffice.companion.serverUrl`, serveur minimal (Docker) avec **limites de débit**, chiffrement de bout en bout, appairage confirmé et révocable immédiatement depuis le poste, expiration des codes d'appairage et des sessions, canal sortant de l'extension, plusieurs fenêtres, option `egmOffice.preventSleep` (PR à part), **suivi en lecture seule** : accueil et suivi, état hors ligne | Voir l'avancement d'une vraie action sur un téléphone ; un téléphone révoqué ou une session expirée perd l'accès |
-| **2. Répondre et autoriser** | **2a :** identifiant de question ; écran Question ; **lecture des rapports et livrables** ; réponse, gestion de la double réponse ; arrêt de l'action ; Web Push ; expiration des commandes en attente et contrôle de leur fraîcheur par l'extension, même après reconnexion. **2b :** écran Autorisation, droit séparé désactivé par défaut, journal des décisions. **Revue de sécurité avant la livraison** | Lire le document puis répondre à une validation depuis le téléphone ; autoriser une commande (droit activé) ; une réponse expirée, visant une question close ou issue d'un téléphone révoqué est refusée |
+| **1. Socle** | Réglages `egmOffice.companion.enabled` (défaut `false`) et `egmOffice.companion.serverUrl`, serveur minimal (Docker) avec **limites de débit**, chiffrement de bout en bout, **lien unique** créé par QR code, confirmé, activé et désactivé à la demande, expiration du QR et des sessions, canal sortant de l'extension, option `egmOffice.preventSleep` (PR à part), **suivi en lecture seule** : accueil et suivi, état hors ligne | Voir l'avancement d'une vraie action sur un téléphone ; un lien désactivé ou remplacé perd l'accès |
+| **2. Répondre et autoriser** | **2a :** identifiant de question ; écran Question ; **lecture des rapports et livrables** ; réponse, gestion de la double réponse ; arrêt de l'action ; Web Push ; expiration des commandes en attente et contrôle de leur fraîcheur par l'extension, même après reconnexion. **2b :** écran Autorisation, droit séparé désactivé par défaut, journal des décisions. **Revue de sécurité avant la livraison** | Lire le document puis répondre à une validation depuis le téléphone ; autoriser une commande (droit activé) ; une réponse expirée, visant une question close ou issue d'un lien désactivé est refusée |
 | **4. Willy** | Conversation, modèle, coût, flux ; faire évoluer le moteur et le protocole `help.reply` pour transmettre les fragments de réponse au fil de l'eau (aujourd'hui, `helper.ts` ne rend que la réponse complète) | Poser une question à Willy depuis le téléphone et recevoir sa réponse en flux |
 | **5. Lancer** | Actions, suites « Et maintenant ? », **reprise d'une action**, confirmation, plafond ; remplacer les sélecteurs VS Code (modèles, efforts, langue, documents, session à continuer) par des écrans mobiles, puis transmettre à `launch` les paramètres validés | Lancer un brainstorm ou une revue depuis le téléphone sans interaction supplémentaire sur le poste |
 | **7. Durcissement** | Audit de sécurité et durcissement complémentaires, documentation, publication de l'image | Prêt à publier |
@@ -353,22 +345,22 @@ Voir [`roadmap-decoupage.md`](roadmap-decoupage.md). Le compagnon n'a besoin que
 
 ## 11. Décisions et questions ouvertes
 
-**Décidé le 29 décembre 2026 :** chiffrement de bout en bout dès le lot 1 (1), appairage seul (5), autorisation des commandes dès le lot 2 (8), option contre la mise en veille (12), Android seulement au départ (13), commandes demandées comme sur le poste (14), validité de 2 minutes pour une réponse envoyée (15). **Encore ouvert :** 3, 4, 6, 7, 9, 10, 11 et l'arrêt d'une action (14) ; quand une recommandation est donnée, elle vaut par défaut.
+**Décidé le 29 décembre 2026 :** chiffrement de bout en bout dès le lot 1 (1), appairage seul (5), autorisation des commandes dès le lot 2 (8), option contre la mise en veille (12), Android seulement au départ (13), commandes demandées comme sur le poste (14), validité de 2 minutes pour une réponse envoyée (15), et le [protocole des clés](pwa-compagnon-cles.md) (sa section 12), transport SSE + `POST` (3), serveur en Node (4), vraie scène animée (6), **un seul projet à la fois** (7), Web Push en complément d'Apprise (9), licence et attestation de l'image (10), arrêt d'une action avec confirmation (14). Modèle de menaces (section 6) relu par la personne. **Encore ouvert :** un essai du canal au bureau (11).
 
 1. **Chiffrement de bout en bout dès le départ ? (tranché)** **Oui**, dès le lot 1 (sections 6.2 et 6.4).
 2. **Où vit le serveur ? (tranché)** Dans ce dépôt, sous `companion/`, **isolé de l'extension** : `package.json` et lockfile propres (dépendances serveur incluses), aucune dépendance ajoutée à `office/package.json`, `companion/` exclu du VSIX et du paquet Python, CI à filtres de chemins, image Docker, version et préfixe de tag propres. Seule la spec du protocole est partagée ; les ressources PWA issues d'EGM Office sont copiées et maintenues indépendamment (section 4.3). L'image Docker est publiée manuellement : le skill `egm-release` et `release.yml` restent inchangés (le serveur garde son tag et sa version propres). Extraction vers un dépôt séparé possible plus tard si les cadences divergent.
-3. **Transport poste vers serveur :** SSE + `POST` (sans dépendance, recommandé) ou WebSocket ?
-4. **Langage du serveur :** Node (même langage que l'extension, recommandé) ou Python (comme l'installateur) ? La PWA reprend `markdown.js` et les locales par copie dans les deux cas (section 4.3).
+3. **Transport poste vers serveur (tranché) :** SSE + `POST`, sans dépendance.
+4. **Langage du serveur (tranché) :** Node, comme l'extension. La PWA reprend `markdown.js` et les locales par copie (section 4.3).
 5. **Authentification de la personne côté serveur (tranché) :** **appairage seul**, sans compte ni fournisseur d'identité. En conséquence, limites de débit dès le lot 1.
-6. **Scène sur le téléphone :** reprise du vrai canvas (`scene.js`) comme sur les maquettes (recommandé) ; reste à mesurer le coût en batterie et à prévoir une pause quand l'écran est masqué ou en économie d'énergie.
-7. **Plusieurs postes ou projets par téléphone ?** Recommandé : oui dès le lot 1, c'est peu coûteux et change le modèle de données.
-8. **Autoriser des commandes à distance (tranché) :** **oui, dès le lot 2**, avec un droit par téléphone désactivé par défaut, sans « toujours autoriser », et après une revue de sécurité. Risque résiduel en section 6.4.
-9. **Notifications :** Web Push (VAPID, géré par le serveur) en remplacement ou en complément d'Apprise ? Recommandé : complément, Apprise restant pour qui l'utilise déjà.
-10. **Licence et attestation de l'image Docker :** même traitement que le VSIX ? Recommandé : oui.
+6. **Scène sur le téléphone (tranché) :** reprise du vrai canvas (`scene.js`) comme sur les maquettes ; reste à mesurer le coût en batterie et à prévoir une pause quand l'écran est masqué ou en économie d'énergie.
+7. **Plusieurs postes ou projets par téléphone ? (tranché)** **Non :** un seul projet à la fois, relié par QR code. Le compagnon sert quand la personne quitte son poste ; il n'est pas destiné à gérer plusieurs instances. Il s'active et se désactive à la demande, et relier un autre projet détruit le premier lien.
+8. **Autoriser des commandes à distance (tranché) :** **oui, dès le lot 2**, avec un droit désactivé par défaut, sans « toujours autoriser », et après une revue de sécurité. Risque résiduel en section 6.4.
+9. **Notifications (tranché) :** Web Push (VAPID, géré par le serveur) en complément d'Apprise, Apprise restant pour qui l'utilise déjà.
+10. **Licence et attestation de l'image Docker (tranché) :** même traitement que le VSIX.
 11. **Réseau du poste :** peut-il joindre le serveur en HTTPS sans proxy qui bloque ou retienne le flux SSE ? À essayer en premier, au lot 0 : la réponse conditionne la question 3. Outil : [`companion/trial/`](../companion/trial/README.md). **Essai local du 29 décembre 2026** (VS Code 1.151.1, serveur dans Docker Desktop sur le même poste, sans proxy) : les sept contrôles passent, dont 2 minutes de silence et 10 minutes de flux sans coupure. SSE sur `fetch` fonctionne donc dans VS Code. **Essai distant du même jour** (serveur en HTTPS derrière Traefik, aucun proxy déclaré sur le poste, depuis le domicile) : les sept contrôles passent, aller-retour de 25 ms en médiane et 122 ms au plus, 10 minutes sans coupure. SSE + `POST` est donc retenu pour ce réseau. **Au bureau**, la personne indique que les adresses sont autorisées ; l'outil n'y a pas été lancé, ce qui reste utile avant de livrer le lot 1, car une adresse autorisée n'exclut pas un proxy qui retient le flux.
 12. **Veille de l'ordinateur (tranché) :** une **option de l'extension** l'empêche pendant une action (section 4.5).
 13. **Téléphones de la première version (tranché) :** **Android seulement**. iOS plus tard, avec un autre parcours d'appairage (section 7).
-14. **Droits sur les commandes (tranché) et sur l'arrêt :** le téléphone demande comme sur le poste, autoriser ou refuser, sous un seul droit (section 6.3). Reste à confirmer : l'arrêt d'une action, proposé actif par défaut avec confirmation.
+14. **Droits sur les commandes et sur l'arrêt (tranché) :** le téléphone demande comme sur le poste, autoriser ou refuser, sous un seul droit (section 6.3). L'arrêt d'une action est actif par défaut, avec confirmation.
 15. **Validité d'une réponse envoyée (tranché)** quand le poste est injoignable (définition et exemple en section 5, « Modèle de messages »). **2 minutes**, puis la personne la renvoie. La question elle-même n'expire pas.
 
 ## 12. Risques
@@ -386,4 +378,4 @@ Voir [`roadmap-decoupage.md`](roadmap-decoupage.md). Le compagnon n'a besoin que
 
 ## 13. Recommandation
 
-Commencer par le **lot 0**, avec deux préalables : essayer le canal depuis le réseau réel du poste et spécifier le protocole des clés. Côté extension, fusionner le banc d'essai puis extraire `journal.cjs` (section 10.1). Livrer ensuite **1 et 2** : suivre, lire, répondre et, si le droit est activé, autoriser une commande depuis un téléphone Android. Ces lots comprennent le chiffrement de bout en bout, l'appairage confirmé et révocable sur le poste, l'expiration des sessions et des commandes, et des notifications neutres. C'est le besoin le plus fréquent, et il valide l'architecture (canal sortant, relais, projection). L'autorisation des commandes rend le lot 2 sensible : il ne sort qu'après une **revue de sécurité**. Willy (lot 4) suit naturellement ; le **lancement d'actions** (lot 5) vient en dernier, derrière un droit désactivé par défaut.
+Commencer par le **lot 0**, avec deux préalables : essayer le canal depuis le réseau réel du poste et spécifier le protocole des clés. Côté extension, fusionner le banc d'essai puis extraire `journal.cjs` (section 10.1). Livrer ensuite **1 et 2** : suivre, lire, répondre et, si le droit est activé, autoriser une commande depuis un téléphone Android. Ces lots comprennent le chiffrement de bout en bout, le lien unique confirmé et désactivable sur le poste, l'expiration des sessions et des commandes, et des notifications neutres. C'est le besoin le plus fréquent, et il valide l'architecture (canal sortant, relais, projection). L'autorisation des commandes rend le lot 2 sensible : il ne sort qu'après une **revue de sécurité**. Willy (lot 4) suit naturellement ; le **lancement d'actions** (lot 5) vient en dernier, derrière un droit désactivé par défaut.
