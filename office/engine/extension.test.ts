@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import Module, { createRequire } from 'node:module';
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
+import { createRelay } from '../../companion/server/relay.mjs';
 import { fake } from './fake-office-run.mjs';
 
 // extension.cjs run whole, with a stand-in for VS Code and for the engine: what the panel's
@@ -24,6 +25,9 @@ async function until(ready: () => unknown, what: string): Promise<void> {
   }
 }
 
+/** The companion's files that were loaded. */
+const companionFiles = () => Object.keys(require.cache).filter((name) => name.includes(`${sep}office${sep}companion${sep}`));
+
 /** Long enough for something that must not happen to have happened. */
 const pause = () => new Promise((next) => setTimeout(next, 50));
 
@@ -31,7 +35,7 @@ const pause = () => new Promise((next) => setTimeout(next, 50));
  * The extension activated on a new project, its first panel not opened yet. `earlier`: on the
  * project of that one, as when VS Code is closed and reopened.
  */
-function boot(t: TestContext, earlier?: { root: string }) {
+function boot(t: TestContext, earlier?: { root: string }, { secrets = {}, set = {} }: { secrets?: Record<string, string>; set?: Record<string, unknown> } = {}) {
   if (!earlier) fake.reset();
   const root = earlier?.root ?? realpathSync(mkdtempSync(join(tmpdir(), 'egm-extension-')));
   const project = join(root, 'project');
@@ -53,9 +57,13 @@ function boot(t: TestContext, earlier?: { root: string }) {
 
   const settings: Record<string, unknown> = {
     engine: 'claude', claudePath: 'never-started', language: 'French', uiLanguage: 'en',
-    checkUpdates: false, 'notifications.system': false, maxParallel: 3,
+    checkUpdates: false, 'notifications.system': false, maxParallel: 3, ...set,
   };
+  for (const loaded of companionFiles()) delete require.cache[loaded];
   const commands: Record<string, (...args: unknown[]) => unknown> = {};
+  const bar: Message[] = [];
+  const clipboard: string[] = [];
+  const changes: ((e: Message) => void)[] = [];
   const panels: { sent: Message[]; close: () => void; receive: (message: Message) => unknown }[] = [];
   const nothing = { dispose() {} };
   const on = () => nothing;
@@ -64,10 +72,11 @@ function boot(t: TestContext, earlier?: { root: string }) {
     fsPath: string;
     constructor(fsPath: string) { this.fsPath = fsPath; }
     static file(fsPath: string) { return new Uri(fsPath); }
+    toString() { return `file:${this.fsPath}`; }
   }
   const vscode = {
-    Uri, RelativePattern: class {}, TabInputWebview: class {}, version: 'test', env: { language: 'en' }, lm: {},
-    ViewColumn: { One: 1, Beside: -2 }, StatusBarAlignment: { Left: 1 }, QuickPickItemKind: { Separator: -1 },
+    Uri, RelativePattern: class {}, TabInputWebview: class {}, version: 'test', env: { language: 'en', clipboard: { writeText: async (text: string) => { clipboard.push(text); } } }, lm: {},
+    ViewColumn: { Active: -1, One: 1, Beside: -2 }, ThemeColor: class {}, StatusBarAlignment: { Left: 1 }, QuickPickItemKind: { Separator: -1 },
     ConfigurationTarget: { Global: 1, Workspace: 2, WorkspaceFolder: 3 },
     extensions: { all: [], getExtension: () => undefined, onDidChange: on },
     commands: {
@@ -76,7 +85,8 @@ function boot(t: TestContext, earlier?: { root: string }) {
     },
     workspace: {
       workspaceFolders: [{ uri: Uri.file(project), name: 'project' }], textDocuments: [],
-      findFiles: async () => [], onDidChangeConfiguration: on,
+      findFiles: async () => [], onDidChangeWorkspaceFolders: on,
+      onDidChangeConfiguration: (run: (e: Message) => void) => { changes.push(run); return nothing; },
       getConfiguration: (section: string) => ({
         get: (key: string, fallback: unknown) => settings[`${section}.${key}`.replace(/^egmOffice\./, '')] ?? fallback,
         inspect: () => ({}), update: closed,
@@ -84,7 +94,12 @@ function boot(t: TestContext, earlier?: { root: string }) {
     },
     window: {
       state: { focused: true }, tabGroups: { all: [], onDidChangeTabs: on },
-      createStatusBarItem: () => ({ show() {}, dispose() {} }),
+      setStatusBarMessage: on,
+      createStatusBarItem: () => {
+        const item: Message = { visible: false, show() { item.visible = true; }, hide() { item.visible = false; }, dispose() {} };
+        bar.push(item);
+        return item;
+      },
       showInformationMessage: closed, showWarningMessage: closed, showErrorMessage: closed,
       // The first choice of each list, and a message for a resumed action.
       showQuickPick: async (items: Message[]) => items.find((item) => item.kind !== -1),
@@ -99,6 +114,7 @@ function boot(t: TestContext, earlier?: { root: string }) {
             cspSource: 'csp', options: {}, asWebviewUri: (uri: Uri) => uri.fsPath,
             postMessage: async (message: Message) => { panel.sent.push(structuredClone(message)); return true; },
             onDidReceiveMessage: (run: (message: Message) => unknown) => { panel.receive = run; },
+            set html(text: string) { panel.html = text; },
           },
         };
       },
@@ -112,13 +128,20 @@ function boot(t: TestContext, earlier?: { root: string }) {
   try { extension = require(file); } finally { loader._load = load; }
   const memory = new Map<string, unknown>();
   const store = { get: (key: string, fallback: unknown) => memory.get(key) ?? fallback, update: async (key: string, value: unknown) => { memory.set(key, value); } };
+  const subscriptions: { dispose: () => void }[] = [];
+  t.after(() => { for (const one of subscriptions) one?.dispose(); });
   extension.activate({
-    subscriptions: [], extensionPath, globalStorageUri: Uri.file(join(root, 'storage')), globalState: store, workspaceState: store,
+    subscriptions, secrets: { get: async (key: string) => secrets[key], store: async (key: string, value: string) => { secrets[key] = value; }, delete: async (key: string) => { delete secrets[key]; }, onDidChange: on }, extensionPath, globalStorageUri: Uri.file(join(root, 'storage')), globalState: store, workspaceState: store,
     extension: { id: 'egm-office', packageJSON: manifest },
   });
 
   const app = {
-    root, project, commands,
+    root, project, commands, bar, clipboard, secrets,
+    /** A setting changed by the person. */
+    set(key: string, value: unknown) {
+      settings[key] = value;
+      for (const run of changes) run({ affectsConfiguration: (section: string) => `egmOffice.${key}`.startsWith(section) });
+    },
     get panel() { return panels.at(-1)!; },
     /** What the panel was told, of one type. */
     sent: (type: string) => app.panel.sent.filter((message) => message.type === type),
@@ -343,4 +366,60 @@ test('VS Code reopened: the last action is shown again', async (t) => {
   assert.equal(restore.running, false);
   assert.ok(JSON.stringify(restore.messages).includes(run.runId));
   assert.deepEqual(app.sent('welcome'), []);
+});
+
+// --- The companion (office/companion/, whose own scenarios are in companion.test.ts) ---
+
+test('companion off: none of its code is loaded, nothing is opened nor shown', async (t) => {
+  const real = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = (async () => { calls += 1; throw new Error('no network'); }) as typeof fetch;
+  t.after(() => { globalThis.fetch = real; });
+  const app = boot(t);
+  const run = await app.review();
+  run.emit('event', { type: 'stage', stage: '5', label: 'x' });
+  app.set('companion.serverUrl', 'https://a.example');
+  await pause();
+  assert.deepEqual(companionFiles(), []);
+  assert.equal(calls, 0);
+  assert.equal(app.bar.length, 1, 'the office only');
+});
+
+test('companion turned off while VS Code was closed: the link left is removed', async (t) => {
+  const app = boot(t, undefined, { secrets: { 'egmOffice.companion.link': 'whatever' } });
+  await until(() => !('egmOffice.companion.link' in app.secrets), 'the secret is erased');
+});
+
+test('companion on: its state in the status bar, and the page of the QR code', async (t) => {
+  const relay = createRelay();
+  await new Promise<void>((ready) => relay.listen(0, '127.0.0.1', ready));
+  t.after(() => { relay.closeAllConnections(); relay.close(); });
+  const serverUrl = `http://127.0.0.1:${(relay.address() as { port: number }).port}`;
+  const app = boot(t, undefined, { set: { 'companion.enabled': true, 'companion.serverUrl': serverUrl } });
+  await pause();
+  assert.equal(app.bar.length, 1, 'no link: nothing to show');
+  await app.commands['egmOffice.companion.enable']();
+  const page = app.panel as Message;
+  assert.match(page.html, /Content-Security-Policy" content="default-src 'none'; style-src 'nonce-[0-9a-f]{32}'; script-src 'nonce-[0-9a-f]{32}'"/);
+  await page.receive({ type: 'ready' });
+  await until(() => page.sent.at(-1)?.type === 'scan', 'the QR code');
+  const { svg, ...rest } = page.sent.at(-1);
+  assert.match(svg, /^<svg /);
+  await page.receive({ type: 'copy' });
+  assert.match(app.clipboard[0], /^http:\/\/127\.0\.0\.1:\d+\/#p=1\./);
+  assert.ok(!JSON.stringify(rest).includes('#p='), 'the link is only drawn');
+  // Turned off meanwhile: the page says so.
+  app.set('companion.enabled', false);
+  await until(() => page.sent.at(-1)?.type === 'end', 'cancelled');
+  await page.receive({ type: 'copy' });
+  assert.equal(app.clipboard.length, 1, 'a cancelled link is no longer copied');
+  await until(() => relay.counts().links === 0, 'the relay forgets it');
+
+  // A link of another window.
+  app.secrets['egmOffice.companion.link'] = 'x';
+  app.set('companion.enabled', true);
+  await until(() => app.bar.length === 2 && app.bar[1].visible, 'shown');
+  assert.match(app.bar[1].tooltip, /cannot be read/);
+  app.set('companion.enabled', false);
+  await until(() => !app.bar[1].visible && !('egmOffice.companion.link' in app.secrets), 'removed');
 });

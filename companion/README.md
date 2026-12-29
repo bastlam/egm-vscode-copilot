@@ -18,7 +18,7 @@ node --test "server/*.test.mjs"
 docker build -t egm-office-companion:0.1.0 .
 ```
 
-Derrière Traefik : [`compose.example.yaml`](compose.example.yaml). Le HTTPS est indispensable, le navigateur du téléphone n'ouvre ni la caméra ni le chiffrement sans lui.
+Exemple générique : [`compose.example.yaml`](compose.example.yaml), à placer derrière votre reverse proxy. Celui-ci doit fournir le HTTPS, sans lequel le navigateur du téléphone n'ouvre ni la caméra ni le chiffrement, et laisser passer les réponses `text/event-stream` sans les retenir.
 
 | Variable | Défaut | Rôle |
 | --- | --- | --- |

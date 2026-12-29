@@ -121,7 +121,7 @@ Règles :
 - **Les deux sont nécessaires** : activé mais sans URL valide, l'extension n'ouvre rien et le dit (message dans le panneau et dans les réglages).
 - **Le réglage rend le compagnon disponible ; il n'ouvre aucune connexion.** Celle-ci s'ouvre quand la personne lance **EGM Office : Activer le compagnon**, qui affiche le QR code du projet ouvert. **EGM Office : Désactiver le compagnon** la ferme et détruit le lien.
 - **Toujours visible :** tant qu'un lien existe, la barre d'état de VS Code l'indique avec le nom du projet, et un clic permet de le désactiver.
-- **Effet immédiat, sans rechargement.** Désactiver le réglage ou changer l'URL détruit aussi le lien, même si le changement a eu lieu pendant que VS Code était fermé.
+- **Effet immédiat, sans rechargement.** Désactiver le réglage détruit aussi le lien, même si le changement a eu lieu pendant que VS Code était fermé. Changer l'URL le suspend.
 - Les droits (section 6.3) sont choisis **à la création du lien**, pas dans les paramètres.
 - Le réglage est **propre à l'utilisateur** (portée `machine`, non synchronisé), car il décrit un poste et non un projet ; il ne doit pas être posé dans un `.vscode/settings.json` partagé, qui pourrait rediriger vers un serveur tiers.
 - Aucun secret dans ces réglages : la clé privée du poste vit dans le stockage secret de VS Code (`SecretStorage`). Le lien est décrit dans un fichier authentifié, sans secret ([protocole des clés](pwa-compagnon-cles.md), section 4).

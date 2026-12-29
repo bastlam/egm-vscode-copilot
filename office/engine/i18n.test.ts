@@ -100,6 +100,9 @@ test('every key put together from a value exists, for each value it can take', (
     ...['changed', 'missing', 'notLead', 'writing', 'unsaved'].map((notice) => `p.comment.${notice}`),
     ...states.map((state) => `p.now.${state}`),
     ...['system', 'apprise'].map((channel) => `notify.channel.${channel}`),
+    ...['waiting', 'connected', 'offline', 'elsewhere', 'other', 'address', 'damaged'].map((state) => `companion.status.${state}`),
+    ...[...read('companion/companion.cjs').matchAll(/ui\.tell\('(\w+)'/g)].map((m) => `companion.tell.${m[1]}`),
+    ...[...read('companion/companion.cjs').matchAll(/\bfail\([^)]*?'(\w+)'\)/g)].map((m) => `companion.page.fail.${m[1]}`),
   ];
   assert.deepEqual(keys.filter((key) => !(key in i18n.STRINGS.en)), []);
   // A brainstorm's own angle names a lens that exists.

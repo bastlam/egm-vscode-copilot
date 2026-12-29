@@ -1,8 +1,7 @@
-# Essai du canal derrière Traefik : adaptez l'adresse, le résolveur et le réseau.
-# TRIAL_TOKEN se définit dans les variables de la stack, jamais dans ce fichier.
+# Exemple pour l'essai du canal, à placer derrière votre reverse proxy (HTTPS).
+# TRIAL_TOKEN se définit dans l'environnement, jamais dans ce fichier.
 services:
   egm-essai:
-    container_name: egm-essai
     image: egm-channel-trial:1
     pull_policy: never # chargée depuis le .tar, absente de tout registre
     restart: "no" # le serveur s'arrête seul au bout de 24 heures
@@ -11,17 +10,7 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     mem_limit: 256m
+    ports:
+      - "127.0.0.1:8080:8080"
     environment:
       TRIAL_TOKEN: ${TRIAL_TOKEN:?définissez TRIAL_TOKEN}
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.egm-essai.rule=Host(`essai.example.org`)"
-      - "traefik.http.routers.egm-essai.entrypoints=websecure"
-      - "traefik.http.routers.egm-essai.tls.certresolver=myresolver"
-      - "traefik.http.services.egm-essai.loadbalancer.server.port=8080"
-      - "traefik.docker.network=all-net"
-
-networks:
-  default:
-    name: all-net
-    external: true

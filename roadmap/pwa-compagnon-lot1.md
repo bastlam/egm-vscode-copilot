@@ -1,6 +1,6 @@
 # Compagnon : plan du lot 1 (socle)
 
-> Plan **validé le 29 décembre 2026**, écarts avec l'étude compris. Aucun code n'est écrit. Suite de l'[étude](pwa-compagnon-etude.md) (section 10) et du [protocole des clés](pwa-compagnon-cles.md). Une étape = une branche partie de `dev` = une PR vers `dev`.
+> Plan **validé le 29 décembre 2026**, écarts avec l'étude compris. Étapes 1 à 3 écrites. Suite de l'[étude](pwa-compagnon-etude.md) (section 10) et du [protocole des clés](pwa-compagnon-cles.md). Une étape = une branche partie de `dev` = une PR vers `dev`.
 
 ## Résultat attendu
 
@@ -29,6 +29,9 @@ Avant de quitter son poste, la personne active le compagnon, scanne le QR code e
 office/companion/protocol.js     étape 1, chargé par l'extension et copié dans la PWA
 office/companion/link.cjs        étape 3, secret et link.json, sans VS Code (stockage reçu en paramètre)
 office/companion/qr.cjs          étape 3, générateur de QR code
+office/companion/relay.cjs       étape 3, connexion au relais
+office/companion/page.cjs        étape 3, page du QR code
+office/companion/window.cjs      étape 3, tout ce qui touche à VS Code
 office/companion/companion.cjs   étapes 3 et 5, connexion, session, abonnement au journal
 office/companion/project.cjs     étape 5, événements du moteur vers le modèle du téléphone
 companion/server/                étape 2
@@ -79,7 +82,7 @@ Le réglage reste éteint par défaut : `dev` peut donc être fusionnée dans `m
 | Quand | Quoi |
 | --- | --- |
 | Étape 1 | L'accord pour télécharger un fichier de vecteurs de test publics (environ 1,7 Mo), dont seuls deux seront gardés |
-| Étape 4 | Le serveur déployé derrière Traefik, une adresse pour lui, et le téléphone Android |
+| Étape 4 | Le serveur déployé derrière un reverse proxy, une adresse en HTTPS, et le téléphone Android |
 | Étape 5 | L'accord pour une vraie action |
 | Étape 7 | L'essai au bureau et la publication manuelle de l'image |
 
