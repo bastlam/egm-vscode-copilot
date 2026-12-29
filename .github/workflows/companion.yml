@@ -1,0 +1,44 @@
+name: Companion
+
+# The companion's server and phone page, apart from the extension: only when they change.
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - 'companion/**'
+      - '!companion/trial/**'
+      - 'office/companion/protocol.js'
+      - '.github/workflows/companion.yml'
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        # The image's Node, and the one the extension's tests use.
+        node: ['22', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - run: node --test "companion/server/*.test.mjs"
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t egm-office-companion companion
+      - name: The image starts, with what compose.example.yaml takes away from it
+        run: |
+          docker run -d --name relay --init --read-only --cap-drop ALL --security-opt no-new-privileges:true -p 127.0.0.1:8080:8080 egm-office-companion
+          curl --fail --silent --show-error --retry 10 --retry-delay 1 --retry-all-errors http://127.0.0.1:8080/health
+          curl --fail --silent --show-error --output /dev/null http://127.0.0.1:8080/
+          docker logs relay

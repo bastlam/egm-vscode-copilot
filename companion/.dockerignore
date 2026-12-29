@@ -1,0 +1,3 @@
+trial
+node_modules
+**/*.test.mjs

@@ -93,7 +93,7 @@ Un petit service, **dans ce dépôt** (`companion/`), sans état critique :
 
 - **API** : appairage, sessions, envoi d'événements, canal de commandes, abonnement Web Push ;
 - **Limites de débit** dès le lot 1 sur tous les points d'accès publics, l'appairage étant la seule authentification ;
-- **Relais** : une file par lien, mémoire bornée et durée de vie courte. Aucune commande n'est gardée pour un poste absent ;
+- **Relais** : un flux par côté, mémoire bornée. Rien n'est gardé pour un côté absent, sauf pendant la création du lien ([contrat](../companion/README.md)) ;
 - **Fichiers statiques** de la PWA ;
 - **Stockage** : SQLite (volume Docker) pour les identifiants, les empreintes des jetons d'accès et les abonnements push ; ni clé des appareils, ni **aucun contenu en clair** de questions ou de documents.
 

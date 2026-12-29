@@ -1,0 +1,28 @@
+# Le serveur du compagnon derrière Traefik : adaptez l'adresse, le résolveur et le réseau.
+# Aucun secret ni volume : il ne garde rien, les postes se représentent d'eux-mêmes.
+services:
+  egm-compagnon:
+    container_name: egm-compagnon
+    image: egm-office-companion:0.1.0
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    environment:
+      # L'adresse des appelants vient de Traefik. À retirer si le port est exposé directement :
+      # chacun pourrait alors se faire passer pour un autre et échapper aux limites.
+      TRUST_PROXY: "1"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.egm-compagnon.rule=Host(`compagnon.example.org`)"
+      - "traefik.http.routers.egm-compagnon.entrypoints=websecure"
+      - "traefik.http.routers.egm-compagnon.tls.certresolver=myresolver"
+      - "traefik.http.services.egm-compagnon.loadbalancer.server.port=8080"
+      - "traefik.docker.network=all-net"
+
+networks:
+  default:
+    name: all-net
+    external: true
