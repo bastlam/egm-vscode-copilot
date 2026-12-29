@@ -323,7 +323,7 @@ Un lot = une branche = une PR livrable seule. Chacun laisse l'extension inchang�
 
 Les numéros d'origine sont conservés : l'ancien lot 3 (autorisations) et l'ancien lot 6 (lecture) sont **fusionnés dans le lot 2**. Le premier, parce que sans lui une action qui demande une commande reste bloquée ; le second, parce qu'on ne doit pas valider un document sans pouvoir le lire. 2a et 2b sont deux PR.
 
-Ordre indicatif : 0, 1, 2 forment le **minimum utile**. 2b et 5 sont les plus sensibles : une revue de sécurité précède la livraison de chacun, puis une autre a lieu au lot 7.
+Ordre indicatif : 0, 1, 2 forment le **minimum utile**. Le lot 1 est détaillé dans son [plan](pwa-compagnon-lot1.md). 2b et 5 sont les plus sensibles : une revue de sécurité précède la livraison de chacun, puis une autre a lieu au lot 7.
 
 ### 10.1 Lien avec le découpage de `extension.cjs` et `panel.js`
 
