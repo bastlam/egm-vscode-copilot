@@ -80,7 +80,9 @@ validations EGM par des boutons.
    ` ```egm-gate ` (question à options), question ouverte, `EGM-OFFICE: WAIT` (vague de
    goldfish écrite) ou `EGM-OFFICE: DONE`. Le texte écrit avant le bloc ` ```egm-gate `
    (pourquoi l'éléphant demande) suit la question dans `gate.context`, et le panneau l'affiche
-   au-dessus d'elle. Pour EGM Lite seulement (relecture de la spec
+   au-dessus d'elle. `officeGuide()` demande la question et ses options dans la langue de travail
+   (les textes entre guillemets d'EGM, en anglais, sont des modèles à traduire) et dans l'ordre du
+   workflow : c'est une consigne au modèle, pas un contrôle. Pour EGM Lite seulement (relecture de la spec
    et du diff), `officeGuide()` demande, à partir de la 2e relecture d'une même tâche et sans
    P0 non réglé, une option de sortie après celles du workflow (jamais l'option 0) :
    corriger les P0/P1, contester les P2/P3 (CONTEST noté dans `egm_lite_checklist.md`), puis
