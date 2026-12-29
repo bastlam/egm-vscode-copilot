@@ -1,6 +1,6 @@
 # Compagnon : protocole des clés
 
-> Spécification du lot 0 de l'[étude du compagnon](pwa-compagnon-etude.md) (section 6.2), version 1 du protocole. Statut : **proposée le 29 décembre 2026, à valider par la personne**. Relue par un agent indépendant ; ses douze remarques sont prises en compte. Aucun code n'est écrit. Les durées et plafonds marqués † sont des propositions.
+> Spécification du lot 0 de l'[étude du compagnon](pwa-compagnon-etude.md) (section 6.2), version 1 du protocole. Statut : **choix validés par la personne le 29 décembre 2026** (section 12). Relue par un agent indépendant ; ses douze remarques sont prises en compte. Aucun code n'est écrit. Les durées et plafonds marqués † sont les valeurs de départ, à ajuster à l'usage.
 
 ## 1. En bref
 
@@ -250,10 +250,10 @@ Le droit « Contenu dans les notifications » demande un chiffrement vers un té
 - [ ] Deux fenêtres qui créent la clé du poste au même moment ; arrêt brutal entre le secret et le fichier public.
 - [ ] Un relais de test qui enregistre tout : ni secret, ni nom, ni contenu en clair.
 
-## 12. À confirmer
+## 12. Choix validés
 
 1. **Un seul schéma, sans signature** (sections 1 et 3). Une signature servirait à prouver à un tiers qui a envoyé une commande ; ce besoin n'existe pas ici.
 2. **Lien à scanner ou à coller**, sans code court (5.1).
 3. **Durées et plafonds** marqués †, surtout : session de 12 heures, appairage inutilisé supprimé après 30 jours.
-4. **Téléphone volé et déverrouillé :** redemander l'empreinte ou le code du téléphone avant d'autoriser une commande ? Recommandé : oui, au lot 2b, pour ce seul droit. La vérification se fait dans la PWA : elle gêne un voleur, pas une PWA piégée.
-5. **Implémentation :** environ 150 lignes à nous sur WebCrypto, vérifiées par les vecteurs publiés, ou une bibliothèque Noise embarquée ? Recommandé : les nôtres, pour rester sans dépendance, avec une **relecture de sécurité** avant la livraison du lot 1.
+4. **Téléphone volé et déverrouillé :** l'empreinte ou le code du téléphone est redemandé avant d'autoriser une commande, au lot 2b, pour ce seul droit. La vérification se fait dans la PWA : elle gêne un voleur, pas une PWA piégée.
+5. **Implémentation :** environ 150 lignes à nous sur WebCrypto, plutôt qu'une bibliothèque Noise embarquée, pour rester sans dépendance. Elles sont vérifiées par les vecteurs publiés, et une **relecture de sécurité** a lieu avant la livraison du lot 1.

@@ -221,7 +221,7 @@ Le compagnon ajoute un **accès distant à un poste qui exécute un agent avec d
 | Distribution de la PWA compromise | Code malveillant accédant aux données déchiffrées et aux commandes sur le téléphone | Hébergement et distribution du client de confiance, mises à jour comprises ; le chiffrement des échanges ne protège pas contre un client compromis |
 | Faux poste présenté par le relais | Le téléphone envoie ses réponses à un tiers ou affiche de fausses questions | Clé publique du poste dans le QR (section 6.2) |
 | Appels abusifs au serveur public | Saturation, essais d'appairage en masse | Limites de débit dès le lot 1, identifiants aléatoires longs, expiration |
-| Téléphone perdu ou volé | Réponses, autorisations, lancement d'actions | Verrouillage du téléphone lui-même ; appairage révocable depuis le poste ; nouvelle vérification avant d'autoriser une commande (proposée, lot 2b) |
+| Téléphone perdu ou volé | Réponses, autorisations, lancement d'actions | Verrouillage du téléphone lui-même ; appairage révocable depuis le poste ; nouvelle vérification avant d'autoriser une commande (lot 2b) |
 | Appairage détourné (QR intercepté, hameçonnage) | Un tiers pilote le poste | QR à secret aléatoire, à usage unique et expirant en 5 minutes ; code à six chiffres comparé, puis confirmation sur le poste |
 | Autorisation de commande à distance | **Exécution de code sur le poste** | Droit **séparé et désactivé par défaut** ; jamais de « toujours autoriser » depuis le téléphone ; détail complet de la commande |
 | Lancement d'action à distance | Consommation de requêtes, écritures dans le projet | Droit séparé ; liste blanche des actions ; confirmation avec coût ; plafond d'actions par heure |
@@ -233,7 +233,7 @@ Le compagnon ajoute un **accès distant à un poste qui exécute un agent avec d
 
 **Le poste est la machine** (plus exactement l'hôte où s'exécute l'extension), pas la fenêtre. On appaire un téléphone une fois par poste ; chaque fenêtre VS Code ouvre ensuite sa propre connexion, avec un `windowId` aléatoire et le nom de son projet.
 
-**Protocole détaillé : [`pwa-compagnon-cles.md`](pwa-compagnon-cles.md)** (proposé, à valider). L'essentiel :
+**Protocole détaillé : [`pwa-compagnon-cles.md`](pwa-compagnon-cles.md)** (choix validés). L'essentiel :
 
 - **Clés :** une paire par appareil, X25519. Côté poste, la clé privée est dans `SecretStorage` ; côté téléphone, dans IndexedDB et non exportable. Pas de clé de signature : l'échange de clés authentifie les deux côtés.
 - **Appairage :** poignée de main Noise `IKpsk1`. Le QR code, valable 5 minutes et à usage unique, porte dans le fragment de l'adresse (`#…`, jamais envoyé au serveur) un identifiant, un secret et la clé publique du poste. Les deux écrans affichent ensuite **le même code à six chiffres**, et la personne confirme dans VS Code.
@@ -339,7 +339,7 @@ Voir [`roadmap-decoupage.md`](roadmap-decoupage.md). Le compagnon n'a besoin que
 
 ## 11. Décisions et questions ouvertes
 
-**Décidé le 29 décembre 2026 :** chiffrement de bout en bout dès le lot 1 (1), appairage seul (5), autorisation des commandes dès le lot 2 (8), option contre la mise en veille (12), Android seulement au départ (13), commandes demandées comme sur le poste (14), validité de 2 minutes pour une réponse envoyée (15). **Proposé, à valider :** le [protocole des clés](pwa-compagnon-cles.md) (sa section 12). **Encore ouvert :** 3, 4, 6, 7, 9, 10, 11 et l'arrêt d'une action (14) ; quand une recommandation est donnée, elle vaut par défaut.
+**Décidé le 29 décembre 2026 :** chiffrement de bout en bout dès le lot 1 (1), appairage seul (5), autorisation des commandes dès le lot 2 (8), option contre la mise en veille (12), Android seulement au départ (13), commandes demandées comme sur le poste (14), validité de 2 minutes pour une réponse envoyée (15), et le [protocole des clés](pwa-compagnon-cles.md) (sa section 12). **Encore ouvert :** 3, 4, 6, 7, 9, 10, 11 et l'arrêt d'une action (14) ; quand une recommandation est donnée, elle vaut par défaut.
 
 1. **Chiffrement de bout en bout dès le départ ? (tranché)** **Oui**, dès le lot 1 (sections 6.2 et 6.4).
 2. **Où vit le serveur ? (tranché)** Dans ce dépôt, sous `companion/`, **isolé de l'extension** : `package.json` et lockfile propres (dépendances serveur incluses), aucune dépendance ajoutée à `office/package.json`, `companion/` exclu du VSIX et du paquet Python, CI à filtres de chemins, image Docker, version et préfixe de tag propres. Seule la spec du protocole est partagée ; les ressources PWA issues d'EGM Office sont copiées et maintenues indépendamment (section 4.3). L'image Docker est publiée manuellement : le skill `egm-release` et `release.yml` restent inchangés (le serveur garde son tag et sa version propres). Extraction vers un dépôt séparé possible plus tard si les cadences divergent.
