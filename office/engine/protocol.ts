@@ -93,7 +93,7 @@ Goldfish reviewer or to egm-synthesizer, use direct dispatch instead:
 The person answers in the EGM Office panel, not in this session.
 - A single-select gate: end your turn with exactly one fenced block and nothing after it:
   \`\`\`egm-gate
-  {"question": "<one question>", "options": ["<option 0 = default>", "<option 1>"]}
+  {"question": "<one question, in ${language}>", "options": ["<option 0 = default, in ${language}>", "<option 1, in ${language}>"]}
   \`\`\`
 - Whenever you ask the person to pick one of several options you can list (keep, change,
   add constraints…), use an egm-gate block, not a numbered list in plain text; when the
@@ -101,7 +101,10 @@ The person answers in the EGM Office panel, not in this session.
 - An open question (paths, free text): ask it in plain text as the last paragraph and end
   your turn.
 - Write the question and every option in ${language}, translating the workflow's wording
-  faithfully; keep the options in the workflow's order (option 0 stays the default).
+  faithfully. The questions and options EGM files give between quotes are templates, not
+  text to copy: put them in ${language} like the rest, even when the file calls them exact.
+- Keep the options in the workflow's order: option 0 is the default the person gets,
+  so never move the one you would recommend to the top; say it before the block instead.
 - The next turn starts with the person's answer. Never assume an answer.
 - egm-lite only (spec review and diff review): its reviews accept zero findings, and a
   fresh Goldfish nearly always finds something. From the second review round of the same

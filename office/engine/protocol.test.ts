@@ -39,6 +39,14 @@ test('the lead asks the person to run the commands it cannot run, instead of ski
   }
 });
 
+test('a gate is asked in the working language, its options in the order of the workflow', () => {
+  const guide = officeGuide('/runtime', '/run', 'French');
+  assert.match(guide, /"question": "<one question, in French>", "options": \["<option 0 = default, in French>"/);
+  assert.match(guide, /between quotes are templates, not\s+text to copy: put them in French/);
+  assert.match(guide, /Keep the options in the workflow's order: option 0 is the default/);
+  assert.match(guide, /never move the one you would recommend to the top/);
+});
+
 test('an invalid gate falls back to an open question with the last paragraph', () => {
   const end = parseTurnEnd('Contexte.\n\nQuel est le chemin du document ?');
   assert.deepEqual(end, { kind: 'question', question: 'Quel est le chemin du document ?', message: 'Contexte.\n\nQuel est le chemin du document ?' });
