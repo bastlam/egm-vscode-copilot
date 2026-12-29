@@ -20,7 +20,7 @@ export TRIAL_TOKEN="$(openssl rand -hex 24)"; echo "$TRIAL_TOKEN"
 ```
 
 ```bash
-docker run --rm -d --name egm-essai -p 127.0.0.1:8080:8080 -e TRIAL_TOKEN -v "$PWD/server.mjs:/server.mjs:ro" --user node --read-only --init node:24-alpine node /server.mjs
+docker run --rm -d --name egm-essai -p 127.0.0.1:8080:8080 -e TRIAL_TOKEN -v "$PWD/server.mjs:/server.mjs:ro" --user node --read-only --init node:22-alpine node /server.mjs
 ```
 
 Le port n'est ouvert que sur la machine : le reverse proxy doit y envoyer une adresse en `https://`. S'il tourne lui-même dans un conteneur, mettez les deux sur le même réseau Docker à la place de `-p`. Le serveur s'arrête seul au bout de 24 heures.
@@ -38,6 +38,20 @@ location / {
 ```
 
 Depuis n'importe quel navigateur, `https://<adresse>/health` doit afficher `"trial":"egm-channel"`.
+
+### En local, avec Docker Desktop
+
+Pour essayer l'outil avant d'avoir un serveur. Sous PowerShell, à la racine du dépôt (le jeton est copié dans le presse-papiers) :
+
+```powershell
+$env:TRIAL_TOKEN = [guid]::NewGuid().ToString('N'); Set-Clipboard $env:TRIAL_TOKEN
+```
+
+```powershell
+docker run --rm -d --name egm-essai -p 127.0.0.1:8080:8080 -e TRIAL_TOKEN -v "$PWD\companion\trial\server.mjs:/server.mjs:ro" --user node --read-only --init node:22-alpine node /server.mjs
+```
+
+L'adresse à donner est `http://localhost:8080`. Cela vérifie le conteneur et l'outil, **pas le réseau** : la question du proxy reste ouverte jusqu'à un essai avec un serveur distant en HTTPS.
 
 ## 2. Lancer l'essai sur le poste
 
