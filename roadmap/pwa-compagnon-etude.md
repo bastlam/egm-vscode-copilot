@@ -88,9 +88,9 @@ Un petit service, **dans ce dépôt** (`companion/`), sans état critique :
 
 - **API** : appairage, sessions de téléphones, envoi d'événements, canal de commandes, abonnement Web Push ;
 - **Limites de débit** dès le lot 1 sur tous les points d'accès publics, l'appairage étant la seule authentification ;
-- **Relais** : une file par connexion fenêtre–téléphone, mémoire bornée et durée de vie courte (une commande non lue depuis 2 minutes expire) ;
+- **Relais** : une file par session fenêtre–téléphone, mémoire bornée et durée de vie courte. Aucune commande n'est gardée pour un poste absent ;
 - **Fichiers statiques** de la PWA ;
-- **Stockage** : SQLite (volume Docker) pour appairages, abonnements push et clés publiques ; **aucun contenu en clair** de questions ou de documents.
+- **Stockage** : SQLite (volume Docker) pour les identifiants, les empreintes des jetons d'accès et les abonnements push ; ni clé des appareils, ni **aucun contenu en clair** de questions ou de documents.
 
 Image publiée manuellement sur GHCR, avec sa propre version et son propre tag ; compatibilité du protocole suivie séparément (section 8).
 
@@ -118,7 +118,7 @@ Règles :
 - **Changer l'URL** invalide les appairages existants (clé et poste liés à un serveur) : une confirmation le précise, et les téléphones doivent être appairés de nouveau.
 - Les droits sont propres à **chaque téléphone** (section 6.3) et réglés à part, par la commande **EGM Office : Gérer les téléphones**, pas dans les paramètres ; les activer suppose que le compagnon soit activé.
 - Le réglage est **propre à l'utilisateur** (portée `machine`, non synchronisé), car il décrit un poste et non un projet ; il ne doit pas être posé dans un `.vscode/settings.json` partagé, qui pourrait rediriger vers un serveur tiers.
-- Aucun secret dans ces réglages : les clés du poste et des appairages vivent dans le stockage secret de VS Code (`SecretStorage`).
+- Aucun secret dans ces réglages : la clé privée du poste vit dans le stockage secret de VS Code (`SecretStorage`). Les téléphones appairés sont décrits dans des fichiers authentifiés, sans secret ([protocole des clés](pwa-compagnon-cles.md), section 4).
 - Le serveur n'est pas une valeur sûre par défaut : aucune URL préremplie.
 
 ### 4.5 Empêcher la mise en veille pendant une action
@@ -146,7 +146,7 @@ Un poste en veille interrompt l'action et coupe le compagnon. Une option de l'ex
 | **Willy** | Conversation, choix du modèle, **coût affiché avant l'envoi**, réponses en flux | `help.models`, `help.reply` |
 | **Lecture** | Rapport ou livrable en lecture seule, taille plafonnée | `read` / `sendFile` |
 | **Lancer** | Actions (`ACTIONS`), suites proposées (`next.cjs`), modèle, langue, texte de la cible ; **confirmation obligatoire** | `start`, `next.start` |
-| **Appairage** | Scanner ou saisir le code, nommer le téléphone, révoquer | section 6 |
+| **Appairage** | Scanner ou coller le lien, comparer le code, nommer le téléphone | section 6 |
 
 Parcours type : notification « L'éléphant attend votre accord » → ouverture sur l'écran **Question** → lecture → un tap sur une option → confirmation → l'action reprend sur le poste, le téléphone repasse sur **Suivi**.
 
@@ -195,7 +195,7 @@ Chaque commande porte un `id` unique. Seules celles qui ciblent une question por
 **Validité d'une réponse envoyée.** Il s'agit du temps laissé à une réponse **déjà envoyée** pour atteindre le poste, pas du temps laissé à la personne pour répondre : **la question, elle, n'expire jamais**. Exemple : à 10 h 00, la personne choisit « Valider » alors que le poste est injoignable.
 
 - Le poste revient à 10 h 01 : la réponse est appliquée, si la question attend toujours.
-- Le poste revient à 11 h 00 : la réponse est abandonnée. Le téléphone affiche « Réponse non transmise », garde le texte saisi et propose de la renvoyer si la question attend encore.
+- Le poste revient à 11 h 00 : la réponse est abandonnée. Le téléphone affiche « Réponse non transmise », garde le texte saisi et propose de la renvoyer si la question attend encore. Si la réponse est partie sans accusé de réception, il affiche « Résultat inconnu » et attend l'état du poste.
 
 Sans cette limite, un choix oublié s'appliquerait des heures plus tard, sans que la personne s'y attende. La règle vaut pour toutes les commandes du téléphone, et surtout pour l'autorisation d'une commande. Le téléphone affiche « envoyée » puis « reçue par le poste », pour qu'on sache où elle en est. Durée retenue : **2 minutes** (question 15), vérifiée par l'extension à la réception.
 
@@ -217,15 +217,15 @@ Le compagnon ajoute un **accès distant à un poste qui exécute un agent avec d
 
 | Menace | Conséquence | Parade |
 | --- | --- | --- |
-| Relais curieux ou compromis, avec client intact | Lecture des questions, extraits de documents ; envoi de fausses commandes | Chiffrement de bout en bout ; commandes signées par le téléphone et vérifiées par l'extension |
+| Relais curieux ou compromis, avec client intact | Lecture des questions, extraits de documents ; envoi de fausses commandes | Chiffrement de bout en bout ; commandes authentifiées par la session et vérifiées par l'extension |
 | Distribution de la PWA compromise | Code malveillant accédant aux données déchiffrées et aux commandes sur le téléphone | Hébergement et distribution du client de confiance, mises à jour comprises ; le chiffrement des échanges ne protège pas contre un client compromis |
-| Faux poste présenté par le relais | Le téléphone envoie ses réponses à un tiers ou affiche de fausses questions | Empreinte de la clé du poste dans le QR, vérifiée par le téléphone (section 6.2) |
+| Faux poste présenté par le relais | Le téléphone envoie ses réponses à un tiers ou affiche de fausses questions | Clé publique du poste dans le QR (section 6.2) |
 | Appels abusifs au serveur public | Saturation, essais d'appairage en masse | Limites de débit dès le lot 1, identifiants aléatoires longs, expiration |
-| Téléphone perdu ou volé | Réponses, autorisations, lancement d'actions | Appairage révocable depuis le poste ; verrouillage de la PWA ; durée de session limitée |
-| Appairage détourné (QR intercepté, hameçonnage) | Un tiers pilote le poste | QR à secret aléatoire, à usage unique et expirant en 5 minutes ; confirmation sur le poste |
+| Téléphone perdu ou volé | Réponses, autorisations, lancement d'actions | Verrouillage du téléphone lui-même ; appairage révocable depuis le poste ; nouvelle vérification avant d'autoriser une commande (proposée, lot 2b) |
+| Appairage détourné (QR intercepté, hameçonnage) | Un tiers pilote le poste | QR à secret aléatoire, à usage unique et expirant en 5 minutes ; code à six chiffres comparé, puis confirmation sur le poste |
 | Autorisation de commande à distance | **Exécution de code sur le poste** | Droit **séparé et désactivé par défaut** ; jamais de « toujours autoriser » depuis le téléphone ; détail complet de la commande |
 | Lancement d'action à distance | Consommation de requêtes, écritures dans le projet | Droit séparé ; liste blanche des actions ; confirmation avec coût ; plafond d'actions par heure |
-| Rejeu d'une commande | Double réponse ou double lancement | `id` unique, question visée, horodatage borné |
+| Rejeu d'une commande | Double réponse ou double lancement | `id` unique, question visée, validité de 2 minutes |
 | Fuite par les notifications push | Texte de question sur l'écran verrouillé | Notification **neutre par défaut** (« l'éléphant attend ») ; contenu seulement si la personne le demande |
 | Contenu hostile dans un document lu | Injection dans la PWA | Markdown assaini (copie de `markdown.js`), CSP stricte, pas de HTML brut |
 
@@ -233,30 +233,16 @@ Le compagnon ajoute un **accès distant à un poste qui exécute un agent avec d
 
 **Le poste est la machine** (plus exactement l'hôte où s'exécute l'extension), pas la fenêtre. On appaire un téléphone une fois par poste ; chaque fenêtre VS Code ouvre ensuite sa propre connexion, avec un `windowId` aléatoire et le nom de son projet.
 
-**Clés durables :**
+**Protocole détaillé : [`pwa-compagnon-cles.md`](pwa-compagnon-cles.md)** (proposé, à valider). L'essentiel :
 
-| Détenteur | Clés | Où |
-| --- | --- | --- |
-| Poste | Une paire pour signer, une paire pour l'échange de clés, communes à toutes les fenêtres | `SecretStorage` |
-| Téléphone | Une paire pour signer, une paire pour l'échange de clés, propres à chaque poste | IndexedDB, clés privées non exportables (WebCrypto) |
+- **Clés :** une paire par appareil, X25519. Côté poste, la clé privée est dans `SecretStorage` ; côté téléphone, dans IndexedDB et non exportable. Pas de clé de signature : l'échange de clés authentifie les deux côtés.
+- **Appairage :** poignée de main Noise `IKpsk1`. Le QR code, valable 5 minutes et à usage unique, porte dans le fragment de l'adresse (`#…`, jamais envoyé au serveur) un identifiant, un secret et la clé publique du poste. Les deux écrans affichent ensuite **le même code à six chiffres**, et la personne confirme dans VS Code.
+- **Sessions :** poignée de main Noise `KK`, une par couple fenêtre–téléphone, avec de nouvelles clés à chaque fois. Contenu en AES-256-GCM ; version, poste, fenêtre, téléphone, sens et numéro du message sont authentifiés. Une session perdue ne se reprend pas : le poste renvoie un `state` complet.
+- **Un chiffrement par téléphone :** pas de clé de groupe.
+- **Validité de 2 minutes :** vérifiée par le poste sans comparer les horloges, grâce à un jalon qu'il envoie régulièrement.
+- **Révocation :** commande **EGM Office : Gérer les téléphones**. Le poste pose une marque définitive ; chaque fenêtre la vérifie avant d'exécuter une commande et avant d'envoyer. La révocation n'efface pas ce que le téléphone a déjà lu. Remplacer la clé du poste oblige à appairer de nouveau tous les téléphones.
 
-**Appairage :**
-
-1. Sur le poste : **EGM Office : Appairer un téléphone** affiche un QR code à usage unique, valable 5 minutes. Il encode l'URL du serveur et, **dans le fragment** (`#…`, jamais envoyé au serveur), l'identifiant d'appairage, un secret aléatoire et l'**empreinte des clés publiques du poste**.
-2. Le téléphone l'ouvre, génère ses clés, puis envoie l'identifiant d'appairage, son nom, ses deux clés publiques et une preuve HMAC-SHA-256 sur l'ensemble (encodage canonique et préfixe de domaine), avec une clé dédiée dérivée du secret du QR par HKDF-SHA-256.
-3. Le relais transmet la demande sans connaître le secret. L'extension vérifie la preuve et l'expiration ; seulement après validation, elle **affiche le nom et l'empreinte des clés du téléphone et demande confirmation** (VS Code).
-4. Le poste renvoie ses clés publiques, avec une preuve de même forme. Le téléphone les compare à l'empreinte lue dans le QR : **chacun a authentifié l'autre**, sans se fier au relais. Le secret du QR est alors effacé des deux côtés et ne sert à aucun chiffrement ultérieur.
-
-**Échanges :**
-
-- **Une session par connexion fenêtre–téléphone.** Ses clés, une par sens, viennent d'un échange de clés éphémère authentifié par les clés durables. Deux fenêtres ne partagent donc jamais une clé ni un compteur.
-- **Contenu chiffré et authentifié** (AES-256-GCM), nonce jamais réutilisé. La version du protocole, le poste, la fenêtre, le téléphone, le sens et le numéro du message sont authentifiés avec lui.
-- **Un chiffrement par téléphone :** pas de clé de groupe. Un message destiné à deux téléphones est chiffré deux fois.
-- Une session perdue ne se reprend pas : on en ouvre une nouvelle, et le poste renvoie un `state` complet.
-
-**Révocation :** commande **EGM Office : Gérer les téléphones**. Le poste supprime les clés du téléphone, ferme ses sessions et refuse aussitôt ses commandes. Les autres téléphones ne changent pas de clés. Toutes les fenêtres doivent l'appliquer : chacune relit la liste des appairages avant d'exécuter une commande. La révocation n'efface pas ce que le téléphone a déjà lu. Remplacer les clés du poste oblige à appairer de nouveau tous les téléphones.
-
-**À valider au lot 0 :** le protocole exact d'échange, en préférant un schéma publié et relu à un assemblage maison ; les algorithmes, selon ce qu'offrent WebCrypto sur les versions d'Android visées et `node:crypto`. L'extension n'ayant aucune dépendance d'exécution, il faut aussi écrire ou embarquer un **générateur de QR code** ; le serveur ne doit pas le produire, il verrait le secret.
+L'extension n'ayant aucune dépendance d'exécution, il faut aussi écrire ou embarquer un **générateur de QR code** ; le serveur ne doit pas le produire, il verrait le secret.
 
 ### 6.3 Droits
 
@@ -312,7 +298,7 @@ Dans l'esprit des `fake-*.mjs` du dépôt :
 - **Extension :** `companion.cjs` testé avec un faux serveur ; révocation immédiate et expirations vérifiées côté poste, y compris après reconnexion ; commandes refusées sans le droit correspondant ; file bornée. Pour la lecture distante, refuser notamment un lien symbolique vers un fichier hors projet.
 - **Questions :** une réponse portant l'identifiant d'une question close est refusée, même si une autre question attend ; un `always` venu du téléphone est refusé.
 - **Veille :** blocage posé au lancement, gardé pendant une question, levé à la fin, à l'arrêt, en cas d'échec et si VS Code s'arrête brutalement.
-- **Chiffrement :** vecteurs de test, enveloppe falsifiée ou rejouée refusée, clés du poste ne correspondant pas au QR refusées, deux fenêtres ouvertes ensemble, révocation vue par toutes les fenêtres.
+- **Chiffrement :** vecteurs publiés de Noise, enveloppe falsifiée ou rejouée refusée, clé du poste ne correspondant pas au QR refusée, deux fenêtres ouvertes ensemble, révocation vue par toutes les fenêtres.
 - **PWA :** mêmes méthodes que `panel.test.ts` (DOM factice écrit à la main, ou `jsdom` en dépendance de développement seulement, à décider avec le lot 0 du découpage).
 - **Manuel :** parcours sur un vrai téléphone Android, poste mis en veille, réseau coupé.
 
@@ -353,7 +339,7 @@ Voir [`roadmap-decoupage.md`](roadmap-decoupage.md). Le compagnon n'a besoin que
 
 ## 11. Décisions et questions ouvertes
 
-**Décidé le 29 décembre 2026 :** chiffrement de bout en bout dès le lot 1 (1), appairage seul (5), autorisation des commandes dès le lot 2 (8), option contre la mise en veille (12), Android seulement au départ (13), commandes demandées comme sur le poste (14), validité de 2 minutes pour une réponse envoyée (15). **Encore ouvert :** 3, 4, 6, 7, 9, 10, 11 et l'arrêt d'une action (14) ; quand une recommandation est donnée, elle vaut par défaut.
+**Décidé le 29 décembre 2026 :** chiffrement de bout en bout dès le lot 1 (1), appairage seul (5), autorisation des commandes dès le lot 2 (8), option contre la mise en veille (12), Android seulement au départ (13), commandes demandées comme sur le poste (14), validité de 2 minutes pour une réponse envoyée (15). **Proposé, à valider :** le [protocole des clés](pwa-compagnon-cles.md) (sa section 12). **Encore ouvert :** 3, 4, 6, 7, 9, 10, 11 et l'arrêt d'une action (14) ; quand une recommandation est donnée, elle vaut par défaut.
 
 1. **Chiffrement de bout en bout dès le départ ? (tranché)** **Oui**, dès le lot 1 (sections 6.2 et 6.4).
 2. **Où vit le serveur ? (tranché)** Dans ce dépôt, sous `companion/`, **isolé de l'extension** : `package.json` et lockfile propres (dépendances serveur incluses), aucune dépendance ajoutée à `office/package.json`, `companion/` exclu du VSIX et du paquet Python, CI à filtres de chemins, image Docker, version et préfixe de tag propres. Seule la spec du protocole est partagée ; les ressources PWA issues d'EGM Office sont copiées et maintenues indépendamment (section 4.3). L'image Docker est publiée manuellement : le skill `egm-release` et `release.yml` restent inchangés (le serveur garde son tag et sa version propres). Extraction vers un dépôt séparé possible plus tard si les cadences divergent.
