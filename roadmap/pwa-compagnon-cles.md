@@ -55,7 +55,9 @@ Un prototype jetable, non conservé dans le dépôt, avec le même fichier parto
 | Clé privée non exportable ; clé publique nulle refusée | oui | oui | oui |
 | Clé non exportable rangée dans IndexedDB, relue, utilisable | sans objet | sans objet | oui |
 
-**Pas encore vérifié :** `IKpsk1` contre un vecteur publié (à faire au lot 1), un vrai téléphone Android, et VS Code 1.100, la plus ancienne version acceptée.
+**Depuis, au lot 1 :** le protocole est écrit dans `office/companion/protocol.js`. Les vecteurs publiés de `KK` **et** d'`IKpsk1` y sont retrouvés à l'octet près, dans Node 26, avec le moteur de VS Code 1.151 et dans Chromium.
+
+**Pas encore vérifié :** un vrai téléphone Android, et VS Code 1.100, la plus ancienne version acceptée.
 
 ## 4. Clés, identifiants et lien
 
@@ -250,9 +252,11 @@ Le droit « Contenu dans les notifications » demande un chiffrement vers un té
 
 ## 11. Tests à écrire au lot 1
 
-- [ ] Vecteurs publiés de `KK` et d'`IKpsk1`, dans Node et dans un navigateur.
+Les cases cochées, et la partie des autres qui ne demande ni relais, ni VS Code, sont dans `office/engine/companion-protocol.test.ts`.
+
+- [x] Vecteurs publiés de `KK` et d'`IKpsk1`, dans Node et dans un navigateur (ce dernier à la main).
 - [ ] Création du lien : secret faux, QR expiré, QR utilisé deux fois, engagement qui ne correspond pas à l'aléa, message 1 rejoué sans question affichée, refus, fermeture avant la confirmation (l'ancien lien tient toujours).
-- [ ] Session : prologue différent (lien, fenêtre, version), message 1 rejoué, message dupliqué, sauté, modifié, dernier message perdu, venu d'une autre session.
+- [x] Session : prologue différent (lien, fenêtre, version), message 1 rejoué, message dupliqué, sauté, modifié, dernier message perdu, venu d'une autre session.
 - [ ] Commandes : retenue 2 minutes par le relais, **téléphone mis en veille entre le geste et l'envoi** (à essayer aussi sur un vrai téléphone), accusé perdu puis renvoi après 2 minutes, `age` négatif, jalon inconnu, horloge reculée, même `id` dans deux sessions, fenêtre rechargée.
 - [ ] Fin du lien pendant une session, depuis une autre fenêtre, sans coopération du relais ; lien créé sur un autre projet : le premier ne reçoit ni n'exécute plus rien.
 - [ ] `link.json` modifié, fabriqué, ou ancien fichier remis en place : refusé.
