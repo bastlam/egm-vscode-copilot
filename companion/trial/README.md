@@ -7,7 +7,7 @@ Ce n'est pas le compagnon : pas d'appairage, pas de chiffrement de bout en bout,
 | Fichier | Rôle |
 | --- | --- |
 | `server.mjs` | Serveur d'essai : un seul fichier, sans dépendance |
-| `Dockerfile`, `compose.example.yaml` | Le même serveur en image, et une stack pour Traefik |
+| `Dockerfile`, `compose.example.yaml` | Le même serveur en image, et un exemple de compose |
 | `channel.cjs` | Faux poste : les contrôles et le rapport |
 | `extension.cjs`, `package.json` | Lance le faux poste **dans VS Code**, là où vivra le compagnon |
 | `channel.test.mjs` | Vérifie que l'essai repère un proxy qui retient, regroupe, coupe ou modifie |
@@ -54,7 +54,7 @@ docker run --rm -d --name egm-essai -p 127.0.0.1:8080:8080 -e TRIAL_TOKEN -v "$P
 
 L'adresse à donner est `http://localhost:8080`. Cela vérifie le conteneur et l'outil, **pas le réseau** : la question du proxy reste ouverte jusqu'à un essai avec un serveur distant en HTTPS.
 
-### Avec Traefik, l'image chargée depuis un fichier
+### Sur un serveur, l'image chargée depuis un fichier
 
 Sur le poste, à la racine du dépôt (`linux/arm64` pour un serveur ARM) :
 
@@ -66,7 +66,7 @@ docker build --platform linux/amd64 -t egm-channel-trial:1 companion/trial
 docker save -o dist/egm-channel-trial-1-amd64.tar egm-channel-trial:1
 ```
 
-Sur le serveur : `docker load -i egm-channel-trial-1-amd64.tar`, ou l'import d'image de l'interface Docker. Créez ensuite une stack à partir de [`compose.example.yaml`](compose.example.yaml), avec `TRIAL_TOKEN` dans ses variables. Un filtre par pays ou par adresse doit accepter le réseau d'où part l'essai.
+Sur le serveur : `docker load -i egm-channel-trial-1-amd64.tar`, ou l'import d'image de l'interface Docker. Lancez-la à partir de [`compose.example.yaml`](compose.example.yaml), avec `TRIAL_TOKEN` dans ses variables, derrière un reverse proxy qui fournit le HTTPS. Un filtre par pays ou par adresse doit accepter le réseau d'où part l'essai.
 
 ## 2. Lancer l'essai sur le poste
 

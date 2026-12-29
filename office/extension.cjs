@@ -2382,6 +2382,19 @@ async function undoResumeOf(context, runDir, folder) {
   vscode.window.showInformationMessage(t('ext.undoDone', { label }));
 }
 
+/** The companion, a phone that follows the action (companion/): its code is read only when it is needed. */
+let companionWindow;
+function companion(context) {
+  companionWindow ??= require('./companion/window.cjs').createCompanionWindow({ vscode, context, tr, language: uiLanguage });
+  return companionWindow;
+}
+
+/** When the companion is on; or off with a link left, turned off while VS Code was closed: it is then removed. */
+async function refreshCompanion(context) {
+  const enabled = vscode.workspace.getConfiguration('egmOffice').get('companion.enabled', false);
+  if (companionWindow || enabled || await context.secrets.get('egmOffice.companion.link')) await companion(context).refresh();
+}
+
 function activate(context) {
   // The office never stays a preview tab, however it was opened or moved.
   if (vscode.window.tabGroups?.onDidChangeTabs) {
@@ -2419,9 +2432,11 @@ function activate(context) {
   for (const folder of vscode.workspace.workspaceFolders ?? []) {
     offerEgmUpdate(context, folder.uri.fsPath, findRuntime(folder.uri.fsPath));
   }
+  refreshCompanion(context).catch(() => {}); // no secret storage: no companion, and nothing else is concerned
   context.subscriptions.push(
     button,
     vscode.workspace.onDidChangeConfiguration((e) => {
+      if (e.affectsConfiguration('egmOffice.companion')) refreshCompanion(context).catch(() => {});
       if (e.affectsConfiguration('egmOffice.engine') || e.affectsConfiguration('egmOffice.uiLanguage')) button.tooltip = tooltip();
       if (e.affectsConfiguration('egmOffice.engine')) checkEngineAfterChange();
       if (['fontSize', 'uiLanguage', 'theme', 'extensionTheme', 'renderer'].some((key) => e.affectsConfiguration(`egmOffice.${key}`))) panel?.webview.postMessage(panelConfig());
@@ -2454,6 +2469,8 @@ function activate(context) {
     vscode.commands.registerCommand('egmOffice.attachFiles', () => attachFiles()),
     vscode.commands.registerCommand('egmOffice.attachFolders', () => attachFiles(true)),
     vscode.commands.registerCommand('egmOffice.testNotifications', (only) => testNotifications(only)),
+    vscode.commands.registerCommand('egmOffice.companion.enable', () => companion(context).enable()),
+    vscode.commands.registerCommand('egmOffice.companion.disable', () => companion(context).disable()),
   );
 }
 

@@ -32,7 +32,9 @@
       "commandPalette": [
         { "command": "egmOffice.addPath", "when": "false" },
         { "command": "egmOffice.attachFiles", "when": "false" },
-        { "command": "egmOffice.attachFolders", "when": "false" }
+        { "command": "egmOffice.attachFolders", "when": "false" },
+        { "command": "egmOffice.companion.enable", "when": "config.egmOffice.companion.enabled" },
+        { "command": "egmOffice.companion.disable", "when": "config.egmOffice.companion.enabled" }
       ]
     },
     "commands": [
@@ -109,6 +111,16 @@
       {
         "command": "egmOffice.testNotifications",
         "title": "%command.testNotifications%",
+        "category": "EGM Office"
+      },
+      {
+        "command": "egmOffice.companion.enable",
+        "title": "%command.companion.enable%",
+        "category": "EGM Office"
+      },
+      {
+        "command": "egmOffice.companion.disable",
+        "title": "%command.companion.disable%",
         "category": "EGM Office"
       }
     ],
@@ -322,6 +334,22 @@
             "%config.renderer.vector%"
           ],
           "markdownDescription": "%config.renderer%"
+        },
+        "egmOffice.companion.enabled": {
+          "order": 21,
+          "scope": "machine",
+          "type": "boolean",
+          "default": false,
+          "tags": ["experimental"],
+          "markdownDescription": "%config.companion.enabled%"
+        },
+        "egmOffice.companion.serverUrl": {
+          "order": 22,
+          "scope": "machine",
+          "type": "string",
+          "default": "",
+          "tags": ["experimental"],
+          "markdownDescription": "%config.companion.serverUrl%"
         }
       }
     }

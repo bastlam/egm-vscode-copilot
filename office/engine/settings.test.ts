@@ -30,8 +30,8 @@ test('the notifications check box saves a yes or no, nothing else', () => {
 });
 
 test('a project cannot choose the programs run, the commands allowed or where notifications are sent', () => {
-  const keys = Object.keys(properties).filter((key) => /Path$|elephantCommands$|\.apprise\./.test(key));
-  assert.equal(keys.length, 9);
+  const keys = Object.keys(properties).filter((key) => /Path$|elephantCommands$|\.apprise\.|\.companion\./.test(key));
+  assert.equal(keys.length, 11);
   for (const key of keys) assert.equal(properties[key].scope, 'machine', key);
 });
 

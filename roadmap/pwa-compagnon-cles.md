@@ -77,7 +77,7 @@ Les octets sont écrits en base64url sans remplissage. Dans les prologues, les c
 
 | Endroit | Contenu | Portée |
 | --- | --- | --- |
-| **Secret du lien**, sous **un nom fixe** dans `SecretStorage` | `linkId`, clé privée du poste, jetons du relais, clé du fichier, nom du projet | L'ordinateur de la personne : partagé par ses fenêtres locales **et** distantes |
+| **Secret du lien**, sous **un nom fixe** dans `SecretStorage` | `linkId`, paire de clés du poste, jetons et adresse du relais, clé du fichier, nom du projet | L'ordinateur de la personne : partagé par ses fenêtres locales **et** distantes |
 | **`link.json`**, dans le dossier `globalStorageUri` de l'extension | `linkId`, adresse du serveur, projet, clé publique et nom du téléphone, droits, date | L'hôte où s'exécute l'extension |
 
 - **Le nom fixe garantit un lien unique :** en créer un écrase le secret du précédent, même entre une fenêtre locale et une fenêtre WSL ou SSH.
@@ -89,7 +89,7 @@ Les octets sont écrits en base64url sans remplissage. Dans les prologues, les c
 
 **Projet :** l'adresse du fichier d'espace de travail s'il y en a un, sinon celle de l'unique dossier ouvert. Une fenêtre sans dossier ne peut pas créer de lien.
 
-**Après un rechargement de VS Code,** la fenêtre de ce projet reprend le lien sans nouveau QR. Si une seconde fenêtre ouvre le même projet, elle reste passive et propose « Reprendre ici ».
+**Après un rechargement de VS Code,** la fenêtre de ce projet reprend le lien sans nouveau QR. Si une seconde fenêtre ouvre le même projet, la plus récente sert le lien ; l'autre devient passive et propose de le reprendre.
 
 **Si le compagnon a été désactivé dans les réglages pendant que VS Code était fermé,** un court contrôle au démarrage, hors du module du compagnon, détruit le lien.
 
@@ -224,7 +224,7 @@ Après un résultat inconnu, le téléphone attend un nouveau `state` avant de p
 - **Ménage au relais :** la fenêtre qui désactive lit d'abord le jeton du relais, et fait la même demande 30 secondes† plus tard, au cas où la fenêtre reliée serait fermée. Une demande répétée réussit.
 - **Téléphone absent à ce moment :** il ne voit que des poignées de main sans réponse et affiche « Poste injoignable ou lien désactivé ». Il **n'efface jamais rien sur la parole du relais**.
 - **Pas d'extinction automatique au retour de la personne :** elle désactive quand elle le veut. En contrepartie, VS Code affiche **en permanence** que le compagnon est actif et pour quel projet, dans toutes les fenêtres, d'après le secret du lien. Un lien resté **30 jours†** sans session est désactivé.
-- **Changer l'adresse du serveur** désactive le lien, après confirmation.
+- **Changer l'adresse du serveur** suspend le lien, sans le détruire : un réglage se saisit lettre par lettre. La barre d'état propose de le désactiver ; remettre l'ancienne adresse le rétablit.
 - Ce qu'un téléphone volé a déjà reçu peut y rester.
 
 ## 8. Accès au relais
@@ -252,15 +252,15 @@ Le droit « Contenu dans les notifications » demande un chiffrement vers un té
 
 ## 11. Tests à écrire au lot 1
 
-Les cases cochées, et la partie des autres qui ne demande ni relais, ni VS Code, sont dans `office/engine/companion-protocol.test.ts`.
+Les cases cochées, et la partie des autres qui ne demande ni relais, ni VS Code, sont dans `office/engine/companion-protocol.test.ts` et `companion.test.ts`.
 
 - [x] Vecteurs publiés de `KK` et d'`IKpsk1`, dans Node et dans un navigateur (ce dernier à la main).
-- [ ] Création du lien : secret faux, QR expiré, QR utilisé deux fois, engagement qui ne correspond pas à l'aléa, message 1 rejoué sans question affichée, refus, fermeture avant la confirmation (l'ancien lien tient toujours).
+- [x] Création du lien : secret faux, QR expiré, QR utilisé deux fois, engagement qui ne correspond pas à l'aléa, message 1 rejoué sans question affichée, refus, fermeture avant la confirmation (l'ancien lien tient toujours).
 - [x] Session : prologue différent (lien, fenêtre, version), message 1 rejoué, message dupliqué, sauté, modifié, dernier message perdu, venu d'une autre session.
 - [ ] Commandes : retenue 2 minutes par le relais, **téléphone mis en veille entre le geste et l'envoi** (à essayer aussi sur un vrai téléphone), accusé perdu puis renvoi après 2 minutes, `age` négatif, jalon inconnu, horloge reculée, même `id` dans deux sessions, fenêtre rechargée.
-- [ ] Fin du lien pendant une session, depuis une autre fenêtre, sans coopération du relais ; lien créé sur un autre projet : le premier ne reçoit ni n'exécute plus rien.
-- [ ] `link.json` modifié, fabriqué, ou ancien fichier remis en place : refusé.
-- [ ] Deux fenêtres qui confirment un lien au même moment ; arrêt brutal entre le secret et le fichier ; rechargement de VS Code sans nouveau QR.
+- [x] Fin du lien pendant une session, depuis une autre fenêtre, sans coopération du relais ; lien créé sur un autre projet : le premier ne reçoit ni n'exécute plus rien.
+- [x] `link.json` modifié, fabriqué, ou ancien fichier remis en place : refusé.
+- [x] Deux fenêtres qui confirment un lien au même moment ; arrêt brutal entre le secret et le fichier ; rechargement de VS Code sans nouveau QR.
 - [ ] Une fenêtre locale et une fenêtre WSL : le second lien détruit le premier.
 - [ ] Téléphone déjà relié qui scanne un nouveau QR : refus dans VS Code, puis `ended` de l'ancien lien reçu après le message 4.
 - [ ] Réglage ou adresse du serveur changés pendant que VS Code est fermé ; page du téléphone tuée après l'envoi d'une commande ; deux onglets.

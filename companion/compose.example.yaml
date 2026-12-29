@@ -1,8 +1,7 @@
-# Le serveur du compagnon derrière Traefik : adaptez l'adresse, le résolveur et le réseau.
-# Aucun secret ni volume : il ne garde rien, les postes se représentent d'eux-mêmes.
+# Exemple pour le serveur du compagnon. Aucun secret ni volume : il ne garde rien, les postes se
+# représentent d'eux-mêmes. Le téléphone a besoin de HTTPS : placez devant votre reverse proxy.
 services:
-  egm-compagnon:
-    container_name: egm-compagnon
+  egm-companion:
     image: egm-office-companion:0.1.0
     restart: unless-stopped
     init: true
@@ -10,19 +9,8 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     mem_limit: 256m
+    ports:
+      - "127.0.0.1:8080:8080" # à portée du reverse proxy de cette machine seulement
     environment:
-      # L'adresse des appelants vient de Traefik. À retirer si le port est exposé directement :
-      # chacun pourrait alors se faire passer pour un autre et échapper aux limites.
+      # "1" derrière un reverse proxy qui renseigne X-Forwarded-For, et seulement dans ce cas.
       TRUST_PROXY: "1"
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.egm-compagnon.rule=Host(`compagnon.example.org`)"
-      - "traefik.http.routers.egm-compagnon.entrypoints=websecure"
-      - "traefik.http.routers.egm-compagnon.tls.certresolver=myresolver"
-      - "traefik.http.services.egm-compagnon.loadbalancer.server.port=8080"
-      - "traefik.docker.network=all-net"
-
-networks:
-  default:
-    name: all-net
-    external: true
