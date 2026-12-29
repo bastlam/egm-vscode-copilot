@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## Non publié
+
+### EGM Office
+
+- L'éléphant est tenu plus clairement de poser ses questions, et leurs options, dans la langue de travail :
+  il recopiait parfois en anglais le texte cité par EGM. Il doit aussi garder l'ordre des options d'EGM,
+  dont la première est celle par défaut, et donner sa préférence avant la question. C'est une consigne
+  au modèle, pas un contrôle ; elle vaut pour les nouvelles actions.
+
 ## 0.58.1 — 2026-12-27
 
 ### EGM Office (extension 0.58.1)
