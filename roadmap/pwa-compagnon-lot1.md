@@ -1,6 +1,6 @@
 # Compagnon : plan du lot 1 (socle)
 
-> Plan **proposé le 29 décembre 2026, à valider**. Aucun code n'est écrit. Suite de l'[étude](pwa-compagnon-etude.md) (section 10) et du [protocole des clés](pwa-compagnon-cles.md). Une étape = une branche partie de `dev` = une PR vers `dev`.
+> Plan **validé le 29 décembre 2026**, écarts avec l'étude compris. Aucun code n'est écrit. Suite de l'[étude](pwa-compagnon-etude.md) (section 10) et du [protocole des clés](pwa-compagnon-cles.md). Une étape = une branche partie de `dev` = une PR vers `dev`.
 
 ## Résultat attendu
 
@@ -48,7 +48,7 @@ companion/pwa/                   étapes 4 à 6
 5. **L'activité détaillée des agents** peut atteindre 5 000 éléments. Le téléphone ne reçoit que l'état courant de chacun, pas l'historique.
 6. **La scène se pilote par événements** (`handle`, `leadActivity`, `fishActivity`), avec les mêmes types que le moteur. La projection garde donc ces types tels quels, réduits aux champs utiles, plutôt que d'en inventer d'autres.
 
-## Écarts proposés avec l'étude
+## Écarts avec l'étude (validés)
 
 1. **Pas de base de données au lot 1.** Le poste présente à chaque connexion son jeton et l'empreinte de celui du téléphone : après un redémarrage du serveur, tout se rétablit seul, sans volume Docker. SQLite n'arrive qu'au lot 2a, pour les abonnements push. Pendant la coupure, un tiers qui connaîtrait `linkId` pourrait occuper la place : il gênerait la connexion, sans rien pouvoir lire.
 2. **Dessin vectoriel seulement sur le téléphone**, le rendu par défaut de l'extension. Le pixel art et les thèmes supplémentaires ne sont pas copiés.
