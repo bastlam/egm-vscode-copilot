@@ -1,0 +1,14 @@
+{
+  "name": "egm-channel-trial",
+  "displayName": "EGM : essai du canal",
+  "description": "Essai du canal du compagnon (lot 0). Ne se publie pas.",
+  "version": "0.0.1",
+  "publisher": "egm-vscode-copilot",
+  "private": true,
+  "engines": { "vscode": "^1.100.0" },
+  "main": "./extension.cjs",
+  "activationEvents": [],
+  "contributes": {
+    "commands": [{ "command": "egmTrial.channel", "title": "EGM : essayer le canal du compagnon" }]
+  }
+}
