@@ -14,6 +14,16 @@ const UNUSED_MS = 30 * 24 * 60 * 60 * 1000;
 
 const macOf = (key, body) => createHmac('sha256', Buffer.from(key, 'base64url')).update(body, 'utf8').digest();
 
+/** Windows refuses while another window reads the target: that lasts a moment. */
+async function rename(from, to) {
+  for (let tried = 0; ; tried += 1) {
+    try { await fs.rename(from, to); return; } catch (error) {
+      if (tried === 40 || !['EPERM', 'EACCES', 'EBUSY'].includes(error.code)) throw error;
+      await new Promise((next) => setTimeout(next, 25));
+    }
+  }
+}
+
 /** `now`: the time, for the tests. */
 function createLinkStore({ secrets, folder, now = Date.now }) {
   const file = path.join(folder, 'link.json');
@@ -25,7 +35,7 @@ function createLinkStore({ secrets, folder, now = Date.now }) {
     const draft = `${target}.${randomBytes(6).toString('hex')}.tmp`;
     try {
       await fs.writeFile(draft, text, { encoding: 'utf8', mode: 0o600, flag: 'wx' });
-      await fs.rename(draft, target);
+      await rename(draft, target);
     } catch (error) {
       await fs.rm(draft, { force: true }).catch(() => {});
       throw error;

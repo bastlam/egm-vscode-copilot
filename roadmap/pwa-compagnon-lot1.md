@@ -1,6 +1,6 @@
 # Compagnon : plan du lot 1 (socle)
 
-> Plan **validé le 29 décembre 2026**, écarts avec l'étude compris. Étapes 1 à 3 écrites. Suite de l'[étude](pwa-compagnon-etude.md) (section 10) et du [protocole des clés](pwa-compagnon-cles.md). Une étape = une branche partie de `dev` = une PR vers `dev`.
+> Plan **validé le 29 décembre 2026**, écarts avec l'étude compris. Étapes 1 à 4 écrites ; le jalon A reste à passer sur un vrai téléphone. Suite de l'[étude](pwa-compagnon-etude.md) (section 10) et du [protocole des clés](pwa-compagnon-cles.md). Une étape = une branche partie de `dev` = une PR vers `dev`.
 
 ## Résultat attendu
 
@@ -35,12 +35,23 @@ office/companion/window.cjs      étape 3, tout ce qui touche à VS Code
 office/companion/companion.cjs   étapes 3 et 5, connexion, session, abonnement au journal
 office/companion/project.cjs     étape 5, événements du moteur vers le modèle du téléphone
 companion/server/                étape 2
-companion/pwa/                   étapes 4 à 6
+companion/pwa/phone.js           étape 4, lien et sessions du téléphone, sans interface
+companion/pwa/                   étapes 4 à 6, écrans, stockage, installation
 ```
 
 - **`protocol.js` existe en deux exemplaires**, car `companion/` ne dépend pas d'`office/`. Un test compare les deux fichiers : ils doivent être identiques.
 - **`extension.cjs` ne gagne que des points d'accroche :** deux commandes, la barre d'état, un appel au démarrage. Le module n'est chargé que si le réglage est actif.
 - Une règle de CI par dossier : les tests de `companion/` ne tournent que s'il change, ou si `protocol.js` change.
+
+## Jalon A : à essayer sur le téléphone
+
+- [ ] La page s'ouvre en HTTPS et s'installe ; version de Chrome notée.
+- [ ] QR code lu depuis la page, puis depuis l'appareil photo ; lien collé.
+- [ ] Même code des deux côtés ; « Connecté à *projet* ».
+- [ ] Écran éteint 10 minutes, puis rallumé : la connexion revient seule.
+- [ ] Passage du Wi-Fi au réseau mobile.
+- [ ] VS Code fermé puis rouvert : hors ligne, puis connecté sans nouveau QR code.
+- [ ] Désactivation depuis le téléphone, puis depuis l'ordinateur.
 
 ## Ce que le code actuel impose
 

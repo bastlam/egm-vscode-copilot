@@ -262,7 +262,7 @@ Les cases cochées, et la partie des autres qui ne demande ni relais, ni VS Code
 - [x] `link.json` modifié, fabriqué, ou ancien fichier remis en place : refusé.
 - [x] Deux fenêtres qui confirment un lien au même moment ; arrêt brutal entre le secret et le fichier ; rechargement de VS Code sans nouveau QR.
 - [ ] Une fenêtre locale et une fenêtre WSL : le second lien détruit le premier.
-- [ ] Téléphone déjà relié qui scanne un nouveau QR : refus dans VS Code, puis `ended` de l'ancien lien reçu après le message 4.
+- [x] Téléphone déjà relié qui scanne un nouveau QR : refus dans VS Code, puis `ended` de l'ancien lien reçu après le message 4.
 - [ ] Réglage ou adresse du serveur changés pendant que VS Code est fermé ; page du téléphone tuée après l'envoi d'une commande ; deux onglets.
 - [ ] Un relais de test qui enregistre tout : ni secret, ni nom, ni contenu en clair.
 

@@ -1,13 +1,13 @@
-# Compagnon d'EGM Office : serveur
+# Compagnon d'EGM Office : serveur et page du téléphone
 
-> **En construction** (lot 1, [plan](../roadmap/pwa-compagnon-lot1.md)). Le relais fonctionne, mais ni l'extension ni l'application pour téléphone ne s'en servent encore.
+> **En construction** (lot 1, [plan](../roadmap/pwa-compagnon-lot1.md)). Un téléphone Android peut être relié à un projet ouvert dans VS Code ; il n'affiche encore que l'état de la connexion.
 
 Ce serveur fait passer des messages chiffrés entre VS Code et un téléphone, et sert la page du téléphone. Il ne détient aucune clé, n'écrit rien sur le disque et ne journalise rien sur personne. Aucune dépendance.
 
 | Dossier | Contenu |
 | --- | --- |
 | `server/` | Le relais et ses tests |
-| `pwa/` | La page du téléphone, une simple page d'attente pour l'instant, et la **copie** de [`office/companion/protocol.js`](../office/companion/protocol.js) |
+| `pwa/` | La page du téléphone, installable, et la **copie** de [`office/companion/protocol.js`](../office/companion/protocol.js) |
 | `trial/` | L'outil d'essai du canal (lot 0), retiré à la fin du lot 1 |
 
 ## Lancer
@@ -26,6 +26,17 @@ Exemple générique : [`compose.example.yaml`](compose.example.yaml), à placer 
 | `TRUST_PROXY` | absent | `1` seulement derrière un reverse proxy : l'adresse de l'appelant est alors la dernière de `X-Forwarded-For`. Sans proxy devant, ce réglage laisserait chacun échapper aux limites |
 
 **Ce que le serveur voit :** les adresses IP, un identifiant aléatoire par lien, celui de la fenêtre, l'heure et la taille des messages. Ni le nom du projet, ni celui du téléphone, ni aucun contenu. **Limite :** il sert aussi la page du téléphone. Qui prend le contrôle du serveur peut servir une page piégée ([étude](../roadmap/pwa-compagnon-etude.md), section 6).
+
+## Page du téléphone
+
+| Fichier | Rôle |
+| --- | --- |
+| `phone.js` | Le lien, la connexion et les sessions, sans interface. Testé avec le vrai relais et le code de l'extension, dans [`office/engine/companion.test.ts`](../office/engine/companion.test.ts) |
+| `app.js`, `texts.js`, `style.css` | Les écrans, en français et en anglais |
+| `store.js` | Le seul lien, dans IndexedDB ; la clé privée n'est pas exportable |
+| `sw.js` | Ouvre la page sans réseau. `VERSION` change avec les fichiers : `server/pwa.test.mjs` donne la valeur à y mettre |
+
+Il faut Chrome 133 ou plus récent (X25519). Un seul onglet parle au serveur à la fois ; les autres proposent « Utiliser ici ».
 
 ## Contrat
 

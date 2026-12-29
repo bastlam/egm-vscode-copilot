@@ -1,15 +1,16 @@
 // The companion on the computer's side (office/companion/), against the real relay of companion/server
-// and a stand-in for the phone that speaks the real protocol. Several windows share the secrets, as
+// and a stand-in for the phone that speaks the real protocol; then the phone's own code (companion/pwa/phone.js). Several windows share the secrets, as
 // VS Code's do. No VS Code here; its side is in companion-window.test.ts.
 import { test, type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { closeSync, existsSync, mkdtempSync, openSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createRelay as startRelay } from '../../companion/server/relay.mjs';
+import { createPhone } from '../../companion/pwa/phone.js';
 
 const require = createRequire(import.meta.url);
 const P = require('../companion/protocol.js');
@@ -46,14 +47,14 @@ function tempFolder(t: TestContext) {
 }
 
 async function relayOn(t: TestContext, options = {}, port = 0) {
-  const relay: Any = startRelay({ createdPerMinute: 100, ...options });
+  const relay: Any = startRelay({ createdPerMinute: 100, beatMs: 100, ...options });
   await new Promise<void>((ready) => relay.listen(port, '127.0.0.1', ready));
   const stop = () => new Promise<void>((done) => { relay.close(() => done()); relay.closeAllConnections(); });
   t.after(stop);
   return { relay, stop, port: relay.address().port, url: `http://127.0.0.1:${relay.address().port}` };
 }
 
-const TIMING = { beat: 30, silence: 400, session: 60_000, handshake: 3000, endLater: 40 };
+const TIMING = { beat: 30, silence: 60_000, session: 60_000, handshake: 3000, endLater: 40 };
 const RELAY_TIMING = { silence: 2000, request: 2000, retry: [20, 20, 40] };
 
 /** A window of VS Code on a project. `told: false`: it hears nothing of the secrets' changes. */
@@ -252,6 +253,16 @@ test('a stop halfway, two creations at once, or two hosts: at most one link work
   assert.equal(alive.filter(Boolean).length, 1, 'the second ends the first, even on another host');
   await local.destroy();
   assert.deepEqual([await local.read(), await wsl.read()], [undefined, undefined]);
+});
+
+test('a link is created while another window reads the file, which Windows locks', async (t) => {
+  const folder = tempFolder(t);
+  const store = createLinkStore({ secrets: fakeSecrets(), folder });
+  await store.create(linkData());
+  const reading = openSync(join(folder, 'link.json'), 'r');
+  setTimeout(() => closeSync(reading), 150);
+  await store.create(linkData({ linkId: 'L2' }));
+  assert.equal(await store.holds('L2'), true);
 });
 
 test('a damaged secret is no link, but can be removed; one that stays is said', async (t) => {
@@ -689,4 +700,316 @@ test('the server stopped, then back: the link works again by itself', async (t) 
   await until(() => window.state() === 'waiting', 'back');
   await phone.connect();
   assert.equal((await phone.session()).project, 'mon-projet');
+});
+
+// --- The phone's own code ---
+
+const PHONE_TIMING = { silence: 1500, stale: 60_000, request: 3000, handshake: 400, ended: 400, retry: [20, 20, 40] };
+
+/** What the phone keeps, and the lock between its pages: one for all the pages of a phone. */
+function phoneDisk() {
+  const disk: Any = { link: undefined, seen: undefined, owner: undefined };
+  disk.store = {
+    get: async () => disk.link, set: async (link: Any) => { disk.link = link; }, delete: async (linkId: string) => { if (disk.link?.linkId === linkId) disk.link = disk.seen = undefined; },
+    note: async (seen: Any) => { disk.seen = seen; }, noted: async () => disk.seen,
+  };
+  return disk;
+}
+/** A page of the phone's application. `states`: the connections it went through. */
+async function openPage(t: TestContext, url: string, disk = phoneDisk(), timing = {}) {
+  const mine = {};
+  const page: Any = { disk, states: [] as string[] };
+  page.phone = createPhone({
+    api: `${url}/api/1/`, store: disk.store, timing: { ...PHONE_TIMING, ...timing },
+    onChange: ({ connection }: Any) => { if (page.states.at(-1) !== connection) page.states.push(connection); },
+    hold: async (steal: boolean, onLost: () => void) => {
+      if (disk.owner?.mine === mine) return true;
+      if (disk.owner && !steal) return false;
+      const before = disk.owner;
+      disk.owner = { mine, onLost };
+      before?.onLost();
+      return true;
+    },
+  });
+  /** Closed: the browser then frees the lock. */
+  page.close = () => { page.phone.stop(); if (disk.owner?.mine === mine) disk.owner = undefined; };
+  t.after(page.close);
+  page.is = (connection: string) => until(() => page.phone.state.connection === connection, `the phone is ${connection}`);
+  page.failed = async () => { const { error } = await until(() => page.phone.state.pairing?.step === 'failed' && page.phone.state.pairing, 'a failure'); page.phone.cancel(); return error; };
+  await page.phone.start();
+  return page;
+}
+async function showCode(window: Any) {
+  await window.companion.enable();
+  const page = window.pages.at(-1);
+  await until(() => page.link, 'the QR code');
+  return page;
+}
+/** Until both show their digits. */
+async function compare(window: Any, page: Any) {
+  const shown = await showCode(window);
+  page.phone.pair(shown.link, 'Pixel');
+  await until(() => shown.asked && page.phone.state.pairing?.step === 'code', 'the digits');
+  assert.equal(page.phone.state.pairing.code, shown.asked.code);
+  return shown;
+}
+async function linkPage(window: Any, page: Any) {
+  (await compare(window, page)).answer(true);
+  await page.is('open');
+}
+
+test('the phone links itself, follows VS Code closed and reopened, and comes back without a QR code', async (t) => {
+  const { window, url, secrets, folder } = await setup(t, { timing: { silence: 1200 } });
+  const page = await openPage(t, url);
+  assert.deepEqual([page.phone.state.ready, page.phone.state.link], [true, undefined]);
+  await linkPage(window, page);
+  assert.deepEqual(page.phone.state.link, { project: 'mon-projet', rights: { follow: true } });
+  assert.equal(page.phone.state.pairing, undefined);
+  assert.equal(window.state(), 'connected');
+  // Its answers to the beats keep the session on both sides, well after the silence allowed.
+  await pause(PHONE_TIMING.silence + 300);
+  assert.deepEqual([page.phone.state.connection, window.state()], ['open', 'connected']);
+
+  window.companion.dispose();
+  await page.is('absent');
+  assert.ok(Date.now() - page.phone.state.seen < 1000);
+  const again = openWindow(t, { secrets, folder, url });
+  await again.companion.refresh();
+  await page.is('open');
+
+  page.close();
+  const reloaded = await openPage(t, url, page.disk);
+  await reloaded.is('open');
+  assert.equal(again.pages.length, 0);
+});
+
+test('ended from the phone, or from the computer: nothing is left on either side', async (t) => {
+  const { window, url, secrets, relay } = await setup(t);
+  const page = await openPage(t, url);
+  await linkPage(window, page);
+  assert.equal(await page.phone.end(), true);
+  assert.deepEqual([page.phone.state.link, page.phone.state.notice, page.disk.link], [undefined, 'endedHere', undefined]);
+  await until(() => !secrets.kept.size, 'the computer erases it');
+
+  await linkPage(window, page);
+  assert.equal(page.phone.state.notice, undefined);
+  await window.companion.disable();
+  await until(() => page.phone.state.notice === 'ended', 'the phone is told');
+  assert.deepEqual([page.phone.state.link, page.phone.state.connection, page.disk.link, page.disk.seen], [undefined, undefined, undefined, undefined]);
+  await until(() => relay.counts().streams === 0, 'nothing stays open');
+});
+
+test('ended from the phone while the computer is away: the phone forgets, and says so', async (t) => {
+  const { window, url, secrets } = await setup(t);
+  const page = await openPage(t, url);
+  await linkPage(window, page);
+  window.companion.dispose();
+  await page.is('absent');
+  assert.equal(await page.phone.end(), false);
+  assert.deepEqual([page.phone.state.link, page.phone.state.notice, page.disk.link], [undefined, 'forgotten', undefined]);
+  assert.equal(secrets.kept.size, 1);
+});
+
+test('an address that is not ours is never used', async (t) => {
+  const { window, url, relay } = await setup(t);
+  const page = await openPage(t, url);
+  const { link } = await showCode(window);
+  const streams = relay.counts().streams;
+  const code = link.slice(link.indexOf('#'));
+  for (const [text, error] of [['', 'format'], [link.slice(0, -4), 'format'], [link.replace('#p=1.', '#p=2.'), 'version'], [`https://a.example/${code}`, 'server'], [`${url}/ailleurs/${code}`, 'server']]) {
+    assert.throws(() => page.phone.readAddress(text), (one: Any) => one.code === error, text);
+    page.phone.pair(text, 'Pixel');
+    assert.equal(await page.failed(), error);
+  }
+  assert.equal(relay.counts().streams, streams);
+  assert.ok(page.phone.readAddress(` ${link}\n`));
+});
+
+test('refused, used or closed: the reason is said, and the link in place still works', async (t) => {
+  const { window, url } = await setup(t);
+  const page = await openPage(t, url);
+  await linkPage(window, page);
+  const kept = page.disk.link;
+
+  (await compare(window, page)).answer(false);
+  assert.equal(await page.failed(), 'declined');
+  const closed = await showCode(window);
+  closed.close();
+  await pause();
+  page.phone.pair(closed.link, 'Pixel');
+  assert.equal(await page.failed(), 'expired');
+  // Another phone was faster with the same code.
+  const shown = await showCode(window);
+  await phoneOn(t, url).scan(shown.link);
+  page.phone.pair(shown.link, 'Pixel');
+  assert.equal(await page.failed(), 'used');
+  shown.close();
+  assert.equal(page.disk.link, kept);
+  await page.is('open');
+
+  await compare(window, page);
+  page.phone.cancel();
+  await pause();
+  assert.deepEqual([page.phone.state.pairing, page.phone.state.connection], [undefined, 'open']);
+});
+
+test('a new link takes the place of the old one; one that cannot be kept does not', async (t) => {
+  const { window, url, secrets, folder } = await setup(t);
+  const page = await openPage(t, url);
+  await linkPage(window, page);
+  const first = page.disk.link.linkId;
+  const other = openWindow(t, { secrets, folder, url, name: 'autre' });
+  await other.companion.refresh();
+  const { set } = page.disk.store;
+  page.disk.store.set = async () => { throw new Error('full'); };
+  (await compare(other, page)).answer(true);
+  assert.equal(await page.failed(), 'error');
+  assert.equal(page.disk.link?.linkId === first || page.disk.link === undefined, true);
+  page.disk.store.set = set;
+  await linkPage(other, page);
+  assert.equal(page.phone.state.link.project, 'autre');
+  assert.notEqual(page.disk.link.linkId, first);
+});
+
+test('the phone sleeps while the person confirms on the computer: linked all the same', async (t) => {
+  const { window, url, relay } = await setup(t);
+  const page = await openPage(t, url);
+  const shown = await compare(window, page);
+  relay.closeAllConnections();
+  shown.answer(true);
+  await page.is('open');
+});
+
+test('the server stops, then comes back without knowing anything: the phone waits', async (t) => {
+  const { window, url, stop, port, secrets, folder } = await setup(t);
+  const page = await openPage(t, url);
+  await linkPage(window, page);
+  window.companion.dispose();
+  await stop();
+  await page.is('offline');
+  await relayOn(t, {}, port);
+  await page.is('refused');
+  assert.ok(page.disk.link, 'refused is not ended');
+  await openWindow(t, { secrets, folder, url }).companion.refresh();
+  await page.is('open');
+});
+
+test('a computer that does not answer is said silent, and tried again', async (t) => {
+  const { window, url, secrets, folder } = await setup(t);
+  const page = await openPage(t, url);
+  await linkPage(window, page);
+  const { linkId, tokens } = await window.store.read();
+  const hash = createHash('sha256').update(tokens.phone).digest('base64url');
+  const mute = new AbortController();
+  t.after(() => mute.abort());
+  const headers = { 'Companion-Link': linkId, Authorization: `Bearer ${tokens.computer}`, 'Companion-Phone': hash, 'Companion-Window': randomBytes(16).toString('base64url') };
+  window.companion.dispose();
+  const res = await fetch(`${url}/api/1/computer`, { headers, signal: mute.signal });
+  await page.is('silent');
+  let text = '';
+  for await (const part of res.body as Any) { text += Buffer.from(part); if ((text.match(/"t":"hs"/g) ?? []).length >= 3) break; }
+  assert.equal(page.phone.state.connection, 'silent', 'steady, not blinking');
+  await openWindow(t, { secrets, folder, url }).companion.refresh();
+  await page.is('open');
+});
+
+test('a wrong message, or no news in an open session: the phone opens another one', async (t) => {
+  const { window, url } = await setup(t, { timing: { silence: 60_000 } });
+  const page = await openPage(t, url, undefined, { silence: 60_000 });
+  await linkPage(window, page);
+  const { linkId, tokens } = await window.store.read();
+  const sessions: string[] = [];
+  const real = globalThis.fetch;
+  t.mock.method(globalThis, 'fetch', (address: Any, init: Any) => {
+    if (init?.method === 'POST' && String(address).endsWith('/phone')) { const { t: type, s } = JSON.parse(init.body); if (type === 'msg' && sessions.at(-1) !== s) sessions.push(s); }
+    return real(address, init);
+  });
+  await until(() => sessions.length === 1, 'an answer to a beat');
+  const forge = (s: string) => real(`${url}/api/1/computer`, { method: 'POST', headers: { 'Companion-Link': linkId, Authorization: `Bearer ${tokens.computer}` }, body: JSON.stringify({ t: 'msg', v: 1, s, n: 9999, c: P.encode(P.randomSecret()) }) });
+  await forge('another');
+  await pause();
+  assert.equal(sessions.length, 1, 'of another session: ignored');
+  await forge(sessions[0]);
+  await until(() => sessions.length === 2, 'another session');
+  await page.is('open');
+});
+
+test('no beat from the computer: the session is not believed open', async (t) => {
+  const { window, url } = await setup(t, { timing: { beat: 60_000, silence: 60_000 } });
+  const page = await openPage(t, url, undefined, { silence: 300 });
+  await linkPage(window, page);
+  await page.is('silent');
+});
+
+test('one page speaks at a time; back on screen, everything is opened again', async (t) => {
+  const { window, url } = await setup(t);
+  const first = await openPage(t, url, undefined, { stale: 0 });
+  await linkPage(window, first);
+  const second = await openPage(t, url, first.disk);
+  assert.deepEqual([second.phone.state.connection, second.phone.state.link.project], ['elsewhere', 'mon-projet']);
+  await second.phone.useHere();
+  await second.is('open');
+  assert.equal(first.phone.state.connection, 'elsewhere');
+  first.phone.wake();
+  await pause();
+  assert.equal(first.phone.state.connection, 'elsewhere', 'it does not take it back by itself');
+
+  await first.phone.useHere();
+  await first.is('open');
+  await pause();
+  first.states.length = 0;
+  first.phone.wake();
+  await first.is('open');
+  await until(() => first.states.includes('connecting') && first.states.at(-1) === 'open', 'opened again');
+  // A recent session is left alone.
+  await second.phone.useHere();
+  await second.is('open');
+  second.states.length = 0;
+  second.phone.wake();
+  await pause();
+  assert.deepEqual(second.states.filter((one: string) => one !== 'open'), []);
+});
+
+test('what another page changed is read again; a copy of the link elsewhere is not fought over', async (t) => {
+  const { window, url, secrets, folder } = await setup(t);
+  const first = await openPage(t, url);
+  await linkPage(window, first);
+  const second = await openPage(t, url, first.disk);
+  const other = openWindow(t, { secrets, folder, url, name: 'autre' });
+  await other.companion.refresh();
+  await linkPage(other, second);
+  await first.phone.useHere();
+  await first.is('open');
+  assert.equal(first.phone.state.link.project, 'autre');
+
+  const copy = await openPage(t, url, Object.assign(phoneDisk(), { link: first.disk.link, seen: { linkId: 'old', at: 1 } }));
+  assert.equal(copy.phone.state.seen, undefined, 'the date is another link\'s');
+  await copy.is('open');
+  await first.is('elsewhere');
+  await pause(200);
+  assert.deepEqual([first.phone.state.connection, copy.phone.state.connection], ['elsewhere', 'open']);
+});
+
+test('a server that stumbles while linking: the message is sent again', async (t) => {
+  const { window, url } = await setup(t);
+  const page = await openPage(t, url);
+  const real = globalThis.fetch;
+  let refused = 0;
+  t.mock.method(globalThis, 'fetch', (address: Any, init: Any) => {
+    if (init?.method === 'POST' && String(address).endsWith('/pair') && refused < 2) { refused += 1; return Promise.resolve(new Response('{"error":"busy"}', { status: 429 })); }
+    return real(address, init);
+  });
+  await linkPage(window, page);
+  assert.equal(refused, 2);
+});
+
+test('forgetting a link leaves the one another page has just made', async (t) => {
+  const { window, url } = await setup(t);
+  const page = await openPage(t, url);
+  await linkPage(window, page);
+  const newer = { linkId: 'newer' };
+  page.disk.link = newer;
+  await window.companion.disable();
+  await until(() => page.phone.state.notice === 'ended', 'told');
+  assert.equal(page.disk.link, newer);
 });
