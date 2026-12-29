@@ -1,6 +1,6 @@
 # Roadmap : découper `panel.js` et `extension.cjs`
 
-> Plan destiné à être confié tel quel à un agent, un lot à la fois. Statut : **aucun lot commencé**.
+> Plan destiné à être confié tel quel à un agent, un lot à la fois. Statut : **lot 0 commencé** (banc de l'extension), **A3a fait**.
 >
 > Inventaire du **27 décembre 2026**, sur `main` à `d4ce1d1` (version 0.58.0). Les numéros de ligne valent pour cette révision : les revérifier avant chaque lot.
 
@@ -58,7 +58,7 @@ L'empaquetage, lui, suit tout seul : `office_files()` prend tout le dossier `off
 - [ ] **Clés de textes :** remplacer la liste fixe d'`i18n.test.ts` par une recherche de tous les `.cjs` de `office/` et `.js` de `office/media/`. Vérifier que le nombre de clés trouvées ne baisse pas.
 - [ ] **Scripts du panneau :** tester que `office.html`, `html()` et `preview.html` chargent les mêmes scripts, dans le même ordre.
 - [ ] **Panneau entier :** un test qui charge la vraie page avec un DOM factice, rejoue les démos (`demo.js`) et des messages `restore`, puis vérifie des points clés : question affichée, accord demandé, liste des goldfish, fin d'action. C'est le filet principal des lots du panneau. **À décider :** petit DOM factice écrit à la main (comme `vector.test.ts`), ou `jsdom` en dépendance de développement seulement.
-- [ ] **Extension :** un test avec un faux module `vscode` et un faux moteur, qui appelle `activate`, vérifie les commandes enregistrées et passe des messages à `onMessage`. **Obligatoire avant tout lot de la partie A.** Un banc de 13 scénarios est prêt sur la branche `test/extension-bench` (lancement, réponse, accord, arrêt, reprise, panneau fermé puis rouvert, lecture hors projet, Willy) ; à cocher une fois fusionné.
+- [x] **Extension :** un test avec un faux module `vscode` et un faux moteur, qui appelle `activate`, vérifie les commandes enregistrées et passe des messages à `onMessage`. **Obligatoire avant tout lot de la partie A.** Fait : [`extension.test.ts`](../office/engine/extension.test.ts), 17 scénarios.
 - [ ] **Contrôles automatiques :** `tsc --noEmit` sur `engine/` et un lint minimal (variables inutilisées ou inconnues) dans la CI, versions épinglées. Le lint repère une variable oubliée lors d'un déplacement, l'erreur la plus probable ici. Peut être une PR à part.
 
 **Fini quand :** chaque garde-fou échoue bien si on casse exprès ce qu'il protège.
@@ -84,7 +84,7 @@ L'état partagé tient en peu de variables. `current` (l'action en cours), `show
 | --- | --- | --- | --- |
 | **A1** | `updates.cjs` | Mises à jour de l'extension, du pack et d'EGM ; installation dans un projet (`versionMessage` à `initProject`, l. 66-320) | Faible |
 | **A2** | `actions.cjs`, `pickers.cjs` | `ACTIONS` et ses libellés ; choix du moteur, du modèle, de l'effort, de la langue et des documents (l. 29-48, 324-900 environ) | Faible |
-| **A3a** | `journal.cjs` | L'historique et sa diffusion : `transcript`, `activity` et sa file, `post`, `postActivity`, `KEPT` (l. 970-1018 environ) | Moyenne |
+| **A3a** (fait) | [`journal.cjs`](../office/journal.cjs) | L'historique et sa diffusion : `messages` (ex-`transcript`), `activity` et sa file, `publish`, `publishActivity`, `subscribe` | Moyenne |
 | **A3b** | `panel-host.cjs` | Le panneau VS Code : `panel`, `panelReady`, `openPanel`, `html`, thèmes chargés, onglet conservé (l. 1060-1215 environ) | Moyenne |
 | **A4** | `willy.cjs`, `opinions.cjs` | Aide de Willy (`onHelp`) et avis demandés (`onOpinion`, `writeOpinion`, `importOpinion`…) (l. 1487-1710) | Moyenne |
 | **A5** | `runs.cjs` | `current`, `shown`, `start`, `launch`, `resumeRun`, `undoResumeOf`, `stop`, exports (l. 1849-2400) | **Élevée** |

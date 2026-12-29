@@ -10,6 +10,7 @@ const { pathToFileURL } = require('node:url');
 const { readHistory, namedDocuments, opinionDocuments, saveReceivedOpinion, addOpinion, relativize, restoreMessages, isFinished, saveBeforeResume, canUndoResume, undoResume, beforeResumeStamp, dropBeforeResume } = require('./restore.cjs');
 const { nextSteps, planState, wroteSinceGoldfish, rereadArgs } = require('./next.cjs');
 const { flowSteps } = require('./flow.cjs');
+const { createJournal } = require('./journal.cjs');
 const { transcriptMarkdown, helpFiles } = require('./transcript.cjs');
 const { sharedState, setShared, stillIgnored, alreadyTracked } = require('./share.cjs');
 const { zip, archiveEntries, runDocuments } = require('./archive.cjs');
@@ -966,53 +967,20 @@ function askInPanel(context, title, prompt, optional = false, text) {
   });
 }
 
-/**
- * What the panel was told since the last action started: replayed when the panel is closed and
- * opened again, so a running (or finished) action is shown as it stands.
- */
-let transcript = [];
+/** The journal of the action shown (journal.cjs), replayed when the panel is closed and opened again. */
+const journal = createJournal();
 /**
  * True once the panel's page has loaded (its 'ready' message). Until then nothing is posted: the
- * page gets the whole transcript on 'ready', so a message sent while it loads (the action's reset,
+ * page gets the whole journal on 'ready', so a message sent while it loads (the action's reset,
  * which tells it whether the chat asks the questions) is never lost.
  */
 let panelReady = false;
 /** The project and run folder of the action shown (running, or restored from its files). */
 let shown;
-const KEPT = new Set(['reset', 'history', 'event', 'answered', 'help.previous', 'next', 'flow']);
-
-/**
- * What the Elephant and the Goldfish do as they work (thoughts, tools, messages): kept in memory
- * for a reopened panel, never written to disk, gone when VS Code closes. Sent in small batches.
- */
-const ACTIVITY_KEPT = 5000;
-let activity = [];
-let activityQueue = [];
-let activityTimer;
-
-function postActivity(item) {
-  activity.push(item);
-  if (activity.length > ACTIVITY_KEPT) activity = activity.slice(-ACTIVITY_KEPT);
-  activityQueue.push(item);
-  activityTimer ??= setTimeout(() => {
-    activityTimer = undefined;
-    const items = activityQueue;
-    activityQueue = [];
-    if (panelReady) panel?.webview.postMessage({ type: 'activity', items });
-  }, 200);
-}
+journal.subscribe((message) => { if (panelReady) panel?.webview.postMessage(message); });
 
 function post(message) {
-  if (message.type === 'reset') {
-    transcript = [];
-    activity = [];
-    activityQueue = [];
-  }
-  if (KEPT.has(message.type)) {
-    transcript.push(message.type === 'event' && message.event.ts === undefined
-      ? { ...message, event: { ts: Date.now(), ...message.event } } : message);
-  }
-  if (panelReady) panel?.webview.postMessage(message);
+  journal.publish(message);
   // A new action shown: the Elephant's documents from before it, under its own.
   if (message.type === 'reset') postEarlier(shown?.folder, shown?.runDir);
 }
@@ -1723,13 +1691,13 @@ async function onMessage(context, message) {
     // The footer: the running version, and an update the last check found.
     panel?.webview.postMessage(versionMessage(context));
     panelReady = true;
-    if (!transcript.length && !current) transcript = await lastRun(context);
-    if (transcript.length) panel?.webview.postMessage({ type: 'restore', messages: transcript, running: !!current && !current.finished });
-    if (transcript.length) postEarlier(shown?.folder, shown?.runDir);
-    if (transcript.length && activity.length) panel?.webview.postMessage({ type: 'activity', items: activity });
+    if (!journal.messages.length && !current) journal.load(await lastRun(context));
+    if (journal.messages.length) panel?.webview.postMessage({ type: 'restore', messages: journal.messages, running: !!current && !current.finished });
+    if (journal.messages.length) postEarlier(shown?.folder, shown?.runDir);
+    if (journal.messages.length && journal.activity.length) panel?.webview.postMessage({ type: 'activity', items: journal.activity });
     panel?.webview.postMessage(settingsMessage(context));
     // No action in this project yet: how EGM goes, step by step, and how to start.
-    if (!transcript.length && !current && !pendingDemo && !pendingAsk) panel?.webview.postMessage({ type: 'welcome' });
+    if (!journal.messages.length && !current && !pendingDemo && !pendingAsk) panel?.webview.postMessage({ type: 'welcome' });
     if (pendingDemo) panel?.webview.postMessage({ type: 'demo', name: pendingDemo });
     pendingDemo = undefined;
     if (pendingAsk) panel?.webview.postMessage(pendingAsk.message);
@@ -1769,7 +1737,7 @@ async function onMessage(context, message) {
   }
   if (message?.type === 'read' && typeof message.path === 'string') {
     // Remembered for a reopened panel: this envelope stays open until a newer report arrives.
-    if (transcript.length) transcript.push({ type: 'seen', path: message.path });
+    journal.markSeen(message.path);
     await sendFile(context, message);
   }
   if (message?.type === 'comment' && typeof message.path === 'string') {
@@ -1820,7 +1788,7 @@ async function attachFiles(folders = false) {
 
 /** A document the Elephant wrote in the action shown (a `deliverable` event the panel was sent). */
 function isLeadDocument(file) {
-  return transcript.some((message) => (message.type === 'event' ? [message.event] : message.type === 'history' ? message.events ?? [] : [])
+  return journal.messages.some((message) => (message.type === 'event' ? [message.event] : message.type === 'history' ? message.events ?? [] : [])
     .some((event) => event?.type === 'deliverable' && event.path === file));
 }
 
@@ -1902,7 +1870,7 @@ async function exportJournal() {
       record, events: readHistory(runDir), folder: shown.folder, target: uri.fsPath, t,
       label: labelOf(record.workflow, t), engine: ENGINE_LABELS[record.engine ?? 'copilot'], help: helpFiles(runDir),
       // The agents' live activity, while VS Code still has it in memory (it is never written to disk).
-      activity,
+      activity: journal.activity,
     });
     fs.writeFileSync(uri.fsPath, text, 'utf8');
     await vscode.window.showTextDocument(uri, { preview: true, viewColumn: vscode.ViewColumn.One });
@@ -1964,7 +1932,7 @@ async function exportArchive(context) {
       system: `${process.platform} ${os.release()} ${process.arch}`, node: process.version, egm: installedVersion(findRuntime(folder)) ?? 'unknown',
       engine: run.engine ?? 'copilot', engineVersion: await engineVersion(run.engine ?? 'copilot'), settings,
     };
-    fs.writeFileSync(uri.fsPath, zip(archiveEntries({ runDir: run.runDir, folder, documents: content.documents, diagnostics, activity: own(run) ? activity : [] })));
+    fs.writeFileSync(uri.fsPath, zip(archiveEntries({ runDir: run.runDir, folder, documents: content.documents, diagnostics, activity: own(run) ? journal.activity : [] })));
   } catch (error) {
     return vscode.window.showErrorMessage(t('archive.failed', { error: error?.message ?? String(error) }));
   }
@@ -2150,7 +2118,7 @@ function launch(context, mod, { folder, runtime, engine = configuredEngine(), wo
       post(flowMessage(workflow, args, wrote, 'running', folder, run.runDir));
     }
   });
-  run.on('activity', (item) => postActivity({ ...item, ts: Date.now() }));
+  run.on('activity', (item) => journal.publishActivity({ ...item, ts: Date.now() }));
   const endHelp = () => {
     state.opinion.controller?.abort();
     state.helper.controller?.abort();
@@ -2264,12 +2232,12 @@ function answerCurrent(text, shown) {
  */
 function showRun(context, run, folder) {
   shown = { folder, runDir: run.runDir };
-  activity = []; // another run's
-  transcript = restoredTranscript(run, folder);
+  journal.clearActivity(); // another run's
+  journal.load(restoredTranscript(run, folder));
   const ready = panelReady;
   openPanel(context);
-  // A panel still loading gets the transcript on its 'ready'.
-  if (ready && panel) panel.webview.postMessage({ type: 'restore', messages: transcript, running: false });
+  // A panel still loading gets the journal on its 'ready'.
+  if (ready && panel) panel.webview.postMessage({ type: 'restore', messages: journal.messages, running: false });
   if (ready) postEarlier(folder, run.runDir);
 }
 
@@ -2461,7 +2429,7 @@ function activate(context) {
       if (e.affectsConfiguration('egmOffice.panelHint')) panel?.webview.postMessage(panelHintMessage());
     }),
     // An extension bringing room themes installed, removed or updated: the open office reloads
-    // to load them (its page gets the transcript back on 'ready').
+    // to load them (its page gets the journal back on 'ready').
     vscode.extensions.onDidChange(() => {
       // Not while an action runs or a question waits: the reload would drop the box being
       // answered. The new themes then load the next time the office opens.

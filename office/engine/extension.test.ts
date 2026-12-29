@@ -27,24 +27,29 @@ async function until(ready: () => unknown, what: string): Promise<void> {
 /** Long enough for something that must not happen to have happened. */
 const pause = () => new Promise((next) => setTimeout(next, 50));
 
-/** The extension activated on a new project, its first panel not opened yet. */
-function boot(t: TestContext) {
-  fake.reset();
-  const root = realpathSync(mkdtempSync(join(tmpdir(), 'egm-extension-')));
+/**
+ * The extension activated on a new project, its first panel not opened yet. `earlier`: on the
+ * project of that one, as when VS Code is closed and reopened.
+ */
+function boot(t: TestContext, earlier?: { root: string }) {
+  if (!earlier) fake.reset();
+  const root = earlier?.root ?? realpathSync(mkdtempSync(join(tmpdir(), 'egm-extension-')));
   const project = join(root, 'project');
   const extensionPath = join(root, 'extension');
-  mkdirSync(join(project, '.github', 'egm-copilot', 'runtime', 'skills'), { recursive: true });
-  writeFileSync(join(project, 'doc.md'), '# Doc');
-  writeFileSync(join(root, 'secret.txt'), 'secret');
-  // The real media, and the stand-in where the extension looks for its engine.
-  mkdirSync(join(extensionPath, 'engine'), { recursive: true });
-  symlinkSync(join(office, 'media'), join(extensionPath, 'media'), 'junction');
-  writeFileSync(join(extensionPath, 'engine', 'engine.ts'), `export * from ${JSON.stringify(import.meta.resolve('./fake-office-run.mjs'))};\n`);
-  t.after(() => {
-    // The link first: the real media must never be reached by the removal.
-    unlinkSync(join(extensionPath, 'media'));
-    rmSync(root, { recursive: true, force: true });
-  });
+  if (!earlier) {
+    mkdirSync(join(project, '.github', 'egm-copilot', 'runtime', 'skills'), { recursive: true });
+    writeFileSync(join(project, 'doc.md'), '# Doc');
+    writeFileSync(join(root, 'secret.txt'), 'secret');
+    // The real media, and the stand-in where the extension looks for its engine.
+    mkdirSync(join(extensionPath, 'engine'), { recursive: true });
+    symlinkSync(join(office, 'media'), join(extensionPath, 'media'), 'junction');
+    writeFileSync(join(extensionPath, 'engine', 'engine.ts'), `export * from ${JSON.stringify(import.meta.resolve('./fake-office-run.mjs'))};\n`);
+    t.after(() => {
+      // The link first: the real media must never be reached by the removal.
+      unlinkSync(join(extensionPath, 'media'));
+      rmSync(root, { recursive: true, force: true });
+    });
+  }
 
   const settings: Record<string, unknown> = {
     engine: 'claude', claudePath: 'never-started', language: 'French', uiLanguage: 'en',
@@ -113,7 +118,7 @@ function boot(t: TestContext) {
   });
 
   const app = {
-    project, commands,
+    root, project, commands,
     get panel() { return panels.at(-1)!; },
     /** What the panel was told, of one type. */
     sent: (type: string) => app.panel.sent.filter((message) => message.type === type),
@@ -273,4 +278,69 @@ test('Willy answers the last message only', async (t) => {
   await until(() => app.sent('help.reply').length, 'the reply is shown');
   await pause();
   assert.deepEqual(app.sent('help.reply').map(({ id, text }) => ({ id, text })), [{ id: 2, text: 'right' }]);
+});
+
+/** What a reopened panel is given: the kept messages, and the activity. */
+async function reopen(app: ReturnType<typeof boot>) {
+  app.panel.close();
+  await app.commands['egmOffice.open']();
+  await app.send({ type: 'ready' });
+  return { restore: app.sent('restore')[0], activity: app.sent('activity').flatMap((m) => m.items) };
+}
+
+test('a reopened panel knows the time of each event and what was read, not the passing messages', async (t) => {
+  const app = boot(t);
+  await app.review();
+  assert.ok(app.sent('event').every((m) => m.event.ts === undefined), 'the open panel gets the event as it is');
+  await app.send({ type: 'read', path: 'doc.md' });
+  const { restore } = await reopen(app);
+  assert.ok(restore.messages.filter((m: Message) => m.type === 'event').every((m: Message) => typeof m.event.ts === 'number'));
+  assert.deepEqual(restore.messages.at(-1), { type: 'seen', path: 'doc.md' });
+  assert.ok(!restore.messages.some((m: Message) => m.type === 'report'));
+});
+
+test('a new action starts from an empty journal, then gets the earlier documents', async (t) => {
+  const app = boot(t);
+  const first = await app.review();
+  first.emit('activity', { who: 'lead', kind: 'text', text: 'old' });
+  first.end('done');
+  await until(() => app.sent('next').length, 'the first action ends');
+  const second = await app.review();
+  const types = app.panel.sent.map((message) => message.type);
+  await until(() => app.panel.sent.slice(types.lastIndexOf('reset')).some((m) => m.type === 'earlier'), 'the earlier documents are listed');
+  const { restore, activity } = await reopen(app);
+  assert.equal(restore.messages[0].type, 'reset');
+  assert.deepEqual(restore.messages.filter((m: Message) => m.event?.type === 'run.start').map((m: Message) => m.event.runId), [second.runId]);
+  assert.deepEqual(activity, []);
+});
+
+test('an earlier action is looked at asleep, without the activity of another', async (t) => {
+  const app = boot(t);
+  const run = await app.review();
+  run.emit('activity', { who: 'lead', kind: 'text', text: 'old' });
+  run.end('done');
+  await until(() => app.sent('next').length, 'the action ends');
+  const before = app.sent('restore').length;
+  await app.commands['egmOffice.resume'](); // the first choices: this action, only look at it
+  assert.equal(fake.runs.length, 1, 'nothing runs');
+  assert.equal(app.sent('restore').length, before + 1);
+  assert.equal(app.sent('restore').at(-1)!.running, false);
+  const { restore, activity } = await reopen(app);
+  assert.equal(restore.running, false);
+  assert.ok(restore.messages.length);
+  assert.deepEqual(activity, []);
+});
+
+test('VS Code reopened: the last action is shown again', async (t) => {
+  const before = boot(t);
+  const run = await before.review();
+  run.end('stopped');
+  await until(() => before.sent('event').some((m) => m.event.type === 'run.end'), 'the action ends');
+  const app = boot(t, before);
+  await app.commands['egmOffice.open']();
+  await app.send({ type: 'ready' });
+  const [restore] = app.sent('restore');
+  assert.equal(restore.running, false);
+  assert.ok(JSON.stringify(restore.messages).includes(run.runId));
+  assert.deepEqual(app.sent('welcome'), []);
 });

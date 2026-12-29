@@ -50,6 +50,7 @@ validations EGM par des boutons.
 | [`project.cjs`](../../office/project.cjs) | Runtime EGM du projet ou de l'utilisateur, version du manifeste, commande d'installation depuis la dernière release. |
 | [`update.cjs`](../../office/update.cjs) | Dernière release GitHub, VSIX plus récent, contrôle par `SHA256SUMS`. |
 | [`flow.cjs`](../../office/flow.cjs) | Frise du parcours EGM dans la barre du panneau (brainstorm, rédaction, revue, résolution), remontée à travers les actions précédentes du projet. |
+| [`journal.cjs`](../../office/journal.cjs) | Historique de l'action affichée et activité des agents, en mémoire : seul propriétaire, il transmet chaque message à ses abonnés (le panneau) et les garde pour un panneau rouvert. |
 | [`restore.cjs`](../../office/restore.cjs) | Reconstruit le panneau d'une action passée à partir de `run.json` et `events.jsonl`. |
 | [`engine/engine.ts`](../../office/engine/engine.ts) | `OfficeRun` : boucle des tours du lead, vagues de goldfish, événements, `run.json`. |
 | [`engine/protocol.ts`](../../office/engine/protocol.ts) | Contrat avec le lead : guide, invites, marqueurs de fin de tour, validations, dispatch, étapes, résumé des rapports. |

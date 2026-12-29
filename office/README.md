@@ -18,6 +18,7 @@ Guide utilisateur : [GUIDE.md](../GUIDE.md#egm-office-facultatif-expérimental).
 | [`flow.cjs`](flow.cjs) | Frise du parcours dans la barre (brainstorm, rédaction, revue, résolution), d'après les actions précédentes. |
 | [`settings.cjs`](settings.cjs) | Contrôle des réglages proposés dans le bureau (accueil et roue dentée) avant leur enregistrement. |
 | [`themes.cjs`](themes.cjs) | Thèmes apportés par d'autres extensions, trouvés parmi celles installées. |
+| [`journal.cjs`](journal.cjs) | Historique de l'action affichée et activité des agents, en mémoire : seul propriétaire, il transmet chaque message à ses abonnés (le panneau) et les garde pour un panneau rouvert. |
 | [`transcript.cjs`](transcript.cjs) | Journal d'une action en Markdown (« Exporter »), à partir de `.egm-office/runs/<id>/`. |
 | [`history.cjs`](history.cjs) | Lecture de `events.jsonl`, chemins ramenés au projet de cette machine ; utilisé aussi par le moteur. |
 | [`share.cjs`](share.cjs) | « Partager les actions EGM dans Git » : règles `.gitignore` de `.egm-office/`. |
@@ -29,7 +30,7 @@ Guide utilisateur : [GUIDE.md](../GUIDE.md#egm-office-facultatif-expérimental).
 
 Invariants :
 
-- `engines.cjs`, `project.cjs`, `update.cjs`, `restore.cjs`, `transcript.cjs`, `archive.cjs`, `history.cjs`, `share.cjs`, `notify.cjs`, `next.cjs`,
+- `engines.cjs`, `project.cjs`, `update.cjs`, `restore.cjs`, `journal.cjs`, `transcript.cjs`, `archive.cjs`, `history.cjs`, `share.cjs`, `notify.cjs`, `next.cjs`,
   `flow.cjs`, `settings.cjs` et `themes.cjs` n'utilisent pas l'API VS Code,
   pour être testés seuls.
 - Toute chaîne affichée passe par `i18n.js`, avec les mêmes clés dans les quatre fichiers de
