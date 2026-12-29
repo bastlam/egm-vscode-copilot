@@ -58,10 +58,21 @@ L'empaquetage, lui, suit tout seul : `office_files()` prend tout le dossier `off
 - [ ] **Clés de textes :** remplacer la liste fixe d'`i18n.test.ts` par une recherche de tous les `.cjs` de `office/` et `.js` de `office/media/`. Vérifier que le nombre de clés trouvées ne baisse pas.
 - [ ] **Scripts du panneau :** tester que `office.html`, `html()` et `preview.html` chargent les mêmes scripts, dans le même ordre.
 - [ ] **Panneau entier :** un test qui charge la vraie page avec un DOM factice, rejoue les démos (`demo.js`) et des messages `restore`, puis vérifie des points clés : question affichée, accord demandé, liste des goldfish, fin d'action. C'est le filet principal des lots du panneau. **À décider :** petit DOM factice écrit à la main (comme `vector.test.ts`), ou `jsdom` en dépendance de développement seulement.
-- [ ] **Extension :** un test avec un faux module `vscode` qui appelle `activate`, vérifie les commandes enregistrées et passe quelques messages à `onMessage`.
+- [ ] **Extension :** un test avec un faux module `vscode` et un faux moteur, qui appelle `activate`, vérifie les commandes enregistrées et passe des messages à `onMessage`. **Obligatoire avant tout lot de la partie A.** Un banc de 13 scénarios est prêt sur la branche `test/extension-bench` (lancement, réponse, accord, arrêt, reprise, panneau fermé puis rouvert, lecture hors projet, Willy) ; à cocher une fois fusionné.
 - [ ] **Contrôles automatiques :** `tsc --noEmit` sur `engine/` et un lint minimal (variables inutilisées ou inconnues) dans la CI, versions épinglées. Le lint repère une variable oubliée lors d'un déplacement, l'erreur la plus probable ici. Peut être une PR à part.
 
 **Fini quand :** chaque garde-fou échoue bien si on casse exprès ce qu'il protège.
+
+### Ce que les tests protègent aujourd'hui (essai du 29 décembre 2026)
+
+Les tests existants n'exécutent d'`extension.cjs` que la fonction `html()` ; le reste n'est lu que comme du texte. Douze défauts introduits un par un dans une copie (une commande refusée devenue autorisée, la lecture d'un fichier hors du projet, deux actions en même temps, une variable oubliée lors d'un déplacement…) :
+
+| | Défauts vus |
+| --- | --- |
+| Tests existants | **0 sur 12** |
+| Banc de 13 scénarios | **12 sur 12** |
+
+Limites : défauts et scénarios ont été choisis ensemble, ce n'est donc pas une preuve de couverture complète. Le banc ne couvre ni `panel.js`, ni l'affichage, ni le vrai VS Code, ni les vrais moteurs. Avant de déplacer une fonction qu'aucun scénario n'exécute, **ajouter d'abord le scénario**.
 
 ## Partie A : `extension.cjs`
 
@@ -73,18 +84,20 @@ L'état partagé tient en peu de variables. `current` (l'action en cours), `show
 | --- | --- | --- | --- |
 | **A1** | `updates.cjs` | Mises à jour de l'extension, du pack et d'EGM ; installation dans un projet (`versionMessage` à `initProject`, l. 66-320) | Faible |
 | **A2** | `actions.cjs`, `pickers.cjs` | `ACTIONS` et ses libellés ; choix du moteur, du modèle, de l'effort, de la langue et des documents (l. 29-48, 324-900 environ) | Faible |
-| **A3** | `panel-host.cjs` | Le panneau VS Code : `panel`, `panelReady`, `post`, `openPanel`, `html`, thèmes chargés, onglet conservé (l. 970-1215 environ) | Moyenne |
+| **A3a** | `journal.cjs` | L'historique et sa diffusion : `transcript`, `activity` et sa file, `post`, `postActivity`, `KEPT` (l. 970-1018 environ) | Moyenne |
+| **A3b** | `panel-host.cjs` | Le panneau VS Code : `panel`, `panelReady`, `openPanel`, `html`, thèmes chargés, onglet conservé (l. 1060-1215 environ) | Moyenne |
 | **A4** | `willy.cjs`, `opinions.cjs` | Aide de Willy (`onHelp`) et avis demandés (`onOpinion`, `writeOpinion`, `importOpinion`…) (l. 1487-1710) | Moyenne |
-| **A5** | `runs.cjs` | `current`, `shown`, `transcript`, `start`, `launch`, `resumeRun`, `undoResumeOf`, `stop`, exports (l. 1849-2400) | **Élevée** |
+| **A5** | `runs.cjs` | `current`, `shown`, `start`, `launch`, `resumeRun`, `undoResumeOf`, `stop`, exports (l. 1849-2400) | **Élevée** |
 
 Reste dans `extension.cjs` : `activate`, `deactivate`, l'aiguillage `onMessage` et les réglages, soit 400 à 600 lignes.
 
 À savoir :
 
 - **A2 :** `upstream.py`, `icons.test.ts` et `i18n.test.ts` doivent lire `actions.cjs`. Idéalement, les tests l'importent au lieu de lire son texte.
-- **A3 :** garder l'export `html`, utilisé par les tests. L'ordre des messages envoyés à `ready` compte : ne pas le changer.
+- **A3a :** `post()` écrit dans `transcript` et `activity` : les ranger dans deux lots différents, comme prévu à l'origine, contredisait la règle 4. `journal.cjs` en est le seul propriétaire et expose des fonctions : publier, charger une action restaurée, noter un document lu, donner l'instantané, s'abonner. Le panneau devient un abonné ; le [compagnon](pwa-compagnon-etude.md) en sera un autre. L'envoi des documents antérieurs après un `reset` (`postEarlier`) reste hors du module.
+- **A3b :** garder l'export `html`, utilisé par les tests. L'ordre des messages envoyés à `ready` compte : ne pas le changer.
 - **Dépendances circulaires :** `runs.cjs` a besoin du panneau, et le panneau de l'action affichée. Passer les fonctions voulues à la création (`createPanelHost({ onMessage })`) plutôt que deux `require` croisés.
-- **A5 :** touche l'arrêt, la reprise et les accords. À faire en dernier, seul, avec un essai réel.
+- **A5 :** pas nécessaire au compagnon. Touche l'arrêt, la reprise et les accords. À faire en dernier, seul, avec un essai réel.
 
 ## Partie B : `panel.js`
 
@@ -121,7 +134,7 @@ Reste dans `panel.js` : l'état de l'action, la question de l'éléphant, la lis
 
 1. **Lot 0**, sans quoi le reste n'est pas sûr.
 2. **A1, A2, B1, B2** : faciles, pour roder la méthode.
-3. **B3**, puis **A3, A4, B4, B5, B6**, selon les zones où l'on doit travailler.
+3. **A3a** si le compagnon est lancé (il peut alors passer avant l'étape 2) ; **B3**, puis **A3b, A4, B4, B5, B6**, selon les zones où l'on doit travailler.
 4. **B7, B8, A5** : un seul à la fois, jamais deux dans la même version.
 
 **Point d'arrêt :** après l'étape 2, comparer le gain et l'effort. S'arrêter là, ou après le lot 0, est un résultat acceptable.
@@ -132,7 +145,7 @@ Reste dans `panel.js` : l'état de l'action, la question de l'éléphant, la lis
 - [ ] `git diff --color-moved` : les blocs déplacés sont bien identiques.
 - [ ] Prévisualisation (`office/dev/preview.html`) : les deux démos jusqu'au bout, en français et en anglais, en vectoriel, en pixel art et sans thème, console sans erreur.
 - [ ] VSIX construit et installé : le nouveau fichier y est, le panneau s'ouvre, se ferme et se rouvre pendant une démo.
-- [ ] Lots A3, A5, B3 et B4 : un essai réel court, **avec l'accord de la personne** (il lance de vrais agents) : une commande autorisée, une refusée, un arrêt, une reprise.
+- [ ] Lots A3a, A3b, A5, B3 et B4 : un essai réel court, **avec l'accord de la personne** (il lance de vrais agents) : une commande autorisée, une refusée, un arrêt, une reprise.
 - [ ] Table des fichiers à jour dans [`office/README.md`](../office/README.md) et [`docs/designs/egm-office.md`](../docs/designs/egm-office.md), section 2.
 
 En cas de problème après fusion : annuler la PR du lot (`git revert`), puisque chaque lot est indépendant et ne change ni données ni réglages.
