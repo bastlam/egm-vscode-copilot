@@ -16,7 +16,7 @@ TypeScript sans dépendance, chargé directement par Node (celui de VS Code dans
 | [`approval-mcp.mjs`](approval-mcp.mjs) | Serveur MCP des demandes de permission de l'éléphant Claude Code (`--permission-prompt-tool`), réglées par fichiers dans le dossier privé des accords (`approvalsFolder()`). |
 | [`activity.ts`](activity.ts) | Ce que fait un agent pendant un appel, lu au fil de l'eau (`Activity`) : sortie JSON de Claude Code (`claudeActivity()`) et de Codex (`codexActivity()`), fichier de session de Copilot CLI suivi sans rien écrire (`copilotActivity()`, `followFile()`). Montré en direct, jamais enregistré. |
 | [`cli.ts`](cli.ts) | Ligne de commande de développement, sans interface (hors VSIX). |
-| `fake-*.mjs` | Faux `copilot`, `claude`, `codex` pour les tests (hors VSIX). |
+| `fake-*.mjs` | Faux `copilot`, `claude`, `codex` pour les tests, et faux moteur (`fake-office-run.mjs`) pour `extension.test.ts` (hors VSIX). |
 | `*.test.ts` | Tests `node --test`, y compris ceux des modules `.cjs` et du panneau. |
 
 Invariants :

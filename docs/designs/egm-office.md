@@ -702,6 +702,12 @@ abandonnée à l'arrêt ; `claude.test.ts`, `acp.test.ts`, `codex-server.test.ts
 identiques dans les deux langues), scène et thèmes, Markdown, démo, aide de Willy
 (invites, droits, sessions, relecture des conversations).
 
+[`extension.test.ts`](../../office/engine/extension.test.ts) exécute `extension.cjs` en entier, avec un
+faux VS Code et un faux moteur (`fake-office-run.mjs`) : lancement, réponse, accord d'une commande,
+arrêt, reprise, panneau fermé puis rouvert, lecture hors du projet refusée, Willy. Il ne couvre ni
+`panel.js`, ni l'affichage. Pour vérifier qu'un scénario protège bien ce qu'il annonce, casser une copie
+placée à côté d'`extension.cjs` et la désigner par `EGM_EXTENSION` (nom du fichier).
+
 Les faux CLI figent les formats du jour : [`dev/smoke.ts`](../../office/dev/smoke.ts) essaie les
 vrais, à la main (il consomme des requêtes). Par moteur, avec les options d'EGM Office : un tour
 du lead en nouvelle session puis repris (réponse, session, activité, consommation lues), un tour
